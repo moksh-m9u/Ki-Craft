@@ -1,0 +1,49 @@
+.rich-text { overflow-wrap: anywhere; }
+.rich-text > :first-child { margin-top: 0; }
+.rich-text > :last-child { margin-bottom: 0; }
+.rich-text p, .rich-text blockquote { white-space: pre-line; }
+.rich-text :is(p, ol, ul, pre, blockquote) { margin: 0 0 1em; }
+.rich-text ul, .rich-text ol { padding-inline-start: 1.45em; }
+.rich-text li + li { margin-top: .38em; }
+.rich-text h3 { font-size: 1.14em; margin: 1.2em 0 .42em; }
+.rich-text blockquote { border-left: 2px solid var(--copper); padding-left: 1em; color: var(--muted); }
+.rich-text pre, .original-text {
+  font: .9375rem/1.66 var(--font); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 6px; padding: 12px; margin: 0;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.rich-text pre { margin-block: .7em; }
+.rich-text :not(pre) > code { color: var(--copper); font-size: .87em; }
+
+.chunk-content { min-width: 0; }
+.chunk-content .tabs { margin-bottom: 12px; }
+.chunk-content .tab-panel { font-size: 1rem; color: var(--muted); }
+.chunk-content .empty-state { font-size: inherit; margin: 6px 0; }
+.original-text { overflow: auto; max-height: 320px; }
+.source-figures { display: grid; gap: 12px; min-width: 0; }
+.source-figure { margin: 0; min-width: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.source-figure[data-active] { border-color: var(--copper); }
+.figure-preview { display: block; padding: 10px; background: #fff; }
+.figure-preview img { max-height: 250px; width: 100%; object-fit: contain; }
+.figure-preview:focus-visible { outline-offset: -4px; }
+.figure-missing { margin: 0; padding: 14px; }
+.source-figure figcaption {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px;
+  padding: 8px 10px; color: var(--muted); font-size: .9375rem;
+}
+.source-figure figcaption strong { color: var(--text); }
+.source-figure figcaption a { margin-left: auto; color: var(--copper); }
+
+.datasheet-table + .datasheet-table { margin-top: 16px; }
+.datasheet-table h4 { margin: 0 0 8px; color: var(--text); }
+.table-scroll { max-width: 100%; overflow: auto; border: 1px solid var(--line); border-radius: 6px; }
+.table-scroll table { width: 100%; font-size: 1rem; border-collapse: collapse; }
+.table-scroll caption { text-align: left; padding: 8px; }
+.table-scroll td, .table-scroll th { border-bottom: 1px solid var(--line); padding: 6px 9px; vertical-align: top; text-align: left; }
+.table-scroll th { color: var(--text); background: var(--raised); }
+.table-scroll tr:last-child td { border-bottom: 0; }
+.table-fallback { white-space: pre-wrap; }
+
+
+.inline-equation { font: 1.12em/1.1 Georgia, serif; }
+.inline-equation sub, .inline-equation sup { font-size: .73em; line-height: 0; }

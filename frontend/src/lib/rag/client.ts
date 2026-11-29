@@ -1,0 +1,48 @@
+/** Browser transport for the Ask feature. Views never handle raw SSE frames. */
+
+import { RagError, responseError } from "./http";
+import { ragPaths } from "./paths";
+import { readSse } from "./sse";
+import type { Provider, QueryEvent, QueryRequest, Retrieval, RetrieveRequest } from "./types";
+
+async function request(path: string, init: RequestInit): Promise<Response> {
+  const response = await fetch(`/api/rag${path}`, init);
+  if (!response.ok) throw await responseError(response);
+  return response;
+}
+
+/** Run retrieval without asking the model to generate an answer. */
+export async function retrieve(body: RetrieveRequest, signal: AbortSignal): Promise<Retrieval> {
+  const response = await request(ragPaths.retrieve, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+    signal,
+  });
+  return response.json() as Promise<Retrieval>;
+}
+
+/** Stream retrieval, answer tokens, and final citations from FastAPI. */
+export async function* streamAnswer(body: QueryRequest, signal: AbortSignal): AsyncGenerator<QueryEvent> {
+  const response = await request(ragPaths.stream, {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "text/event-stream" },
+    body: JSON.stringify(body),
+    signal,
+  });
+  if (!response.body || !response.headers.get("content-type")?.startsWith("text/event-stream")) {
+    throw new RagError(502, "The backend did not return an answer stream.");
+  }
+  for await (const { event, data } of readSse(response.body)) {
+    if (event === "retrieval" || event === "token" || event === "done" || event === "error") {
+      yield { kind: event, data: JSON.parse(data) } as QueryEvent;
+    }
+  }
+}
+
+/** Load the server's model picker options only when requested. */
+export async function getProviders(signal: AbortSignal): Promise<Provider[]> {
+  const response = await request(ragPaths.providers, { signal });
+  const data = await response.json() as { items: Provider[] };
+  return data.items;
+}

@@ -211,3 +211,54 @@ Plain-language explanations of the technical terms used in this repository. Each
 **Characterization test.** A test that records what the code does now, including behaviour known to be wrong, so a refactor can prove it changed nothing. When the defect is fixed, the test is updated in the same change. The known-defect tests in the API tests (now `tests/api/`) (a 200 for a failing store, an apology for a failing provider, a 500 for an unknown model) were examples until commit 6a fixed those status codes.
 
 **Marker.** A label on a test (`@pytest.mark.live`) that lets a run select it or leave it out with `-m`. Markers are registered in `pyproject.toml`. Here `live` tests are skipped unless the run uses `-m live`.
+
+
+## Design prototype
+
+**Exploded view.** An illustration that separates an assembly into layers so the viewer can see how the parts fit together. The KiCraft prototype lifts the connectors, chips, and other fitted parts off a PCB.
+
+**Scroll-driven animation.** An animation whose position comes from how far the reader has scrolled. In the prototype, scrolling first tips the board toward the reader, then separates its components. Scrolling back reassembles it.
+
+**Scroll snapping.** A browser feature that lets a scrolling area settle at the edge of a nearby item. The homepage uses it in the sideways feature row on smaller windows and with reduced motion.
+
+**Animation timeline.** A schedule of changes. Seeking to a time reads the values at that point. KiCraft uses scroll distance to sample the board's tilt, copper reveal and lift from one timeline.
+
+**Motion path.** A line or curve that gives a moving element its position. The marker on the LM555 figure follows a path measured from the original datasheet curve.
+
+**Reduced motion.** An operating-system preference that asks applications to minimize animation. The prototype opens figures directly and shows the chosen graph reading immediately when this is on.
+
+**Motion easing.** A way to control how quickly a visible position approaches its target. The homepage moves a fraction of the remaining distance as time passes, so the board tilt and wordmark light settle gradually.
+
+**Pointer capture.** A browser feature that keeps mouse, touch, or pen events going to the element where the gesture began. The board can widen under a sideways drag while continuing to receive that drag.
+
+**Animation stagger.** A series of small differences in when individual objects start to move. KiCraft uses distance from the USB-C connector to decide the order that components lift.
+
+**Wordmark.** A logo made from the brand name itself. In the prototype, the KiCraft lettering has a gradient that shifts with scroll position or follows the pointer.
+
+**Web Animations API.** A browser interface that animates an element between given styles over a set time. The prototype uses it for the evidence tabs and to expand figures from their thumbnails.
+
+**WebGL.** The browser interface that draws 3D geometry. The prototype gives it triangles for each PCB component and updates their positions as the page scrolls.
+
+**Shader.** A small program that decides where the graphics hardware draws geometry or what color it gives each visible pixel. The PCB scene uses a shader pass to record what blocks a light and another to shade the board and components.
+
+**Copper mask.** An image that marks where the copper traces run. KiCraft stores the top and reverse routes in separate color channels so the shader can light each layer while the board moves.
+
+## Next.js frontend
+
+**App Router.** The Next.js convention that uses folders under `frontend/src/app/` as URL segments. A `page.tsx` renders a page and a `route.ts` responds to HTTP requests.
+
+**Server rendering.** Building the page's HTML on the server. KiCraft prerenders the homepage during the build and renders the library from the FastAPI catalogue when requested. A browser or search crawler can read that content as soon as it receives the HTML.
+
+**Hydration.** React attaching browser behavior to server-rendered HTML. The carousel buttons and chat composer become interactive once their client code starts.
+
+**Same-origin relay.** A server route that forwards a browser request to a separate service. KiCraft's browser calls its own Next.js origin. Next.js forwards the selected route to FastAPI and passes back the response.
+
+**Canonical URL.** The preferred public address for a page. KiCraft uses the configured site origin when emitting these addresses.
+
+**Open Graph.** Metadata that supplies a title, description, and image for a link shared in services that read those fields.
+
+**Sitemap.** A file listing the public pages a site wants search engines to discover. KiCraft lists the homepage and library at `/sitemap.xml`.
+
+**Noindex.** A page directive asking search engines to keep the page out of search results. KiCraft applies it to the Ask workspace and individual chunk pages.
+
+**LaTeX.** A notation for equations that uses commands and braces to express formatting, such as `V_{OUT}` for an output-voltage symbol with a subscript. The KiCraft evidence reader formats common inline expressions and preserves the source text of unsupported expressions.

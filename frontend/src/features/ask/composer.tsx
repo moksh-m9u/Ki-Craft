@@ -1,0 +1,70 @@
+/** Fixed chat composer with keyboard submission, stopping, and the API's question limit. */
+
+"use client";
+
+import { useEffect, useRef } from "react";
+import { questionLimit } from "@/lib/questions";
+import type { Mode } from "./use-conversation";
+
+type Props = {
+  draft: string;
+  onChange: (text: string) => void;
+  onSubmit: () => void;
+  onStop: () => void;
+  onSettings: () => void;
+  mode: Mode;
+  running: boolean;
+  inputRef: React.RefObject<HTMLTextAreaElement | null>;
+};
+
+/** Send a question or stop its current request from one persistent control. */
+export function Composer({ draft, onChange, onSubmit, onStop, onSettings, mode, running, inputRef }: Props) {
+  const form = useRef<HTMLFormElement>(null);
+  const count = Array.from(draft).length;
+  useEffect(() => {
+    const input = inputRef.current;
+    if (input) {
+      input.style.height = "auto";
+      input.style.height = `${input.scrollHeight}px`;
+    }
+  }, [draft, inputRef]);
+
+  return (
+    <div className="composer-area">
+      <form className="composer" onSubmit={(event) => { event.preventDefault(); if (!running && draft.trim()) onSubmit(); }} ref={form}>
+        <label className="sr-only" htmlFor="question">Question</label>
+        <textarea
+          id="question"
+          ref={inputRef}
+          value={draft}
+          rows={2}
+          placeholder="Ask about a component, spec, or circuit…"
+          aria-describedby="question-limit"
+          onChange={(event) => onChange(Array.from(event.target.value).slice(0, questionLimit).join(""))}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              form.current?.requestSubmit();
+            }
+          }}
+        />
+        <div className="composer-tools">
+          <button type="button" className="settings-button" onClick={onSettings} aria-haspopup="dialog">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">
+              <path d="M2 4h12M2 8h12M2 12h12" /><path d="M5 2v4M10 6v4M6 10v4" strokeWidth="2" />
+            </svg>
+            <span>{mode === "answer" ? "Question settings" : "Sources only"}</span>
+          </button>
+          <div className="composer-send">
+            <span id="question-limit" title={`${count} of ${questionLimit} characters`} className="char-meter" data-near-limit={count >= questionLimit * .9}>
+              <span className="sr-only">Question character limit used </span>{Math.round(count / questionLimit * 100)}%
+            </span>
+            {running
+              ? <button type="button" className="send-button" aria-label="Stop response" onClick={onStop}><span aria-hidden="true">■</span></button>
+              : <button type="submit" className="send-button" aria-label={mode === "answer" ? "Send question" : "Retrieve sources"} disabled={!draft.trim()}><span aria-hidden="true">↑</span></button>}
+          </div>
+        </div>
+      </form>
+    </div>
+  );
+}

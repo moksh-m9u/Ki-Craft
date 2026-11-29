@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">KiCraft K mark</title>
+  <g fill="none" stroke="#E1B290" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 13v38m0-19h13l15-15h4M26 32l15 15h4" stroke-width="5.6"/>
+    <circle cx="50" cy="17" r="5.2" stroke-width="4.1"/>
+    <circle cx="50" cy="47" r="5.2" stroke-width="4.1"/>
+  </g>
+</svg>

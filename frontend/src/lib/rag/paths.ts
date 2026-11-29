@@ -1,0 +1,28 @@
+/** Keep API routing and figure addressing independent of view components. */
+
+const figurePathPattern = /^\/v1\/images\/[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}\/\d+$/i;
+
+export const ragPaths = {
+  documents: "/v1/documents",
+  providers: "/v1/providers",
+  retrieve: "/v1/retrieve",
+  stream: "/v1/query/stream",
+  documentChunks: (id: string) => `/v1/documents/${encodeURIComponent(id)}/chunks`,
+};
+
+/** Return a same-origin figure URL for a stable path from the API. */
+export function figureSrc(path: string): string | null {
+  return figurePathPattern.test(path) ? `/api/rag${path}` : null;
+}
+
+/** Resolve only routes the browser needs through its local proxy. */
+export function proxyPath(method: string, parts: string[]): string | null {
+  const path = `/${parts.join("/")}`;
+  if (method === "POST") {
+    return parts.every((part) => !part.includes("/")) &&
+      (path === ragPaths.retrieve || path === ragPaths.stream) ? path : null;
+  }
+  if (method !== "GET") return null;
+  if (path === ragPaths.providers && parts.length === 2) return path;
+  return parts.length === 4 && figureSrc(path) ? path : null;
+}

@@ -1,0 +1,93 @@
+/* The roadmap, interactive copper artwork, and source credits at the end of Home. */
+
+.ending-width { width: min(1280px, calc(100% - clamp(36px, 9vw, 144px))); margin-inline: auto; }
+
+.home-roadmap {
+  padding-block: clamp(39px, 5vw, 68px) clamp(60px, 7vw, 108px);
+  border-top: 1px solid #465254;
+}
+.home-roadmap h2, .closing-copy h2 {
+  margin: 0; font-size: clamp(2.125rem, 4vw, 3.75rem); line-height: 1.08; font-weight: 600; letter-spacing: -.032em;
+}
+.roadmap-phases {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 5vw, 68px); margin-top: 27px;
+}
+.roadmap-phases article { border-top: 2px solid var(--green); padding-top: 20px; }
+.roadmap-phases article + article { border-color: var(--copper); }
+.roadmap-phases h3 { margin: 7px 0; font-size: clamp(1.5rem, 2.6vw, 2.125rem); line-height: 1.1; letter-spacing: -.034em; }
+.roadmap-phases p { color: var(--muted); max-width: 49ch; margin: 10px 0 0; font-size: 1.125rem; }
+.roadmap-phases p a { color: var(--green); }
+.roadmap-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 14px; color: var(--green); font-size: 1rem; font-weight: 600; }
+.roadmap-phases a:is(:hover, :focus-visible) { text-decoration: underline; }
+.corpus-list { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 14px 0 0; }
+.corpus-list a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 7px 11px; border: 1px solid var(--control-line); border-radius: 6px;
+  background: var(--surface); color: var(--text); font-size: .9375rem; font-weight: 600; text-decoration: none;
+}
+.corpus-list a:hover { border-color: #a6d3b5; }
+
+@property --glow-x { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --glow-y { syntax: "<percentage>"; inherits: true; initial-value: 54%; }
+.home-close {
+  position: relative; isolation: isolate; overflow: clip;
+  background: var(--stage-ground); color: #f0f3e9; transition: --glow-x .34s ease-out, --glow-y .34s ease-out;
+  padding-block: clamp(37px, 6vw, 82px) clamp(25px, 5vw, 72px);
+}
+.home-close::before, .wordmark-pulse {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url("/kicraft/wordmark-routing.svg") center / cover no-repeat;
+}
+.home-close::before {
+  opacity: .55; mask-image: radial-gradient(ellipse 45% 72% at var(--glow-x, 50%) var(--glow-y, 54%), black 8%, transparent 96%);
+}
+.closing-copy { display: flex; justify-content: space-between; gap: 15px; align-items: center; }
+.closing-copy h2 { font-size: clamp(28px, 3.7vw, 55px); }
+.closing-copy .button { flex: none; min-height: 48px; padding-inline: 16px; background: #f0f3e9; color: #18211d; border: 0; }
+.closing-copy .button:hover { background: #c4e6d2; }
+.closing-wordmark {
+  display: block; width: fit-content; max-width: 100%; margin: clamp(19px, 4vw, 55px) auto 0;
+  border: 0; padding: 0 .14em .035em .07em; color: #87978b;
+  font-size: clamp(69px, 19vw, 285px); font-weight: 700; line-height: 1.05; letter-spacing: -.065em;
+  background: radial-gradient(ellipse 31% 84% at var(--glow-x, 50%) var(--glow-y, 54%), #ffe2c7, transparent 96%), linear-gradient(#87978b, #87978b);
+  background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.home-close :focus-visible { outline-color: #dfb18d; }
+
+@property --trace-front { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+.wordmark-pulse {
+  opacity: 0; mask-image: radial-gradient(circle farthest-corner at var(--pulse-x) var(--pulse-y),
+    rgb(0 0 0 / .3) calc(var(--trace-front) - 12%), black var(--trace-front), transparent calc(var(--trace-front) + 14%));
+  animation: wordmark-light 1.9s ease-out;
+}
+@keyframes wordmark-light {
+  0% { --trace-front: 6%; opacity: .95; }
+  75% { opacity: .8; }
+  100% { --trace-front: 112%; opacity: 0; }
+}
+.home-credits {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  min-height: 79px; padding: 14px clamp(20px, 5vw, 80px); border-top: 1px solid #465254;
+  color: var(--muted); font-size: .9375rem;
+}
+.home-credits .brand { flex: 0 0 auto; }
+.home-credits .brand img { width: clamp(77px, 10vw, 120px); height: auto; filter: grayscale(1) brightness(0) invert(.95); }
+.home-credits small { font-size: .9375rem; line-height: 1.7; }
+.home-credits small a { text-underline-offset: 2px; }
+
+@media (max-width: 560px) {
+  .roadmap-phases { grid-template-columns: 1fr; gap: 24px; }
+  .closing-copy { align-items: start; flex-direction: column; }
+  .home-credits { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-close { transition: none; }
+  .wordmark-pulse { mask-image: none; animation: wordmark-light-still .9s steps(1, end); }
+  .home-close:has(.closing-wordmark:focus)::before { opacity: .65; }
+}
+@keyframes wordmark-light-still {
+  from { opacity: .8; }
+  to { opacity: 0; }
+}
+@media (forced-colors: active) {
+  .closing-wordmark { -webkit-text-fill-color: ButtonText; }
+}

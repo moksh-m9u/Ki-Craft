@@ -10,6 +10,7 @@ This guide sets up the project for development: installing it, running each part
 - [Dependencies](#dependencies)
 - [Running the API](#running-the-api)
 - [Running the dashboard](#running-the-dashboard)
+- [Running KiCraft](#running-kicraft)
 - [Tests](#tests)
 - [Database](#database)
 - [Ingesting a new PDF](#ingesting-a-new-pdf)
@@ -206,6 +207,10 @@ Every page reads through the API, so the dashboard needs no local data files.
 ### On Streamlit Community Cloud
 
 Set the main file path to `app/dashboard.py`, the Python version (Advanced settings) to 3.13, and the secret `API_BASE_URL = "https://<your API host>"`. Streamlit Cloud reads the dependency file next to the main file first, so it installs `app/requirements.txt`; with another main file path it would fall back to `uv.lock` and try to install the whole ingestion stack.
+
+## Running KiCraft
+
+The Next.js frontend lives in `frontend/`. It serves the product homepage, Ask workspace, and document library. Run it alongside FastAPI. [KiCraft setup and code walkthrough](frontend/README.md)
 
 ## Tests
 
