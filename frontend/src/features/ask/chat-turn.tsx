@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { partInfo } from "@/lib/parts";
 import { itemCount } from "@/lib/format";
 import { followUpQuestions, questionHref, saysNotStated } from "@/lib/questions";
 import { RichText } from "@/features/evidence/rich-text";
@@ -9,6 +10,8 @@ import { FigureCard } from "@/features/evidence/figure-card";
 import type { EvidenceSelection } from "@/features/evidence/evidence-panel";
 import type { Turn } from "./use-conversation";
 import { WorkspaceIcon } from "./workspace-icons";
+import { Citation, type CitationTarget } from "./citation";
+import { friendlyError } from "./errors";
 
 const number = new Intl.NumberFormat("en-US");
 
@@ -16,6 +19,8 @@ type Props = {
   turn: Turn;
   onEvidence: (selection: EvidenceSelection) => void;
   onRetry: () => void;
+  /** Ask the same question again in place; only offered on the latest turn. */
+  onAskAgain?: () => void;
   onFollowUp: (question: string) => void;
   /** The API has not answered its health check yet, so it is probably starting up. */
   waking: boolean;
@@ -34,6 +39,28 @@ function answerMarkdown(turn: Turn): string {
   return [`**Question:** ${turn.question}`, "", turn.text.trim(), ...(sources.length ? ["", "Sources:", ...sources] : [])].join("\n");
 }
 
+/**
+ * Name the documents an answer drew on: the cited ones once it is finished, or every
+ * retrieved one while it is still being written (or when it cites none).
+ */
+function sourceSummary(turn: Turn): { label: string; documents: { id: string; count: number }[]; figures: number } | null {
+  const chunks = turn.retrieval?.chunks ?? [];
+  if (!chunks.length || turn.mode !== "answer" || turn.stage === "error") return null;
+  const cited = new Set(turn.answer?.citations.chunks);
+  const useCited = turn.stage === "complete" && cited.size > 0;
+  const counts = new Map<string, number>();
+  for (const { chunk_id, source } of chunks) {
+    if (useCited && !cited.has(chunk_id)) continue;
+    const id = source ?? "Unknown";
+    counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  return {
+    label: useCited ? "From" : turn.stage === "complete" ? "Searched" : "Reading",
+    documents: [...counts].sort((a, b) => b[1] - a[1]).map(([id, count]) => ({ id, count })),
+    figures: useCited ? turn.answer?.citations.figures.length ?? 0 : 0,
+  };
+}
+
 /** Copy text and briefly confirm it on the button that asked. */
 function useCopied(): [string | null, (key: string, text: string) => void] {
   const [copied, setCopied] = useState<string | null>(null);
@@ -46,7 +73,7 @@ function useCopied(): [string | null, (key: string, text: string) => void] {
 }
 
 /** Render a turn in place as retrieval and answer events arrive. */
-export function ChatTurn({ turn, onEvidence, onRetry, onFollowUp, waking }: Props) {
+export function ChatTurn({ turn, onEvidence, onRetry, onAskAgain, onFollowUp, waking }: Props) {
   const [copied, copy] = useCopied();
   const usage = turn.answer?.usage;
   const validLabels = new Set([
@@ -63,6 +90,14 @@ export function ChatTurn({ turn, onEvidence, onRetry, onFollowUp, waking }: Prop
     (citedSources.length ? citedSources : turn.retrieval?.chunks ?? []).flatMap(({ source }) => source ? [source] : []),
     turn.question,
   ) : [];
+  const failure = turn.error ? friendlyError(turn.errorStatus ?? 0, turn.error) : null;
+  const targets = new Map<string, CitationTarget>([
+    ...(turn.retrieval?.chunks ?? []).map(({ chunk_id, source, raw_text, enhanced_content }): [string, CitationTarget] =>
+      [`C${chunk_id}`, { kind: "chunk", source, text: raw_text || enhanced_content }]),
+    ...(turn.answer?.figures ?? []).map(({ label, source, url, chunk_id }): [string, CitationTarget] =>
+      [label, { kind: "figure", source, url, chunkId: chunk_id }]),
+  ]);
+  const sources = sourceSummary(turn);
   const status = turn.stage === "searching" ? waking ? "Waking the server. The first answer can take up to a minute." : "Searching datasheets…" :
     turn.stage === "writing" ? turn.text ? "Writing answer…" : "Sources found. Waiting for the model…" :
     turn.stage === "stopped" ? "Stopped." : null;
@@ -78,14 +113,27 @@ export function ChatTurn({ turn, onEvidence, onRetry, onFollowUp, waking }: Prop
           {turn.stage === "complete" && turn.seconds !== null && <span>{turn.seconds.toFixed(1)} s</span>}
         </div>
         {status && <p className="request-status" role="status">{status}</p>}
+        {sources && (
+          <p className="answer-sources">
+            <span>{sources.label}</span>
+            {sources.documents.map(({ id, count }) => (
+              <button key={id} type="button" className="source-chip" onClick={() => onEvidence({ tab: "chunks" })}>
+                {partInfo(id)?.name ?? id}<span>{count} {count === 1 ? "passage" : "passages"}</span>
+              </button>
+            ))}
+            {sources.figures > 0 && <button type="button" className="source-chip" onClick={() => onEvidence({ tab: "figures", label: turn.answer?.citations.figures[0] })}>
+              {sources.figures} {sources.figures === 1 ? "figure" : "figures"}
+            </button>}
+          </p>
+        )}
         {notStated && (
           <p className="not-stated">
             <strong>{citedSources.length ? "Partly in the indexed datasheets" : "Not in the indexed datasheets"}</strong>
             <span>KiCraft says so instead of guessing. <Link href="/library" prefetch={false}>See what is indexed</Link></span>
           </p>
         )}
-        {turn.text && <RichText text={turn.text} cite={(label) => validLabels.has(label)
-          ? <button className="source-tag citation" type="button" aria-label={`Open citation ${label}`} onClick={() => onEvidence({ tab: label.startsWith("IMG") ? "figures" : "chunks", label })}>{label}</button>
+        {turn.text && <RichText text={turn.text} cite={(label) => validLabels.has(label) && targets.has(label)
+          ? <Citation label={label} target={targets.get(label)!} onOpen={() => onEvidence({ tab: label.startsWith("IMG") ? "figures" : "chunks", label })} />
           : unknown.has(label) ? <span className="unknown-citation">[{label}]</span> : null}
           figure={images.size ? (label) => {
             const image = images.get(label);
@@ -95,11 +143,17 @@ export function ChatTurn({ turn, onEvidence, onRetry, onFollowUp, waking }: Prop
             };
           } : undefined} />}
         {turn.stage === "complete" && turn.mode === "retrieve" && <p>Retrieved {itemCount(turn.retrieval?.num_chunks ?? 0, "source chunk")}.</p>}
-        {turn.error && <p className="answer-error" role="alert">{turn.error}</p>}
+        {failure && (
+          <div className="answer-error" role="alert">
+            <p>{failure.message}</p>
+            {failure.message !== turn.error && <details><summary>Details</summary><p>{turn.error}</p></details>}
+          </div>
+        )}
         {unknown.size > 0 && <p className="answer-error">Unmatched citations {Array.from(unknown).join(", ")}.</p>}
         <div className="turn-actions">
           {turn.retrieval && <button type="button" className="button" onClick={() => onEvidence({ tab: "chunks" })}>View {itemCount(turn.retrieval.num_chunks, "source")} <span aria-hidden="true">↗</span></button>}
           {turn.answer?.citations.figures.length ? <button type="button" className="button" onClick={() => onEvidence({ tab: "figures", label: turn.answer?.citations.figures[0] })}>View cited figures <span aria-hidden="true">↗</span></button> : null}
+          {onAskAgain && (turn.stage === "stopped" || (turn.stage === "error" && failure?.retry)) && <button type="button" className="button retry-button" onClick={onAskAgain}>Retry</button>}
           {(turn.stage === "error" || turn.stage === "stopped") && <button type="button" className="button" onClick={onRetry}>Edit question</button>}
         </div>
         {complete && (

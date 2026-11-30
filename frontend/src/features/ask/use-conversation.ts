@@ -21,6 +21,8 @@ export type Turn = {
   text: string;
   answer: Answer | null;
   error: string | null;
+  /** HTTP status of a failed request, or 0 when no response arrived. */
+  errorStatus: number | null;
   seconds: number | null;
 };
 
@@ -29,6 +31,7 @@ export function useConversation() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const nextId = useRef(0);
   const current = useRef<AbortController | null>(null);
+  const runningId = useRef(0);
 
   useEffect(() => () => current.current?.abort(), []);
 
@@ -44,10 +47,21 @@ export function useConversation() {
     const controller = new AbortController();
     current.current = controller;
     setTurns((previous) => [...previous, {
-      id, question, mode: settings.mode, stage: "searching", retrieval: null, text: "", answer: null, error: null, seconds: null,
+      id, question, mode: settings.mode, stage: "searching", retrieval: null, text: "", answer: null, error: null, errorStatus: null, seconds: null,
     }]);
+    runningId.current = id;
     void run(id, question, settings, controller);
     return id;
+  }
+
+  /** Ask a failed or stopped turn's question again in place, with the current settings. */
+  function retry(id: number, question: string, settings: Settings): void {
+    if (current.current) return;
+    const controller = new AbortController();
+    current.current = controller;
+    runningId.current = id;
+    update(id, { mode: settings.mode, stage: "searching", retrieval: null, text: "", answer: null, error: null, errorStatus: null, seconds: null });
+    void run(id, question, settings, controller);
   }
 
   async function run(id: number, question: string, settings: Settings, controller: AbortController): Promise<void> {
@@ -85,6 +99,7 @@ export function useConversation() {
       update(id, {
         stage: "error",
         error: error instanceof RagError ? error.message : "The request was interrupted. Try asking again.",
+        errorStatus: error instanceof RagError ? error.status : 0,
         seconds: elapsed(),
       });
     } finally {
@@ -97,7 +112,7 @@ export function useConversation() {
     if (!controller) return;
     controller.abort();
     current.current = null;
-    update(nextId.current, { stage: "stopped" });
+    update(runningId.current, { stage: "stopped" });
   }
 
   function clear(): void {
@@ -106,5 +121,5 @@ export function useConversation() {
     setTurns([]);
   }
 
-  return { turns, submit, stop, clear };
+  return { turns, submit, retry, stop, clear };
 }

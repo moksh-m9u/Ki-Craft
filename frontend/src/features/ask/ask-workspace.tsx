@@ -237,6 +237,7 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
                   turn={turn}
                   onEvidence={(selection) => showEvidence(turn.id, selection)}
                   onRetry={() => { setDraft(turn.question); input.current?.focus(); }}
+                  onAskAgain={turn.id === latest?.id && !running ? () => conversation.retry(turn.id, turn.question, settings) : undefined}
                   onFollowUp={(question) => { setDraft(question); input.current?.focus(); }}
                   waking={waking}
                 />)}
