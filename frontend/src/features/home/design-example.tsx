@@ -31,7 +31,7 @@ export function DesignExample() {
             <div className="example-part">{example.part}</div>
             <h3>{example.question}</h3>
           </div>
-          <Link className="button primary" href={questionHref(example.question)} prefetch={false}>Open question in Ask</Link>
+          <Link className="button primary" href={questionHref(example.question)} prefetch={false}>Ask KiCraft this question</Link>
         </div>
         <div className="example-body">
           <div className="example-answer">

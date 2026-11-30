@@ -9,7 +9,7 @@ import { FeatureRail } from "@/features/home/feature-rail";
 import { LibraryList } from "@/features/home/library-list";
 import { Wordmark } from "@/features/home/wordmark";
 import { datasheetRequestHref, packageDimensionsQuestion, questionHref, suggestedQuestions } from "@/lib/questions";
-import { publicMetadata, siteDescription } from "@/lib/site";
+import { publicMetadata, repositoryUrl, siteDescription } from "@/lib/site";
 import "@/features/home/home.css";
 import "@/features/home/home-ending.css";
 
@@ -145,7 +145,7 @@ export default function HomePage() {
             <article>
               <h3>What’s next</h3>
               <p>PDF uploads come first. KiCad schematic review and PCB design assistance are longer-term goals.</p>
-              <a href="https://github.com/moksh-m9u/Ki-Craft" className="roadmap-link">View the open-source project</a>
+              <a href={repositoryUrl} className="roadmap-link">View the open-source project</a>
             </article>
             <article>
               <h3>Current limits</h3>

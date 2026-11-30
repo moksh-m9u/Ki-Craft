@@ -46,6 +46,7 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
   const [evidenceSize, setEvidenceSize] = useState<number>();
   const [navigation, setNavigation] = useState<{ label?: string } | null>(null);
   const [waking, setWaking] = useState(false);
+  const [newChatKeys, setNewChatKeys] = useState("Ctrl+Shift+O");
   const input = useRef<HTMLTextAreaElement>(null);
   const evidenceButton = useRef<HTMLButtonElement>(null);
   const evidenceTrigger = useRef<HTMLElement | null>(null);
@@ -74,6 +75,7 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
 
   useEffect(() => {
     setAppearance(readAppearance());
+    if (/Mac|iPhone|iPad/.test(navigator.userAgent)) setNewChatKeys("⌘⇧O");
     const query = window.matchMedia("(max-width: 960px)");
     const update = () => setNarrow(query.matches);
     update();
@@ -113,6 +115,34 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
   useEffect(() => {
     if (followLatest.current && log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [conversation.turns, showChat]);
+
+  // The keyboard listener is attached once, so it reads the current handlers through this ref.
+  const shortcuts = useRef({ newChat: () => {}, stop: () => {}, running: false });
+  shortcuts.current = { newChat, stop: conversation.stop, running };
+
+  useEffect(() => {
+    /**
+     * "/" focuses the question box, Escape stops an answer that is being written, and
+     * Ctrl+Shift+O (Cmd+Shift+O on a Mac) starts a new chat, as in other chat apps.
+     */
+    function onKey(event: KeyboardEvent): void {
+      if (event.defaultPrevented || event.isComposing || document.querySelector("dialog[open]")) return;
+      const target = event.target as HTMLElement;
+      const typing = target.closest("input, textarea, select, [contenteditable='true']");
+      if (event.key === "/" && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        event.preventDefault();
+        input.current?.focus();
+      } else if (event.key === "Escape" && shortcuts.current.running) {
+        event.preventDefault();
+        shortcuts.current.stop();
+      } else if (event.key.toLowerCase() === "o" && event.shiftKey && (event.metaKey || event.ctrlKey) && !event.altKey) {
+        event.preventDefault();
+        shortcuts.current.newChat();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   function changeAppearance(value: Appearance): void {
     setAppearance(value);
@@ -178,7 +208,7 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
           <h1>Ask KiCraft</h1>
           <button type="button" className="workspace-control" aria-label="Chat sidebar" title={showSidebar ? "Hide chat sidebar" : "Show chat sidebar"}
             aria-controls="chat-sidebar" aria-expanded={showSidebar} onClick={toggleSidebar}><WorkspaceIcon name="sidebar" /></button>
-          {!showSidebar && <button type="button" className="workspace-control quick-chat" aria-label="New chat" title="New chat" onClick={newChat}><WorkspaceIcon name="new" /></button>}
+          {!showSidebar && <button type="button" className="workspace-control quick-chat" aria-label="New chat" title={`New chat (${newChatKeys})`} aria-keyshortcuts="Control+Shift+O Meta+Shift+O" onClick={newChat}><WorkspaceIcon name="new" /></button>}
         </div>
         <div className="workspace-tools">
           <span className="session-usage" title="Total input and output tokens reported for this chat">{number.format(tokens)} tokens <span>this chat</span></span>
@@ -198,7 +228,7 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
           style={{ "--pane-width": `${sidebarWidth}px` } as CSSProperties}>
           <div className="side-pane-content">
             <aside className="workspace-sidebar" id="chat-sidebar" aria-label="Workspace navigation">
-              <button className="button new-chat" type="button" onClick={newChat}><span aria-hidden="true">+</span> New chat</button>
+              <button className="button new-chat" type="button" title={`New chat (${newChatKeys})`} aria-keyshortcuts="Control+Shift+O Meta+Shift+O" onClick={newChat}><span aria-hidden="true">+</span> New chat</button>
               <Link className="library-nav" href="/library" prefetch={false}>
                 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.25">
                   <rect x="2.75" y="3.25" width="4" height="11.5" rx=".7" /><rect x="7" y="3.25" width="3.75" height="11.5" rx=".7" /><path d="m11 4 3.2-.65 2.2 10.5-3.2.65z" />

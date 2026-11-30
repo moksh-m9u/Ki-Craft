@@ -22,7 +22,7 @@ export default async function LibraryPage() {
         <p className="section-label">Indexed sources</p>
         <h1>Datasheet library</h1>
         <p>Browse the documents KiCraft searches when you ask a question. Open a chunk to see its original text, tables, and figures.</p>
-        <Link className="button" href="/ask">Ask about a part <span aria-hidden="true">↗</span></Link>
+        <Link className="button" href="/ask">Ask KiCraft <span aria-hidden="true">↗</span></Link>
       </header>
       {documents ? (
         documents.items.length > 0 ? (

@@ -1,5 +1,7 @@
 /** Suggested questions about the documents in the initial KiCraft library. */
 
+import { repositoryUrl } from "./site";
+
 export const suggestedQuestions = [
   { part: "LM2596", label: "Check a reference circuit", question: "What does the 12 V to 5 V LM2596-5.0 reference circuit use for its inductor, diode, and capacitors?" },
   { part: "LM555", label: "Read a characteristic curve", question: "How does the LM555 high output voltage change with source current, according to its datasheet?" },
@@ -73,7 +75,7 @@ export function saysNotStated(answer: string): boolean {
 
 /** Prefill a GitHub issue asking for a datasheet to be indexed, naming the part when it is known. */
 export function datasheetRequestHref(part = ""): string {
-  return `https://github.com/moksh-m9u/Ki-Craft/issues/new?${new URLSearchParams({
+  return `${repositoryUrl}/issues/new?${new URLSearchParams({
     title: `Datasheet request: ${part}`,
     body: `Part number: ${part}\nManufacturer:\nLink to the datasheet PDF:\nWhat you want to ask about it:\n`,
   })}`;

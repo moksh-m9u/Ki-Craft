@@ -26,7 +26,7 @@ export function Wordmark() {
           // Let the click feedback reach the traces before leaving the panel.
           event.preventDefault();
           navigation.current ??= setTimeout(() => router.push("/ask"), 260);
-        }}>Try Now</Link>
+        }}>Ask KiCraft</Link>
       </div>
       <button className="closing-wordmark" type="button" aria-label="Light the traces behind the KiCraft wordmark">
         KiCraft

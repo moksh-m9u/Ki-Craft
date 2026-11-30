@@ -49,6 +49,7 @@ export function Composer({ draft, onChange, onSubmit, onStop, onSettings, mode, 
           rows={2}
           placeholder="Ask about a component, spec, or circuit…"
           aria-describedby={missing.length ? "question-limit missing-parts" : "question-limit"}
+          aria-keyshortcuts="/"
           onChange={(event) => onChange(Array.from(event.target.value).slice(0, questionLimit).join(""))}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -69,7 +70,7 @@ export function Composer({ draft, onChange, onSubmit, onStop, onSettings, mode, 
               <span className="sr-only">Question character limit used </span>{Math.round(count / questionLimit * 100)}%
             </span>
             {running
-              ? <button type="button" className="send-button" aria-label="Stop response" onClick={onStop}><span aria-hidden="true">■</span></button>
+              ? <button type="button" className="send-button" aria-label="Stop response" title="Stop (Esc)" aria-keyshortcuts="Escape" onClick={onStop}><span aria-hidden="true">■</span></button>
               : <button type="submit" className="send-button" aria-label={mode === "answer" ? "Send question" : "Retrieve sources"} disabled={!draft.trim()}><span aria-hidden="true">↑</span></button>}
           </div>
         </div>

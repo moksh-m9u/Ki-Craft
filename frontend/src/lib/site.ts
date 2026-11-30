@@ -3,6 +3,7 @@
 import type { Metadata } from "next";
 
 export const siteName = "KiCraft";
+export const repositoryUrl = "https://github.com/moksh-m9u/Ki-Craft";
 export const siteDescription = "A PCB design copilot that answers from electronics datasheets. Check part specs, reference circuits, and the figures and tables behind each answer.";
 /**
  * The link preview card: Home's closing KiCraft wordmark over its copper traces, at the
