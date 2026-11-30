@@ -2,7 +2,7 @@
  * Run the homepage's WebGL board: load it when the story nears the viewport (wide screens only),
  * turn page scroll into a target pose, and ease towards it one animation frame at a time.
  *
- * Each frame computes the pose (board-motion.ts), paints the scene (pcb-scene.js), and writes
+ * Each frame computes the pose (board-motion.ts), paints the scene (pcb-scene.ts), and writes
  * the result into the page: CSS variables for the chapter text, the lit route's SVG path, and
  * the position of each component's label.
  */
