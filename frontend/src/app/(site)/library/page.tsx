@@ -1,7 +1,7 @@
 /** Public catalogue, rendered from the current document API. */
 
 import Link from "next/link";
-import { CircuitBackdrop } from "@/features/home/circuit-backdrop";
+import { LitBackdrop } from "@/features/home/lit-backdrop";
 import { itemCount } from "@/lib/format";
 import { DocumentList } from "@/features/library/document-list";
 import { getDocuments } from "@/lib/rag/server";
@@ -18,8 +18,7 @@ export const metadata = publicMetadata(
 export default async function LibraryPage() {
   const documents = await getDocuments().catch(() => null);
   return (
-    <div className="backdrop-page">
-      <CircuitBackdrop variant="shelf" />
+    <LitBackdrop variant="board">
       <section className="library-page page-width">
         <header className="library-heading">
           <h1>Datasheet library</h1>
@@ -40,6 +39,6 @@ export default async function LibraryPage() {
           </div>
         )}
       </section>
-    </div>
+    </LitBackdrop>
   );
 }

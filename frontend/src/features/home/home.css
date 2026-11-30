@@ -1,31 +1,3 @@
-/* Copper routing behind a panel, lit under the pointer and pulsed on click (trace-light.ts). */
-@property --glow-x { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
-@property --glow-y { syntax: "<percentage>"; inherits: true; initial-value: 54%; }
-@property --trace-front { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
-.trace-field { position: relative; isolation: isolate; transition: --glow-x .34s ease-out, --glow-y .34s ease-out; }
-.trace-field::before, .trace-pulse {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: url("/kicraft/wordmark-routing.svg") center / cover no-repeat;
-}
-.trace-field::before {
-  will-change: transform; opacity: var(--trace-opacity, .55);
-  mask-image: radial-gradient(ellipse 45% 72% at var(--glow-x, 50%) var(--glow-y, 54%), black 8%, transparent 96%);
-}
-.trace-pulse {
-  opacity: 0; mask-image: radial-gradient(circle farthest-corner at var(--pulse-x) var(--pulse-y),
-    rgb(0 0 0 / .3) calc(var(--trace-front) - 12%), black var(--trace-front), transparent calc(var(--trace-front) + 14%));
-  animation: trace-light 1.9s ease-out;
-}
-@keyframes trace-light {
-  0% { --trace-front: 6%; opacity: .95; }
-  75% { opacity: .8; }
-  100% { --trace-front: 112%; opacity: 0; }
-}
-@keyframes trace-light-still {
-  from { opacity: .8; }
-  to { opacity: 0; }
-}
-
 /* The same near-black ground as the closing panel; the traces give the only colour. */
 .hero-story { --scene-open: 0; --intro-exit: 0; background: var(--stage-ground); }
 .hero-pin { --trace-opacity: .32; padding-block: clamp(62px, 7vw, 105px); }
@@ -351,10 +323,8 @@
   .feature-visual { height: 158px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .trace-field { transition: none; }
   .design-example > .tabs::before, .design-example > .tabs button { transition: none; }
   .design-example .tab-panel:not([hidden]) > * { animation: none; }
-  .trace-pulse { mask-image: none; animation: trace-light-still .9s steps(1, end); }
   .board-stage canvas, .board-poster { transition: none; }
   .hero-story[data-reveal] .board-chapter { transform: none; transition: none; }
 }

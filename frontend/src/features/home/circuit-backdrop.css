@@ -46,9 +46,22 @@
   56%, 100% { stroke-dashoffset: 0; opacity: 0; }
 }
 
-/* The burst's round pad, which its eight traces leave from. */
-.circuit-hub circle { fill: #0c1110; stroke: #e1b290; stroke-opacity: .3; stroke-width: 2; }
-.circuit-hub circle + circle { fill: #e1b290; fill-opacity: .16; stroke-opacity: .4; }
+/* The library's board: dim copper pads and pours, a fainter silkscreen, and darker still in the hatch. */
+.circuit-pad { fill: #e1b290; fill-opacity: .13; }
+.circuit-via { fill: #0c1110; stroke: #e1b290; stroke-opacity: .2; stroke-width: 2; }
+.circuit-silk { fill: none; stroke: #c9d6cf; stroke-opacity: .07; stroke-width: 1.5; }
+.circuit-label { fill: #c9d6cf; fill-opacity: .12; font: 600 13px var(--mono); letter-spacing: .04em; }
+.circuit-pour { stroke: #e1b290; stroke-opacity: .08; stroke-width: 1.5; }
+.circuit-backdrop pattern path { stroke: #e1b290; stroke-opacity: .07; stroke-width: 1.5; }
+.circuit-hole circle { fill: none; stroke: #e1b290; stroke-opacity: .14; stroke-width: 2; }
+.circuit-hole circle + circle { fill: #070a09; stroke-opacity: .1; }
+.circuit-backdrop[data-variant="board"] .circuit-traces path { stroke-opacity: .1; stroke-width: 1.8; }
+.circuit-backdrop[data-variant="board"] .circuit-signals path { stroke: #e9b996; stroke-width: 2; }
+.circuit-backdrop[data-variant="board"] .circuit-signals { opacity: .65; }
+/* The changelog's chip: Home's fan-out, set higher and kept as dark as Home's. */
+.circuit-backdrop[data-variant="chip"] .circuit-traces path { stroke-opacity: .08; }
+.circuit-backdrop[data-variant="chip"] .circuit-chip { opacity: .6; }
+.circuit-backdrop[data-variant="chip"] .circuit-signals { opacity: .6; }
 
 /*
  * Pages that carry a backdrop behind their heading (the library and the changelog): the board
@@ -59,20 +72,47 @@
   position: relative; isolation: isolate; overflow: clip;
   min-height: calc(100vh - var(--header-height)); background: #0c1110;
 }
-.backdrop-page > .circuit-backdrop {
+.backdrop-page .circuit-backdrop {
   bottom: auto; height: min(780px, 100%);
   mask-image: linear-gradient(black 40%, transparent 96%);
 }
-.backdrop-page > .circuit-backdrop[data-variant="shelf"] {
-  mask-image: radial-gradient(ellipse 70% 90% at 78% 22%, black 30%, transparent 100%), linear-gradient(black 45%, transparent 95%);
+.backdrop-page .circuit-backdrop[data-variant="board"] {
+  mask-image: radial-gradient(ellipse 78% 95% at 68% 30%, black 30%, transparent 100%), linear-gradient(black 50%, transparent 96%);
   mask-composite: intersect;
 }
-.backdrop-page > .circuit-backdrop[data-variant="burst"] {
-  mask-image: radial-gradient(ellipse 65% 85% at 80% 25%, black 25%, transparent 100%), linear-gradient(black 45%, transparent 95%);
+.backdrop-page .circuit-backdrop[data-variant="chip"] {
+  mask-image: radial-gradient(ellipse 62% 85% at 80% 36%, black 20%, transparent 100%), linear-gradient(black 50%, transparent 95%);
   mask-composite: intersect;
 }
-.backdrop-page .circuit-grid { opacity: .045; }
+.backdrop-page .circuit-grid { opacity: .035; }
+
+/*
+ * lit-backdrop.tsx: a brighter copy of the board, seen through a glow that follows the pointer
+ * and through a ring that a click sends across it (the same trace-light animation as Home's hero).
+ */
+.lit-backdrop { transition: --glow-x .34s ease-out, --glow-y .34s ease-out; }
+.board-glow, .board-pulse { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.board-glow {
+  opacity: 0; transition: opacity .4s ease;
+  mask-image: radial-gradient(circle 300px at var(--glow-x, 50%) var(--glow-y, 30%), black 10%, transparent 100%);
+}
+.lit-backdrop:hover .board-glow { opacity: 1; }
+.board-pulse {
+  opacity: 0;
+  mask-image: radial-gradient(circle farthest-corner at var(--pulse-x) var(--pulse-y),
+    rgb(0 0 0 / .3) calc(var(--trace-front) - 12%), black var(--trace-front), transparent calc(var(--trace-front) + 14%));
+  animation: trace-light 1.9s ease-out;
+}
+/* Only copper is lit, as on Home's hero: the traces, the pads and the vias. */
+.circuit-backdrop[data-lit] .circuit-traces path { stroke: #ecb994; stroke-opacity: .45; }
+.circuit-backdrop[data-lit] .circuit-pad { fill-opacity: .4; }
+.circuit-backdrop[data-lit] .circuit-via { fill: none; stroke-opacity: .5; }
+.circuit-backdrop[data-lit] .circuit-vias circle { fill: none; stroke-opacity: .5; }
+.circuit-backdrop[data-lit] .circuit-chip { opacity: 1; }
+.circuit-backdrop[data-lit] .circuit-chip rect { fill-opacity: .45; }
 
 @media (prefers-reduced-motion: reduce) {
   .circuit-signals { display: none; }
+  .lit-backdrop, .board-glow { transition: none; }
+  .board-pulse { mask-image: none; animation: trace-light-still .9s steps(1, end); }
 }

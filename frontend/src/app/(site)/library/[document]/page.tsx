@@ -3,6 +3,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { LitBackdrop } from "@/features/home/lit-backdrop";
 import { DocumentChunks } from "@/features/library/document-chunks";
 import { documentHref, publicMetadata } from "@/lib/site";
 import { RagError } from "@/lib/rag/http";
@@ -52,13 +53,13 @@ export default async function DocumentPage({ params, searchParams }: Props) {
   if (result && !result.items.length && page > 1) redirect(documentHref(document, Math.max(1, Math.ceil(result.total / chunksPerPage))));
 
   return (
+    <LitBackdrop variant="board">
     <section className="library-page document-page page-width">
       <Link className="library-back" href="/library" prefetch={false}>← Datasheet library</Link>
       <header className="library-heading">
-        {info && <p className="section-label">{info.kind} · {info.maker}</p>}
+        {info && <p className="document-eyebrow">{info.kind}<span>{info.maker}</span></p>}
         <h1>{info?.name ?? document}</h1>
         {info && <p>{info.description}</p>}
-        <p>Source chunks in the order they appear in the document.</p>
         <Link className="button" href={questionHref(info?.starter ?? `What are the key specifications and design considerations for ${document}?`)}>Ask about this part <span aria-hidden="true">↗</span></Link>
       </header>
       {result ? <DocumentChunks document={document} page={page} data={result} /> : (
@@ -68,5 +69,6 @@ export default async function DocumentPage({ params, searchParams }: Props) {
         </div>
       )}
     </section>
+    </LitBackdrop>
   );
 }

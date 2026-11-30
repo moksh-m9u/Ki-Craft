@@ -3,6 +3,7 @@
 "use client";
 
 import { useRef, useState, type MouseEvent } from "react";
+import "./trace-light.css";
 
 /**
  * Track a glow under the pointer and send a pulse through the traces on click.

@@ -1,7 +1,7 @@
 /** A short public changelog, so visitors can see the project is moving. */
 
 import Link from "next/link";
-import { CircuitBackdrop } from "@/features/home/circuit-backdrop";
+import { LitBackdrop } from "@/features/home/lit-backdrop";
 import { changelog } from "@/lib/changelog";
 import { publicMetadata } from "@/lib/site";
 import "@/features/library/library.css";
@@ -14,8 +14,7 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "lo
 /** List each release, newest first, with what a visitor would notice. */
 export default function WhatsNewPage() {
   return (
-    <div className="backdrop-page">
-      <CircuitBackdrop variant="burst" />
+    <LitBackdrop variant="chip">
       <section className="library-page whats-new page-width">
         <header className="library-heading">
           <h1>What’s new</h1>
@@ -34,6 +33,6 @@ export default function WhatsNewPage() {
           ))}
         </ol>
       </section>
-    </div>
+    </LitBackdrop>
   );
 }

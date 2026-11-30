@@ -3,23 +3,35 @@
 import Link from "next/link";
 import { itemCount } from "@/lib/format";
 import { ChunkContent } from "@/features/evidence/chunk-content";
-import type { ChunkPage } from "@/lib/rag/types";
+import type { ChunkPage, StoredChunk } from "@/lib/rag/types";
 import { documentHref } from "@/lib/site";
 import "./library.css";
+
+/** The start of a chunk's original text (or its summary when it has none), for the closed row. */
+function preview({ raw_text, enhanced_content }: StoredChunk): string {
+  const text = (raw_text || enhanced_content).replace(/\s+/g, " ").trim();
+  return text.length > 140 ? `${text.slice(0, text.lastIndexOf(" ", 140))}…` : text;
+}
 
 /** List this page's chunks in document order and link to adjacent pages. */
 export function DocumentChunks({ document, page, data }: { document: string; page: number; data: ChunkPage }) {
   const end = data.offset + data.items.length;
   return (
     <>
-      <p className="page-count">Chunks {data.offset + 1}–{end} of {data.total}</p>
+      <p className="page-count">Chunks {data.offset + 1}–{end} of {data.total}, in reading order</p>
       <div className="document-chunks">
         {data.items.map((chunk) => (
           <details className="document-chunk" key={chunk.record_id}>
             <summary>
-              <span className="document-chunk-id">Chunk {chunk.chunk_id}</span>
-              <span>{itemCount(chunk.image_urls.length, "figure")} · {itemCount(chunk.tables_html.length, "table")}</span>
-              <span aria-hidden="true">+</span>
+              <span className="document-chunk-head">
+                <span className="document-chunk-id">Chunk {chunk.chunk_id}</span>
+                <span className="document-chunk-preview">{preview(chunk)}</span>
+              </span>
+              <span className="document-chunk-kinds">
+                {chunk.image_urls.length > 0 && <span>{itemCount(chunk.image_urls.length, "figure")}</span>}
+                {chunk.tables_html.length > 0 && <span>{itemCount(chunk.tables_html.length, "table")}</span>}
+              </span>
+              <span className="document-chunk-toggle" aria-hidden="true" />
             </summary>
             <ChunkContent chunk={chunk} />
           </details>

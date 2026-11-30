@@ -1,6 +1,7 @@
-/** Faint routed-board backdrops with copper signals, one motif per homepage section. */
+/** Faint routed-board backdrops with copper signals, one motif per section or page. */
 
 import type { CSSProperties } from "react";
+import { pcbLayout, type BoardArt } from "./pcb-layout";
 import "./circuit-backdrop.css";
 
 type Signal = { trace: number; duration: number; delay: number };
@@ -9,15 +10,15 @@ type Pad = { x: number; y: number; width: number; height: number };
 type ScrollSignal = { trace: number; order: number };
 type Layout = {
   traces: string[]; signals: Signal[]; scrolled?: ScrollSignal[]; chip?: { pads: Pad[]; body: Pad };
-  /** A round pad that the traces leave from, drawn instead of a via at their start. */
-  hub?: { x: number; y: number };
+  /** A whole board's parts; its traces end on pads, so only its own vias are drawn. */
+  board?: BoardArt;
 };
 
 /**
- * The variants: scattered routes, a parallel data bus, a chip fanning out to its pins, shelf
- * rails for the library, and a burst of traces for the changelog.
+ * The variants: scattered routes, a parallel data bus, a chip fanning out to its pins (low on
+ * Home, high on the changelog), and a populated circuit board for the library.
  */
-export type CircuitVariant = "routes" | "bus" | "fanout" | "shelf" | "burst";
+export type CircuitVariant = "routes" | "bus" | "fanout" | "chip" | "board";
 
 /*
  * Coordinates are in a 1440 x 900 box cropped to the section (``slice``).
@@ -71,8 +72,7 @@ function busLayout(): Layout {
 }
 
 /** A square package with five pads per side, each pad routed outward and fanned at 45 degrees. */
-function fanoutLayout(): Layout {
-  const centre = { x: 1250, y: 560 };
+function fanoutLayout(centre: { x: number; y: number }): Layout {
   const half = 92;
   const pitch = 30;
   const traces: string[] = [];
@@ -102,48 +102,15 @@ function fanoutLayout(): Layout {
   };
 }
 
-/**
- * Four rails across the upper right, each with short drops like spines on a shelf, turning
- * down at 45 degrees at their left end. The heading sits on the plain left side.
- */
-function shelfLayout(): Layout {
-  const traces: string[] = [];
-  const signals: Signal[] = [];
-  for (let rail = 0; rail < 4; rail++) {
-    const y = 120 + rail * 112;
-    const turn = 860 - rail * 46;
-    traces.push(`M1460 ${y}H${turn}L${turn - 56} ${y + 56}V${y + 96}`);
-    signals.push({ trace: traces.length - 1, duration: 8 + rail, delay: rail * 1.9 });
-    for (let spine = 0; spine < 6; spine++) {
-      const x = 960 + spine * 82 + (rail % 2) * 41;
-      traces.push(`M${x} ${y}V${y + 34 + ((spine + rail) % 3) * 10}`);
-    }
-  }
-  traces.push("M-20 640H160L220 700H420", "M-20 760H300L360 700H520L580 760H700");
-  return { traces, signals };
-}
-
-/** Eight traces leaving a round pad at 45 degree steps, with signals moving outwards like news spreading. */
-function burstLayout(): Layout {
-  const hub = { x: 1170, y: 250 };
-  const r = 34;
-  const d = Math.round(r * Math.SQRT1_2);
-  const traces = [
-    `M${hub.x + r} ${hub.y}H1460`,
-    `M${hub.x - r} ${hub.y}H900L840 ${hub.y + 60}H560`,
-    `M${hub.x} ${hub.y - r}V-20`,
-    `M${hub.x} ${hub.y + r}V420L1110 480V720`,
-    `M${hub.x + d} ${hub.y - d}L1290 130H1460`,
-    `M${hub.x - d} ${hub.y - d}L1060 140V-20`,
-    `M${hub.x + d} ${hub.y + d}L1300 380H1460`,
-    `M${hub.x - d} ${hub.y + d}L1030 400H780L720 460V620`,
-  ];
-  const signals = traces.map((_, trace) => ({ trace, duration: 6 + (trace % 3), delay: trace * .8 }));
-  return { traces, signals, hub };
+/** The populated board, with signals on a few of its longer traces. */
+function boardLayout(): Layout {
+  const { traces, signalTraces, art } = pcbLayout();
+  const signals = signalTraces.map((trace, index) => ({ trace, duration: 7 + (index % 3) * 1.5, delay: index * 1.4 }));
+  return { traces, signals, board: art };
 }
 
 const layouts: Record<CircuitVariant, Layout> = {
-  routes, bus: busLayout(), fanout: fanoutLayout(), shelf: shelfLayout(), burst: burstLayout(),
+  routes, bus: busLayout(), fanout: fanoutLayout({ x: 1250, y: 560 }), chip: fanoutLayout({ x: 1150, y: 330 }), board: boardLayout(),
 };
 
 /** The end point of an SVG path built from M, H, V and L commands. */
@@ -166,36 +133,61 @@ function endPoint(path: string): [number, number] {
  * layers: the board is rasterised once, and a moving signal only redraws the
  * small signal layer instead of the whole section's artwork.
  */
-export function CircuitBackdrop({ variant = "routes" }: { variant?: CircuitVariant }) {
-  const { traces, signals, scrolled, chip, hub } = layouts[variant];
-  const grid = `circuit-grid-${variant}`;
+export function CircuitBackdrop({ variant = "routes", layer = "base" }: {
+  variant?: CircuitVariant;
+  /**
+   * "base" is the dim board with its moving signals. A lit layer ("glow" or "pulse") is a
+   * brighter copy without signals, shown only where lit-backdrop.tsx's mask lets it through;
+   * the name keeps each copy's pattern ids unique on the page.
+   */
+  layer?: "base" | "glow" | "pulse";
+}) {
+  const { traces, signals, scrolled, chip, board } = layouts[variant];
+  const lit = layer !== "base";
+  const grid = `circuit-grid-${variant}-${layer}`;
+  const hatch = `circuit-hatch-${variant}-${layer}`;
   const box = { viewBox: "0 0 1440 900", preserveAspectRatio: "xMidYMid slice", focusable: "false" } as const;
   return (
-    <div className="circuit-backdrop" data-variant={variant} aria-hidden="true">
+    <div className="circuit-backdrop" data-variant={variant} data-lit={lit || undefined} aria-hidden="true">
       <svg className="circuit-board" {...box}>
         <defs>
           <pattern id={grid} width="24" height="24" patternUnits="userSpaceOnUse">
             <circle cx="12" cy="12" r="1" />
           </pattern>
+          {board && (
+            <pattern id={hatch} width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <path d="M0 0V10M0 0H10" />
+            </pattern>
+          )}
         </defs>
-        <rect className="circuit-grid" width="1440" height="900" fill={`url(#${grid})`} />
+        {/* A lit copy carries only copper, so the glow brightens traces and pads, never the ground. */}
+        {!lit && <rect className="circuit-grid" width="1440" height="900" fill={`url(#${grid})`} />}
         <g className="circuit-traces">
           {traces.map((path) => <path key={path} d={path} />)}
         </g>
         {chip && (
           <g className="circuit-chip">
             {chip.pads.map((pad) => <rect key={`${pad.x},${pad.y}`} {...pad} rx="2" />)}
-            <rect className="circuit-chip-body" {...chip.body} rx="6" />
-            <circle className="circuit-chip-mark" cx={chip.body.x + 18} cy={chip.body.y + 18} r="5" />
+            {!lit && <rect className="circuit-chip-body" {...chip.body} rx="6" />}
+            {!lit && <circle className="circuit-chip-mark" cx={chip.body.x + 18} cy={chip.body.y + 18} r="5" />}
           </g>
         )}
-        {hub && (
-          <g className="circuit-hub">
-            <circle cx={hub.x} cy={hub.y} r="34" />
-            <circle cx={hub.x} cy={hub.y} r="12" />
+        {board && (
+          <g className="circuit-parts">
+            {!lit && board.pours.map((pour) => <rect key={`pour-${pour.x},${pour.y}`} className="circuit-pour" {...pour} rx="10" fill={`url(#${hatch})`} />)}
+            {!lit && board.outlines.map((box) => <rect key={`outline-${box.x},${box.y}`} className="circuit-silk" {...box} rx="3" />)}
+            {board.pads.map((pad) => <rect key={`pad-${pad.x},${pad.y}`} className="circuit-pad" {...pad} rx="2" />)}
+            {board.vias.map(({ x, y }) => <circle key={`via-${x},${y}`} className="circuit-via" cx={x} cy={y} r="6" />)}
+            {!lit && board.holes.map(({ x, y }) => (
+              <g key={`hole-${x},${y}`} className="circuit-hole">
+                <circle cx={x} cy={y} r="22" />
+                <circle cx={x} cy={y} r="11" />
+              </g>
+            ))}
+            {!lit && board.labels.map(({ x, y, text }) => <text key={`label-${text}`} className="circuit-label" x={x} y={y}>{text}</text>)}
           </g>
         )}
-        {!chip && (
+        {!chip && !board && (
           <g className="circuit-vias">
             {traces.map((path) => {
               const [x, y] = endPoint(path);
@@ -204,7 +196,7 @@ export function CircuitBackdrop({ variant = "routes" }: { variant?: CircuitVaria
           </g>
         )}
       </svg>
-      <svg className="circuit-motion" {...box}>
+      {!lit && <svg className="circuit-motion" {...box}>
         {scrolled && (
           <g className="circuit-scrolled">
             {scrolled.map(({ trace, order }) => (
@@ -218,7 +210,7 @@ export function CircuitBackdrop({ variant = "routes" }: { variant?: CircuitVaria
               style={{ animationDuration: `${duration}s`, animationDelay: `${delay}s` }} />
           ))}
         </g>
-      </svg>
+      </svg>}
     </div>
   );
 }
