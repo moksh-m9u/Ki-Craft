@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Brand } from "@/components/brand";
 import { EvidencePanel, type EvidenceSelection } from "@/features/evidence/evidence-panel";
+import { checkHealth } from "@/lib/rag/client";
 import { suggestedQuestions } from "@/lib/questions";
 import { defaultAppearance, readAppearance, saveAppearance, type Appearance } from "./appearance";
 import { AppearanceDialog } from "./appearance-dialog";
@@ -41,6 +42,7 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
   const [sidebarSize, setSidebarSize] = useState<number>();
   const [evidenceSize, setEvidenceSize] = useState<number>();
   const [navigation, setNavigation] = useState<{ label?: string } | null>(null);
+  const [waking, setWaking] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
   const evidenceButton = useRef<HTMLButtonElement>(null);
   const evidenceTrigger = useRef<HTMLElement | null>(null);
@@ -74,6 +76,28 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
     update();
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    // The free Render instance sleeps when idle; asking for /health on arrival wakes it while the visitor types.
+    const controller = new AbortController();
+    const slow = setTimeout(() => setWaking(true), 3000);
+    const settle = () => { clearTimeout(slow); setWaking(false); };
+    // Render can answer 502 while the instance boots, so keep asking for about a minute before giving up.
+    async function poll(): Promise<void> {
+      for (let attempt = 0; attempt < 20; attempt++) {
+        try {
+          await checkHealth(controller.signal);
+          return settle();
+        } catch {
+          if (controller.signal.aborted) return;
+          await new Promise((resolve) => setTimeout(resolve, 3000));
+        }
+      }
+      settle();
+    }
+    void poll();
+    return () => { clearTimeout(slow); controller.abort(); };
   }, []);
 
   useEffect(() => {
@@ -210,6 +234,8 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
                   turn={turn}
                   onEvidence={(selection) => showEvidence(turn.id, selection)}
                   onRetry={() => { setDraft(turn.question); input.current?.focus(); }}
+                  onFollowUp={(question) => { setDraft(question); input.current?.focus(); }}
+                  waking={waking}
                 />)}
               </div>
             ) : (
@@ -217,6 +243,7 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
                 <div className="chat-mark"><img src="/kicraft/kicraft-mark.svg" alt="" width="34" height="34" /></div>
                 <h2>What are you designing?</h2>
                 <p>Ask about a part or a circuit, then check the answer against the original datasheet.</p>
+                {waking && <p className="waking-note" role="status">Waking the server. The first answer can take up to a minute.</p>}
                 <div className="question-suggestions" aria-label="Suggested questions">
                   {suggestedQuestions.map(({ part, label, question }) => <button key={label} type="button" onClick={() => { setDraft(question); input.current?.focus(); }}>
                     <span className="suggestion-part">{part}</span>

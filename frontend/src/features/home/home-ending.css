@@ -12,8 +12,9 @@
   margin: 0; font-size: clamp(2.125rem, 4vw, 3.75rem); line-height: 1.08; font-weight: 600; letter-spacing: -.032em;
 }
 .roadmap-phases {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 5vw, 68px); margin-top: 27px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); margin-top: 27px;
 }
+.roadmap-phases article:nth-child(3) { border-color: #ffffff38; }
 .roadmap-phases article { border-top: 2px solid var(--green); padding-top: 20px; }
 .roadmap-phases article + article { border-color: var(--copper); }
 .roadmap-phases h3 { margin: 7px 0; font-size: clamp(1.5rem, 2.6vw, 2.125rem); line-height: 1.1; letter-spacing: -.034em; }
@@ -27,6 +28,10 @@
   background: #111816; color: var(--text); font-size: .9375rem; font-weight: 600; text-decoration: none;
   transition: border-color .2s ease, color .2s ease;
 }
+.roadmap-phases .request-part { margin-top: 4px; font-size: 1rem; }
+.limits-list { display: grid; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 1.0625rem; line-height: 1.5; }
+.limits-list li { position: relative; padding-inline-start: 18px; }
+.limits-list li::before { content: ""; position: absolute; inset-inline-start: 0; top: .62em; width: 7px; height: 1px; background: var(--copper); }
 .corpus-list a:hover { border-color: var(--copper); color: #f6dcc8; }
 
 .home-close {
@@ -58,6 +63,10 @@
 .home-credits small { font-size: .9375rem; line-height: 1.7; }
 .home-credits small a { text-underline-offset: 2px; }
 
+@media (max-width: 960px) {
+  .roadmap-phases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .roadmap-phases article:nth-child(3) { grid-column: 1 / -1; }
+}
 @media (max-width: 560px) {
   .roadmap-phases { grid-template-columns: 1fr; gap: 24px; }
   .closing-copy { align-items: start; flex-direction: column; }

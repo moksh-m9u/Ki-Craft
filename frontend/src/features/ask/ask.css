@@ -60,9 +60,12 @@
   position: relative; z-index: 1; flex: 0 0 var(--current-width);
   min-width: 0; min-height: 0;
   transition: flex-basis var(--pane-duration) cubic-bezier(.22, .74, .24, 1),
-    opacity var(--pane-duration) ease, visibility var(--pane-duration);
+    opacity var(--pane-duration) ease, visibility 0s;
 }
-.side-pane[data-closed] { flex-basis: 0px; opacity: 0; visibility: hidden; pointer-events: none; }
+.side-pane[data-closed] {
+  flex-basis: 0px; opacity: 0; visibility: hidden; pointer-events: none;
+  transition-delay: 0s, 0s, var(--pane-duration);
+}
 .side-pane-content { display: flex; height: 100%; overflow: clip; }
 .side-pane[data-side="left"] > .side-pane-content { justify-content: flex-end; }
 .side-pane-content > :is(.workspace-sidebar, .evidence-panel) { flex: 0 0 var(--current-width); }
@@ -173,6 +176,31 @@
 .turn-actions:empty { display: none; }
 .turn-actions .button { min-height: 44px; padding: 8px 12px; font-size: .9375rem; color: var(--muted); border-radius: 12px; }
 .turn-actions .button span { color: var(--copper); }
+.message-actions { display: flex; gap: 2px; margin-top: 10px; margin-inline-start: -6px; }
+.icon-action {
+  display: grid; place-items: center; width: 34px; height: 34px; padding: 0;
+  background: transparent; border: 0; border-radius: 8px; color: var(--quiet);
+  transition: background .15s ease, color .15s ease;
+}
+.icon-action:hover { background: var(--surface); color: var(--text); }
+.icon-action[data-done] { color: var(--accent); }
+.not-stated {
+  display: grid; gap: 2px; margin: 0 0 14px; padding: 10px 14px;
+  border: 1px solid var(--control-line); border-inline-start: 3px solid var(--accent); border-radius: 10px;
+  background: var(--surface); font-size: .9375rem; line-height: 1.5;
+}
+.not-stated strong { color: var(--text); font-weight: 600; }
+.not-stated span { color: var(--muted); }
+.not-stated a { color: var(--accent); text-underline-offset: 2px; }
+.follow-ups { display: grid; gap: 6px; margin-top: 16px; }
+.follow-ups > span { color: var(--quiet); font-size: .8125rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.follow-ups button {
+  justify-self: start; max-width: 100%; min-height: 40px; padding: 8px 12px; text-align: start;
+  background: transparent; border: 1px solid var(--line); border-radius: 10px;
+  color: var(--text); font-size: .9375rem; line-height: 1.4; transition: background .15s ease, border-color .15s ease;
+}
+.follow-ups button:hover { background: var(--surface); border-color: var(--control-line); }
+.chat-welcome .waking-note { margin-top: 14px; color: var(--accent); font-size: .9375rem; }
 .usage { color: var(--muted); font-size: .875rem; margin-top: 12px; }
 .usage summary { cursor: pointer; font-weight: 500; }
 .usage summary span { margin-inline-start: 9px; color: var(--quiet); font-family: var(--mono); }
@@ -293,11 +321,11 @@
   .ask-columns:not([data-narrow]) > .side-pane { display: none; }
   .ask-columns > .side-pane {
     position: absolute; inset: 0;
-    transition: transform var(--pane-duration) cubic-bezier(.22, .74, .24, 1), visibility var(--pane-duration);
+    transition: transform var(--pane-duration) cubic-bezier(.22, .74, .24, 1), visibility 0s;
   }
   .side-pane[data-side="left"][data-closed] { transform: translateX(-100%); }
   .side-pane[data-side="right"][data-closed] { transform: translateX(100%); }
-  .ask-columns .side-pane[data-closed] { opacity: 1; }
+  .ask-columns .side-pane[data-closed] { opacity: 1; transition-delay: 0s, var(--pane-duration); }
   .chat-area[data-empty] { justify-content: initial; }
   .chat-area[data-empty] .chat-scroll { flex: 1; }
   .chat-welcome { min-height: 100%; justify-content: center; }
@@ -328,7 +356,7 @@
   .composer-tools, .composer-send { gap: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .question-suggestions button, .ask-columns > .side-pane { transition: none; }
+  .question-suggestions button, .ask-columns > .side-pane, .ask-columns > .side-pane[data-closed] { transition: none; }
 }
 .chat-turn .rich-text .source-figure {
   width: min(100%, 36rem);

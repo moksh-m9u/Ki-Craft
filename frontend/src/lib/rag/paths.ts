@@ -3,6 +3,7 @@
 const figurePathPattern = /^\/v1\/images\/[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}\/\d+$/i;
 
 export const ragPaths = {
+  health: "/health",
   documents: "/v1/documents",
   providers: "/v1/providers",
   retrieve: "/v1/retrieve",
@@ -23,6 +24,7 @@ export function proxyPath(method: string, parts: string[]): string | null {
       (path === ragPaths.retrieve || path === ragPaths.stream) ? path : null;
   }
   if (method !== "GET") return null;
-  if (path === ragPaths.providers && parts.length === 2) return path;
+  if (path === ragPaths.health && parts.length === 1) return path;
+  if ((path === ragPaths.providers || path === ragPaths.documents) && parts.length === 2) return path;
   return parts.length === 4 && figureSrc(path) ? path : null;
 }

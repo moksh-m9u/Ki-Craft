@@ -3,7 +3,7 @@
 import { RagError, responseError } from "./http";
 import { ragPaths } from "./paths";
 import { readSse } from "./sse";
-import type { Provider, QueryEvent, QueryRequest, Retrieval, RetrieveRequest } from "./types";
+import type { DocumentList, Provider, QueryEvent, QueryRequest, Retrieval, RetrieveRequest } from "./types";
 
 async function request(path: string, init: RequestInit): Promise<Response> {
   const response = await fetch(`/api/rag${path}`, init);
@@ -45,4 +45,15 @@ export async function getProviders(signal: AbortSignal): Promise<Provider[]> {
   const response = await request(ragPaths.providers, { signal });
   const data = await response.json() as { items: Provider[] };
   return data.items;
+}
+
+/** Ask the API whether it is up; on a sleeping Render instance this also wakes it. */
+export async function checkHealth(signal: AbortSignal): Promise<void> {
+  await request(ragPaths.health, { signal });
+}
+
+/** List the indexed documents, for views that render before the API answers. */
+export async function listDocuments(signal: AbortSignal): Promise<DocumentList> {
+  const response = await request(ragPaths.documents, { signal });
+  return response.json() as Promise<DocumentList>;
 }

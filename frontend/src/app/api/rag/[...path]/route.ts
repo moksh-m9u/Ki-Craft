@@ -71,7 +71,7 @@ async function relay(request: Request, context: Context): Promise<Response> {
   }
 }
 
-/** Read the provider catalogue or one image. */
+/** Read the health check, the document list, the provider catalogue, or one image. */
 export async function GET(request: Request, context: Context): Promise<Response> {
   return relay(request, context);
 }

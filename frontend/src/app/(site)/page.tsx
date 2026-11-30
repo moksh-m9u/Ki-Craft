@@ -6,13 +6,29 @@ import { BoardInspector } from "@/features/home/board-inspector";
 import { CircuitBackdrop } from "@/features/home/circuit-backdrop";
 import { DesignExample } from "@/features/home/design-example";
 import { FeatureRail } from "@/features/home/feature-rail";
+import { LibraryList } from "@/features/home/library-list";
 import { Wordmark } from "@/features/home/wordmark";
-import { packageDimensionsQuestion, questionHref, suggestedQuestions } from "@/lib/questions";
-import { documentHref, publicMetadata, siteDescription } from "@/lib/site";
+import { datasheetRequestHref, packageDimensionsQuestion, questionHref, suggestedQuestions } from "@/lib/questions";
+import { publicMetadata, siteDescription } from "@/lib/site";
 import "@/features/home/home.css";
 import "@/features/home/home-ending.css";
 
 export const metadata = publicMetadata("/", "KiCraft | PCB Design Copilot for Datasheet Research", siteDescription);
+
+const answerChecks = [
+  {
+    step: "01", title: "Find the passages",
+    text: "Your question is matched against every indexed datasheet. The five closest sections go to the model with their original text, tables, and up to three figures.",
+  },
+  {
+    step: "02", title: "Answer from them only",
+    text: "The model may use only those sections. It keeps units and test conditions, never mixes values from two documents, and says so when the datasheets do not state it.",
+  },
+  {
+    step: "03", title: "Check every citation",
+    text: "Code, not the model, matches each [C1] and [IMG1] against what was actually sent. A label that matches nothing is flagged in the answer for you to see.",
+  },
+];
 
 const featureExamples = [
   {
@@ -52,7 +68,6 @@ export default function HomePage() {
             <Link href="/ask" className="button primary">Ask KiCraft</Link>
             <a href="#how-it-works" className="button">Explore examples</a>
           </div>
-          <a href="/kicraft/board-credits.md" className="hero-credit">Board model sources</a>
         </div>
       </BoardInspector>
 
@@ -64,6 +79,32 @@ export default function HomePage() {
             <p>Pick a worked example to see what the answer draws from. Open any question in Ask to change the conditions or run it yourself.</p>
           </div>
           <DesignExample />
+        </div>
+      </section>
+
+      <section className="home-checks" aria-labelledby="checks-title">
+        <div className="page-width">
+          <div className="story-copy">
+            <h2 id="checks-title">How every answer is checked</h2>
+            <p>A datasheet answer is only useful if you can trace it. KiCraft shows where each statement came from, and tells you when it cannot.</p>
+          </div>
+          <ol className="check-steps">
+            {answerChecks.map(({ step, title, text }) => (
+              <li key={step}>
+                <span className="check-step">{step}</span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ol>
+          <figure className="check-sample">
+            <p>
+              The LM317 reference voltage is 1.25 V typical <span className="check-tag">C1</span>,
+              between 1.2 V and 1.3 V over the full temperature range <span className="check-tag">C2</span>.
+              Its noise is 0.003 % of the output <span className="check-tag" data-unknown>C9</span>
+            </p>
+            <figcaption><span className="check-tag">C1</span> opens the source passage. <span className="check-tag" data-unknown>C9</span> was never sent to the model, so it is marked unmatched.</figcaption>
+          </figure>
         </div>
       </section>
 
@@ -97,18 +138,23 @@ export default function HomePage() {
           <div className="roadmap-phases">
             <article>
               <h3>Ask or browse</h3>
-              <p>Try a saved question in <Link href="/ask">Ask</Link>, or open one of the six indexed documents.</p>
-              <ul className="corpus-list" aria-label="Indexed documents">
-                {["lm2596", "lm317", "tlv1117", "lm555", "ne555", "AN699"].map((id) => (
-                  <li key={id}><Link href={documentHref(id)} prefetch={false}>{id.toUpperCase()}</Link></li>
-                ))}
-              </ul>
+              <LibraryList />
               <Link href="/library" className="roadmap-link">Browse the library</Link>
+              <p className="request-part">Need a part that is not here? <a href={datasheetRequestHref}>Request a datasheet</a></p>
             </article>
             <article>
               <h3>What’s next</h3>
               <p>PDF uploads come first. KiCad schematic review and PCB design assistance are longer-term goals.</p>
               <a href="https://github.com/moksh-m9u/Ki-Craft" className="roadmap-link">View the open-source project</a>
+            </article>
+            <article>
+              <h3>Current limits</h3>
+              <ul className="limits-list">
+                <li>Answers come only from the indexed documents, not from the web.</li>
+                <li>You cannot upload your own PDF yet.</li>
+                <li>Each question stands alone, so name the part again in a follow-up.</li>
+                <li>The server sleeps when idle, so the first answer can take up to a minute.</li>
+              </ul>
             </article>
           </div>
         </div>
@@ -122,6 +168,7 @@ export default function HomePage() {
           <a href="https://github.com/adafruit/Adafruit-Feather-RP2040-PCB">Board by Adafruit Industries</a>
           {" · "}<a href="https://www.kicad.org/libraries/license/">Component models by KiCad contributors</a>
           {" · "}<a href="https://isorepublic.com/photo/circuit-board-computer-chip/">PCB photo by Lenharth Systems</a>
+          {" · "}<a href="/kicraft/board-credits.md">Board model sources</a>
         </small>
       </footer>
     </>
