@@ -8,7 +8,7 @@
   background: url("/kicraft/wordmark-routing.svg") center / cover no-repeat;
 }
 .trace-field::before {
-  opacity: var(--trace-opacity, .55);
+  will-change: transform; opacity: var(--trace-opacity, .55);
   mask-image: radial-gradient(ellipse 45% 72% at var(--glow-x, 50%) var(--glow-y, 54%), black 8%, transparent 96%);
 }
 .trace-pulse {
@@ -124,9 +124,11 @@
 
 /* circuit-backdrop.tsx: a dim routed board, with copper signals moving along a few traces. */
 .circuit-backdrop {
-  position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none;
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
   mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, black 35%, transparent 100%);
 }
+/* Own compositor layers: the board is drawn once; only the thin signal layer repaints. */
+.circuit-board, .circuit-motion { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
 .circuit-grid { fill: #c9d6cf; opacity: .07; }
 .circuit-traces path { fill: none; stroke: #e1b290; stroke-opacity: .13; stroke-width: 2; stroke-linejoin: round; }
 .circuit-vias circle { fill: #0c1110; stroke: #e1b290; stroke-opacity: .26; stroke-width: 2; }
@@ -140,7 +142,6 @@
 .circuit-scrolled path {
   --travel: clamp(0, var(--rail-progress, 0) * 2.4 - var(--order, 0), 1);
   fill: none; stroke: #ffcfaa; stroke-width: 2.4; stroke-linecap: round;
-  filter: drop-shadow(0 0 4px #ff9a5c);
   stroke-dasharray: 46 2000;
   stroke-dashoffset: calc(46px - 1046px * var(--travel));
   opacity: clamp(0, min(var(--travel) * 10, (1 - var(--travel)) * 10), .9);
@@ -159,7 +160,6 @@
 .circuit-signals path {
   fill: none; stroke: #ffcfaa; stroke-width: 2.4; stroke-linecap: round;
   stroke-dasharray: 70 930; stroke-dashoffset: 1070; opacity: 0;
-  filter: drop-shadow(0 0 4px #ff9a5c);
   animation: circuit-signal linear infinite;
 }
 @keyframes circuit-signal {
@@ -182,8 +182,7 @@
   --tab-col: mod(var(--tab-index), var(--tab-columns));
   --tab-row: round(down, var(--tab-index) / var(--tab-columns));
   min-width: 0; border: 1px solid #ffffff17; border-radius: var(--radius);
-  background: color-mix(in srgb, #0f1513 92%, transparent);
-  box-shadow: 0 24px 80px #00000059; backdrop-filter: blur(2px);
+  background: #0f1513; box-shadow: 0 24px 80px #00000059;
 }
 /* One copper indicator glides between tabs; design-example.tsx sets its column and row. */
 .design-example > .tabs {
