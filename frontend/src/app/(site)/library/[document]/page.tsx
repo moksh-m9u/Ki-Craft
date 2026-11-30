@@ -6,6 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { DocumentChunks } from "@/features/library/document-chunks";
 import { documentHref } from "@/lib/site";
 import { RagError } from "@/lib/rag/http";
+import { partInfo } from "@/lib/parts";
 import { questionHref } from "@/lib/questions";
 import { getDocumentChunks } from "@/lib/rag/server";
 
@@ -33,15 +34,18 @@ export default async function DocumentPage({ params, searchParams }: Props) {
     if (error instanceof RagError && error.status === 404) notFound();
     return null;
   });
+  const info = partInfo(document);
   if (result && !result.items.length && page > 1) redirect(documentHref(document, Math.max(1, Math.ceil(result.total / chunksPerPage))));
 
   return (
     <section className="library-page document-page page-width">
       <Link className="library-back" href="/library" prefetch={false}>← Datasheet library</Link>
       <header className="library-heading">
-        <h1>{document}</h1>
+        {info && <p className="section-label">{info.kind} · {info.maker}</p>}
+        <h1>{info?.name ?? document}</h1>
+        {info && <p>{info.description}</p>}
         <p>Source chunks in the order they appear in the document.</p>
-        <Link className="button" href={questionHref(`What are the key specifications and design considerations for ${document}?`)}>Ask about this document <span aria-hidden="true">↗</span></Link>
+        <Link className="button" href={questionHref(info?.starter ?? `What are the key specifications and design considerations for ${document}?`)}>Ask about this part <span aria-hidden="true">↗</span></Link>
       </header>
       {result ? <DocumentChunks document={document} page={page} data={result} /> : (
         <div className="library-message">

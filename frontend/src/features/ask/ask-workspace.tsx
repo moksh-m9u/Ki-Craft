@@ -7,7 +7,9 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Brand } from "@/components/brand";
 import { EvidencePanel, type EvidenceSelection } from "@/features/evidence/evidence-panel";
 import { checkHealth } from "@/lib/rag/client";
+import { partInfo } from "@/lib/parts";
 import { suggestedQuestions } from "@/lib/questions";
+import { useIndexedParts } from "@/lib/use-indexed-parts";
 import { defaultAppearance, readAppearance, saveAppearance, type Appearance } from "./appearance";
 import { AppearanceDialog } from "./appearance-dialog";
 import { ChatTurn } from "./chat-turn";
@@ -27,6 +29,7 @@ const minEvidenceWidth = 280;
 /** Provide a viewport-sized workspace with independently scrolling chat and evidence. */
 export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
   const conversation = useConversation();
+  const indexed = useIndexedParts();
   const [draft, setDraft] = useState(initialQuestion);
   const [settings, setSettings] = useState(defaultSettings);
   const [openSettings, setOpenSettings] = useState(false);
@@ -250,6 +253,20 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
                     <span>{label}</span>
                   </button>)}
                 </div>
+                <div className="indexed-parts">
+                  <h3>Indexed parts</h3>
+                  <ul>
+                    {indexed.map((id) => {
+                      const info = partInfo(id);
+                      return <li key={id}>
+                        <button type="button" title={info?.description} onClick={() => { setDraft(info?.starter ?? `What are the key specifications of ${id}?`); input.current?.focus(); }}>
+                          <strong>{info?.name ?? id.toUpperCase()}</strong>
+                          {info && <span>{info.kind}</span>}
+                        </button>
+                      </li>;
+                    })}
+                  </ul>
+                </div>
               </div>
             )}
           </div>
@@ -262,6 +279,7 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
             mode={settings.mode}
             running={running}
             inputRef={input}
+            indexed={indexed}
           />
         </section>
 

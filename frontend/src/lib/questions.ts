@@ -71,8 +71,10 @@ export function saysNotStated(answer: string): boolean {
   return notStated.test(answer);
 }
 
-/** Prefill a GitHub issue asking for a datasheet to be indexed. */
-export const datasheetRequestHref = `https://github.com/moksh-m9u/Ki-Craft/issues/new?${new URLSearchParams({
-  title: "Datasheet request: ",
-  body: "Part number:\nManufacturer:\nLink to the datasheet PDF:\nWhat you want to ask about it:\n",
-})}`;
+/** Prefill a GitHub issue asking for a datasheet to be indexed, naming the part when it is known. */
+export function datasheetRequestHref(part = ""): string {
+  return `https://github.com/moksh-m9u/Ki-Craft/issues/new?${new URLSearchParams({
+    title: `Datasheet request: ${part}`,
+    body: `Part number: ${part}\nManufacturer:\nLink to the datasheet PDF:\nWhat you want to ask about it:\n`,
+  })}`;
+}

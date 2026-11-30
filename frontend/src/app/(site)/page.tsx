@@ -140,7 +140,7 @@ export default function HomePage() {
               <h3>Ask or browse</h3>
               <LibraryList />
               <Link href="/library" className="roadmap-link">Browse the library</Link>
-              <p className="request-part">Need a part that is not here? <a href={datasheetRequestHref}>Request a datasheet</a></p>
+              <p className="request-part">Need a part that is not here? <a href={datasheetRequestHref()}>Request a datasheet</a></p>
             </article>
             <article>
               <h3>What’s next</h3>

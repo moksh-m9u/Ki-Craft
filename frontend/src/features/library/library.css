@@ -10,10 +10,24 @@
   list-style: none; padding: 0; margin: 0;
 }
 .document-card {
-  display: grid; gap: 22px; height: 100%; border: 1px solid var(--line); border-radius: var(--radius);
+  position: relative; display: grid; grid-template-rows: auto 1fr auto auto; gap: 16px; height: 100%; border: 1px solid var(--line); border-radius: var(--radius);
   padding: 18px; background: var(--surface); text-decoration: none; transition: border-color .2s, background .2s;
 }
-.document-card:hover { border-color: var(--copper-dim); background: var(--raised); }
+.document-card:hover, .document-card:has(.document-link:focus-visible) { border-color: var(--copper-dim); background: var(--raised); }
+.document-link { color: inherit; text-decoration: none; }
+.document-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.document-link:focus-visible { outline: none; }
+.document-about { display: grid; align-content: start; gap: 6px; }
+.document-about p { margin: 0; color: var(--muted); font-size: .9375rem; line-height: 1.5; }
+.document-about .document-kind { color: var(--copper); font-family: var(--mono); font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; }
+.document-ask {
+  /* Above the stretched document link so it gets its own clicks. */
+  position: relative; z-index: 1; justify-self: start;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px;
+  border: 1px solid var(--control-line); border-radius: 8px; color: var(--text); font-size: .9375rem; text-decoration: none;
+  transition: border-color .15s ease, color .15s ease;
+}
+.document-ask:hover, .document-ask:focus-visible { border-color: var(--copper); color: var(--copper); }
 .document-name { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
 .document-name :is(svg, span) { color: var(--copper); }
 .document-name strong { font-size: 21px; font-weight: 500; overflow-wrap: anywhere; }

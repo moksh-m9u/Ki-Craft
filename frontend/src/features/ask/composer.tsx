@@ -3,7 +3,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { questionLimit } from "@/lib/questions";
+import { unindexedParts } from "@/lib/parts";
+import { datasheetRequestHref, questionLimit } from "@/lib/questions";
 import type { Mode } from "./use-conversation";
 
 type Props = {
@@ -15,11 +16,19 @@ type Props = {
   mode: Mode;
   running: boolean;
   inputRef: React.RefObject<HTMLTextAreaElement | null>;
+  /** Ids of the indexed documents, to flag part numbers the library does not cover. */
+  indexed: string[];
 };
 
+/** Join part numbers as "A", "A and B" or "A, B and C". */
+function listParts(parts: string[]): string {
+  return parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
+}
+
 /** Send a question or stop its current request from one persistent control. */
-export function Composer({ draft, onChange, onSubmit, onStop, onSettings, mode, running, inputRef }: Props) {
+export function Composer({ draft, onChange, onSubmit, onStop, onSettings, mode, running, inputRef, indexed }: Props) {
   const form = useRef<HTMLFormElement>(null);
+  const missing = unindexedParts(draft, indexed);
   const count = Array.from(draft).length;
   useEffect(() => {
     const input = inputRef.current;
@@ -39,7 +48,7 @@ export function Composer({ draft, onChange, onSubmit, onStop, onSettings, mode, 
           value={draft}
           rows={2}
           placeholder="Ask about a component, spec, or circuit…"
-          aria-describedby="question-limit"
+          aria-describedby={missing.length ? "question-limit missing-parts" : "question-limit"}
           onChange={(event) => onChange(Array.from(event.target.value).slice(0, questionLimit).join(""))}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -65,6 +74,12 @@ export function Composer({ draft, onChange, onSubmit, onStop, onSettings, mode, 
           </div>
         </div>
       </form>
+      {missing.length > 0 && (
+        <p className="missing-parts" id="missing-parts">
+          {listParts(missing)} {missing.length > 1 ? "aren’t" : "isn’t"} in the library yet, so the answer will likely say the datasheets do not state it.
+          {" "}You can still ask, or <a href={datasheetRequestHref(missing[0])} target="_blank" rel="noreferrer">request {missing.length > 1 ? "a datasheet" : "its datasheet"}</a>.
+        </p>
+      )}
     </div>
   );
 }

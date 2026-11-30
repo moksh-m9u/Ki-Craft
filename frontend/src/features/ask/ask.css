@@ -152,6 +152,22 @@
 .question-suggestions button:hover { border-color: var(--control-line); background: var(--raised); }
 .suggestion-part { color: var(--muted); font-size: .875rem; font-weight: 600; }
 
+.indexed-parts { width: 100%; margin-top: 22px; text-align: start; }
+.indexed-parts h3 { margin: 0 0 8px; color: var(--quiet); font-size: .8125rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.indexed-parts ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.indexed-parts button {
+  display: grid; gap: 1px; width: 100%; min-height: 48px; padding: 7px 11px; text-align: start;
+  background: transparent; border: 1px solid var(--line); border-radius: 9px; color: var(--text);
+  transition: background .15s ease, border-color .15s ease;
+}
+.indexed-parts button:hover { background: var(--surface); border-color: var(--control-line); }
+.indexed-parts strong { font-family: var(--mono); font-size: .875rem; font-weight: 600; color: var(--accent); }
+.indexed-parts span { color: var(--muted); font-size: .8125rem; line-height: 1.35; }
+.missing-parts {
+  width: min(715px, 100%); margin: 8px auto 0; padding: 0 4px;
+  color: var(--muted); font-size: .875rem; line-height: 1.5;
+}
+.missing-parts a { color: var(--accent); text-underline-offset: 2px; }
 .chat-thread { width: min(715px, 100% - 54px); margin-inline: auto; padding-block: 28px 10px; }
 .chat-turn { display: flow-root; margin: 0 0 28px; padding-bottom: 28px; scroll-margin-top: 24px; }
 .chat-turn + .chat-turn { border-top: 1px solid var(--line); padding-top: 24px; }
@@ -352,6 +368,7 @@
 }
 @media (max-width: 480px) {
   .question-suggestions { grid-template-columns: 1fr; gap: 6px; }
+  .indexed-parts ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .question-suggestions button { min-height: 46px; grid-template-columns: minmax(61px, auto) 1fr; align-items: center; align-content: center; }
   .composer-tools, .composer-send { gap: 6px; }
 }
