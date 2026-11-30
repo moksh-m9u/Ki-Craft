@@ -1,40 +1,15 @@
-/** Convert scroll and drag input into a WebGL pose and temporary copper lighting. */
+/**
+ * Turn a scroll fraction (0 at the top of the story, 1 at the end) into the board's pose: the
+ * camera angle, how far the components lift off, which chapter is showing, and the copper pulse
+ * a click starts. Pure functions, so the numbers can be read and tested without WebGL.
+ */
 
-import { packageDimensionsQuestion, questionHref, suggestedQuestions } from "@/lib/questions";
+import { boardChapters } from "./board-chapters";
 
-export type Point = [number, number];
+/** A point in normalised coordinates, each 0 to 1. */
+export type BoardPoint = [number, number];
 
-export const parts = [
-  {
-    reference: "X6", name: "USB-C", start: .55, side: "left",
-    feature: "Check a package against its footprint",
-    note: "Look at the mounting pads under the USB-C shell. When you’re checking fit, KiCraft can find the package dimensions and the datasheet table they came from.",
-    action: "Compare two LM2596 packages", href: questionHref(packageDimensionsQuestion),
-  },
-  {
-    reference: "IC1", name: "RP2040", start: .71, side: "right",
-    feature: "Find out what a pin does",
-    note: "Every trace leaving this chip starts at a pin. Ask about a pin by name, then open the cited passage to read the manufacturer’s description in context.",
-    action: "Look up the LM317 adjust pin", href: questionHref(suggestedQuestions[2].question),
-  },
-  {
-    reference: "JP1", name: "Pin header", start: .86, side: "left",
-    feature: "Read an output curve under load",
-    note: "What happens to the output voltage when a device on the header draws current? Try that question with the LM555 and inspect the cited curve alongside the answer.",
-    action: "Ask about the LM555 load curve", href: questionHref(suggestedQuestions[1].question),
-  },
-];
-
-export const instructions = "Scroll to turn the board. Click it to light the traces.";
-
-const routing = {
-  reference: null, name: "Copper routing", start: .34, side: "right", feature: "Find a reference circuit",
-  note: "The lit trace carries data from the RP2040 to the onboard LED. For a power-rail design, KiCraft can pull up the manufacturer’s circuit and point out which connections to keep short.",
-  href: "#how-it-works", action: "Inspect the LM2596 reference circuit",
-};
-
-export const boardChapters = [routing, ...parts];
-
+/** Camera stops: between ``from`` and ``to`` the view eases from the previous stop into this one. */
 const views = [
   { from: 0, to: 0, tilt: -.92, spin: .23, yaw: .12, pan: 0 },
   { from: .025, to: .43, tilt: -.16, spin: -.26, yaw: .31, pan: -1 },
@@ -43,19 +18,20 @@ const views = [
   { from: .77, to: .87, tilt: -.48, spin: .22, yaw: -.20, pan: 1 },
 ];
 
-/** Identify the chapter displayed alongside the current pose, or return null for the introduction. */
-export function boardChapter(progress: number) {
-  return boardChapters.findLast((chapter) => progress >= chapter.start) ?? null;
-}
-
-/** Keep normalized input in the renderer's range. */
-export function clamp(value: number): number {
+/** Keep a value in the 0 to 1 range the renderer works in. */
+export function clampUnit(value: number): number {
   return Math.max(0, Math.min(1, value));
 }
 
-function phase(value: number, start: number, end: number): number {
-  const progress = clamp((value - start) / (end - start));
+/** 0 before ``start``, 1 after ``end``, and an ease-in-out curve between them. */
+function smoothStep(value: number, start: number, end: number): number {
+  const progress = clampUnit((value - start) / (end - start));
   return progress * progress * (3 - 2 * progress);
+}
+
+/** The chapter showing at this scroll fraction, or null for the introduction before the first. */
+export function boardChapter(progress: number) {
+  return boardChapters.findLast((chapter) => progress >= chapter.start) ?? null;
 }
 
 /** Interpolate the camera angles and screen position with the same scroll fraction. */
@@ -64,7 +40,7 @@ function cameraView(progress: number) {
   if (index <= 0) return views[index === 0 ? 0 : views.length - 1];
   const before = views[index - 1];
   const after = views[index];
-  const weight = phase(progress, after.from, after.to);
+  const weight = smoothStep(progress, after.from, after.to);
   return {
     tilt: before.tilt + (after.tilt - before.tilt) * weight,
     spin: before.spin + (after.spin - before.spin) * weight,
@@ -73,11 +49,11 @@ function cameraView(progress: number) {
   };
 }
 
-/** Fade the component highlights on either side of a scroll stop. */
+/** How brightly a chapter's component is highlighted, fading in and out around its scroll stop. */
 export function chapterOpacity(progress: number, index: number): number {
   const { start } = boardChapters[index];
   const next = boardChapters[index + 1]?.start ?? 1.04;
-  return phase(progress, start - .028, start + .028) * (1 - phase(progress, next - .028, next + .028));
+  return smoothStep(progress, start - .028, start + .028) * (1 - smoothStep(progress, next - .028, next + .028));
 }
 
 /**
@@ -90,27 +66,39 @@ export function chapterOpacity(progress: number, index: number): number {
 export function chapterScroll(progress: number, index: number): { shift: number; opacity: number } {
   const { start } = boardChapters[index];
   const next = boardChapters[index + 1]?.start ?? 1.04;
-  const enter = phase(progress, start - .06, start + .02);
-  const leave = phase(progress, next - .06, next + .02);
+  const enter = smoothStep(progress, start - .06, start + .02);
+  const leave = smoothStep(progress, next - .06, next + .02);
   return { shift: (1 - enter) - leave, opacity: enter * (1 - leave) };
 }
 
-/** Leave a pause between turning overhead and lifting off the components. */
+/**
+ * The whole pose at one scroll fraction. The board turns overhead first, pauses, then the
+ * components lift off; each value runs 0 to 1 over its own stretch of the scroll.
+ */
 export function boardPose(progress: number) {
   return {
-    opening: phase(progress, .025, .38),
-    introExit: phase(progress, .025, .21),
-    composition: phase(progress, .16, .39),
+    /** The board moving from its poster position into the scroll story. */
+    opening: smoothStep(progress, .025, .38),
+    /** The intro text leaving. */
+    introExit: smoothStep(progress, .025, .21),
+    /** The board moving from the page's centre to beside the chapter text. */
+    composition: smoothStep(progress, .16, .39),
     camera: cameraView(progress),
-    separation: phase(progress, .45, .97),
-    reveal: phase(progress, .31, .5),
-    routeOpacity: 1 - phase(progress, .53, .63),
+    /** How far the components lift off the board. */
+    separation: smoothStep(progress, .45, .97),
+    /** How much of the lit route is drawn. */
+    reveal: smoothStep(progress, .31, .5),
+    routeOpacity: 1 - smoothStep(progress, .53, .63),
   };
 }
 
-/** Trace a widening pulse, then fade it after the whole board has lit up. */
-export function copperPulse(origin: Point, age: number, reduced: boolean) {
+/**
+ * The copper pulse ``age`` milliseconds after a click at ``origin``: a ring that widens across
+ * the board, then fades once it has covered it. Null once it has gone. With reduced motion the
+ * whole board lights at once and stays lit briefly.
+ */
+export function copperPulse(origin: BoardPoint, age: number, reduced: boolean) {
   if (reduced) return age < 1250 ? { origin, progress: 1, opacity: 1 } : null;
-  const opacity = 1 - phase(age, 1400, 1960);
-  return opacity > 0 ? { origin, progress: clamp(age / 1120), opacity } : null;
+  const opacity = 1 - smoothStep(age, 1400, 1960);
+  return opacity > 0 ? { origin, progress: clampUnit(age / 1120), opacity } : null;
 }
