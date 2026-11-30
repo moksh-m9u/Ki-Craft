@@ -3,6 +3,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { CircuitBackdrop } from "./circuit-backdrop";
 
 type Navigation = { step: (direction: number) => void; seek: (offset: number, smooth?: boolean) => void };
 
@@ -30,6 +31,8 @@ export function FeatureRail({ children }: { children: ReactNode }) {
 
     function updateControls(): void {
       const offset = rail.scrollLeft;
+      // The circuit backdrop lights its bus traces from this fraction.
+      section.style.setProperty("--rail-progress", String(distance ? Math.min(1, offset / distance) : 0));
       range.value = String(offset);
       range.setAttribute("aria-valuetext", Math.round(100 * offset / (distance || 1)) + "%");
       previous.current!.disabled = offset < 1;
@@ -116,6 +119,7 @@ export function FeatureRail({ children }: { children: ReactNode }) {
   return (
     <section className="home-features" id="features" aria-labelledby="features-title" ref={root}>
       <div className="feature-pin">
+        <CircuitBackdrop variant="bus" />
         <div className="feature-head page-width">
           <h2 id="features-title">Find your next design check</h2>
           <div className="feature-buttons">

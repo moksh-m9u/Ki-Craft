@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { BoardInspector } from "@/features/home/board-inspector";
+import { CircuitBackdrop } from "@/features/home/circuit-backdrop";
 import { DesignExample } from "@/features/home/design-example";
 import { FeatureRail } from "@/features/home/feature-rail";
 import { Wordmark } from "@/features/home/wordmark";
@@ -56,6 +57,7 @@ export default function HomePage() {
       </BoardInspector>
 
       <section className="home-story" id="how-it-works" aria-labelledby="design-example-title">
+        <CircuitBackdrop />
         <div className="page-width">
           <div className="story-copy">
             <h2 id="design-example-title">Try a datasheet question</h2>
@@ -88,24 +90,27 @@ export default function HomePage() {
         </ul>
       </FeatureRail>
 
-      <section className="home-roadmap ending-width" aria-labelledby="roadmap-title">
-        <h2 id="roadmap-title">KiCraft today</h2>
-        <div className="roadmap-phases">
-          <article>
-            <h3>Ask or browse</h3>
-            <p>Try a saved question in <Link href="/ask">Ask</Link>, or open one of the six indexed documents.</p>
-            <ul className="corpus-list" aria-label="Indexed documents">
-              {["lm2596", "lm317", "tlv1117", "lm555", "ne555", "AN699"].map((id) => (
-                <li key={id}><Link href={documentHref(id)} prefetch={false}>{id.toUpperCase()}</Link></li>
-              ))}
-            </ul>
-            <Link href="/library" className="roadmap-link">Browse the library</Link>
-          </article>
-          <article>
-            <h3>What’s next</h3>
-            <p>PDF uploads come first. KiCad schematic review and PCB design assistance are longer-term goals.</p>
-            <a href="https://github.com/moksh-m9u/Ki-Craft" className="roadmap-link">View the open-source project</a>
-          </article>
+      <section className="home-roadmap" aria-labelledby="roadmap-title">
+        <CircuitBackdrop variant="fanout" />
+        <div className="ending-width">
+          <h2 id="roadmap-title">KiCraft today</h2>
+          <div className="roadmap-phases">
+            <article>
+              <h3>Ask or browse</h3>
+              <p>Try a saved question in <Link href="/ask">Ask</Link>, or open one of the six indexed documents.</p>
+              <ul className="corpus-list" aria-label="Indexed documents">
+                {["lm2596", "lm317", "tlv1117", "lm555", "ne555", "AN699"].map((id) => (
+                  <li key={id}><Link href={documentHref(id)} prefetch={false}>{id.toUpperCase()}</Link></li>
+                ))}
+              </ul>
+              <Link href="/library" className="roadmap-link">Browse the library</Link>
+            </article>
+            <article>
+              <h3>What’s next</h3>
+              <p>PDF uploads come first. KiCad schematic review and PCB design assistance are longer-term goals.</p>
+              <a href="https://github.com/moksh-m9u/Ki-Craft" className="roadmap-link">View the open-source project</a>
+            </article>
+          </div>
         </div>
       </section>
 

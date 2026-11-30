@@ -2,7 +2,8 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
+import { preload } from "react-dom";
 import Link from "next/link";
 import { Tabs } from "@/components/tabs";
 import { questionHref } from "@/lib/questions";
@@ -14,11 +15,16 @@ const tabs = designExamples.map(({ id, label }) => ({ id, label }));
 /** Select an example and open its question in the live Ask workspace. */
 export function DesignExample() {
   const [active, setActive] = useState(designExamples[0].id);
-  const example = designExamples.find(({ id }) => id === active) ?? designExamples[0];
+  const index = Math.max(0, designExamples.findIndex(({ id }) => id === active));
+  const example = designExamples[index];
   const { evidence } = example;
+  // Fetch every example figure up front, so a tab never opens on an empty frame.
+  for (const { evidence: item } of designExamples) {
+    if ("image" in item) preload(item.image, { as: "image" });
+  }
 
   return (
-    <div className="design-example">
+    <div className="design-example" style={{ "--tab-index": index } as CSSProperties}>
       <Tabs label="Datasheet examples" active={active} onChange={setActive} tabs={tabs}>
         <div className="example-prompt">
           <div>
@@ -40,7 +46,7 @@ export function DesignExample() {
           <figure className="example-source">
             {"image" in evidence ? (
               <a className="example-sheet" href={evidence.image} target="_blank" rel="noreferrer" aria-label={`Open ${example.label.toLowerCase()} at full size in a new tab`}>
-                <img src={evidence.image} width={evidence.width} height={evidence.height} alt={evidence.alt} loading="lazy" />
+                <img src={evidence.image} width={evidence.width} height={evidence.height} alt={evidence.alt} />
               </a>
             ) : (
               <div className="example-sheet">
