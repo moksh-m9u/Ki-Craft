@@ -29,6 +29,8 @@ export function BoardInspector({ children }: { children: ReactNode }) {
   const drag = useRef<{ x: number; y: number; pose: number; moved: boolean } | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "stills">("loading");
   const [progress, setProgress] = useState(0);
+  // False on the server and on phones: every chapter is then a plain, readable list item.
+  const [wideLayout, setWideLayout] = useState(false);
 
   useEffect(() => {
     const display = canvas.current;
@@ -184,18 +186,45 @@ export function BoardInspector({ children }: { children: ReactNode }) {
       setStatus("stills");
     }
 
+    // Phones and narrow windows keep the poster: the 3D scene and its board data load only for the scroll story.
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       if (!visible) return;
-      void load();
+      if (wide.matches) void load();
       scroll();
       queue();
     }, { rootMargin: "160px" });
     observer.observe(stage);
     const resize = new ResizeObserver(() => { scroll(); queue(); });
     resize.observe(stage);
+
+    // In the list layout each chapter rises into place once, as it scrolls into view. A chapter
+    // already passed (a jump down the page) counts as shown, so no gap is left above the reader.
+    const reveal = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting && entry.boundingClientRect.top > 0) continue;
+        (entry.target as HTMLElement).dataset.shown = "";
+        reveal.unobserve(entry.target);
+      }
+    }, { rootMargin: "0px 0px -10% 0px" });
+    chapterText.forEach((item) => reveal.observe(item));
+
+    function applyLayout(): void {
+      setWideLayout(wide.matches);
+      if (!wide.matches) {
+        // Chapters on screen at load stay put instead of hiding and rising again.
+        chapterText.forEach((item) => {
+          if (item.getBoundingClientRect().top < window.innerHeight) item.dataset.shown = "";
+        });
+      }
+      story!.toggleAttribute("data-reveal", !wide.matches);
+    }
+    applyLayout();
+
     function layoutChanged(): void {
+      applyLayout();
       if (!wide.matches && intro) intro.inert = false;
+      if (wide.matches && visible) void load();
       scroll();
       queue();
     }
@@ -207,6 +236,7 @@ export function BoardInspector({ children }: { children: ReactNode }) {
       controller.abort();
       controls.current = null;
       observer.disconnect();
+      reveal.disconnect();
       resize.disconnect();
       cancelAnimationFrame(frame);
       scene?.dispose();
@@ -276,7 +306,8 @@ export function BoardInspector({ children }: { children: ReactNode }) {
               </div>
               <div className="board-features">
                 {boardChapters.map((item) => (
-                  <div className="board-chapter" data-side={item.side} key={item.name} inert={item !== chapter} aria-hidden={item !== chapter}>
+                  <div className="board-chapter" data-side={item.side} key={item.name}
+                    inert={wideLayout && item !== chapter} aria-hidden={wideLayout && item !== chapter}>
                     <span className="chapter-part">{item.reference ? `${item.reference} · ` : ""}{item.name}</span>
                     <h2>{item.feature}</h2>
                     <p>{item.note}</p>
@@ -285,11 +316,13 @@ export function BoardInspector({ children }: { children: ReactNode }) {
                 ))}
               </div>
             </div>
-            <figcaption className="board-caption">
-              <div className="board-controls">
-                <p className="board-note" aria-live="polite">{status === "stills" ? "Interactive view unavailable. Showing the assembled board." : instructions}</p>
-              </div>
-            </figcaption>
+            {wideLayout && status !== "loading" && (
+              <figcaption className="board-caption">
+                <div className="board-controls">
+                  <p className="board-note" aria-live="polite">{status === "stills" ? "Interactive view unavailable. Showing the assembled board." : instructions}</p>
+                </div>
+              </figcaption>
+            )}
           </figure>
         </div>
       </div>

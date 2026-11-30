@@ -91,18 +91,15 @@
 .part-callout[data-board-part="X6"] { transform: translate(-100%, -145%); }
 .part-callout[data-board-part="IC1"] { transform: translate(7px, 2px); }
 .board-caption { background: var(--stage-ground); border-top: 1px solid #ffffff14; }
-.board-features { display: none; grid-template-columns: minmax(0, 1fr); padding: 4px 18px 24px; pointer-events: none; }
-.board-stage[data-inspecting] .board-features { display: grid; }
-.board-chapter {
-  grid-area: 1 / 1; align-self: center;
-  opacity: 0; transform: translateY(12px);
-  transition: opacity .16s ease-in, transform .22s ease;
+/* Phones and narrow windows: the chapters are a list under the board poster. */
+.board-features { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0 18px 6px; }
+.board-chapter { padding: 22px 0 14px; border-top: 1px solid #ffffff12; }
+/* board-inspector.tsx sets data-reveal in this layout and data-shown as each chapter scrolls into view. */
+.hero-story[data-reveal] .board-chapter {
+  opacity: 0; transform: translateY(28px);
+  transition: opacity .55s ease-out, transform .7s cubic-bezier(.22, 1, .36, 1);
 }
-.board-chapter:not([inert]) {
-  opacity: 1; transform: none;
-  transition: opacity .3s .1s ease-out, transform .33s .06s ease-out;
-}
-.board-chapter:not([inert]) a { pointer-events: auto; }
+.hero-story[data-reveal] .board-chapter[data-shown] { opacity: 1; transform: none; }
 .chapter-part { display: block; margin-bottom: 12px; font: 500 .8125rem/1.35 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--copper); }
 .board-chapter h2 { margin: 0; font-size: clamp(1.625rem, 2.9vw, 3rem); font-weight: 600; letter-spacing: -.036em; line-height: 1.06; text-wrap: balance; }
 .board-chapter p { margin: 13px 0 7px; color: var(--muted); font-size: clamp(1.0625rem, 1.27vw, 1.25rem); line-height: 1.55; max-width: 36ch; }
@@ -307,14 +304,17 @@
   .board-view[data-status="ready"] .board-meta { padding-inline: calc(14px + min(3vw, 45px) * var(--scene-open)); }
   .board-caption { display: flex; justify-content: center; }
   .board-controls { width: 100%; max-width: 660px; }
+  /* The scroll story: chapters stack in one cell beside the board and appear in turn. */
   .board-features {
-    position: absolute; inset: 0 clamp(22px, 4vw, 72px); padding: 0;
+    display: none; position: absolute; inset: 0 clamp(22px, 4vw, 72px); padding: 0; pointer-events: none;
     grid-template-columns: minmax(0, 30%) 1fr minmax(0, 30%);
   }
+  .board-stage[data-inspecting] .board-features { display: grid; }
+  .board-chapter:not([inert]) a { pointer-events: auto; }
   .board-chapter {
     position: relative; isolation: isolate;
-    grid-column: 3;
-    border-left: 1px solid #a3cbb064; padding-left: clamp(12px, 1.6vw, 26px);
+    grid-row: 1; grid-column: 3; align-self: center; border-top: 0;
+    border-left: 1px solid #a3cbb064; padding: 0 0 0 clamp(12px, 1.6vw, 26px);
   }
   .board-chapter[data-side="left"] { grid-column: 1; }
   /* Scroll position, not a timer, moves the text: board-inspector.tsx sets both variables every frame. */
@@ -355,7 +355,7 @@
   .design-example .tab-panel:not([hidden]) > * { animation: none; }
   .trace-pulse { mask-image: none; animation: trace-light-still .9s steps(1, end); }
   .board-stage canvas, .board-poster { transition: none; }
-  .board-chapter, .board-chapter:not([inert]) { transform: none; transition: none; }
+  .hero-story[data-reveal] .board-chapter { transform: none; transition: none; }
 }
 
 .feature-packages {
