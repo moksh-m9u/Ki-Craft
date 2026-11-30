@@ -1,7 +1,7 @@
 """Turn an HTML table into a Markdown table for a model prompt.
 
 Unstructured extracts tables only as HTML (``metadata.text_as_html``), and
-that HTML is what the store keeps: it is lossless and the dashboard renders
+that HTML is what the store keeps: it is lossless and the website renders
 it. Prompts use Markdown instead, which takes about 30 percent fewer tokens
 on our tables. Markdown cannot merge cells, so a value that spans several
 rows or columns (``rowspan``, ``colspan``) is repeated in every cell it

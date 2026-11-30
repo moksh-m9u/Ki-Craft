@@ -4,8 +4,8 @@ Sits beside retrieval, not inside it: these reads use no embedding and no
 vector search, only plain SQL on the Postgres tables (``src/db/schema.py``).
 ``api/service.py`` calls them for ``GET /v1/documents``,
 ``GET /v1/documents/{document_id}/chunks`` and
-``GET /v1/images/{record_id}/{position}``; the dashboard's Chunk Explorer,
-Compare and Analytics pages read the first two.
+``GET /v1/images/{record_id}/{position}``; the website's library pages
+read the first two.
 
 A document is identified by its ``source``, the PDF's file name without
 ``.pdf`` (``lm317``). Chunks come back in reading order, by the ``chunk_id``

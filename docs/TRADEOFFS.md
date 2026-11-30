@@ -17,7 +17,7 @@ A chosen option is not frozen. When an agent works on that area it should still 
 
 Ingestion is offline. A PDF is partitioned into elements (text, tables, images) by `unstructured`. The elements are grouped into chunks by section title, and a vision LLM writes one searchable summary per chunk. Only the summary is embedded (IBM watsonx Granite, 768 dimensions) and stored in Postgres with pgvector (Chroma until 2026-11-23). The original text, the tables (as HTML) and the figure paths are stored in the same rows; the figure files stay on disk.
 
-At query time the question is embedded and pgvector returns 5 diverse chunks (MMR over the 20 nearest by cosine distance). The original text, tables, and images are read back with them and sent to Gemini as a multimodal prompt. FastAPI serves this as `/v1/retrieve`, `/v1/query` (an optional `llm` object picks the model), and `/v1/query/stream` (SSE), and Streamlit is the UI.
+At query time the question is embedded and pgvector returns 5 diverse chunks (MMR over the 20 nearest by cosine distance). The original text, tables, and images are read back with them and sent to Gemini as a multimodal prompt. FastAPI serves this as `/v1/retrieve`, `/v1/query` (an optional `llm` object picks the model), and `/v1/query/stream` (SSE), and the Next.js site in `frontend/` is the UI.
 
 The central design idea is **index the summary, answer from the original**. Summaries are good for matching questions. Originals are good for exact numbers.
 
@@ -352,12 +352,12 @@ How FastAPI fits with LangChain: build the LLM, retriever, and later any LangGra
 
 ## 9. Frontend
 
-**Today:** Streamlit, `app/dashboard.py` at about 2,100 lines with four pages. It talks to the API through `app/api_client.py`, but still imports `config` and `src.logger` and reads `json/` directly.
+**Today:** a Next.js (App Router) site in `frontend/`, written in TypeScript and deployed on Vercel: the homepage, the Ask workspace and the document library. The browser calls the site's own `/api/rag` proxy, which forwards an allowlist of API routes to the Render API, so the API is never called cross-origin. The Streamlit dashboard it replaced was removed on 2026-11-30.
 
 | Option | Strengths | Weaknesses |
 |---|---|---|
-| Streamlit (current) | Python only; fast to build inspection tools | Reruns the script on every interaction; awkward for streaming chat and uploads at scale; hard to make look like a product |
-| React with TypeScript (chosen, later phase; Next.js or Vite still to decide) | A real product UI; proper streaming and file upload | A second language and build system |
+| Streamlit (used until 2026-11-30, then removed) | Python only; fast to build inspection tools | Reruns the script on every interaction; awkward for streaming chat and uploads at scale; hard to make look like a product |
+| React with TypeScript on Next.js (chosen) | A real product UI; proper streaming and file upload | A second language and build system |
 | Gradio | Very quick chat and upload demos | Less control |
 
 For this phase Streamlit is right: the goal is an explainable backend, and the UI is a client of the API. Strict separation (HTTP only) is what makes swapping the UI later cheap.
@@ -366,7 +366,9 @@ For this phase Streamlit is right: the goal is an explainable backend, and the U
 
 **Owner (2026-11-13):** the product UI will be a React and TypeScript app in a later phase. Next.js or a plain Vite single-page app is decided when that phase starts. Streamlit stays as the internal inspection tool.
 
-**Status:** separate and split (Checkpoint 4).
+**Owner (2026-11-30):** the Streamlit dashboard is removed. The Next.js site covers asking and browsing, and keeping two UIs on one API meant every API change was made twice. Streamlit is kept only for the local golden-set review page (`evals/review.py`).
+
+**Status:** Next.js is the one UI; the Streamlit dashboard is removed (2026-11-30).
 
 ## 10. Main database
 
@@ -437,7 +439,7 @@ LangSmith is good for inspecting single requests. It does not replace an evaluat
 
 ## 13. Deployment
 
-**Today:** a Docker image on Render (on Railway until 2026-11) holding the API code and the figure files in `dbv2/images`. The data lives in Postgres on Neon, reached with `DATABASE_URL`. Streamlit Cloud hosts the UI.
+**Today:** a Docker image on Render (on Railway until 2026-11) holding the API code and the figure files in `dbv2/images`. The data lives in Postgres on Neon, reached with `DATABASE_URL`. Vercel hosts the UI (the Next.js site).
 
 Until 2026-11-13 the image also installed CPU torch, transformers, and the OpenCV system libraries. They were left over from the local embedding model. Embeddings are now a watsonx.ai API call and nothing in the backend imports any of them, so they were removed.
 

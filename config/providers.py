@@ -2,7 +2,7 @@
 
 Central place to define available providers, their models, and metadata
 (pricing and capabilities).  Served to clients by ``GET /v1/providers``
-(the dashboard's model picker), and checked by the chat model factory in
+(the website's model settings), and checked by the chat model factory in
 ``src/llm.py``, which builds only models listed here for a query's ``llm`` object.
 """
 

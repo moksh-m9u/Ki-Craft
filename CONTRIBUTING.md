@@ -9,7 +9,6 @@ This guide sets up the project for development: installing it, running each part
 - [Environment variables](#environment-variables)
 - [Dependencies](#dependencies)
 - [Running the API](#running-the-api)
-- [Running the dashboard](#running-the-dashboard)
 - [Running KiCraft](#running-kicraft)
 - [Tests](#tests)
 - [Database](#database)
@@ -34,7 +33,7 @@ You also need a Gemini API key, a watsonx.ai API key with its project id, and a 
 
 ## Setup
 
-The six documents' summaries ship in `json/` and their figures in `dbv2/images/`, so no PDF parsing tools are needed: you create the tables and store the summaries in your own database (step [Database](#database)), and the API and the dashboard run.
+The six documents' summaries ship in `json/` and their figures in `dbv2/images/`, so no PDF parsing tools are needed: you create the tables and store the summaries in your own database (step [Database](#database)), and the API and the website run.
 
 Clone the repository:
 
@@ -46,7 +45,7 @@ git clone https://github.com/moksh-m9u/Multimodal-Rag.git
 cd Multimodal-Rag
 ```
 
-Create the virtual environment and install every dependency (API, dashboard, ingestion, tests). `pyproject.toml` lists them and `uv.lock` pins the exact versions; uv also downloads Python 3.13 if the machine lacks it:
+Create the virtual environment and install every dependency (API, ingestion, tests). `pyproject.toml` lists them and `uv.lock` pins the exact versions; uv also downloads Python 3.13 if the machine lacks it:
 
 ```bash
 uv sync
@@ -84,13 +83,17 @@ Start the API in one terminal:
 uvicorn api.main:app --reload --port 8001
 ```
 
-Start the dashboard in a second terminal (activate the virtual environment there too):
+Start the website in a second terminal (it needs Node.js; install its packages once):
 
 ```bash
-API_BASE_URL=http://127.0.0.1:8001 streamlit run app/dashboard.py
+npm --prefix frontend install
 ```
 
-Open http://localhost:8501 and ask a question on the Query & Retrieve page.
+```bash
+API_BASE_URL=http://127.0.0.1:8001 npm --prefix frontend run dev
+```
+
+Open http://localhost:3000/ask and ask a question.
 
 ## Environment variables
 
@@ -110,7 +113,7 @@ cp .env.example .env
 | `DATABASE_URL_DIRECT` | Migrations and bulk copies | The same string with `-pooler` removed from the host |
 | `PRODUCTION_DATABASE_URL_DIRECT` | Maintainers only: copying documents to production | The `production` branch's direct string; only `scripts/copy_document.py` reads it |
 | `HF_TOKEN` | Ingestion only (chunk summaries) | Create one at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens) |
-| `API_BASE_URL` | Dashboard | Where the dashboard finds the API; defaults to `http://localhost:8000` |
+| `API_BASE_URL` | Website (`frontend/`) | Where the site's `/api/rag` proxy finds the API |
 | `CORS_ALLOWED_ORIGINS` | API | Comma-separated origins allowed to call the API from a browser |
 | `GENERATION_MAX_TOKENS` | API | Output token limit per answer; defaults to 512 |
 | `LANGSMITH_API_KEY`, `LANGSMITH_TRACING`, `LANGSMITH_PROJECT` | Optional tracing | Leave unset to run without tracing. `LANGSMITH_TRACING=false` turns tracing off even when `.env` has the older `LANGCHAIN_TRACING_V2=true` |
@@ -118,15 +121,14 @@ cp .env.example .env
 
 ## Dependencies
 
-Each place the code runs installs its own list, so the API image and the hosted dashboard stay small:
+Each place the code runs installs its own list, so the API image stays small:
 
 | Where it runs | What runs there | Installed from |
 |---|---|---|
-| Your machine | everything: API, dashboard, ingestion, tests | `pyproject.toml`, pinned by `uv.lock` (`uv sync`) |
+| Your machine | everything: API, ingestion, tests, the golden-set review page | `pyproject.toml`, pinned by `uv.lock` (`uv sync`) |
 | Docker image (Render) | the API only | `api/requirements.txt` |
-| Streamlit Community Cloud | the dashboard only | `app/requirements.txt` |
 
-Every package goes in `pyproject.toml`. One the API imports also goes in `api/requirements.txt`, and one the dashboard imports also goes in `app/requirements.txt`; ingestion and test packages stay in `pyproject.toml` only (tests in its `dev` group). Then update the lock file and the environment, and commit `pyproject.toml` with `uv.lock`:
+Every package goes in `pyproject.toml`. One the API imports also goes in `api/requirements.txt`; ingestion packages stay in `pyproject.toml` only, and test and review-page packages go in its `dev` group. The website's packages are in `frontend/package.json`. Then update the lock file and the environment, and commit `pyproject.toml` with `uv.lock`:
 
 ```bash
 uv lock
@@ -187,26 +189,6 @@ curl -N http://127.0.0.1:8001/v1/query/stream -H 'Content-Type: application/json
 ```
 
 The full request and response shapes are in [docs/API.md](docs/API.md).
-
-## Running the dashboard
-
-```bash
-API_BASE_URL=http://127.0.0.1:8001 streamlit run app/dashboard.py
-```
-
-| Page | Purpose | Data source |
-|---|---|---|
-| Home | Overview of the pages | none |
-| Query & Retrieve | Ask a question, watch the answer stream, see the chunks and figures behind it | the API |
-| Chunk Explorer | Browse every chunk: summary, raw text, tables, figures, health score | the API (`/v1/documents`) |
-| Compare Chunks | Two chunks side by side | the API |
-| Dataset Analytics | Histograms and top-20 lists per document | the API |
-
-Every page reads through the API, so the dashboard needs no local data files.
-
-### On Streamlit Community Cloud
-
-Set the main file path to `app/dashboard.py`, the Python version (Advanced settings) to 3.13, and the secret `API_BASE_URL = "https://<your API host>"`. Streamlit Cloud reads the dependency file next to the main file first, so it installs `app/requirements.txt`; with another main file path it would fall back to `uv.lock` and try to install the whole ingestion stack.
 
 ## Running KiCraft
 
@@ -449,19 +431,11 @@ api/
   schemas.py             request and response models
   openapi_examples.py    docs text and example payloads shown at /docs
   requirements.txt       the backend's packages (used by the Dockerfile)
-app/
-  dashboard.py           Streamlit entry point: page config, styles, st.navigation
-  views/                 one module per page and URL: home, explorer, compare, analytics, chat
-  components/            pieces several pages draw: document picker, filters, model settings, chunk and answer views
-  chunk_data.py          cached API reads and helpers over chunk dicts
-  state.py               session state defaults and the loaded document
-  styles.css             the dashboard's CSS
-  api_client.py          the only place the UI talks to the backend
-  requirements.txt       the dashboard's packages (used by Streamlit Community Cloud)
+frontend/                the website (Next.js, deployed on Vercel); see frontend/README.md
 migrations/              Alembic migrations that create the Postgres tables (alembic.ini at the root)
 scripts/                 ingestion (ingest.py) and the dev-to-production copy (copy_document.py)
 dbv2/images/             the figure files whose paths the database stores
-json/                    per-document chunk exports used by the dashboard
+json/                    per-document chunk exports; Postgres can be rebuilt from them
 data/                    source PDFs
 evals/                   evaluation questions and notes
 tests/                   pytest suite (no network)
@@ -475,7 +449,7 @@ pyproject.toml, uv.lock  every dependency, with exact versions (uv sync)
 
 - Keep one concern per change, and prefer several small commits to one large one.
 - Every module starts with a docstring saying what it is for and where it sits in the data flow; every public function has a docstring and type hints. Comments explain why, not what.
-- Business logic lives in `src/`. `api/` routers stay thin, and `app/` talks to the backend only over HTTP through `app/api_client.py`.
+- Business logic lives in `src/`. `api/` routers stay thin, and `frontend/` talks to the backend only over HTTP, through its `/api/rag` proxy.
 - Run the tests before every commit. Tests never call the network: mock external clients, as `tests/test_embed.py` does.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary` in the imperative, with a body that explains why. Types: `feat`, `fix`, `refactor`, `docs`, `test`, `perf`, `build`, `ci`, `chore`.
 - Branch names describe the change: `feat/<feature>`, `fix/<bug>`, `refactor/<area>`.

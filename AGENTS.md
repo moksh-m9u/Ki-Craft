@@ -76,9 +76,9 @@ The owner wants depth here. At each hop, also explain from first principles what
 
 ## Architecture rules
 
-- **Frontend and backend are strictly separate.** `app/` (Streamlit) talks to the backend only over HTTP through `app/api_client.py`. It must not import from `src/`, `api/`, or `config/` and must not read `json/` or `dbv2/` directly. Removing the remaining imports is part of the current phase.
+- **Frontend and backend are strictly separate.** `frontend/` (Next.js) talks to the backend only over HTTP: the browser calls the site's own `/api/rag/...` proxy (`frontend/src/app/api/rag/[...path]/route.ts`, allowlist in `frontend/src/lib/rag/paths.ts`), which forwards to `API_BASE_URL`. The frontend never reads `json/` or `dbv2/` and shares no code with the backend.
 - **One FastAPI app, many routers.** `api/main.py` only creates the app, sets up middleware and the lifespan, and includes routers. Each router file in `api/routers/` groups endpoints by purpose and stays thin: validate input, call a service function, shape the response.
-- **Business logic lives in `src/`**, not in route handlers. `src/` must not import from `api/` or `app/`.
+- **Business logic lives in `src/`**, not in route handlers. `src/` must not import from `api/`.
 - **Heavy objects load once.** The embedding client, the vector store, and LLM clients are created at startup (FastAPI lifespan) or lazily once, never per request.
 - **Blocking work stays off the event loop.** Synchronous LangChain calls inside async endpoints run through `asyncio.to_thread` or use the async LangChain methods (`ainvoke`, `astream`).
 - **Errors are real HTTP errors.** Failures return 4xx/5xx with a JSON body, never a 200 with an apology string. A failing LLM provider returns 502.
@@ -117,13 +117,11 @@ api/service.py          RAGService: owns the store and retriever, picks the defa
 api/responses.py        Chunk, PromptFigure, DocumentSummary -> response bodies; builds figure URLs
 api/schemas.py          Pydantic request and response models
 api/requirements.txt    the packages the Docker image installs for the API
-app/dashboard.py        Streamlit entry point: page config, styles, st.navigation (one URL per page)
-app/views/              one module per page: home (/), explorer, compare, analytics, chat
-app/components/         pieces several pages draw: document picker, filters, model settings, chunk and answer views
-app/chunk_data.py       cached API reads and helpers over chunk dicts
-app/state.py            session state defaults, kept widget values, the loaded document
-app/api_client.py       the only place the UI talks to the backend
-app/requirements.txt    the packages Streamlit Community Cloud installs for the dashboard
+frontend/               the product UI: Next.js (App Router), React, TypeScript; deployed on Vercel
+  src/app/                pages (home, ask, library, what's new), the /api/rag proxy, sitemap, robots
+  src/features/           one folder per area: ask, evidence, home, library
+  src/lib/                site metadata, the parts catalogue, the RAG client and its types
+  tools/                  build_board_assets.py, which builds the homepage board's mesh data
 scripts/                CLI ingestion: PDFs or json/ exports into Postgres (scripts/ingest.py);
                         copy_document.py copies documents from dev to production unchanged
 dbv2/images/            the figure files whose paths the database stores
@@ -144,7 +142,7 @@ Query (online):       question -> embed -> pgvector MMR (k=5 of 20) -> rows as D
 
 ## Commands
 
-Use the project virtual environment at `/Users/moksh/Multimodal-Rag/.venv` (Python 3.13). A stale Homebrew `uvicorn` exists on the machine, so always call the venv binaries or activate the venv first. `pyproject.toml` is the one dependency list and `uv.lock` pins it; `uv sync` installs both, and `uv lock` refreshes the lock after `pyproject.toml` changes. `api/requirements.txt` (the Docker image) and `app/requirements.txt` (Streamlit Community Cloud) are deliberate subsets; the Dependencies section of `CONTRIBUTING.md` says which list a new package goes in.
+Use the project virtual environment at `/Users/moksh/Multimodal-Rag/.venv` (Python 3.13). A stale Homebrew `uvicorn` exists on the machine, so always call the venv binaries or activate the venv first. `pyproject.toml` is the one dependency list and `uv.lock` pins it; `uv sync` installs both, and `uv lock` refreshes the lock after `pyproject.toml` changes. `api/requirements.txt` (the Docker image) is a deliberate subset; the Dependencies section of `CONTRIBUTING.md` says which list a new package goes in.
 
 ```bash
 source .venv/bin/activate
@@ -159,7 +157,7 @@ uvicorn api.main:app --reload --port 8001
 ```
 
 ```bash
-API_BASE_URL=http://127.0.0.1:8001 streamlit run app/dashboard.py
+API_BASE_URL=http://127.0.0.1:8001 npm --prefix frontend run dev
 ```
 
 ```bash
@@ -175,7 +173,6 @@ Notes:
 - Tests must not call the network. Mock external clients (see `tests/test_embed.py`).
 - `.env` points `DATABASE_URL` and `DATABASE_URL_DIRECT` at the Neon `dev` branch. Live checks and ingestion runs use `dev`; `production` is what the deployed API reads, and new documents reach it only through `python -m scripts.copy_document <source>` (no re-embedding, same record ids).
 - Live checks load credentials from `.env` with `python-dotenv`. Never print, log, or read secret values. Refer to them only by variable name.
-- Streamlit copies root-level keys from `.streamlit/secrets.toml` into `os.environ` and overwrites existing values. Keep that file out of git (it is ignored).
 
 ## Environment variables
 
@@ -213,6 +210,7 @@ Recorded so no agent re-opens them. Dates are when the owner decided.
 - 2026-11-13: **Working style.** Keep the checkpoint order (changed once, on 2026-11-21: Checkpoint 6 before 5). There is no fixed deadline; understanding comes before speed. For the evaluation set, the agent drafts questions with expected answers and pages, and the owner reviews every one.
 - A chosen option is not frozen. When working on an area, give your own opinion and ask if you see a better path, then proceed with the chosen option unless the owner changes it.
 - Auth is deferred to a later phase.
+- 2026-11-30: **The Streamlit dashboard is removed.** The Next.js site in `frontend/` (live at kicraft.vercel.app) is the one UI: it asks questions with figures and citations and browses documents and chunks through the API. Two UIs on one API meant every API change was made twice. `app/`, its screenshots in `assets/` and `.streamlit/` are deleted, and `pandas` and `plotly` with them; git history keeps the dashboard. Streamlit stays only as a dev dependency for the local golden-set review page (`evals/review.py`).
 
 ## Checkpoints for the current phase
 
@@ -319,14 +317,13 @@ Each checkpoint is a set of small commits. Finish one, let the owner test and pu
 
 **Checkpoint 9. Deployment.**
 - Set the watsonx and database (Neon) variables on the Render service.
-- Set `API_BASE_URL` in Streamlit Cloud secrets.
+- Set `API_BASE_URL` (the Render API) and `SITE_URL` on the Vercel project.
 - Document the deploy in `CONTRIBUTING.md`.
 
 ## Later phases (not now)
 
 Recorded so the current work does not block them. Do not start these until the checkpoints above are done.
 
-- **React frontend.** A TypeScript and React web app (Next.js or Vite, decided then) replaces Streamlit as the product UI, and Streamlit stays as an internal inspection tool. It is possible only because the UI talks to the backend over HTTP alone, which Checkpoint 4 finishes. The owner will also use it to practise JavaScript fundamentals.
 - **Highlighted citations.** The UI renders the source PDF page (for example with pdf.js) and highlights the exact passage or table cell an answer came from, using the page numbers and bounding boxes kept in Checkpoint 7. This goes further than citing a file name.
 - **PCB design agent.** The long-term direction described at the top of this file.
 
@@ -334,6 +331,6 @@ Recorded so the current work does not block them. Do not start these until the c
 
 - Do not start the PCB design agent, MCP servers, web search, or LangGraph work in this phase.
 - Do not change public API shapes, delete files, add dependencies, or change models without asking.
-- Do not commit `.env`, `.streamlit/secrets.toml`, or anything containing a key.
+- Do not commit `.env` or anything containing a key.
 - Do not re-index or re-summarize the corpus without saying so first. It costs API calls and rewrites stored data.
 - Do not leave dead code "for later". Delete it; git history keeps it.

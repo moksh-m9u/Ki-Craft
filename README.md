@@ -14,13 +14,11 @@ It starts where every design starts: the datasheet. Today it answers questions a
 [![Postgres](https://img.shields.io/badge/Postgres_pgvector-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://github.com/pgvector/pgvector)
 [![watsonx](https://img.shields.io/badge/watsonx_Granite-0F62FE?style=for-the-badge&logo=ibm&logoColor=white)](https://www.ibm.com/watsonx)
 [![Gemini](https://img.shields.io/badge/Gemini_3.5_Flash--Lite-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 
 </div>
 
-| Chunk Explorer | Dataset Analytics | Query & Retrieve |
-|---|---|---|
-| ![chunk-explorer](assets/dashboard-chunk-explorer.png) | ![analytics](assets/dashboard-analytics.png) | ![query](assets/dashboard-query.png) |
+**Try it:** [kicraft.vercel.app](https://kicraft.vercel.app) — ask about the indexed datasheets, or browse them in the library.
 
 ## Who it is for
 
@@ -84,9 +82,9 @@ flowchart TB
         Q --> EMBED_Q --> MMR --> REBUILD --> GEN --> ANSWER
     end
 
-    subgraph UI["Streamlit (app)"]
-        CHAT["Query and Retrieve"]
-        EXPLORE["Chunk Explorer, Compare, Analytics"]
+    subgraph UI["Website (frontend/, Next.js)"]
+        CHAT["Ask"]
+        EXPLORE["Library"]
     end
 
     PDF --> PART
@@ -104,7 +102,7 @@ flowchart TB
 
 ## Getting started
 
-Setup, running the API and the dashboard, ingesting your own PDFs and Docker are covered in [CONTRIBUTING.md](CONTRIBUTING.md).
+Setup, running the API and the website, ingesting your own PDFs and Docker are covered in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Documentation
 
