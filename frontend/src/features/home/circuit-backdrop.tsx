@@ -1,15 +1,23 @@
 /** Faint routed-board backdrops with copper signals, one motif per homepage section. */
 
 import type { CSSProperties } from "react";
+import "./circuit-backdrop.css";
 
 type Signal = { trace: number; duration: number; delay: number };
 type Pad = { x: number; y: number; width: number; height: number };
 /** A signal placed by scroll instead of time; ``order`` delays its start along the scroll. */
 type ScrollSignal = { trace: number; order: number };
-type Layout = { traces: string[]; signals: Signal[]; scrolled?: ScrollSignal[]; chip?: { pads: Pad[]; body: Pad } };
+type Layout = {
+  traces: string[]; signals: Signal[]; scrolled?: ScrollSignal[]; chip?: { pads: Pad[]; body: Pad };
+  /** A round pad that the traces leave from, drawn instead of a via at their start. */
+  hub?: { x: number; y: number };
+};
 
-/** The variants: scattered routes, a parallel data bus, and a chip fanning out to its pins. */
-export type CircuitVariant = "routes" | "bus" | "fanout";
+/**
+ * The variants: scattered routes, a parallel data bus, a chip fanning out to its pins, shelf
+ * rails for the library, and a burst of traces for the changelog.
+ */
+export type CircuitVariant = "routes" | "bus" | "fanout" | "shelf" | "burst";
 
 /*
  * Coordinates are in a 1440 x 900 box cropped to the section (``slice``).
@@ -94,7 +102,49 @@ function fanoutLayout(): Layout {
   };
 }
 
-const layouts: Record<CircuitVariant, Layout> = { routes, bus: busLayout(), fanout: fanoutLayout() };
+/**
+ * Four rails across the upper right, each with short drops like spines on a shelf, turning
+ * down at 45 degrees at their left end. The heading sits on the plain left side.
+ */
+function shelfLayout(): Layout {
+  const traces: string[] = [];
+  const signals: Signal[] = [];
+  for (let rail = 0; rail < 4; rail++) {
+    const y = 120 + rail * 112;
+    const turn = 860 - rail * 46;
+    traces.push(`M1460 ${y}H${turn}L${turn - 56} ${y + 56}V${y + 96}`);
+    signals.push({ trace: traces.length - 1, duration: 8 + rail, delay: rail * 1.9 });
+    for (let spine = 0; spine < 6; spine++) {
+      const x = 960 + spine * 82 + (rail % 2) * 41;
+      traces.push(`M${x} ${y}V${y + 34 + ((spine + rail) % 3) * 10}`);
+    }
+  }
+  traces.push("M-20 640H160L220 700H420", "M-20 760H300L360 700H520L580 760H700");
+  return { traces, signals };
+}
+
+/** Eight traces leaving a round pad at 45 degree steps, with signals moving outwards like news spreading. */
+function burstLayout(): Layout {
+  const hub = { x: 1170, y: 250 };
+  const r = 34;
+  const d = Math.round(r * Math.SQRT1_2);
+  const traces = [
+    `M${hub.x + r} ${hub.y}H1460`,
+    `M${hub.x - r} ${hub.y}H900L840 ${hub.y + 60}H560`,
+    `M${hub.x} ${hub.y - r}V-20`,
+    `M${hub.x} ${hub.y + r}V420L1110 480V720`,
+    `M${hub.x + d} ${hub.y - d}L1290 130H1460`,
+    `M${hub.x - d} ${hub.y - d}L1060 140V-20`,
+    `M${hub.x + d} ${hub.y + d}L1300 380H1460`,
+    `M${hub.x - d} ${hub.y + d}L1030 400H780L720 460V620`,
+  ];
+  const signals = traces.map((_, trace) => ({ trace, duration: 6 + (trace % 3), delay: trace * .8 }));
+  return { traces, signals, hub };
+}
+
+const layouts: Record<CircuitVariant, Layout> = {
+  routes, bus: busLayout(), fanout: fanoutLayout(), shelf: shelfLayout(), burst: burstLayout(),
+};
 
 /** The end point of an SVG path built from M, H, V and L commands. */
 function endPoint(path: string): [number, number] {
@@ -117,7 +167,7 @@ function endPoint(path: string): [number, number] {
  * small signal layer instead of the whole section's artwork.
  */
 export function CircuitBackdrop({ variant = "routes" }: { variant?: CircuitVariant }) {
-  const { traces, signals, scrolled, chip } = layouts[variant];
+  const { traces, signals, scrolled, chip, hub } = layouts[variant];
   const grid = `circuit-grid-${variant}`;
   const box = { viewBox: "0 0 1440 900", preserveAspectRatio: "xMidYMid slice", focusable: "false" } as const;
   return (
@@ -132,13 +182,20 @@ export function CircuitBackdrop({ variant = "routes" }: { variant?: CircuitVaria
         <g className="circuit-traces">
           {traces.map((path) => <path key={path} d={path} />)}
         </g>
-        {chip ? (
+        {chip && (
           <g className="circuit-chip">
             {chip.pads.map((pad) => <rect key={`${pad.x},${pad.y}`} {...pad} rx="2" />)}
             <rect className="circuit-chip-body" {...chip.body} rx="6" />
             <circle className="circuit-chip-mark" cx={chip.body.x + 18} cy={chip.body.y + 18} r="5" />
           </g>
-        ) : (
+        )}
+        {hub && (
+          <g className="circuit-hub">
+            <circle cx={hub.x} cy={hub.y} r="34" />
+            <circle cx={hub.x} cy={hub.y} r="12" />
+          </g>
+        )}
+        {!chip && (
           <g className="circuit-vias">
             {traces.map((path) => {
               const [x, y] = endPoint(path);

@@ -22,6 +22,7 @@
 .roadmap-phases p a { color: var(--green); }
 .roadmap-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 14px; color: var(--green); font-size: 1rem; font-weight: 600; }
 .roadmap-phases a:is(:hover, :focus-visible) { text-decoration: underline; }
+.roadmap-link + .roadmap-link { margin-inline-start: 20px; }
 .corpus-list { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 14px 0 0; }
 .corpus-list a {
   display: inline-flex; align-items: center; min-height: 44px; padding: 7px 11px; border: 1px solid var(--control-line); border-radius: 6px;

@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { DocumentChunks } from "@/features/library/document-chunks";
-import { documentHref } from "@/lib/site";
+import { documentHref, publicMetadata } from "@/lib/site";
 import { RagError } from "@/lib/rag/http";
 import { partInfo } from "@/lib/parts";
 import { questionHref } from "@/lib/questions";
@@ -18,10 +18,24 @@ type Props = {
   searchParams: Promise<{ page?: string | string[] }>;
 };
 
-/** Tell search engines how to handle raw document chunks. */
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { document } = await params;
-  return { title: `${document} document chunks`, robots: { index: false, follow: true } };
+/**
+ * Give each document's first page its own title and description so searches for the part can
+ * find it; later pages repeat that content in pieces, so search engines skip them.
+ */
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const [{ document }, { page }] = await Promise.all([params, searchParams]);
+  const info = partInfo(document);
+  const name = info?.name ?? document;
+  const documentKind = info?.kind === "Application note" ? "application note" : "datasheet";
+  const title = !info ? `${name} document` : documentKind === "datasheet" ? `${name} datasheet: ${info.kind.toLowerCase()}` : `${name} application note`;
+  const description = info
+    ? `${info.description} Read the ${info.maker} ${name} ${documentKind}'s original text, figures and tables, and ask KiCraft about it.`
+    : `Read the original text, figures and tables of ${name}, and ask KiCraft about it.`;
+  const firstPage = page === undefined || page === "1";
+  return {
+    ...publicMetadata(documentHref(document), title, description),
+    ...(!firstPage && { robots: { index: false, follow: true } }),
+  };
 }
 
 /** Read page bounds, render the current chunk page, or return a missing-document page. */

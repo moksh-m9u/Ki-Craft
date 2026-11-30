@@ -1,0 +1,46 @@
+/* The changelog: a date column beside each release on wide screens, stacked on phones. */
+
+.whats-new { max-width: 920px; }
+/*
+ * A copper trace runs down the left of the list with a via at each release, and a signal
+ * travels down it, newest to oldest.
+ */
+.changelog { position: relative; display: grid; margin: 0; padding: 0 0 0 28px; list-style: none; }
+.changelog::before {
+  content: ""; position: absolute; left: 6px; top: 40px; bottom: 40px; width: 2px;
+  background: linear-gradient(#e1b29066, #e1b29022);
+}
+.changelog::after {
+  content: ""; position: absolute; left: 5px; top: 34px; width: 4px; height: 56px; border-radius: 2px;
+  background: linear-gradient(transparent, #ffcfaa); opacity: 0;
+  animation: changelog-signal 7s linear infinite;
+}
+/* Moves by "top" so the distance follows the list's own height; the dash is small, so the repaint is too. */
+@keyframes changelog-signal {
+  0% { top: 34px; opacity: 0; }
+  8% { opacity: .9; }
+  80% { opacity: .9; }
+  100% { top: calc(100% - 86px); opacity: 0; }
+}
+/* Each release is a card in the style of Home's worked example. */
+.changelog { gap: 16px; }
+.changelog > li {
+  position: relative; display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 24px;
+  padding: clamp(20px, 2.6vw, 30px); border: 1px solid #ffffff17; border-radius: var(--radius);
+  background: #0f1513; box-shadow: 0 18px 50px #00000040;
+}
+.changelog > li::before {
+  content: ""; position: absolute; left: -29px; top: 36px; width: 10px; height: 10px; border-radius: 50%;
+  background: #0c1110; border: 2px solid #e1b290aa;
+}
+.changelog > li:first-child::before { background: #e1b290; box-shadow: 0 0 0 4px #e1b29022; }
+.changelog time { color: var(--copper); font-size: 1rem; font-weight: 500; padding-top: 5px; }
+.changelog h2 { margin: 0 0 12px; font-size: clamp(1.375rem, 2.2vw, 1.875rem); font-weight: 600; line-height: 1.2; letter-spacing: -.022em; }
+.changelog ul { display: grid; gap: 10px; margin: 0; padding-inline-start: 1.1em; color: var(--muted); font-size: clamp(1.0625rem, 1.3vw, 1.125rem); line-height: 1.6; }
+.changelog ul li::marker { color: #ffffff4d; }
+@media (prefers-reduced-motion: reduce) {
+  .changelog::after { animation: none; display: none; }
+}
+@media (max-width: 640px) {
+  .changelog > li { grid-template-columns: 1fr; gap: 6px; }
+}

@@ -110,6 +110,29 @@
 .feature-buttons button:hover { background: var(--raised); border-color: var(--green); }
 .board-note { margin: 0; font-size: .9375rem; color: var(--muted); min-height: 1.55em; }
 
+.home-audience {
+  /* Same ground as the examples below, with no rule between, so the two read as one section. */
+  background: #0c1110; border-top: 1px solid #ffffff10;
+  padding-block: clamp(44px, 5vw, 76px) 0;
+}
+.audience-head { margin-bottom: clamp(20px, 3vw, 32px); }
+.audience-head h2 { margin: 0; font-size: clamp(1.875rem, 3.2vw, 2.75rem); font-weight: 600; line-height: 1.1; letter-spacing: -.032em; }
+.audience-head p { margin: 10px 0 0; max-width: 46ch; color: var(--muted); font-size: clamp(1.0625rem, 1.4vw, 1.25rem); line-height: 1.55; }
+.audience-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); margin: 0; padding: 0; list-style: none; }
+.audience-cards li {
+  display: grid; align-content: start; gap: 10px; padding: clamp(18px, 2.2vw, 26px);
+  background: #111816; border: 1px solid #ffffff12; border-radius: 14px;
+}
+.audience-cards .audience-who { margin: 0; color: var(--copper); font-size: 1rem; font-weight: 600; }
+.audience-cards h3 { margin: 0; font-size: clamp(1.5rem, 2.2vw, 1.875rem); font-weight: 600; letter-spacing: -.025em; line-height: 1.2; }
+.audience-cards p:not(.audience-who) { margin: 0; color: var(--muted); font-size: clamp(1.0625rem, 1.3vw, 1.1875rem); line-height: 1.6; }
+.audience-question {
+  justify-self: start; margin-top: 6px; padding: 10px 14px; border: 1px solid var(--control-line); border-radius: 10px;
+  color: var(--text); font-size: 1rem; line-height: 1.45; text-decoration: none; transition: border-color .15s ease;
+}
+.audience-question span { margin-inline-end: 6px; color: var(--copper); font-weight: 600; }
+.audience-question:hover { border-color: var(--copper); }
+.home-audience + .home-story { border-top: 0; }
 .home-story {
   position: relative; isolation: isolate; overflow: clip;
   border-block: 1px solid #ffffff10;
@@ -117,52 +140,6 @@
   background: #0c1110;
 }
 
-/* circuit-backdrop.tsx: a dim routed board, with copper signals moving along a few traces. */
-.circuit-backdrop {
-  position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, black 35%, transparent 100%);
-}
-/* Own compositor layers: the board is drawn once; only the thin signal layer repaints. */
-.circuit-board, .circuit-motion { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
-.circuit-grid { fill: #c9d6cf; opacity: .07; }
-.circuit-traces path { fill: none; stroke: #e1b290; stroke-opacity: .13; stroke-width: 2; stroke-linejoin: round; }
-.circuit-vias circle { fill: #0c1110; stroke: #e1b290; stroke-opacity: .26; stroke-width: 2; }
-/* Variants: the bus runs cooler and quieter, the fan-out adds a package at its centre. */
-.circuit-backdrop[data-variant="bus"] .circuit-traces path { stroke-opacity: .1; stroke-width: 1.6; }
-/*
- * Signals placed by scroll: feature-rail.tsx sets --rail-progress from 0 to 1 as the cards move.
- * --travel is how far along its trace a signal is; the 2000-unit gap keeps one dash per trace,
- * so the dash enters at the start (travel 0) and leaves past the end (travel 1).
- */
-.circuit-scrolled path {
-  --travel: clamp(0, var(--rail-progress, 0) * 2.4 - var(--order, 0), 1);
-  fill: none; stroke: #ffcfaa; stroke-width: 2.4; stroke-linecap: round;
-  stroke-dasharray: 46 2000;
-  stroke-dashoffset: calc(46px - 1046px * var(--travel));
-  opacity: clamp(0, min(var(--travel) * 10, (1 - var(--travel)) * 10), .9);
-}
-.circuit-backdrop[data-variant="fanout"] .circuit-traces path { stroke-opacity: .085; }
-.circuit-backdrop[data-variant="fanout"] .circuit-chip { opacity: .7; }
-/* Fades out before the bottom edge, so the section meets the closing panel on plain ground. */
-.circuit-backdrop[data-variant="fanout"] {
-  mask-image: radial-gradient(ellipse 60% 70% at 84% 42%, black 20%, transparent 100%), linear-gradient(black 55%, transparent 92%);
-  mask-composite: intersect;
-}
-.circuit-backdrop[data-variant="fanout"] .circuit-grid { opacity: .04; }
-.circuit-chip rect { fill: #e1b290; fill-opacity: .22; }
-.circuit-chip .circuit-chip-body { fill: #e1b290; fill-opacity: .03; stroke: #e1b290; stroke-opacity: .28; stroke-width: 2; }
-.circuit-chip-mark { fill: #e1b290; fill-opacity: .28; }
-.circuit-signals path {
-  fill: none; stroke: #ffcfaa; stroke-width: 2.4; stroke-linecap: round;
-  stroke-dasharray: 70 930; stroke-dashoffset: 1070; opacity: 0;
-  animation: circuit-signal linear infinite;
-}
-@keyframes circuit-signal {
-  0% { stroke-dashoffset: 1070; opacity: 0; }
-  6% { opacity: .85; }
-  48% { opacity: .85; }
-  56%, 100% { stroke-dashoffset: 0; opacity: 0; }
-}
 .story-copy { max-width: 43rem; margin-bottom: clamp(24px, 4vw, 42px); }
 .story-copy h2, .feature-head h2 {
   font-size: clamp(2.125rem, 4.3vw, 4rem); font-weight: 600; line-height: 1.08;
@@ -359,6 +336,7 @@
 }
 @media (max-width: 700px) {
   .check-steps { grid-template-columns: 1fr; }
+  .audience-cards { grid-template-columns: 1fr; }
   .hero-pin { padding-block: 45px 54px; }
   .hero-grid, .example-body { grid-template-columns: minmax(0, 1fr); }
   .example-prompt { align-items: start; flex-direction: column; }
@@ -374,7 +352,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .trace-field { transition: none; }
-  .circuit-signals { display: none; }
   .design-example > .tabs::before, .design-example > .tabs button { transition: none; }
   .design-example .tab-panel:not([hidden]) > * { animation: none; }
   .trace-pulse { mask-image: none; animation: trace-light-still .9s steps(1, end); }

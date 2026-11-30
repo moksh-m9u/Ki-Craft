@@ -80,7 +80,9 @@ img, svg { display: block; max-width: 100%; }
 .site-header nav { display: flex; align-items: center; gap: 28px; }
 .site-header nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; font-size: 1rem; }
 .site-header nav a:hover { color: var(--text); }
-.site-header .nav-github { gap: 7px; }
+.site-header nav a { gap: 7px; }
+/* Text labels on wide screens; the GitHub mark is the one icon kept there. */
+.site-header nav a:not(.nav-github) svg { display: none; }
 .site-header .button { justify-self: end; }
 
 .section-label {
@@ -95,13 +97,22 @@ img, svg { display: block; max-width: 100%; }
 @media (max-width: 600px) {
   :root { --header-height: 61px; }
   .page-width { width: calc(100% - 32px); }
-  .site-header-inner { gap: 14px; }
+  .site-header-inner { gap: 10px; }
   .site-header .brand img { width: 95px; }
-  .site-header nav { gap: 12px; }
-  .site-header nav a:first-child { display: none; }
-  .site-header .nav-github { min-width: 44px; justify-content: center; }
-  .site-header .nav-github span { display: none; }
+  .site-header nav { gap: 0; }
+  .site-header nav .nav-examples { display: none; }
+  /* Icons only on phones; the labels stay readable to screen readers. */
+  .site-header nav a { min-width: 40px; justify-content: center; }
+  .site-header nav a:not(.nav-github) svg { display: block; }
+  .site-header nav a span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
   .site-header .button { white-space: nowrap; padding-inline: 11px; }
+}
+@media (max-width: 359px) {
+  /* The smallest phones cannot fit four controls; GitHub stays linked from Home's "What's next". */
+  .site-header nav .nav-github { display: none; }
+  .site-header .brand img { width: 80px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }

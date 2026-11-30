@@ -23,7 +23,7 @@ export function publicOrigin(): URL | undefined {
 }
 
 /** Return the metadata shared by crawlable KiCraft pages. */
-export function publicMetadata(path: "/" | "/library", title: string, description: string): Metadata {
+export function publicMetadata(path: string, title: string, description: string): Metadata {
   const origin = publicOrigin();
   const socialTitle = path === "/" ? title : `${title} | ${siteName}`;
   return {
