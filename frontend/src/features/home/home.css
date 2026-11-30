@@ -10,7 +10,7 @@
   font-size: clamp(2.85rem, 5.4vw, 5.6rem); font-weight: 600; line-height: 1.01;
   letter-spacing: -.048em; margin: 0; text-wrap: balance;
 }
-.hero-copy > p:not(.section-label) {
+.hero-copy > p {
   max-width: 38ch; margin: 24px 0 28px; color: var(--muted); font-size: clamp(1.125rem, 1.5vw, 1.375rem); line-height: 1.6;
 }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -315,7 +315,7 @@
   .design-example { --tab-columns: 2; }
   .hero-grid { gap: 23px; }
   .hero-copy h1 { font-size: clamp(43px, 10.2vw, 72px); }
-  .hero-copy > p:not(.section-label) { margin: 15px 0 16px; }
+  .hero-copy > p { margin: 15px 0 16px; }
   .board-meta { font-size: .875rem; }
   .board-meta > span:first-child i { flex: 0 0 7px; }
   .feature-head { margin-bottom: 15px; }

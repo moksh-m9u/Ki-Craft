@@ -1,11 +1,10 @@
 .library-page { max-width: 1130px; padding-block: clamp(58px, 8vw, 112px) 100px; }
 .library-heading { margin: 0 0 clamp(32px, 4vw, 48px); max-width: 720px; }
-.library-heading .section-label { margin: 0 0 9px; }
 .library-heading h1 {
   margin: 0 0 16px; font-size: clamp(2.5rem, 5.4vw, 4.5rem); line-height: 1.05;
   font-weight: 600; letter-spacing: -.036em; overflow-wrap: anywhere; text-wrap: balance;
 }
-.library-heading p:not(.section-label) {
+.library-heading p {
   max-width: 52ch; margin: 0 0 24px; color: var(--muted);
   font-size: clamp(1.125rem, 1.45vw, 1.3125rem); line-height: 1.6;
 }

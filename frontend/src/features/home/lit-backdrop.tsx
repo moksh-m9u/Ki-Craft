@@ -3,7 +3,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { CircuitBackdrop, type CircuitVariant } from "./circuit-backdrop";
+import type { CircuitVariant } from "./backdrop-layouts";
+import { CircuitBackdrop } from "./circuit-backdrop";
 import { useTraceLight } from "./trace-light";
 
 /**

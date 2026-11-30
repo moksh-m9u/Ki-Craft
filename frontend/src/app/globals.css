@@ -78,16 +78,12 @@ img, svg { display: block; max-width: 100%; }
 }
 .site-header .brand img { width: 112px; height: auto; }
 .site-header nav { display: flex; align-items: center; gap: 28px; }
-.site-header nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; font-size: 1rem; }
+.site-header nav a { display: inline-flex; gap: 7px; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; font-size: 1rem; }
 .site-header nav a:hover { color: var(--text); }
-.site-header nav a { gap: 7px; }
 /* Text labels on wide screens; the GitHub mark is the one icon kept there. */
 .site-header nav a:not(.nav-github) svg { display: none; }
 .site-header .button { justify-self: end; }
 
-.section-label {
-  color: var(--green); font: 600 .9375rem/1.5 var(--font);
-}
 .empty-state { color: var(--muted); font-size: 14px; }
 .inline-error { color: var(--red); font-size: 14px; }
 
