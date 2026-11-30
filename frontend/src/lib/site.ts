@@ -4,7 +4,11 @@ import type { Metadata } from "next";
 
 export const siteName = "KiCraft";
 export const siteDescription = "A PCB design copilot that answers from electronics datasheets. Check part specs, reference circuits, and the figures and tables behind each answer.";
-const shareImage = "/kicraft/feather-poster.png";
+/**
+ * The link preview card: Home's closing KiCraft wordmark over its copper traces, at the
+ * 1200 x 630 size chat apps and social sites expect. The wordmark is centred so square crops keep it.
+ */
+const shareImage = "/kicraft/share-card.jpg";
 
 /** Use a configured origin for canonical URLs, social cards, and sitemap entries. */
 export function publicOrigin(): URL | undefined {
@@ -32,9 +36,9 @@ export function publicMetadata(path: "/" | "/library", title: string, descriptio
         url: path,
         siteName,
         type: "website",
-        images: [{ url: shareImage, width: 617, height: 547, alt: "Adafruit Feather RP2040 assembly rendered from its board design" }],
+        images: [{ url: shareImage, width: 1200, height: 630, alt: "The KiCraft wordmark over routed copper PCB traces, with the line Have a part number?" }],
       },
-      twitter: { card: "summary", title: socialTitle, description, images: [shareImage] },
+      twitter: { card: "summary_large_image", title: socialTitle, description, images: [shareImage] },
     }),
   };
 }
