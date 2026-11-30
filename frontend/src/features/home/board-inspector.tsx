@@ -3,8 +3,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { boardChapter, boardChapters, boardPhase, boardPose, chapterOpacity, clamp, copperPulse, instructions, parts, type Point } from "./board-motion";
+import { boardChapter, boardChapters, boardPose, chapterOpacity, chapterScroll, clamp, copperPulse, instructions, parts, type Point } from "./board-motion";
 import type { createPcbScene } from "./pcb-scene";
+import { useTraceLight } from "./trace-light";
 
 type Scene = NonNullable<ReturnType<typeof createPcbScene>>;
 type BoardControls = {
@@ -21,7 +22,7 @@ function pointerPosition(event: PointerEvent<HTMLCanvasElement>): Point {
 /** Inspect the original routed board by scrolling or interacting with the viewer. */
 export function BoardInspector({ children }: { children: ReactNode }) {
   const root = useRef<HTMLElement>(null);
-  const pin = useRef<HTMLDivElement>(null);
+  const { surface: pin, pulse: tracePulse, aim, light } = useTraceLight<HTMLDivElement>();
   const canvas = useRef<HTMLCanvasElement>(null);
   const trace = useRef<SVGPathElement>(null);
   const controls = useRef<BoardControls | null>(null);
@@ -41,6 +42,7 @@ export function BoardInspector({ children }: { children: ReactNode }) {
     const wide = window.matchMedia("(min-width: 960px) and (min-height: 680px) and (prefers-reduced-motion: no-preference)");
     const intro = story.querySelector<HTMLElement>(".hero-copy");
     const callouts = story.querySelectorAll<HTMLElement>("[data-board-part]");
+    const chapterText = story.querySelectorAll<HTMLElement>(".board-chapter");
     let scene: Scene | null = null;
     let projected: ReturnType<Scene["paint"]>;
     let visible = false;
@@ -51,7 +53,7 @@ export function BoardInspector({ children }: { children: ReactNode }) {
     let pose = 0;
     let targetPointer: Point = [.5, .5];
     let pointer: Point = [.5, .5];
-    let lastSliderValue = 0;
+    let lastProgress = 0;
     let previousOpening = -1;
     let pulse: { start: number; origin: Point } | null = null;
 
@@ -68,10 +70,10 @@ export function BoardInspector({ children }: { children: ReactNode }) {
       const tween = (from: number, to: number) => Math.abs(from - to) < .001 ? to : from + (to - from) * ease;
       pose = tween(pose, target);
       pointer = [tween(pointer[0], targetPointer[0]), tween(pointer[1], targetPointer[1])];
-      const sliderValue = Math.round(pose * 100);
-      if (sliderValue !== lastSliderValue) {
-        lastSliderValue = sliderValue;
-        setProgress(sliderValue);
+      const percent = Math.round(pose * 100);
+      if (percent !== lastProgress) {
+        lastProgress = percent;
+        setProgress(percent);
       }
 
       const next = boardPose(pose);
@@ -88,6 +90,13 @@ export function BoardInspector({ children }: { children: ReactNode }) {
       boardChapters.forEach((chapter, index) => {
         const opacity = motion.matches ? Number(chapter === current) : chapterOpacity(pose, index);
         if (chapter.reference) highlights[chapter.reference] = opacity;
+        // The text rides the page scroll: in from below, out through the top.
+        const text = chapterText[index];
+        if (text) {
+          const { shift, opacity: shown } = motion.matches ? { shift: 0, opacity: Number(chapter === current) } : chapterScroll(pose, index);
+          text.style.setProperty("--chapter-shift", String(shift));
+          text.style.setProperty("--chapter-opacity", String(shown));
+        }
       });
       const light = pulse && copperPulse(pulse.origin, now - pulse.start, motion.matches);
       if (!light) pulse = null;
@@ -235,11 +244,16 @@ export function BoardInspector({ children }: { children: ReactNode }) {
   }
 
   const chapter = boardChapter(progress / 100);
-  const phase = boardPhase(progress / 100);
   const ready = status === "ready";
   return (
     <section className="hero-story" ref={root}>
-      <div className="hero-pin" ref={pin}>
+      <div className="hero-pin trace-field" ref={pin} onPointerMove={(event) => aim(event.clientX, event.clientY)}
+        onClick={(event) => {
+          // Links, buttons and the board keep their own click behaviour.
+          if ((event.target as HTMLElement).closest("a, button, canvas")) return;
+          light(event);
+        }}>
+        {tracePulse > 0 && <span key={tracePulse} className="trace-pulse" aria-hidden="true" />}
         <div className="hero-grid page-width">
           {children}
           <figure className="board-view" data-status={status} aria-label="Interactive Adafruit Feather RP2040 circuit board">
@@ -273,19 +287,6 @@ export function BoardInspector({ children }: { children: ReactNode }) {
             </div>
             <figcaption className="board-caption">
               <div className="board-controls">
-                <div className="board-scrubber">
-                  <div>
-                    <label htmlFor="board-progress">Board position</label>
-                    <span>{phase}</span>
-                  </div>
-                  <input id="board-progress" type="range" min="0" max="100" step="1" value={progress} aria-valuetext={phase} disabled={!ready}
-                    onChange={(event) => { const value = Number(event.target.value); setProgress(value); setPose(value / 100); }} />
-                </div>
-                <div className="board-actions">
-                  {boardChapters.map(({ reference, name, start }) => <button key={name} type="button" aria-pressed={chapter?.reference === reference}
-                    onClick={() => setPose(start + .06)} disabled={!ready}>{name}</button>)}
-                  <button type="button" className="light-traces" onClick={() => controls.current?.pulse()} disabled={!ready}>Light traces</button>
-                </div>
                 <p className="board-note" aria-live="polite">{status === "stills" ? "Interactive view unavailable. Showing the assembled board." : instructions}</p>
               </div>
             </figcaption>

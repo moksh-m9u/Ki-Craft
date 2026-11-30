@@ -25,7 +25,7 @@ export const parts = [
   },
 ];
 
-export const instructions = "Choose a part or move the slider to explore the board.";
+export const instructions = "Scroll to turn the board. Click it to light the traces.";
 
 const routing = {
   reference: null, name: "Copper routing", start: .34, side: "right", feature: "Find a reference circuit",
@@ -80,6 +80,21 @@ export function chapterOpacity(progress: number, index: number): number {
   return phase(progress, start - .028, start + .028) * (1 - phase(progress, next - .028, next + .028));
 }
 
+/**
+ * Place a chapter's text on the page scroll, the way a paragraph moves.
+ *
+ * ``shift`` is 1 while the text waits below its slot, 0 while it is in place,
+ * and -1 once it has left through the top; the next chapter rises over the
+ * same stretch of scroll the current one leaves in.
+ */
+export function chapterScroll(progress: number, index: number): { shift: number; opacity: number } {
+  const { start } = boardChapters[index];
+  const next = boardChapters[index + 1]?.start ?? 1.04;
+  const enter = phase(progress, start - .06, start + .02);
+  const leave = phase(progress, next - .06, next + .02);
+  return { shift: (1 - enter) - leave, opacity: enter * (1 - leave) };
+}
+
 /** Leave a pause between turning overhead and lifting off the components. */
 export function boardPose(progress: number) {
   return {
@@ -91,15 +106,6 @@ export function boardPose(progress: number) {
     reveal: phase(progress, .31, .5),
     routeOpacity: 1 - phase(progress, .53, .63),
   };
-}
-
-/** Label each recognizable position for the range control and stage. */
-export function boardPhase(progress: number): string {
-  if (progress < .12) return "Assembled";
-  if (progress < .34) return "Turning";
-  if (progress < .56) return "Copper routing";
-  if (progress < .91) return "Components lifting";
-  return "Exploded";
 }
 
 /** Trace a widening pulse, then fade it after the whole board has lit up. */

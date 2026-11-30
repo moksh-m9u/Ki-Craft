@@ -62,8 +62,8 @@ img, svg { display: block; max-width: 100%; }
   transition: background .2s, border-color .2s, color .2s;
 }
 .button:hover { background: var(--raised); border-color: var(--quiet); }
-.button.primary { color: #15251c; background: var(--green); border-color: var(--green); }
-.button.primary:hover { background: #d1efd9; border-color: #d1efd9; }
+.button.primary { color: var(--ink); background: var(--copper); border-color: var(--copper); }
+.button.primary:hover { background: #ecc6a9; border-color: #ecc6a9; }
 .button:disabled { opacity: .5; }
 .brand { display: inline-flex; align-items: center; width: fit-content; }
 .brand img { flex: none; }

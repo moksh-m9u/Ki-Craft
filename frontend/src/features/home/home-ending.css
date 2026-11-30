@@ -26,19 +26,11 @@
 }
 .corpus-list a:hover { border-color: #a6d3b5; }
 
-@property --glow-x { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
-@property --glow-y { syntax: "<percentage>"; inherits: true; initial-value: 54%; }
 .home-close {
+  --trace-opacity: .55;
   position: relative; isolation: isolate; overflow: clip;
-  background: var(--stage-ground); color: #f0f3e9; transition: --glow-x .34s ease-out, --glow-y .34s ease-out;
+  background: var(--stage-ground); color: #f0f3e9;
   padding-block: clamp(37px, 6vw, 82px) clamp(25px, 5vw, 72px);
-}
-.home-close::before, .wordmark-pulse {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: url("/kicraft/wordmark-routing.svg") center / cover no-repeat;
-}
-.home-close::before {
-  opacity: .55; mask-image: radial-gradient(ellipse 45% 72% at var(--glow-x, 50%) var(--glow-y, 54%), black 8%, transparent 96%);
 }
 .closing-copy { display: flex; justify-content: space-between; gap: 15px; align-items: center; }
 .closing-copy h2 { font-size: clamp(28px, 3.7vw, 55px); }
@@ -53,17 +45,6 @@
 }
 .home-close :focus-visible { outline-color: #dfb18d; }
 
-@property --trace-front { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
-.wordmark-pulse {
-  opacity: 0; mask-image: radial-gradient(circle farthest-corner at var(--pulse-x) var(--pulse-y),
-    rgb(0 0 0 / .3) calc(var(--trace-front) - 12%), black var(--trace-front), transparent calc(var(--trace-front) + 14%));
-  animation: wordmark-light 1.9s ease-out;
-}
-@keyframes wordmark-light {
-  0% { --trace-front: 6%; opacity: .95; }
-  75% { opacity: .8; }
-  100% { --trace-front: 112%; opacity: 0; }
-}
 .home-credits {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   min-height: 79px; padding: 14px clamp(20px, 5vw, 80px); border-top: 1px solid #465254;
@@ -80,13 +61,7 @@
   .home-credits { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-close { transition: none; }
-  .wordmark-pulse { mask-image: none; animation: wordmark-light-still .9s steps(1, end); }
   .home-close:has(.closing-wordmark:focus)::before { opacity: .65; }
-}
-@keyframes wordmark-light-still {
-  from { opacity: .8; }
-  to { opacity: 0; }
 }
 @media (forced-colors: active) {
   .closing-wordmark { -webkit-text-fill-color: ButtonText; }

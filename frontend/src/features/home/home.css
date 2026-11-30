@@ -1,10 +1,34 @@
-.hero-story {
-  --scene-open: 0; --intro-exit: 0;
-  background:
-    radial-gradient(ellipse at 75% 34%, #1a2621 0%, transparent 59%),
-    var(--stage-ground);
+/* Copper routing behind a panel, lit under the pointer and pulsed on click (trace-light.ts). */
+@property --glow-x { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --glow-y { syntax: "<percentage>"; inherits: true; initial-value: 54%; }
+@property --trace-front { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+.trace-field { position: relative; isolation: isolate; transition: --glow-x .34s ease-out, --glow-y .34s ease-out; }
+.trace-field::before, .trace-pulse {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url("/kicraft/wordmark-routing.svg") center / cover no-repeat;
 }
-.hero-pin { padding-block: clamp(62px, 7vw, 105px); }
+.trace-field::before {
+  opacity: var(--trace-opacity, .55);
+  mask-image: radial-gradient(ellipse 45% 72% at var(--glow-x, 50%) var(--glow-y, 54%), black 8%, transparent 96%);
+}
+.trace-pulse {
+  opacity: 0; mask-image: radial-gradient(circle farthest-corner at var(--pulse-x) var(--pulse-y),
+    rgb(0 0 0 / .3) calc(var(--trace-front) - 12%), black var(--trace-front), transparent calc(var(--trace-front) + 14%));
+  animation: trace-light 1.9s ease-out;
+}
+@keyframes trace-light {
+  0% { --trace-front: 6%; opacity: .95; }
+  75% { opacity: .8; }
+  100% { --trace-front: 112%; opacity: 0; }
+}
+@keyframes trace-light-still {
+  from { opacity: .8; }
+  to { opacity: 0; }
+}
+
+/* The same near-black ground as the closing panel; the traces give the only colour. */
+.hero-story { --scene-open: 0; --intro-exit: 0; background: var(--stage-ground); }
+.hero-pin { --trace-opacity: .32; padding-block: clamp(62px, 7vw, 105px); }
 .hero-grid {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center; gap: clamp(25px, 5vw, 83px);
@@ -36,7 +60,7 @@
 .board-stage {
   position: relative; isolation: isolate; overflow: hidden;
   background:
-    radial-gradient(ellipse at 50% 49%, #1a2621 0%, transparent 72%),
+    radial-gradient(ellipse at 50% 49%, #151d19 0%, transparent 72%),
     var(--stage-ground);
 }
 .board-art { position: relative; aspect-ratio: 1.54; }
@@ -79,28 +103,17 @@
   transition: opacity .3s .1s ease-out, transform .33s .06s ease-out;
 }
 .board-chapter:not([inert]) a { pointer-events: auto; }
-.chapter-part { display: block; margin-bottom: 10px; font: 600 .9375rem/1.35 var(--font); color: var(--green); }
+.chapter-part { display: block; margin-bottom: 12px; font: 500 .8125rem/1.35 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--copper); }
 .board-chapter h2 { margin: 0; font-size: clamp(1.625rem, 2.9vw, 3rem); font-weight: 600; letter-spacing: -.036em; line-height: 1.06; text-wrap: balance; }
 .board-chapter p { margin: 13px 0 7px; color: var(--muted); font-size: clamp(1.0625rem, 1.27vw, 1.25rem); line-height: 1.55; max-width: 36ch; }
 .board-chapter a { display: inline-flex; align-items: center; min-height: 44px; color: var(--green); font-size: 1rem; font-weight: 600; }
 .board-controls { padding: 13px 16px; }
-.board-scrubber { display: grid; gap: 0; margin-bottom: 4px; }
-.board-scrubber > div { display: flex; justify-content: space-between; color: var(--muted); font-size: .9375rem; }
-.board-scrubber > div span { color: var(--green); }
-.board-scrubber input { accent-color: var(--green); width: 100%; height: 34px; margin: 0; cursor: ew-resize; }
-.board-scrubber input:disabled { opacity: .45; cursor: default; }
-.board-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.board-actions button, .feature-buttons button {
+.feature-buttons button {
   min-height: 44px; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--control-line);
   background: var(--surface); color: var(--text); font-size: .9375rem; line-height: 1.25;
 }
-.board-actions button:not(:disabled):hover, .board-actions button[aria-pressed="true"], .feature-buttons button:hover {
-  background: var(--raised); border-color: var(--green);
-}
-.board-actions button[aria-pressed="true"] { background: #243b2f; }
-.board-actions .light-traces { color: var(--green); }
-.board-actions button:disabled { opacity: .5; }
-.board-note { margin: 10px 0 0; font-size: .9375rem; color: var(--muted); min-height: 1.55em; }
+.feature-buttons button:hover { background: var(--raised); border-color: var(--green); }
+.board-note { margin: 0; font-size: .9375rem; color: var(--muted); min-height: 1.55em; }
 
 .home-story {
   border-block: 1px solid var(--line);
@@ -209,7 +222,7 @@
   .hero-pin { position: sticky; top: var(--header-height); padding: 0; }
   .hero-grid { height: calc(100svh - var(--header-height)); }
   .hero-story:has(.board-view[data-status="ready"]) .hero-copy {
-    opacity: calc(1 - var(--intro-exit)); transform: translateX(calc(-32px * var(--intro-exit)));
+    opacity: calc(1 - var(--intro-exit)); transform: translateY(calc(-56px * var(--intro-exit)));
   }
   .board-view {
     --gutter: max(52px, (100% - 1344px) / 2);
@@ -237,8 +250,12 @@
     border-left: 1px solid #a3cbb064; padding-left: clamp(12px, 1.6vw, 26px);
   }
   .board-chapter[data-side="left"] { grid-column: 1; }
-  .board-chapter[inert] { transform: translateX(14px); }
-  .board-chapter[data-side="left"][inert] { transform: translateX(-14px); }
+  /* Scroll position, not a timer, moves the text: board-inspector.tsx sets both variables every frame. */
+  .board-chapter, .board-chapter:not([inert]) {
+    opacity: var(--chapter-opacity, 0);
+    transform: translateY(calc(var(--chapter-shift, 1) * 72px));
+    transition: none;
+  }
   .board-chapter::before {
     content: ""; position: absolute; inset: -28px -20px; z-index: -1;
     background: radial-gradient(ellipse, color-mix(in srgb, var(--stage-ground) 91%, transparent) 30%, transparent 74%);
@@ -265,6 +282,8 @@
   .feature-visual { height: 158px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .trace-field { transition: none; }
+  .trace-pulse { mask-image: none; animation: trace-light-still .9s steps(1, end); }
   .board-stage canvas, .board-poster { transition: none; }
   .board-chapter, .board-chapter:not([inert]) { transform: none; transition: none; }
 }
