@@ -5,7 +5,7 @@
  * A copper trace runs down the left of the list with a via at each release, and a signal
  * travels down it, newest to oldest.
  */
-.changelog { position: relative; display: grid; margin: 0; padding: 0 0 0 28px; list-style: none; }
+.changelog { position: relative; display: grid; gap: 16px; margin: 0; padding: 0 0 0 28px; list-style: none; }
 .changelog::before {
   content: ""; position: absolute; left: 6px; top: 40px; bottom: 40px; width: 2px;
   background: linear-gradient(#e1b29040, #e1b29012);
@@ -23,7 +23,6 @@
   100% { top: calc(100% - 86px); opacity: 0; }
 }
 /* Each release is a card in the style of Home's worked example. */
-.changelog { gap: 16px; }
 .changelog > li {
   position: relative; display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 24px;
   padding: clamp(20px, 2.6vw, 30px); border: 1px solid #ffffff17; border-radius: var(--radius);

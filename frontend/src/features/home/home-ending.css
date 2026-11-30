@@ -11,6 +11,7 @@
 .home-roadmap h2, .closing-copy h2 {
   margin: 0; font-size: clamp(2.125rem, 4vw, 3.75rem); line-height: 1.08; font-weight: 600; letter-spacing: -.032em;
 }
+.closing-copy h2 { font-size: clamp(28px, 3.7vw, 55px); }
 .roadmap-phases {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); margin-top: 27px;
 }
@@ -42,7 +43,6 @@
   padding-block: clamp(37px, 6vw, 82px) clamp(25px, 5vw, 72px);
 }
 .closing-copy { display: flex; justify-content: space-between; gap: 15px; align-items: center; }
-.closing-copy h2 { font-size: clamp(28px, 3.7vw, 55px); }
 .closing-copy .button { flex: none; min-height: 48px; padding-inline: 16px; background: #f0f3e9; color: #18211d; border: 0; }
 .closing-copy .button:hover { background: #c4e6d2; }
 .closing-wordmark {

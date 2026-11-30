@@ -75,11 +75,6 @@
 .board-chapter p { margin: 13px 0 7px; color: var(--muted); font-size: clamp(1.0625rem, 1.27vw, 1.25rem); line-height: 1.55; max-width: 36ch; }
 .board-chapter a { display: inline-flex; align-items: center; min-height: 44px; color: var(--green); font-size: 1rem; font-weight: 600; }
 .board-controls { padding: 13px 16px; }
-.feature-buttons button {
-  min-height: 44px; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--control-line);
-  background: var(--surface); color: var(--text); font-size: .9375rem; line-height: 1.25;
-}
-.feature-buttons button:hover { background: var(--raised); border-color: var(--green); }
 .board-note { margin: 0; font-size: .9375rem; color: var(--muted); min-height: 1.55em; }
 
 .home-audience {
@@ -117,6 +112,7 @@
   font-size: clamp(2.125rem, 4.3vw, 4rem); font-weight: 600; line-height: 1.08;
   letter-spacing: -.036em; margin: 0; text-wrap: balance;
 }
+.feature-head h2 { font-size: clamp(30px, 4.9vw, 66px); }
 .story-copy p {
   max-width: 50ch; margin: 16px 0 0; color: var(--muted);
   font-size: clamp(1.125rem, 1.45vw, 1.3125rem); line-height: 1.6;
@@ -230,9 +226,12 @@
 .home-features[data-linked] .feature-window { overflow-x: hidden; }
 .home-features[data-static] :is(.feature-buttons, .feature-scrub) { display: none; }
 .feature-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 23px; }
-.feature-head h2 { font-size: clamp(30px, 4.9vw, 66px); }
 .feature-buttons { display: flex; flex: none; gap: 6px; }
-.feature-buttons button { width: 48px; height: 48px; font-size: 22px; }
+.feature-buttons button {
+  width: 48px; height: 48px; min-height: 44px; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--control-line);
+  background: var(--surface); color: var(--text); font-size: 22px; line-height: 1.25;
+}
+.feature-buttons button:hover { background: var(--raised); border-color: var(--green); }
 .feature-buttons button:disabled { opacity: .35; cursor: default; }
 .feature-window { position: relative; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; border-radius: 8px; }
 .feature-track { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: clamp(306px, 42vw, 600px); gap: clamp(14px, 1.8vw, 26px); width: max-content; margin: 0; padding: 0 0 7px; }

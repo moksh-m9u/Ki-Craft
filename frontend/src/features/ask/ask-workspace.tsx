@@ -19,7 +19,11 @@ import { defaultSettings, useConversation } from "./use-conversation";
 import { usePaneLayout } from "./use-pane-layout";
 import { useServerWaking } from "./use-server-waking";
 import { WorkspaceIcon } from "./workspace-icons";
-import "./ask.css";
+// In this order, the order the rules had when they were one file.
+import "./ask-layout.css";
+import "./ask-chat.css";
+import "./ask-evidence.css";
+import "./ask-dialogs.css";
 
 const firstEvidence: EvidenceSelection = { tab: "chunks" };
 const number = new Intl.NumberFormat("en-US");
