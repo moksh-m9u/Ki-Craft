@@ -41,13 +41,3 @@ class Chunk:
     raw_text: str = ""
     tables_html: list[str] = field(default_factory=list)
     image_paths: list[str] = field(default_factory=list)
-
-    @property
-    def has_table(self) -> bool:
-        """True when the chunk holds at least one table."""
-        return bool(self.tables_html)
-
-    @property
-    def has_image(self) -> bool:
-        """True when the chunk has at least one figure."""
-        return bool(self.image_paths)

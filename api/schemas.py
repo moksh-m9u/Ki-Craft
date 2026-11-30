@@ -115,7 +115,19 @@ class ErrorResponse(BaseModel):
     detail: str = Field(..., description="What went wrong.", examples=["The model provider failed: quota exceeded"])
 
 
-class ChunkPayload(BaseModel):
+class ChunkContent(BaseModel):
+    """What a chunk holds; a retrieved chunk and a stored chunk both carry it."""
+
+    enhanced_content: str = Field(..., description="Summary written at ingestion; the text that is searched.")
+    raw_text: str = Field("", description="Text extracted from the PDF.")
+    tables_html: list[str] = Field(default_factory=list, description="Each table as an HTML `<table>` string.")
+    image_urls: list[str] = Field(
+        default_factory=list,
+        description="Relative URL of each figure, `/v1/images/{record_id}/{position}`.",
+    )
+
+
+class ChunkPayload(ChunkContent):
     """One retrieved chunk: its summary, original text, tables and figure URLs."""
 
     chunk_id: int = Field(..., description="1-based position of the chunk in this response.")
@@ -123,20 +135,7 @@ class ChunkPayload(BaseModel):
         None,
         description="Stable ID of the chunk in the store; part of its figure URLs.",
     )
-    enhanced_content: str = Field(
-        ..., description="Summary written at ingestion; the text that is searched."
-    )
-    raw_text: str = Field("", description="Text extracted from the PDF.")
-    tables_html: list[str] = Field(default_factory=list, description="Each table as an HTML `<table>` string.")
-    image_count: int = Field(0, description="Number of entries in `image_urls`.")
-    image_urls: list[str] = Field(
-        default_factory=list,
-        description="Relative URL of each figure, `/v1/images/{record_id}/{position}`.",
-    )
-    has_table: bool = Field(False, description="Whether the chunk has tables.")
-    has_image: bool = Field(False, description="Whether the chunk has figures.")
     source: str | None = Field(None, description="Name of the source document.")
-    metadata: dict[str, Any] = Field(default_factory=dict, description="Other stored fields of the chunk.")
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -158,15 +157,11 @@ class ChunkPayload(BaseModel):
                     "<table><tr><th>Pin</th><th>Name</th><th>Function</th></tr>"
                     "<tr><td>1</td><td>ADJ</td><td>Adjust</td></tr></table>"
                 ],
-                "image_count": 2,
                 "image_urls": [
                     "/v1/images/004ca22b-a528-444e-9c0e-27c8b5858ff5/0",
                     "/v1/images/004ca22b-a528-444e-9c0e-27c8b5858ff5/1",
                 ],
-                "has_table": True,
-                "has_image": True,
                 "source": "lm317",
-                "metadata": {"has_table": True, "has_image": True},
             }
         }
     )
@@ -177,8 +172,6 @@ class RetrieveResponse(BaseModel):
 
     query: str = Field(..., description="The question, as received.")
     num_chunks: int = Field(..., description="Number of chunks returned.")
-    total_images: int = Field(..., description="Figures across all chunks.")
-    total_tables: int = Field(..., description="Tables across all chunks.")
     chunks: list[ChunkPayload] = Field(default_factory=list, description="The chunks, most relevant first.")
 
     model_config = ConfigDict(
@@ -186,8 +179,6 @@ class RetrieveResponse(BaseModel):
             "example": {
                 "query": "Tell me about the pin configuration of the LM317.",
                 "num_chunks": 2,
-                "total_images": 2,
-                "total_tables": 1,
                 "chunks": [
                     {
                         "chunk_id": 1,
@@ -195,15 +186,11 @@ class RetrieveResponse(BaseModel):
                         "enhanced_content": "The LM317 is an adjustable linear voltage regulator...",
                         "raw_text": "Pin 1 (ADJ): ...",
                         "tables_html": ["<table>..."],
-                        "image_count": 2,
                         "image_urls": [
                             "/v1/images/004ca22b-a528-444e-9c0e-27c8b5858ff5/0",
                             "/v1/images/004ca22b-a528-444e-9c0e-27c8b5858ff5/1",
                         ],
-                        "has_table": True,
-                        "has_image": True,
                         "source": "lm317",
-                        "metadata": {"has_table": True, "has_image": True},
                     }
                 ],
             }
@@ -303,21 +290,12 @@ class DocumentList(BaseModel):
     total: int = Field(..., description="Number of documents.")
 
 
-class StoredChunk(BaseModel):
-    """One stored chunk of a document, as the chunk explorer shows it."""
+class StoredChunk(ChunkContent):
+    """One stored chunk of a document, as the library shows it."""
 
     record_id: str = Field(..., description="Stable ID of the chunk in the store; part of its figure URLs.")
     chunk_id: int = Field(..., description="Position of the chunk in its document, counting from 1.")
     source: str = Field(..., description="The document's name.")
-    enhanced_content: str = Field(..., description="Summary written at ingestion; the text that is searched.")
-    raw_text: str = Field("", description="Text extracted from the PDF.")
-    tables_html: list[str] = Field(default_factory=list, description="Each table as an HTML `<table>` string.")
-    image_urls: list[str] = Field(
-        default_factory=list,
-        description="Relative URL of each figure, `/v1/images/{record_id}/{position}`.",
-    )
-    has_table: bool = Field(False, description="Whether the chunk has tables.")
-    has_image: bool = Field(False, description="Whether the chunk has figures.")
 
 
 class ChunkPage(BaseModel):
@@ -356,11 +334,10 @@ class ProviderList(BaseModel):
     total: int = Field(..., description="Number of providers.")
 
 
-class QueryResponse(RetrieveResponse):
-    """The retrieved chunks, the generated answer and the figures it drew on."""
+class AnswerPayload(BaseModel):
+    """The answer and what it drew on: the part of `/v1/query` that the stream's `done` event also sends."""
 
     answer: str = Field(..., description="The generated answer.")
-    answer_characters: int = Field(..., description="Length of the answer in characters.")
     figures: list[FigurePayload] = Field(
         default_factory=list,
         description="Figures sent to the model, in prompt order. Empty for a text-only model.",
@@ -369,15 +346,17 @@ class QueryResponse(RetrieveResponse):
         default_factory=CitationsPayload,
         description="The chunks and figures the answer cites, and any cited label that matches neither.",
     )
-    usage: "UsageMetadata | None" = Field(None, description="Token counts and timing of the model call.")
+    usage: UsageMetadata = Field(..., description="Token counts and timing of the model call.")
+
+
+class QueryResponse(RetrieveResponse, AnswerPayload):
+    """The retrieved chunks, the generated answer and the figures it drew on."""
 
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
                 "query": "Tell me about the pin configuration of the LM317.",
                 "num_chunks": 2,
-                "total_images": 1,
-                "total_tables": 1,
                 "answer": (
                     "The LM317 is an adjustable linear voltage regulator with "
                     "three pins [C1] [IMG1]. Pin 1 is the adjust (ADJ) pin, used to set the "
@@ -386,7 +365,6 @@ class QueryResponse(RetrieveResponse):
                     "(VIN). The output voltage is approximately 1.25 V times "
                     "(1 + R2/R1) [C2]."
                 ),
-                "answer_characters": 302,
                 "figures": [
                     {
                         "label": "IMG1",

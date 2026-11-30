@@ -110,9 +110,8 @@ def test_row_becomes_a_chunk():
         tables_html=["<table></table>"],
         image_paths=["dbv2/images/lm317_c7_img0.jpg"],
     )
-    assert chunk.has_table and chunk.has_image
 
 
 def test_chunk_without_figures_has_empty_lists():
     chunk = chunk_from_row(_row(8, [0.0], 0.1))
-    assert (chunk.image_paths, chunk.has_image) == ([], False)
+    assert chunk.image_paths == []

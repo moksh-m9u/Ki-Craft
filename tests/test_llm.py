@@ -102,11 +102,12 @@ def test_unknown_model_is_rejected(built):
         ("openai", "gpt-4o-mini", True),
         ("groq", "openai/gpt-oss-20b", False),
         ("huggingface", "deepseek-ai/DeepSeek-V3", False),
-        ("gemini", "no-such-model", False),
     ],
 )
-def test_accepts_images_follows_the_catalogue(provider, model, expected):
-    assert llm.accepts_images(provider, model) is expected
+def test_chosen_model_carries_its_catalogue_entry(built, provider, model, expected):
+    chosen = llm.create_llm(provider, model, "key")
+    assert (chosen.provider_id, chosen.model_id, chosen.reads_images) == (provider, model, expected)
+    assert chosen.client == built["client"]
 
 
 @pytest.mark.parametrize(

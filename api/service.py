@@ -21,25 +21,18 @@ import asyncio
 from collections.abc import Generator
 from pathlib import Path
 
-from langchain_core.language_models.chat_models import BaseChatModel
-
-from config.settings import (
-    GENERATION_MAX_IMAGES,
-    GENERATION_MODEL,
-    DATABASE_URL,
-    GENERATION_PROVIDER,
-    RETRIEVAL_K,
-)
+from config.settings import DATABASE_URL, GENERATION_MAX_IMAGES, RETRIEVAL_K
 from src.browse import DocumentSummary, document_chunks, figure_path, list_documents
 from src.chunk import Chunk
 from src.db.connection import create_db_engine, ping
 from src.embed import load_embedding_model
 from src.figures import figure_file
-from src.llm import accepts_images, default_llm
+from src.llm import ChosenModel, default_llm
 from src.logger import get_logger
 from src.retrieval.generate import StreamEvent, answer_query_stream
 from src.retrieval.prompt import PromptFigure
 from src.retrieval.search import PostgresRetriever, retrieve_chunks
+from src.retrieval.usage import Usage
 
 logger = get_logger(__name__)
 
@@ -109,43 +102,28 @@ class RAGService:
         query: str,
         top_k: int,
         max_images: int = GENERATION_MAX_IMAGES,
-        llm: BaseChatModel | None = None,
-        provider_id: str | None = None,
-        model_id: str | None = None,
+        model: ChosenModel | None = None,
     ) -> Generator[StreamEvent, None, None]:
         """Retrieve chunks and return the answer as a stream of events.
 
         Blocking: call it from a worker thread, after ``ensure_ready``. This is
-        the one place that picks the default model when no ``llm`` is given.
+        the one place that picks the default model when none is given.
 
         Args:
             query: The user's question.
             top_k: How many chunks to retrieve.
             max_images: Most images to send to the model (0 = all).
-            llm: A chat model from ``src/llm.py:create_llm``; the default
+            model: A model from ``src/llm.py:create_llm``; the default
                 Gemini model when omitted.
-            provider_id: The catalogue provider of ``llm``, used to price
-                the answer. Ignored when ``llm`` is omitted.
-            model_id: The catalogue id of ``llm``, recorded in usage. Ignored
-                when ``llm`` is omitted. With ``provider_id`` it decides
-                whether figures are sent: a text-only model gets none.
 
         Returns:
             The generator from ``answer_query_stream``: ``("chunks", ...)``,
             ``("figures", ...)``, then ``("token", ...)`` per answer piece,
-            then ``("usage", ...)``.
+            then ``("usage", Usage)``.
             Nothing runs until it is iterated.
         """
-        if llm is None:
-            llm, provider_id, model_id = default_llm(), GENERATION_PROVIDER, GENERATION_MODEL
         return answer_query_stream(
-            self.get_retriever(top_k),
-            query,
-            llm,
-            provider_id,
-            model_id,
-            max_images=max_images,
-            send_images=accepts_images(provider_id, model_id),
+            self.get_retriever(top_k), query, model or default_llm(), max_images=max_images
         )
 
     async def answer(
@@ -153,10 +131,8 @@ class RAGService:
         query: str,
         top_k: int,
         max_images: int = GENERATION_MAX_IMAGES,
-        llm: BaseChatModel | None = None,
-        provider_id: str | None = None,
-        model_id: str | None = None,
-    ) -> tuple[str, list[Chunk], list[PromptFigure], dict]:
+        model: ChosenModel | None = None,
+    ) -> tuple[str, list[Chunk], list[PromptFigure], Usage]:
         """Retrieve chunks and generate a full answer.
 
         Consumes every event from :meth:`stream_answer`, so the arguments are
@@ -165,18 +141,17 @@ class RAGService:
         Returns:
             A tuple of ``(answer, chunks, figures, usage)`` where ``chunks``
             are the retrieved chunks, ``figures`` the figures the model saw,
-            and ``usage`` carries token counts, model, latency and cost
-            estimate.
+            and ``usage`` the token counts, model, latency and cost estimate.
         """
         await self.ensure_ready()
 
-        def _run() -> tuple[str, list[Chunk], list[PromptFigure], dict]:
+        def _run() -> tuple[str, list[Chunk], list[PromptFigure], Usage]:
             """Consume the event stream and collect each kind of event."""
             chunks: list[Chunk] = []
             figures: list[PromptFigure] = []
             tokens: list[str] = []
-            usage: dict = {}
-            for kind, value in self.stream_answer(query, top_k, max_images, llm, provider_id, model_id):
+            usage = None
+            for kind, value in self.stream_answer(query, top_k, max_images, model):
                 if kind == "chunks":
                     chunks = value
                 elif kind == "figures":

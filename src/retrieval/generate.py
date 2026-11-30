@@ -7,30 +7,30 @@ it is given; ``src/retrieval/usage.py`` counts its tokens and prices it.
 Retrieval and generation run under one LangSmith trace, so a query shows up
 as one run.
 The default model and a user-chosen model share this one path; only the
-``llm`` passed in differs.
+``ChosenModel`` passed in differs.
 """
 
 from __future__ import annotations
 
 import time
 from collections.abc import Generator, Iterator, Sequence
+from dataclasses import asdict
 from typing import Any
 
-from langchain_core.language_models.chat_models import BaseChatModel
 from langsmith import traceable
 
 from config.settings import GENERATION_MAX_IMAGES
 from src.chunk import Chunk
-from src.llm import LLMProviderError
+from src.llm import ChosenModel, LLMProviderError
 from src.logger import get_logger
 from src.retrieval.prompt import PromptFigure, build_messages, prompt_stats, select_figures
 from src.retrieval.search import retrieve_chunks
-from src.retrieval.usage import capture_usage, estimate_cost
+from src.retrieval.usage import Usage, capture_usage, estimate_cost
 
 logger = get_logger(__name__)
 
 # One item from answer_query_stream: ("chunks", list[Chunk]),
-# ("figures", list[PromptFigure]), ("token", str) or ("usage", dict).
+# ("figures", list[PromptFigure]), ("token", str) or ("usage", Usage).
 StreamEvent = tuple[str, Any]
 
 
@@ -51,11 +51,11 @@ def _extract_text(content: Any) -> str:
 _OUT_OF_BUDGET = {"length", "MAX_TOKENS"}
 
 
-def _empty_answer_message(finish_reason: str | None, usage: dict[str, Any]) -> str:
+def _empty_answer_message(finish_reason: str | None, usage: Usage) -> str:
     """Explain why the model returned no answer text."""
     if finish_reason in _OUT_OF_BUDGET:
         return (
-            f"The model used its whole output budget ({usage.get('output_tokens', '?')} "
+            f"The model used its whole output budget ({usage.output_tokens} "
             "tokens, reasoning included) before writing any answer text. "
             "Raise max_tokens and try again."
         )
@@ -74,16 +74,15 @@ def _attach_figures_to_trace(run_tree, figures: list[PromptFigure]) -> None:
 def _trace_inputs(inputs: dict) -> dict:
     """Choose what LangSmith records as a generation run's inputs.
 
-    The retriever, the chunks and the chat model object are left out: they
-    serialise to long reprs, and the model object carries the caller's key.
+    The retriever, the chunks and the chosen model are left out: they
+    serialise to long reprs, and the model's client carries the caller's key.
     The question is the only text input, so the LangSmith runs table previews
-    it; the model id goes into run metadata instead (see
+    it; the provider and model ids go into run metadata instead (see
     :func:`answer_query_stream`).
     """
     recorded = {"question": inputs.get("query")}
-    for key in ("max_images", "send_images"):
-        if key in inputs:
-            recorded[key] = inputs[key]
+    if "max_images" in inputs:
+        recorded["max_images"] = inputs["max_images"]
     if "chunks" in inputs:
         recorded["num_chunks"] = len(inputs["chunks"])
     if "figures" in inputs:
@@ -101,9 +100,10 @@ def _query_output(events: list[StreamEvent]) -> dict:
 
     The chunks are left out: the nested ``RetrieveChunks`` run records them.
     """
+    usage = next((value for kind, value in events if kind == "usage"), None)
     return {
         "answer": "".join(value for kind, value in events if kind == "token"),
-        "usage": next((value for kind, value in events if kind == "usage"), {}),
+        "usage": asdict(usage) if usage else {},
     }
 
 
@@ -117,18 +117,15 @@ def _query_output(events: list[StreamEvent]) -> dict:
 def answer_query_stream(
     retriever,
     query: str,
-    llm: BaseChatModel,
-    provider_id: str,
-    model_id: str,
+    model: ChosenModel,
     *,
     max_images: int = GENERATION_MAX_IMAGES,
-    send_images: bool = True,
     run_tree=None,
 ) -> Generator[StreamEvent, None, None]:
     """Retrieve chunks then stream an answer under a single LangSmith trace.
 
     This is the one generation path: the default model and a user-chosen
-    model both come through here, differing only in the ``llm`` passed in.
+    model both come through here, differing only in the ``model`` passed in.
     It is a generator, so LangSmith keeps the ``AnswerQuery`` run open until
     the last event and records the full answer as its output. ``run_tree`` is
     injected by LangSmith.
@@ -136,35 +133,31 @@ def answer_query_stream(
     Args:
         retriever: Vector store retriever.
         query: The user's question.
-        llm: The chat model to answer with (see ``src/llm.py``).
-        provider_id: The model's catalogue provider, used to price the answer.
-        model_id: The model's catalogue id, recorded in ``usage``.
+        model: The chat model to answer with and its catalogue ids
+            (``src/llm.py``). A model that does not read images is sent none.
         max_images: Most images to send to the model (0 = all).
-        send_images: False for a text-only model; no figures are sent.
 
     Yields:
         ``("chunks", list[Chunk])`` once, as soon as retrieval finishes;
         ``("figures", list[PromptFigure])`` once, the figures the prompt
         carries (empty for a text-only model); then ``("token", str)`` for
         each piece of the answer; then
-        ``("usage", dict)`` once, with token counts, latency and prompt size.
+        ``("usage", Usage)`` once, with token counts, latency and prompt size.
 
     Raises:
         LLMProviderError: From ``generate_answer_stream``, if the provider
             fails or writes no answer text.
     """
     if run_tree is not None:
-        run_tree.add_metadata({"provider": provider_id, "model": model_id})
+        run_tree.add_metadata({"provider": model.provider_id, "model": model.model_id})
     chunks = retrieve_chunks(retriever, query)
     yield "chunks", chunks
-    figures = select_figures(chunks, max_images) if send_images else []
+    figures = select_figures(chunks, max_images) if model.reads_images else []
     _attach_figures_to_trace(run_tree, figures)
     yield "figures", figures
 
-    usage: dict[str, Any] = {}
-    for token in generate_answer_stream(
-        chunks, query, llm, provider_id, model_id, figures=figures, usage=usage
-    ):
+    usage = Usage(model=model.model_id)
+    for token in generate_answer_stream(chunks, query, model, figures=figures, usage=usage):
         yield "token", token
     yield "usage", usage
 
@@ -178,12 +171,10 @@ def answer_query_stream(
 def generate_answer_stream(
     chunks: list[Chunk],
     query: str,
-    llm: BaseChatModel,
-    provider_id: str,
-    model_id: str,
+    model: ChosenModel,
     *,
     figures: Sequence[PromptFigure] = (),
-    usage: dict[str, Any] | None = None,
+    usage: Usage | None = None,
 ) -> Iterator[str]:
     """Stream an answer from ``llm`` for already retrieved chunks.
 
@@ -194,14 +185,12 @@ def generate_answer_stream(
     Args:
         chunks: Retrieved document chunks.
         query: The original user query.
-        llm: The chat model to answer with.
-        provider_id: The model's catalogue provider, used to price the answer.
-        model_id: The model's catalogue id, recorded in ``usage``.
+        model: The chat model to answer with and its catalogue ids.
         figures: The figures to send, from :func:`select_figures`; none
             for a text-only model.
-        usage: Optional shared dict filled in place with token counts,
-            latency and prompt size as the stream runs; a fresh one is used
-            when omitted.
+        usage: Filled in place with token counts, latency and prompt size
+            as the stream runs, so the caller can read it after the last
+            token; a fresh one is used when omitted.
 
     Yields:
         Answer token strings.
@@ -212,20 +201,13 @@ def generate_answer_stream(
             ``max_tokens`` budget on reasoning).
     """
     if usage is None:
-        usage = {}
+        usage = Usage(model=model.model_id)
 
     messages = build_messages(chunks, query, list(figures))
 
     prompt_chars, prompt_images = prompt_stats(messages[1].content)
     prompt_chars += len(messages[0].content)
-    usage.update(
-        {
-            "model": model_id,
-            "prompt_chars": prompt_chars,
-            "prompt_images": prompt_images,
-            "chunks_used": len(chunks),
-        }
-    )
+    usage.prompt_chars, usage.prompt_images, usage.chunks_used = prompt_chars, prompt_images, len(chunks)
 
     logger.info(
         "Prompt: %d chunks, %d figures, %d characters of text",
@@ -238,7 +220,7 @@ def generate_answer_stream(
     wrote_text = False
     finish_reason = None
     try:
-        for chunk in llm.stream(messages):
+        for chunk in model.client.stream(messages):
             token_text = _extract_text(chunk.content)
             if token_text:
                 wrote_text = True
@@ -248,8 +230,8 @@ def generate_answer_stream(
     except Exception as exc:
         logger.warning("Model provider failed: %s", type(exc).__name__)
         raise LLMProviderError(f"The model provider failed: {exc}") from exc
-    usage["latency_ms"] = round((time.perf_counter() - start) * 1000, 1)
-    usage["estimated_cost_usd"] = estimate_cost(provider_id, model_id, usage)
+    usage.latency_ms = round((time.perf_counter() - start) * 1000, 1)
+    usage.estimated_cost_usd = estimate_cost(model.provider_id, model.model_id, usage)
 
     if not wrote_text:
         raise LLMProviderError(_empty_answer_message(finish_reason, usage))

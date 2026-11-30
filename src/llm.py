@@ -3,13 +3,15 @@
 Generation asks for a model by provider id and model id, both default
 (:func:`default_llm`, used by ``api/service.py``) and user-chosen (the ``llm``
 object of ``POST /v1/query``, in ``api/routers/query.py``).
-This module looks both up in ``config/providers.py`` and returns a ready chat
-model. The provider's ``protocol``, not the shape of the model's name,
+This module looks both up in ``config/providers.py`` and returns a
+:class:`ChosenModel`: the ready chat client with its catalogue ids. The provider's ``protocol``, not the shape of the model's name,
 decides which client class is used, and anything not in the catalogue is
 rejected.
 """
 
 from __future__ import annotations
+
+from dataclasses import dataclass, field
 
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -40,19 +42,27 @@ class LLMProviderError(RuntimeError):
     """
 
 
-def accepts_images(provider_id: str, model_id: str) -> bool:
-    """Say whether a catalogue model can read images in the prompt.
+@dataclass(frozen=True)
+class ChosenModel:
+    """A chat client together with the catalogue entry it was built from.
 
-    Args:
-        provider_id: A provider id from ``config/providers.py``.
-        model_id: A model id listed under that provider.
+    Generation needs all three: the client to stream from, the provider and
+    model ids to label and price the answer, and whether the model reads
+    images. They always travel together, so they are one object.
 
-    Returns:
-        The model's ``supports_vision`` flag; False for a model not in the
-        catalogue.
+    Attributes:
+        client: The LangChain chat model; it holds the API key, so it is
+            never logged or recorded in a trace (``repr`` leaves it out).
+        provider_id: The catalogue provider, such as ``gemini``.
+        model_id: The catalogue model id, such as ``gemini-3.5-flash-lite``.
+        reads_images: The model's ``supports_vision`` flag; a text-only model
+            is sent no figures.
     """
-    model = get_model(provider_id, model_id)
-    return bool(model and model.supports_vision)
+
+    client: BaseChatModel = field(repr=False)
+    provider_id: str
+    model_id: str
+    reads_images: bool
 
 
 def create_llm(
@@ -62,7 +72,7 @@ def create_llm(
     *,
     temperature: float = 0.0,
     max_tokens: int | None = None,
-) -> BaseChatModel:
+) -> ChosenModel:
     """Build the chat model for one provider and model from the catalogue.
 
     Args:
@@ -76,7 +86,8 @@ def create_llm(
             model's ``default_max_tokens`` from the catalogue.
 
     Returns:
-        A LangChain chat model ready for ``invoke`` or ``stream``.
+        The chat client, ready for ``stream``, with its catalogue ids and
+        whether it reads images.
 
     Raises:
         UnknownModelError: If the provider or the model is not in the
@@ -97,32 +108,29 @@ def create_llm(
     logger.info("Creating chat model %s/%s (max_tokens=%d)", provider_id, model_id, max_tokens)
 
     if provider.protocol == "gemini":
-        return ChatGoogleGenerativeAI(
+        client: BaseChatModel = ChatGoogleGenerativeAI(
             model=model_id,
             google_api_key=api_key,
             max_output_tokens=max_tokens,
             **sampling,
         )
+    else:
+        # ChatOpenAI asks for token counts in a stream (stream_options.include_usage)
+        # only when it talks to api.openai.com itself, so with Groq's and Hugging
+        # Face's base_url a streamed answer would report no tokens.
+        client = ChatOpenAI(
+            model=model_id,
+            api_key=api_key,
+            base_url=provider.base_url,
+            max_tokens=max_tokens,
+            stream_usage=True,
+            **sampling,
+        )
+    return ChosenModel(client, provider_id, model_id, model.supports_vision)
 
-    # ChatOpenAI asks for token counts in a stream (stream_options.include_usage)
-    # only when it talks to api.openai.com itself, so with Groq's and Hugging
-    # Face's base_url a streamed answer would report no tokens.
-    return ChatOpenAI(
-        model=model_id,
-        api_key=api_key,
-        base_url=provider.base_url,
-        max_tokens=max_tokens,
-        stream_usage=True,
-        **sampling,
-    )
 
-
-def default_llm() -> BaseChatModel:
-    """Create the default chat model configured in ``config/settings.py``.
-
-    Its model id is ``GENERATION_MODEL``, which callers pass alongside it as
-    the ``model_id`` that labels usage.
-    """
+def default_llm() -> ChosenModel:
+    """Create the default chat model configured in ``config/settings.py``."""
     return create_llm(
         GENERATION_PROVIDER,
         GENERATION_MODEL,

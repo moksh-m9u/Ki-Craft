@@ -53,14 +53,12 @@ def test_trace_inputs_keep_the_question_and_drop_objects():
         {
             "retriever": object(),
             "query": "LM555 pins?",
-            "llm": object(),
-            "model_id": "gemini-3.5-flash-lite",
+            "model": object(),
             "chunks": ["a", "b"],
             "max_images": 0,
-            "send_images": True,
         }
     )
-    assert recorded == {"question": "LM555 pins?", "max_images": 0, "send_images": True, "num_chunks": 2}
+    assert recorded == {"question": "LM555 pins?", "max_images": 0, "num_chunks": 2}
 
 
 def test_generation_trace_records_figure_labels_not_bytes():

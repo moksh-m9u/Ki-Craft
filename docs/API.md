@@ -38,7 +38,7 @@ There are only **three shapes** you need to understand:
 
 1. **Request** — `{"query": "...", "top_k": 5}` (`top_k` optional). The two query endpoints also take an optional `max_images` and an optional `llm` object to pick the model.
 2. **`RetrieveResponse`** — the chunks + everything they contain.
-3. **`QueryResponse`** — the same, plus `answer`, `answer_characters` and `figures`.
+3. **`QueryResponse`** — the same, plus `answer`, `figures`, `citations` and `usage`.
 
 ### Errors
 
@@ -143,16 +143,13 @@ the Hugging Face router on both query endpoints.
 ## 3. The response — what comes back
 
 This is what `POST /v1/query` returns (identical top-level shape for `/v1/retrieve`,
-minus `answer`, `answer_characters` and `figures`):
+minus `answer`, `figures`, `citations` and `usage`):
 
 ```jsonc
 {
   "query": "Tell me about the pin configuration of the LM317.",
   "num_chunks": 2,                 // how many chunks were retrieved
-  "total_images": 3,               // sum of image_count across chunks
-  "total_tables": 2,               // sum of tables across chunks
   "answer": "The LM317 is an adjustable linear voltage regulator...",  // /v1/query only
-  "answer_characters": 1086,       // /v1/query only
   "figures": [                     // /v1/query only: the figures the model saw
     {"label": "IMG1", "url": "/v1/images/004ca22b-a528-444e-9c0e-27c8b5858ff5/0",
      "chunk_id": 1, "source": "lm317"}
@@ -167,13 +164,9 @@ minus `answer`, `answer_characters` and `figures`):
       "enhanced_content": "**SEARCHABLE DESCRIPTION: LM317 Voltage Regulator...", // markdown
       "raw_text": "Pin 1 (ADJ): adjustment pin...", // plain OCR text
       "tables_html": ["<table><tr><th>Pin</th><th>Name</th>...</table>"],
-      "image_count": 2,            // = len(image_urls)
       "image_urls": ["/v1/images/004ca22b-a528-444e-9c0e-27c8b5858ff5/0",
                      "/v1/images/004ca22b-a528-444e-9c0e-27c8b5858ff5/1"],
-      "has_table": true,
-      "has_image": true,
-      "source": "lm317",
-      "metadata": { }
+      "source": "lm317"
     }
   ]
 }
@@ -188,7 +181,6 @@ minus `answer`, `answer_characters` and `figures`):
 | `tables_html` | string[] | Each entry is a full `<table>...</table>` HTML string. Inject as HTML (sanitise first) or parse into your own table component. |
 | `record_id` | string \| null | The chunk's id in the database. Stable, and part of its image URLs. |
 | `image_urls` | string[] | Relative HTTP path of each figure. **Prefix with the base URL** (see §5). |
-| `has_table` / `has_image` | boolean | Quick flags to skip rendering empty sections. |
 | `source` | string \| null | Source filename, if the chunk knows it. |
 
 ### The figures the model saw
@@ -275,9 +267,7 @@ chunks in reading order, one page at a time:
       "enhanced_content": "The LM317 is an adjustable ...",
       "raw_text": "LM317 3-Terminal Adjustable Regulator ...",
       "tables_html": [],
-      "image_urls": ["/v1/images/004ca22b-a528-444e-9c0e-27c8b5858ff5/0"],
-      "has_table": false,
-      "has_image": true
+      "image_urls": ["/v1/images/004ca22b-a528-444e-9c0e-27c8b5858ff5/0"]
     }
   ],
   "total": 51,
@@ -320,7 +310,7 @@ model is still working (that can take tens of seconds).
 |---|---|---|
 | `retrieval` | a full `RetrieveResponse` (the chunks) | first, as soon as retrieval finishes |
 | `token` | `{"delta": "The "}` | many times, one fragment of the answer each |
-| `done` | `{"answer": "...", "answer_characters": 1086, "num_chunks": 2, "figures": [...], "citations": {...}, "usage": {...}}` | after the last token; `figures` and `citations` as in `/v1/query` |
+| `done` | `{"answer": "...", "num_chunks": 2, "figures": [...], "citations": {...}, "usage": {...}}` | after the last token; `figures` and `citations` as in `/v1/query` |
 | `error` | `{"status": 502, "message": "..."}` | replaces `done` if the provider fails, before or after the first `token`. Unexpected server errors carry `status: 500` |
 
 ```bash

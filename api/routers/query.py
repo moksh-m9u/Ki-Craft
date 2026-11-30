@@ -17,21 +17,20 @@ from typing import Annotated
 from anyio import CancelScope
 from fastapi import APIRouter, Body, HTTPException, Request
 from fastapi.responses import StreamingResponse
-from langchain_core.language_models.chat_models import BaseChatModel
 from starlette.concurrency import iterate_in_threadpool, run_in_threadpool
 
 from api.openapi_examples import QUERY_BODY_EXAMPLES, error_responses
-from api.responses import citations_payload, figure_payloads, retrieve_response
+from api.responses import answer_payload, retrieve_response
 from api.schemas import LLMSettings, QueryRequest, QueryResponse
 from api.service import RAGService
-from src.llm import LLMProviderError, UnknownModelError, create_llm
+from src.llm import ChosenModel, LLMProviderError, UnknownModelError, create_llm
 from src.logger import get_logger
 
 logger = get_logger(__name__)
 router = APIRouter(tags=["query"])
 
 
-def _requested_llm(llm: LLMSettings | None) -> BaseChatModel | None:
+def _requested_model(llm: LLMSettings | None) -> ChosenModel | None:
     """Build the requested model, or leave model selection to the service."""
     if llm is None:
         return None
@@ -79,23 +78,11 @@ async def query(
     """
     service = request.app.state.service
     answer, chunks, figures, usage = await service.answer(
-        req.query,
-        req.top_k,
-        req.max_images,
-        llm=_requested_llm(req.llm),
-        provider_id=req.llm.provider if req.llm else None,
-        model_id=req.llm.model if req.llm else None,
+        req.query, req.top_k, req.max_images, model=_requested_model(req.llm)
     )
-    base = retrieve_response(req.query, chunks)
-    sent = figure_payloads(figures)
-    return QueryResponse(
-        **base.model_dump(),
-        answer=answer,
-        answer_characters=len(answer),
-        figures=sent,
-        citations=citations_payload(answer, base.num_chunks, sent),
-        usage=usage,
-    )
+    retrieval = retrieve_response(req.query, chunks)
+    result = answer_payload(answer, retrieval.num_chunks, figures, usage)
+    return QueryResponse(**retrieval.model_dump(), **result.model_dump())
 
 
 def _sse(event: str, data: dict) -> str:
@@ -106,7 +93,7 @@ def _sse(event: str, data: dict) -> str:
 def _stream_frames(
     service: RAGService,
     req: QueryRequest,
-    llm: BaseChatModel | None,
+    model: ChosenModel | None,
 ) -> Generator[str, None, None]:
     """Format the service events as SSE frames.
 
@@ -117,19 +104,11 @@ def _stream_frames(
     it, before or after the first token, ends the stream with an ``error``
     event (the 200 status has already been sent).
     """
-    events = service.stream_answer(
-        req.query,
-        req.top_k,
-        req.max_images,
-        llm=llm,
-        provider_id=req.llm.provider if req.llm else None,
-        model_id=req.llm.model if req.llm else None,
-    )
+    events = service.stream_answer(req.query, req.top_k, req.max_images, model=model)
     with closing(events):
         _, chunks = next(events)
         _, figures = next(events)
         retrieval = retrieve_response(req.query, chunks)
-        sent = figure_payloads(figures)
         yield _sse("retrieval", retrieval.model_dump())
         tokens: list[str] = []
         try:
@@ -138,18 +117,8 @@ def _stream_frames(
                     tokens.append(value)
                     yield _sse("token", {"delta": value})
                 elif kind == "usage":
-                    answer = "".join(tokens)
-                    yield _sse(
-                        "done",
-                        {
-                            "answer": answer,
-                            "answer_characters": len(answer),
-                            "num_chunks": retrieval.num_chunks,
-                            "figures": [figure.model_dump() for figure in sent],
-                            "citations": citations_payload(answer, retrieval.num_chunks, sent).model_dump(),
-                            "usage": value,
-                        },
-                    )
+                    result = answer_payload("".join(tokens), retrieval.num_chunks, figures, value)
+                    yield _sse("done", {"num_chunks": retrieval.num_chunks, **result.model_dump()})
         except LLMProviderError as exc:
             yield _sse("error", {"status": 502, "message": str(exc)})
         except Exception:
@@ -168,7 +137,7 @@ def _stream_frames(
         "|---|---|\n"
         "| `retrieval` | The retrieved chunks, as `POST /v1/retrieve` returns them |\n"
         "| `token` | `{\"delta\": \"...\"}`, one per answer fragment |\n"
-        "| `done` | `answer`, `answer_characters`, `num_chunks`, `figures`, `citations`, `usage` |\n"
+        "| `done` | `answer`, `num_chunks`, `figures`, `citations`, `usage` |\n"
         "| `error` | `{\"status\": 502, \"message\": \"...\"}`, in place of `done` |\n\n"
         "`retrieval` is sent as soon as the chunks are found, before the model is "
         "called. Errors before it (an invalid `llm`, a store that cannot load) are "
@@ -191,9 +160,9 @@ async def query_stream(
     errors arrive later, as ``error`` events.
     """
     service = request.app.state.service
-    llm = _requested_llm(req.llm)
+    model = _requested_model(req.llm)
     await service.ensure_ready()
-    frames = _stream_frames(service, req, llm)
+    frames = _stream_frames(service, req, model)
     # StreamingResponse sends HTTP headers before it reads the body iterator,
     # so the retrieval frame is built first: a store failure is still an HTTP error.
     first_frame = await run_in_threadpool(next, frames)

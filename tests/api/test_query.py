@@ -24,7 +24,6 @@ def test_query_returns_answer_and_usage(client, backend):
     body = response.json()
 
     assert body["answer"] == "Hello world"
-    assert body["answer_characters"] == len("Hello world")
     assert body["num_chunks"] == 2
     assert body["usage"]["input_tokens"] == 10
     assert body["usage"]["prompt_images"] == 1
@@ -120,6 +119,19 @@ def test_stream_emits_retrieval_tokens_done(client):
     assert done["citations"] == {"chunks": [], "figures": [], "unknown": []}
     assert "response_id" not in done and "response_id" not in events[0][1]
 
+def test_stream_done_event_matches_the_query_answer(client):
+    """Both routes build the answer part with one function, so they cannot drift apart."""
+    body = {"query": "LM317 pins", "top_k": 2}
+    whole = client.post("/v1/query", json=body).json()
+    done = parse_sse(client.post("/v1/query/stream", json=body).text)[-1][1]
+    assert set(done) == {"num_chunks", "answer", "figures", "citations", "usage"}
+    for key in ("answer", "figures", "citations"):
+        assert done[key] == whole[key]
+    for usage in (done["usage"], whole["usage"]):
+        usage.pop("latency_ms")
+    assert done["usage"] == whole["usage"]
+
+
 def test_stream_done_event_checks_citations(client, backend):
     backend.second_token = " [C1] [IMG1] [IMG2]"
     events = parse_sse(client.post("/v1/query/stream", json={"query": "LM317 pins", "top_k": 2}).text)
@@ -180,7 +192,7 @@ def test_query_with_text_only_model_gets_no_figures(client, backend):
     assert response.status_code == 200
     assert response.json()["usage"]["prompt_images"] == 0
     assert {part["type"] for part in backend.prompts[0][1].content} == {"text"}
-    assert response.json()["total_images"] == 1, "the response still lists the chunk's figure URL"
+    assert len(response.json()["chunks"][1]["image_urls"]) == 1, "the response still lists the chunk's figure URL"
     assert response.json()["figures"] == [], "but no figure was sent to the model"
 
 def test_query_with_llm_without_max_tokens_uses_catalogue_default(client, backend):

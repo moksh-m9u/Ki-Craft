@@ -24,8 +24,6 @@ export type StoredChunk = ChunkContent & {
 export type Retrieval = {
   query: string;
   num_chunks: number;
-  total_images: number;
-  total_tables: number;
   chunks: RetrievedChunk[];
 };
 

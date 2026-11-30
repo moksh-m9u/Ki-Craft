@@ -2,8 +2,8 @@
 
 The service (``api/service.py``) runs retrieval, generation and the corpus
 reads and gets back project objects: :class:`src.chunk.Chunk`,
-:class:`src.retrieval.prompt.PromptFigure` and
-:class:`src.browse.DocumentSummary`. The functions here map those onto the
+:class:`src.retrieval.prompt.PromptFigure`, :class:`src.retrieval.usage.Usage`
+and :class:`src.browse.DocumentSummary`. The functions here map those onto the
 Pydantic models in ``api/schemas.py``, which is the only place figure URLs
 are built. Nothing here touches the database, a model or a file.
 """
@@ -11,13 +11,16 @@ are built. Nothing here touches the database, a model or a file.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import asdict
 
 from src.browse import DocumentSummary
 from src.chunk import Chunk
 from src.retrieval.citations import find_citations
 from src.retrieval.prompt import PromptFigure
+from src.retrieval.usage import Usage
 
 from api.schemas import (
+    AnswerPayload,
     ChunkPage,
     ChunkPayload,
     CitationsPayload,
@@ -26,6 +29,7 @@ from api.schemas import (
     FigurePayload,
     RetrieveResponse,
     StoredChunk,
+    UsageMetadata,
 )
 
 
@@ -34,11 +38,23 @@ def image_url(record_id: str, position: int) -> str:
     return f"/v1/images/{record_id}/{position}"
 
 
-def _image_urls(chunk: Chunk) -> list[str]:
-    """The URL of each of a chunk's figures; none without a record id."""
-    if not chunk.record_id:
-        return []
-    return [image_url(chunk.record_id, position) for position in range(len(chunk.image_paths))]
+def _content(chunk: Chunk) -> dict:
+    """The fields every chunk body shares: its summary, text, tables and figure URLs.
+
+    Figure URLs need the record id, so a chunk without one (built in a test)
+    lists none.
+    """
+    image_urls = (
+        [image_url(chunk.record_id, position) for position in range(len(chunk.image_paths))]
+        if chunk.record_id
+        else []
+    )
+    return {
+        "enhanced_content": chunk.summary or "",
+        "raw_text": chunk.raw_text,
+        "tables_html": chunk.tables_html,
+        "image_urls": image_urls,
+    }
 
 
 def retrieve_response(query: str, chunks: Sequence[Chunk]) -> RetrieveResponse:
@@ -46,8 +62,7 @@ def retrieve_response(query: str, chunks: Sequence[Chunk]) -> RetrieveResponse:
 
     Each chunk's ``chunk_id`` in the response is its 1-based position in the
     list, the number the prompt's ``C1``, ``C2``, ... labels use. No image
-    file is read: the response carries URLs, not bytes, so ``image_count``
-    and ``total_images`` count those URLs.
+    file is read: the response carries URLs, not bytes.
 
     Args:
         query: The question the chunks were retrieved for.
@@ -56,36 +71,11 @@ def retrieve_response(query: str, chunks: Sequence[Chunk]) -> RetrieveResponse:
     Returns:
         The response body for ``/v1/retrieve`` and the start of ``/v1/query``.
     """
-    payloads: list[ChunkPayload] = []
-    for position, chunk in enumerate(chunks, start=1):
-        image_urls = _image_urls(chunk)
-        payloads.append(
-            ChunkPayload(
-                chunk_id=position,
-                enhanced_content=chunk.summary or "",
-                raw_text=chunk.raw_text,
-                tables_html=chunk.tables_html,
-                image_count=len(image_urls),
-                record_id=chunk.record_id,
-                image_urls=image_urls,
-                has_table=chunk.has_table,
-                has_image=bool(image_urls),
-                source=chunk.source,
-                metadata={
-                    "source": chunk.source,
-                    "chunk_id": chunk.chunk_id,
-                    "has_table": chunk.has_table,
-                    "has_image": chunk.has_image,
-                },
-            )
-        )
-    return RetrieveResponse(
-        query=query,
-        num_chunks=len(payloads),
-        total_images=sum(payload.image_count for payload in payloads),
-        total_tables=sum(len(payload.tables_html) for payload in payloads),
-        chunks=payloads,
-    )
+    payloads = [
+        ChunkPayload(chunk_id=position, record_id=chunk.record_id, source=chunk.source, **_content(chunk))
+        for position, chunk in enumerate(chunks, start=1)
+    ]
+    return RetrieveResponse(query=query, num_chunks=len(payloads), chunks=payloads)
 
 
 def figure_payloads(figures: Sequence[PromptFigure]) -> list[FigurePayload]:
@@ -107,20 +97,32 @@ def figure_payloads(figures: Sequence[PromptFigure]) -> list[FigurePayload]:
     ]
 
 
-def citations_payload(answer: str, chunk_count: int, figures: Sequence[FigurePayload]) -> CitationsPayload:
-    """Check the answer's ``[C1]`` and ``[IMG1]`` citations against the prompt.
+def answer_payload(
+    answer: str, chunk_count: int, figures: Sequence[PromptFigure], usage: Usage
+) -> AnswerPayload:
+    """Build the answer part of ``/v1/query``, which the stream's ``done`` event also sends.
+
+    The answer's ``[C1]`` and ``[IMG1]`` citations are checked here against
+    what the prompt held.
 
     Args:
         answer: The finished answer text.
         chunk_count: Chunks in the response; ``C1`` to ``C<chunk_count>`` exist.
-        figures: The figures listed in the response; only their labels count
-            as sent.
+        figures: The figures sent to the model; only those with a URL are
+            listed, and only their labels count as sent.
+        usage: The answer's token counts, timing and prompt size.
 
     Returns:
-        The cited chunks and figures, and the cited labels that match neither.
+        The answer, the figures, the checked citations and the usage.
     """
-    found = find_citations(answer, chunk_count, [figure.label for figure in figures])
-    return CitationsPayload(chunks=found.chunks, figures=found.figures, unknown=found.unknown)
+    sent = figure_payloads(figures)
+    found = find_citations(answer, chunk_count, [figure.label for figure in sent])
+    return AnswerPayload(
+        answer=answer,
+        figures=sent,
+        citations=CitationsPayload(chunks=found.chunks, figures=found.figures, unknown=found.unknown),
+        usage=UsageMetadata(**asdict(usage)),
+    )
 
 
 def document_list(summaries: Sequence[DocumentSummary]) -> DocumentList:
@@ -141,20 +143,8 @@ def chunk_page(chunks: Sequence[Chunk], total: int, offset: int, limit: int) -> 
     Returns:
         The page body; each chunk keeps its stored ``chunk_id``.
     """
-    items = []
-    for chunk in chunks:
-        image_urls = _image_urls(chunk)
-        items.append(
-            StoredChunk(
-                record_id=chunk.record_id,
-                chunk_id=chunk.chunk_id or 0,
-                source=chunk.source,
-                enhanced_content=chunk.summary,
-                raw_text=chunk.raw_text,
-                tables_html=chunk.tables_html,
-                image_urls=image_urls,
-                has_table=chunk.has_table,
-                has_image=bool(image_urls),
-            )
-        )
+    items = [
+        StoredChunk(record_id=chunk.record_id, chunk_id=chunk.chunk_id or 0, source=chunk.source, **_content(chunk))
+        for chunk in chunks
+    ]
     return ChunkPage(items=items, total=total, offset=offset, limit=limit)

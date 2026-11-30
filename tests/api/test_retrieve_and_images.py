@@ -20,21 +20,16 @@ def test_retrieve_returns_chunks_with_tables_and_images(client):
 
     assert body["query"] == "LM317 pins"
     assert body["num_chunks"] == 2
-    assert body["total_images"] == 1
-    assert body["total_tables"] == 1
     assert "response_id" not in body
 
     first, second = body["chunks"]
     assert first["chunk_id"] == 1
     assert first["source"] == "lm317"
     assert first["raw_text"] == "Pin 1 ADJ, pin 2 VOUT, pin 3 VIN."
-    assert first["has_table"] and not first["has_image"]
+    assert first["tables_html"] and first["image_urls"] == []
     assert first["record_id"] == LM317_ID
-    assert "images_base64" not in first
-    assert first["image_urls"] == []
-    assert "original_content" not in first["metadata"]
+    assert set(first) == {"chunk_id", "record_id", "source", "enhanced_content", "raw_text", "tables_html", "image_urls"}
     assert second["record_id"] == TLV1117_ID
-    assert second["has_image"]
     assert second["image_urls"] == [f"/v1/images/{TLV1117_ID}/0"]
 
 def test_retrieve_rejects_bad_input(client):
