@@ -459,4 +459,5 @@ pyproject.toml, uv.lock  every dependency, with exact versions (uv sync)
 
 - **`uvicorn` starts the wrong Python.** Some machines have a stale Homebrew `uvicorn`. Activate `.venv` first, or call `.venv/bin/uvicorn`.
 - **A plain `uv sync` removed `mlx-vlm`.** `uv sync` makes the environment match the lock exactly, so it drops extras you did not ask for and packages installed by hand. Use `uv sync --extra local`.
+- **`No module named 'cv2'` after `uv sync`.** Older locks also installed `opencv-python-headless`, which shares the `cv2` folder with `opencv-python`; removing it deletes that folder. Run `uv sync --reinstall-package opencv-python`.
 - **The Docker container cannot authenticate.** A value in `.env` has quotes; `docker run --env-file` keeps them. Remove them.

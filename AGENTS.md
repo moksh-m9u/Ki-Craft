@@ -211,6 +211,7 @@ Recorded so no agent re-opens them. Dates are when the owner decided.
 - A chosen option is not frozen. When working on an area, give your own opinion and ask if you see a better path, then proceed with the chosen option unless the owner changes it.
 - Auth is deferred to a later phase.
 - 2026-11-30: **The Streamlit dashboard is removed.** The Next.js site in `frontend/` (live at kicraft.vercel.app) is the one UI: it asks questions with figures and citations and browses documents and chunks through the API. Two UIs on one API meant every API change was made twice. `app/`, its screenshots in `assets/` and `.streamlit/` are deleted, and `pandas` and `plotly` with them; git history keeps the dashboard. Streamlit stays only as a dev dependency for the local golden-set review page (`evals/review.py`).
+- 2026-11-30: **Unused dependencies removed.** `langchain`, `langchain-community`, `pillow` and the exact `opencv-python-headless` pin were never imported (`unstructured` brings Pillow and `opencv-python` itself), and `unstructured[all-docs]` became `unstructured[pdf]`, since only PDFs are ingested. The lock lost 30 packages, among them `langgraph`, `openai-whisper` and the Office parsers. One page of `data/lm317.pdf` went through hi_res extraction and chunking unchanged.
 
 ## Checkpoints for the current phase
 
