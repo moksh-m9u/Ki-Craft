@@ -2,7 +2,9 @@
    Loaded by the component itself, so any page that draws a backdrop gets these rules. */
 .circuit-backdrop {
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, black 35%, transparent 100%);
+  /* Fades out before the top and bottom edges, so neighbouring sections meet on plain ground. */
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, black 35%, transparent 100%), linear-gradient(transparent, black 20%, black 80%, transparent);
+  mask-composite: intersect;
 }
 /* Own compositor layers: the board is drawn once; only the thin signal layer repaints. */
 .circuit-board, .circuit-motion { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
@@ -25,9 +27,9 @@
 }
 .circuit-backdrop[data-variant="fanout"] .circuit-traces path { stroke-opacity: .085; }
 .circuit-backdrop[data-variant="fanout"] .circuit-chip { opacity: .7; }
-/* Fades out before the bottom edge, so the section meets the closing panel on plain ground. */
+/* Fades out before both edges, so the section meets its neighbours on plain ground. */
 .circuit-backdrop[data-variant="fanout"] {
-  mask-image: radial-gradient(ellipse 60% 70% at 84% 42%, black 20%, transparent 100%), linear-gradient(black 55%, transparent 92%);
+  mask-image: radial-gradient(ellipse 60% 70% at 84% 42%, black 20%, transparent 100%), linear-gradient(transparent, black 18%, black 55%, transparent 92%);
   mask-composite: intersect;
 }
 .circuit-backdrop[data-variant="fanout"] .circuit-grid { opacity: .04; }

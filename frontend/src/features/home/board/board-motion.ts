@@ -22,9 +22,11 @@ const views = [
 /**
  * The fastest the story may move, in scroll fractions per second. A trackpad flick can cross the
  * whole story in a fraction of a second; the board then plays at this pace and catches up a moment
- * later. Slow, controlled scrolling stays under it and is followed as before.
+ * later. The story is about 2.2 screens of scroll, so this is roughly 2,000 px/s on a 900 px tall
+ * window: above a deliberate scroll, which is followed as before, and below a flick. Lower, and
+ * ordinary scrolling lags too; scrolling down, the board then leaves the screen before it catches up.
  */
-export const storySpeed = .5;
+export const storySpeed = 1;
 
 /** The turn a drag adds to the camera, in radians: yaw (left and right), then tilt (up and down). */
 export type BoardTurn = [number, number];
@@ -80,6 +82,11 @@ export function chapterOpacity(progress: number, index: number): number {
   return smoothStep(progress, start - .028, start + .028) * (1 - smoothStep(progress, next - .028, next + .028));
 }
 
+/** The scroll fraction where a chapter's text has fully risen into place; the page's scroll stop for it. */
+export function chapterSettled(start: number): number {
+  return start + .02;
+}
+
 /**
  * Place a chapter's text on the page scroll, the way a paragraph moves.
  *
@@ -90,8 +97,8 @@ export function chapterOpacity(progress: number, index: number): number {
 export function chapterScroll(progress: number, index: number): { shift: number; opacity: number } {
   const { start } = boardChapters[index];
   const next = boardChapters[index + 1]?.start ?? 1.04;
-  const enter = smoothStep(progress, start - .06, start + .02);
-  const leave = smoothStep(progress, next - .06, next + .02);
+  const enter = smoothStep(progress, start - .06, chapterSettled(start));
+  const leave = smoothStep(progress, next - .06, chapterSettled(next));
   return { shift: (1 - enter) - leave, opacity: enter * (1 - leave) };
 }
 

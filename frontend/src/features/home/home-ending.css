@@ -4,9 +4,8 @@
 
 .home-roadmap {
   /* The closing panel's ground, with no rule between them, so the two read as one ending. */
-  position: relative; isolation: isolate; overflow: clip; background: var(--stage-ground);
+  position: relative; isolation: isolate; overflow: clip; background: var(--section-ground);
   padding-block: clamp(39px, 5vw, 68px) clamp(60px, 7vw, 108px);
-  border-top: 1px solid #ffffff10;
 }
 .home-roadmap h2, .closing-copy h2 {
   margin: 0; font-size: clamp(2.125rem, 4vw, 3.75rem); line-height: 1.08; font-weight: 600; letter-spacing: -.032em;
@@ -39,7 +38,7 @@
 .home-close {
   --trace-opacity: .55;
   position: relative; isolation: isolate; overflow: clip;
-  background: var(--stage-ground); color: #f0f3e9;
+  background: var(--section-ground); color: #f0f3e9;
   padding-block: clamp(37px, 6vw, 82px) clamp(25px, 5vw, 72px);
 }
 .closing-copy { display: flex; justify-content: space-between; gap: 15px; align-items: center; }

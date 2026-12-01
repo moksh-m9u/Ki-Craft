@@ -5,6 +5,7 @@ import { Brand } from "@/components/brand";
 import { BoardInspector } from "@/features/home/board/board-inspector";
 import { CircuitBackdrop } from "@/features/backdrop/circuit-backdrop";
 import { DesignExample } from "@/features/home/design-example";
+import { FeatureClip } from "@/features/home/feature-clip";
 import { FeatureRail } from "@/features/home/feature-rail";
 import { LibraryList } from "@/features/home/library-list";
 import { Wordmark } from "@/features/home/wordmark";
@@ -30,6 +31,22 @@ export default function HomePage() {
           </div>
         </div>
       </BoardInspector>
+
+      <FeatureRail>
+        <ul className="feature-track">
+          {featureExamples.map(({ part, type, name, description, clip, label, link, action }) => (
+            <li className="feature-card" key={name}>
+              <header><strong>{part}</strong><span>{type}</span></header>
+              <div className="feature-visual"><FeatureClip name={clip} label={label} /></div>
+              <div className="feature-copy">
+                <h3>{name}</h3>
+                <p>{description}</p>
+                <Link href={link} prefetch={false}>{action}</Link>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </FeatureRail>
 
       <section className="home-audience" aria-labelledby="audience-title">
         <div className="page-width">
@@ -88,29 +105,6 @@ export default function HomePage() {
           </figure>
         </div>
       </section>
-
-      <FeatureRail>
-        <ul className="feature-track">
-          {featureExamples.map(({ part, type, name, description, image, alt, link, action, photo }) => (
-            <li className="feature-card" key={name}>
-              <header><strong>{part}</strong><span>{type}</span></header>
-              <div className="feature-visual" data-photo={photo || undefined}>
-                {image ? <img src={image} alt={alt} loading="lazy" decoding="async" /> : (
-                  <dl className="feature-packages" aria-label="Nominal body dimensions">
-                    <div><dt>TO-220</dt><dd>14.986 × 10.16 mm</dd></div>
-                    <div><dt>TO-263</dt><dd>10.10 × 8.89 mm</dd></div>
-                  </dl>
-                )}
-              </div>
-              <div className="feature-copy">
-                <h3>{name}</h3>
-                <p>{description}</p>
-                <Link href={link} prefetch={false}>{action}</Link>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </FeatureRail>
 
       <section className="home-roadmap" aria-labelledby="roadmap-title">
         <CircuitBackdrop variant="fanout" />

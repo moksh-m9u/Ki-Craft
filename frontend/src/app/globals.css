@@ -11,6 +11,8 @@
   --surface: #1c2623;
   --raised: #26352f;
   --stage-ground: #101614;
+  /* Every homepage section after the board, down to the closing panel, shares this one deep ground. */
+  --section-ground: #080c0b;
   --line: #41534a;
   --control-line: #637c70;
   --text: #f1f4ee;
@@ -25,11 +27,13 @@
   --mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
   --radius: 12px;
   --header-height: 69px;
+  /* Space kept above an element the page scrolls to, below the sticky header. */
+  --scroll-gap: 24px;
   color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-padding-top: calc(var(--header-height) + 24px); }
+html { scroll-padding-top: calc(var(--header-height) + var(--scroll-gap)); }
 body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.6 var(--font); }
 main:focus { outline: none; }
 a { color: inherit; text-underline-offset: .25em; }

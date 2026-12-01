@@ -7,13 +7,11 @@ import { CircuitBackdrop } from "@/features/backdrop/circuit-backdrop";
 
 type Navigation = { step: (direction: number) => void; seek: (offset: number, smooth?: boolean) => void };
 
-/** Measure actual card edges so scrolling, arrows, and the slider share the same stops. */
+/** Measure actual card edges so scrolling, the arrow keys, and the slider share the same stops. */
 export function FeatureRail({ children }: { children: ReactNode }) {
   const root = useRef<HTMLElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const slider = useRef<HTMLInputElement>(null);
-  const previous = useRef<HTMLButtonElement>(null);
-  const next = useRef<HTMLButtonElement>(null);
   const navigation = useRef<Navigation | null>(null);
 
   useEffect(() => {
@@ -35,8 +33,6 @@ export function FeatureRail({ children }: { children: ReactNode }) {
       section.style.setProperty("--rail-progress", String(distance ? Math.min(1, offset / distance) : 0));
       range.value = String(offset);
       range.setAttribute("aria-valuetext", Math.round(100 * offset / (distance || 1)) + "%");
-      previous.current!.disabled = offset < 1;
-      next.current!.disabled = offset > distance - 1;
     }
 
     function start(): number {
@@ -121,11 +117,7 @@ export function FeatureRail({ children }: { children: ReactNode }) {
       <div className="feature-pin">
         <CircuitBackdrop variant="bus" />
         <div className="feature-head page-width">
-          <h2 id="features-title">Find your next design check</h2>
-          <div className="feature-buttons">
-            <button ref={previous} type="button" aria-label="Previous feature" aria-controls="feature-window" onClick={() => navigation.current?.step(-1)}>←</button>
-            <button ref={next} type="button" aria-label="Next feature" aria-controls="feature-window" onClick={() => navigation.current?.step(1)}>→</button>
-          </div>
+          <h2 id="features-title">See it work</h2>
         </div>
         <div className="feature-window page-width" ref={viewport} id="feature-window" tabIndex={0} role="region" aria-label="Feature cards"
           onKeyDown={(event) => {

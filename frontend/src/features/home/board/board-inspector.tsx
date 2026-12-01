@@ -2,9 +2,9 @@
 
 "use client";
 
-import { useRef, type PointerEvent, type ReactNode } from "react";
+import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { boardChapters, boardInstructions, componentChapters } from "./board-chapters";
-import { boardChapter, clampUnit, type BoardPoint } from "./board-motion";
+import { boardChapter, chapterSettled, clampUnit, type BoardPoint } from "./board-motion";
 import { useTraceLight } from "@/features/backdrop/trace-light";
 import { useBoardScene } from "./use-board-scene";
 import { useStoryLayout } from "./use-story-layout";
@@ -64,6 +64,10 @@ export function BoardInspector({ children }: { children: ReactNode }) {
   const ready = status === "ready";
   return (
     <section className="hero-story" ref={root}>
+      {/* Scroll-snap stops, one per chapter, so a flick stops at the next chapter instead of skipping the story. */}
+      {wideLayout && boardChapters.map(({ name, start }) => (
+        <span key={name} className="story-stop" style={{ "--stop": chapterSettled(start) } as CSSProperties} aria-hidden="true" />
+      ))}
       <div className="hero-pin trace-field" ref={pin} onPointerMove={(event) => aim(event.clientX, event.clientY)}
         onClick={(event) => {
           // Links, buttons and the board keep their own click behaviour.
@@ -75,7 +79,7 @@ export function BoardInspector({ children }: { children: ReactNode }) {
           {children}
           <figure className="board-view" data-status={status} aria-label="Interactive Adafruit Feather RP2040 circuit board">
             <div className="board-meta">
-              <span><i aria-hidden="true" />Adafruit Feather RP2040</span>
+              <span>Adafruit Feather RP2040</span>
               <span>50.8 × 22.86 mm</span>
             </div>
             <div className="board-stage" data-inspecting={(ready && progress >= 31) || undefined}>

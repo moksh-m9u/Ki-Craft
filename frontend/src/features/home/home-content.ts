@@ -33,29 +33,33 @@ export const answerChecks = [
   },
 ];
 
-/** The feature rail's cards: a kind of datasheet content and a question about it. */
+/**
+ * The feature rail's cards, in story order: each shows a product clip from
+ * ``public/kicraft/clips`` (``clip`` is its file name) and links to a question to try.
+ */
 export const featureExamples = [
   {
+    part: "LM2596", type: "Spec lookup", name: "Skip the Ctrl+F",
+    description: "Finding one spec in a PDF means paging through every match. Ask instead, and get the value with its datasheet row.",
+    clip: "datasheet-to-answer", label: "Searching the LM2596 PDF for the current limit, then asking KiCraft and getting 4.5 A typical with a citation",
+    link: questionHref("What is the LM2596 current limit?"), action: "Ask about the current limit",
+  },
+  {
+    part: "LM2596", type: "Reference circuit", name: "Ask the way you'd ask an engineer",
+    description: "Every value in the answer comes with its source: a passage, a table, or the schematic itself.",
+    clip: "ask-cited-answer", label: "An answer listing the LM2596 reference circuit's parts with citations, then the schematic zooming onto the 33 µH inductor",
+    link: questionHref(questions.referenceCircuit), action: "Ask about this circuit",
+  },
+  {
+    part: "LM2596", type: "Evidence", name: "Open the source of any citation",
+    description: "Hover a citation to preview it, then open the whole chunk: summary, original text, figures, and tables.",
+    clip: "citation-to-chunk", label: "Hovering a citation to preview it, then opening the cited chunk and stepping through its summary, text, figure, and package table",
+    link: "/library", action: "Browse the library",
+  },
+  {
     part: "LM555", type: "Characteristic curve", name: "Read a load curve",
-    description: "Check how high output voltage changes with source current and temperature.",
-    image: "/kicraft/lm555-characteristic-3.jpg", alt: "LM555 high-output voltage drop versus source current at three temperatures",
+    description: "KiCraft reads values off the datasheet's graphs too, and cites the figure they came from.",
+    clip: "read-a-curve", label: "A marker tracing the LM555 load curve, then an answer giving 1.3, 1.4, and 1.6 V at 1, 10, and 100 mA",
     link: questionHref(questions.loadCurve), action: "Ask about this curve",
-  },
-  {
-    part: "LM2596", type: "Layout drawing", name: "Review a layout",
-    description: "Find the traces that the manufacturer calls out around a switching regulator.",
-    image: "/kicraft/lm2596-layout-example.jpg", alt: "Texas Instruments fixed-output LM2596 application drawing with short traces identified",
-    link: questionHref("What traces and component placements does the LM2596 datasheet call out for the fixed-output layout?"), action: "Ask about this layout",
-  },
-  {
-    part: "LM2596", type: "Package table", name: "Check the package size",
-    description: "Compare nominal body sizes before choosing a footprint.",
-    link: questionHref(questions.packageDimensions), action: "Ask about these packages",
-  },
-  {
-    part: "Library", type: "Indexed documents", name: "Look up another part",
-    description: "Open a datasheet by part number and browse its summaries, original text, figures, and tables.",
-    image: "/kicraft/pcb-macro-photo.jpg", alt: "Close-up photograph of a populated blue circuit board by Lenharth Systems",
-    link: "/library", action: "Browse the library", photo: true,
   },
 ];
