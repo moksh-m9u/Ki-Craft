@@ -1,6 +1,7 @@
-/** The Ask page's left pane: a new chat, the document library, and this chat's questions. */
+/** The Ask page's left pane: a new chat, the document library, appearance on phones, and this chat's questions. */
 
 import Link from "next/link";
+import { WorkspaceIcon } from "./workspace-icons";
 
 type Props = {
   /** This chat's questions in the order they were asked. */
@@ -12,10 +13,12 @@ type Props = {
   onSelect: (id: number) => void;
   /** The new-chat shortcut as this device writes it, for the button's title. */
   newChatKeys: string;
+  /** Open the appearance settings; phones show this here instead of in the header. */
+  onAppearance: () => void;
 };
 
 /** List this chat's questions so a long chat can be navigated, with New chat above them. */
-export function ChatSidebar({ questions, selected, onNewChat, onSelect, newChatKeys }: Props) {
+export function ChatSidebar({ questions, selected, onNewChat, onSelect, newChatKeys, onAppearance }: Props) {
   return (
     <aside className="workspace-sidebar" id="chat-sidebar" aria-label="Workspace navigation">
       <button className="button new-chat" type="button" title={`New chat (${newChatKeys})`} aria-keyshortcuts="Control+Shift+O Meta+Shift+O" onClick={onNewChat}><span aria-hidden="true">+</span> New chat</button>
@@ -25,6 +28,10 @@ export function ChatSidebar({ questions, selected, onNewChat, onSelect, newChatK
         </svg>
         Document library
       </Link>
+      <button type="button" className="library-nav sidebar-appearance" aria-haspopup="dialog" onClick={onAppearance}>
+        <WorkspaceIcon name="appearance" />
+        Appearance
+      </button>
       {questions.length > 0 && <>
         <h2>This chat</h2>
         <ul>{questions.map(({ id, question }) => (

@@ -108,6 +108,9 @@
   color: var(--muted); font-size: .9375rem; text-decoration: none; border-radius: 12px;
 }
 .workspace-sidebar .library-nav svg { flex: 0 0 auto; }
+/* Phones move Appearance out of the crowded header into the sidebar. */
+.workspace-sidebar .sidebar-appearance { display: none; width: 100%; background: transparent; border: 0; text-align: start; }
+.workspace-sidebar .sidebar-appearance svg { width: 18px; height: 18px; }
 .workspace-sidebar .library-nav:hover, .workspace-sidebar li button:hover { background: var(--raised); color: var(--text); }
 .workspace-sidebar h2 { font-weight: 600; font-size: .875rem; color: var(--muted); margin: 22px 11px 6px; }
 .workspace-sidebar ul { list-style: none; margin: 0; padding: 0; }
@@ -138,10 +141,9 @@
   .workspace-identity .brand { width: 35px; height: 40px; }
   .workspace-identity .brand img { width: 24px; height: 24px; }
   .workspace-tools .workspace-control span { display: none; }
-  .session-usage { margin-inline-end: 2px; font-size: .75rem; }
-}
-@media (max-width: 370px) {
-  .workspace-tools .session-usage { display: none; }
+  /* Four controls are enough on a phone: sidebar, new chat, Evidence, and the brand home link. Each answer still shows its own usage. */
+  .workspace-tools :is(.session-usage, .appearance-control) { display: none; }
+  .workspace-sidebar .sidebar-appearance { display: flex; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ask-columns > .side-pane, .ask-columns > .side-pane[data-closed] { transition: none; }

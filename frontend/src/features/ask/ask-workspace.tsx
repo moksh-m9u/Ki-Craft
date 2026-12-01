@@ -143,7 +143,8 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
         <div className="side-pane" data-side="left" data-closed={!showSidebar || undefined} inert={!showSidebar}
           style={{ "--pane-width": `${sidebar.width}px` } as CSSProperties}>
           <div className="side-pane-content">
-            <ChatSidebar questions={conversation.turns} selected={inspected?.id} onNewChat={newChat} onSelect={jumpToQuestion} newChatKeys={newChatKeys} />
+            <ChatSidebar questions={conversation.turns} selected={inspected?.id} onNewChat={newChat} onSelect={jumpToQuestion} newChatKeys={newChatKeys}
+              onAppearance={() => setOpenAppearance(true)} />
           </div>
           {!narrow && showSidebar && <PaneDivider side="left" panel="chat-sidebar" label="Resize chat sidebar"
             width={sidebar.width} min={sidebar.min} max={sidebar.max} onResize={sidebar.resize} />}

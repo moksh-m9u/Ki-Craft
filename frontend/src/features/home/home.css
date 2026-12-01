@@ -240,7 +240,7 @@
 }
 .feature-card header { display: flex; gap: 12px; justify-content: space-between; padding: 14px 18px; align-items: center; color: var(--muted); font-size: .9375rem; }
 .feature-card header strong { font: 500 .8125rem/1.35 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--copper); }
-/* The clips are 2:1 on the clips' own dark ground, so a card crops at most a sliver. */
+/* The clips are 2:1 (square on phones) on the clips' own dark ground, so a card crops at most a sliver. */
 .feature-visual {
   aspect-ratio: 2; margin: 0 12px; border-radius: 8px; background: #1a1a1c; overflow: hidden;
   box-shadow: 0 0 0 1px #ffffff14, 0 8px 24px #00000066;
@@ -335,6 +335,8 @@
   .board-meta > span:first-child i { flex: 0 0 7px; }
   .feature-head { margin-bottom: 15px; }
   .feature-track { grid-auto-columns: min(78vw, 350px); }
+  /* feature-clip.tsx loads the square cut at this width. */
+  .feature-visual { aspect-ratio: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .design-example > .tabs::before, .design-example > .tabs button { transition: none; }

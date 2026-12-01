@@ -148,7 +148,7 @@
 }
 .composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .composer textarea {
-  width: 100%; min-height: 52px; max-height: 144px; resize: none; background: transparent;
+  width: 100%; min-height: calc(2lh + 12px); max-height: 144px; resize: none; background: transparent;
   padding: 6px 8px; border: 0; outline: none; color: var(--text); font-size: var(--reading-size);
 }
 .composer textarea::placeholder { color: var(--quiet); }
@@ -185,21 +185,36 @@
   .chat-area[data-empty] .chat-scroll { flex: 1; }
   .chat-welcome { min-height: 100%; justify-content: center; }
 }
+/*
+ * Phones: a short greeting in the middle, three suggestions just above the composer where the
+ * thumb is, and a one-line composer. The indexed parts list and the character meter go; the
+ * sidebar's Document library lists the parts, and the meter returns near the limit.
+ */
 @media (max-width: 640px) {
-  .chat-welcome, .chat-thread { width: calc(100% - 30px); }
-  .chat-welcome { padding-block: 20px 16px; }
-  .chat-mark { width: 47px; height: 47px; margin-bottom: 14px; border-radius: 13px; }
-  .chat-mark img { width: 29px; height: 29px; }
-  .question-suggestions { margin-top: 16px; }
-  .composer-area { padding-inline: 9px; }
+  .chat-welcome, .chat-thread { width: calc(100% - 32px); }
+  .chat-thread { padding-top: 20px; }
+  .chat-welcome { padding-block: 16px 12px; }
+  .chat-mark, .indexed-parts { display: none; }
+  /* Two auto margins share the free space: the greeting sits mid-screen, the suggestions at the bottom. */
+  .chat-welcome h2 { font-size: 1.75rem; letter-spacing: -.03em; margin: auto 0 8px; }
+  .chat-welcome > p { font-size: 1rem; max-width: 30ch; }
+  .question-suggestions { grid-template-columns: 1fr; gap: 8px; margin-top: auto; padding-top: 28px; }
+  .question-suggestions button {
+    display: block; min-height: 52px; padding: 10px 14px; border-radius: 14px; font-size: 1rem; line-height: 1.35;
+  }
+  .suggestion-part { display: block; font-family: var(--mono); font-size: .75rem; letter-spacing: .04em; color: var(--quiet); }
+  .user-message { padding: 10px 15px; }
+  .composer-area { padding-inline: 10px; }
   .chat-area[data-empty] .composer-area { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
-  .composer { border-radius: 16px; padding: 8px; }
-}
-@media (max-width: 480px) {
-  .question-suggestions { grid-template-columns: 1fr; gap: 6px; }
-  .indexed-parts ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .question-suggestions button { min-height: 46px; grid-template-columns: minmax(61px, auto) 1fr; align-items: center; align-content: center; }
-  .composer-tools, .composer-send { gap: 6px; }
+  /* One row, as in other chat apps: settings, the question, then send. */
+  .composer { grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 0 2px; border-radius: 24px; padding: 4px; }
+  .composer textarea { grid-area: 1 / 2; min-height: 44px; max-height: 120px; padding: 11px 4px; }
+  .composer-tools { display: contents; }
+  .settings-button { grid-area: 1 / 1; justify-content: center; width: 44px; padding: 0; border-radius: 50%; }
+  .settings-button span { display: none; }
+  .composer-send { grid-area: 1 / 3; gap: 4px; padding: 2px; }
+  .char-meter[data-near-limit="false"] { display: none; }
+  .send-button { flex-basis: 40px; width: 40px; height: 40px; border-radius: 50%; font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .question-suggestions button { transition: none; }

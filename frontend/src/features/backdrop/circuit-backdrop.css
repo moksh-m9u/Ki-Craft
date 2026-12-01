@@ -113,6 +113,25 @@
 .circuit-backdrop[data-lit] .circuit-chip { opacity: 1; }
 .circuit-backdrop[data-lit] .circuit-chip rect { fill-opacity: .45; }
 
+/*
+ * Phones: "slice" scales the board to cover a section's height, and a phone section is tall and
+ * narrow, so the traces came out half again larger than on a desktop. Here the board keeps a
+ * fixed 0.625 scale (900 by 562 px) in a band behind the section's heading, fading out below it,
+ * like the library's header band. The fan-out shifts left so its chip stays on screen.
+ */
+@media (max-width: 700px) {
+  .circuit-backdrop:not(.backdrop-page .circuit-backdrop) { mask-image: none; }
+  .circuit-backdrop:not(.backdrop-page .circuit-backdrop) :is(.circuit-board, .circuit-motion) {
+    inset: 0 auto auto var(--band-left, calc(50% - 450px)); width: 900px; max-width: none; height: 562px;
+    mask-image: radial-gradient(ellipse 70% 100% at 50% 0%, black 45%, transparent 100%);
+  }
+  /* The chip's centre is at x 1250, 781 px into the band; put it at 70% of the screen. */
+  .circuit-backdrop[data-variant="fanout"] { --band-left: calc(70% - 781px); }
+  .circuit-backdrop[data-variant="fanout"] :is(.circuit-board, .circuit-motion) {
+    mask-image: radial-gradient(ellipse 55% 75% at 87% 60%, black 25%, transparent 100%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .circuit-signals { display: none; }
   .lit-backdrop, .board-glow { transition: none; }

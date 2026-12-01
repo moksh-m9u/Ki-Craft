@@ -1,4 +1,8 @@
-/** What an empty chat shows: a prompt, suggested questions, and the parts that can be asked about. */
+/**
+ * What an empty chat shows: a prompt, suggested questions, and the parts that can be asked about.
+ * Phones show only the prompt and the three suggestions (ask-chat.css); the parts stay a tap away
+ * in the sidebar's Document library.
+ */
 
 import { partInfo, starterQuestion } from "@/lib/parts";
 import { suggestedQuestions } from "@/lib/questions";

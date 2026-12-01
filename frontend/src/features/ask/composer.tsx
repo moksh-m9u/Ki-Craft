@@ -34,7 +34,8 @@ export function Composer({ draft, onChange, onSubmit, onStop, onSettings, mode, 
   useEffect(() => {
     const input = inputRef.current;
     if (input) {
-      input.style.height = "auto";
+      // Measure from zero so the box fits its text; the CSS min-height sets the empty size (two lines, one on phones).
+      input.style.height = "0px";
       input.style.height = `${input.scrollHeight}px`;
     }
   }, [draft, inputRef]);
@@ -47,8 +48,7 @@ export function Composer({ draft, onChange, onSubmit, onStop, onSettings, mode, 
           id="question"
           ref={inputRef}
           value={draft}
-          rows={2}
-          placeholder="Ask about a component, spec, or circuit…"
+          placeholder="Ask about a part or circuit…"
           aria-describedby={missing.length ? "question-limit missing-parts" : "question-limit"}
           aria-keyshortcuts="/"
           onChange={(event) => onChange(Array.from(event.target.value).slice(0, questionLimit).join(""))}
