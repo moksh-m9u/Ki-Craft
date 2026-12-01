@@ -3,7 +3,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { CircuitBackdrop } from "./circuit-backdrop";
+import { CircuitBackdrop } from "@/features/backdrop/circuit-backdrop";
 
 type Navigation = { step: (direction: number) => void; seek: (offset: number, smooth?: boolean) => void };
 

@@ -6,7 +6,7 @@
  * way a router lays them out: horizontal and vertical runs joined by 45 degree bends.
  */
 
-import { pcbLayout, type BoardArt, type Rect } from "./pcb-layout";
+import { pcbLayout, type BoardArt, type Rect } from "./backdrop-geometry";
 
 /** A light that travels a trace on a timer. */
 export type Signal = { trace: number; duration: number; delay: number };

@@ -119,7 +119,7 @@ api/schemas.py          Pydantic request and response models
 api/requirements.txt    the packages the Docker image installs for the API
 frontend/               the product UI: Next.js (App Router), React, TypeScript; deployed on Vercel
   src/app/                pages (home, ask, library, what's new), the /api/rag proxy, sitemap, robots
-  src/features/           one folder per area: ask, evidence, home, library
+  src/features/           one folder per area: ask, evidence, home (board/: the WebGL board), library; backdrop is the circuit background several pages share
   src/lib/                site metadata, the parts catalogue, the RAG client and its types
   tools/                  build_board_assets.py, which builds the homepage board's mesh data
 scripts/                CLI ingestion: PDFs or json/ exports into Postgres (scripts/ingest.py);

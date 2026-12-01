@@ -1,7 +1,7 @@
 """Convert pinned Eagle and KiCad assets into the homepage board scene.
 
 Writes ``public/kicraft/board-data.json``, which
-``src/features/home/board-inspector.tsx`` fetches: board size, copper routes,
+``src/features/home/board/`` fetches: board size, copper routes,
 pads, vias, component positions and packed triangle meshes. Run it only to
 regenerate that file: ``python frontend/tools/build_board_assets.py``. It uses
 the standard library and downloads the pinned Adafruit and KiCad sources.

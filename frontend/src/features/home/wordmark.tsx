@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { useTraceLight } from "./trace-light";
+import { useTraceLight } from "@/features/backdrop/trace-light";
 
 /** Send a copper pulse from any point on the closing panel. */
 export function Wordmark() {

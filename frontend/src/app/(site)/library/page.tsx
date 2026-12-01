@@ -1,7 +1,7 @@
 /** Public catalogue, rendered from the current document API. */
 
 import Link from "next/link";
-import { LitBackdrop } from "@/features/home/lit-backdrop";
+import { LitBackdrop } from "@/features/backdrop/lit-backdrop";
 import { itemCount } from "@/lib/format";
 import { DocumentList } from "@/features/library/document-list";
 import { getDocuments } from "@/lib/rag/server";

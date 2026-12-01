@@ -5,7 +5,7 @@
 import { useRef, type PointerEvent, type ReactNode } from "react";
 import { boardChapters, boardInstructions, componentChapters } from "./board-chapters";
 import { boardChapter, clampUnit, type BoardPoint } from "./board-motion";
-import { useTraceLight } from "./trace-light";
+import { useTraceLight } from "@/features/backdrop/trace-light";
 import { useBoardScene } from "./use-board-scene";
 import { useStoryLayout } from "./use-story-layout";
 

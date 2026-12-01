@@ -3,7 +3,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { LitBackdrop } from "@/features/home/lit-backdrop";
+import { LitBackdrop } from "@/features/backdrop/lit-backdrop";
 import { DocumentChunks } from "@/features/library/document-chunks";
 import { documentHref, publicMetadata } from "@/lib/site";
 import { RagError } from "@/lib/rag/http";

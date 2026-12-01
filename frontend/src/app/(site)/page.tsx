@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { Brand } from "@/components/brand";
-import { BoardInspector } from "@/features/home/board-inspector";
-import { CircuitBackdrop } from "@/features/home/circuit-backdrop";
+import { BoardInspector } from "@/features/home/board/board-inspector";
+import { CircuitBackdrop } from "@/features/backdrop/circuit-backdrop";
 import { DesignExample } from "@/features/home/design-example";
 import { FeatureRail } from "@/features/home/feature-rail";
 import { LibraryList } from "@/features/home/library-list";

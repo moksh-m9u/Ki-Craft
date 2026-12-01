@@ -1,7 +1,7 @@
 /** A short public changelog, so visitors can see the project is moving. */
 
 import Link from "next/link";
-import { LitBackdrop } from "@/features/home/lit-backdrop";
+import { LitBackdrop } from "@/features/backdrop/lit-backdrop";
 import { changelog } from "@/lib/changelog";
 import { publicMetadata } from "@/lib/site";
 import "@/features/library/library.css";
