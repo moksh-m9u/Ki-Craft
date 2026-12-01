@@ -1,7 +1,8 @@
 /**
  * Turn a scroll fraction (0 at the top of the story, 1 at the end) into the board's pose: the
- * camera angle, how far the components lift off, which chapter is showing, and the copper pulse
- * a click starts. Pure functions, so the numbers can be read and tested without WebGL.
+ * camera angle, how far the components lift off, which chapter is showing, the turn a drag adds,
+ * and the copper pulse a click starts. Pure functions, so the numbers can be read and tested
+ * without WebGL.
  */
 
 import { boardChapters } from "./board-chapters";
@@ -18,9 +19,32 @@ const views = [
   { from: .77, to: .87, tilt: -.48, spin: .22, yaw: -.20, pan: 1 },
 ];
 
+/**
+ * The fastest the story may move, in scroll fractions per second. A trackpad flick can cross the
+ * whole story in a fraction of a second; the board then plays at this pace and catches up a moment
+ * later. Slow, controlled scrolling stays under it and is followed as before.
+ */
+export const storySpeed = .5;
+
+/** The turn a drag adds to the camera, in radians: yaw (left and right), then tilt (up and down). */
+export type BoardTurn = [number, number];
+
+/** Radians a drag turns the board per pixel of pointer travel. */
+export const turnPerPixel = .009;
+
 /** Keep a value in the 0 to 1 range the renderer works in. */
 export function clampUnit(value: number): number {
   return Math.max(0, Math.min(1, value));
+}
+
+/** Add a pointer movement in pixels to a turn; the board turns freely on both axes. */
+export function turnBy(turn: BoardTurn, dx: number, dy: number): BoardTurn {
+  return [turn[0] + dx * turnPerPixel, turn[1] + dy * turnPerPixel];
+}
+
+/** A camera view with the reader's drag turn added. */
+export function turnedView<View extends { tilt: number; yaw: number }>(view: View, [yaw, tilt]: BoardTurn): View {
+  return { ...view, tilt: view.tilt + tilt, yaw: view.yaw + yaw };
 }
 
 /** 0 before ``start``, 1 after ``end``, and an ease-in-out curve between them. */

@@ -1,6 +1,7 @@
 /**
  * Run the homepage's WebGL board: load it when the story nears the viewport (wide screens only),
- * turn page scroll into a target pose, and ease towards it one animation frame at a time.
+ * turn page scroll into a target pose, and ease towards it one animation frame at a time, no
+ * faster than ``storySpeed``. A drag turns the board; the next scroll turns it back first.
  *
  * Each frame computes the pose (board-motion.ts), paints the scene (pcb-scene.ts), and writes
  * the result into the page: CSS variables for the chapter text, the lit route's SVG path, and
@@ -9,7 +10,10 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { boardChapters, componentChapters, type BoardChapter } from "./board-chapters";
-import { boardChapter, boardPose, chapterOpacity, chapterScroll, clampUnit, copperPulse, type BoardPoint } from "./board-motion";
+import {
+  boardChapter, boardPose, chapterOpacity, chapterScroll, clampUnit, copperPulse, storySpeed, turnBy, turnedView,
+  type BoardPoint, type BoardTurn,
+} from "./board-motion";
 import type { createPcbScene } from "./pcb-scene";
 import { scrollStoryMedia } from "./use-story-layout";
 
@@ -18,8 +22,10 @@ type Projection = ReturnType<Scene["paint"]>;
 
 /** What the page's own pointer handlers ask of the scene. */
 type BoardControls = {
-  /** Jump to a scroll fraction, scrolling the page to match in the story layout. */
-  pose: (value: number) => void;
+  /** Turn the board by a pointer movement in pixels, holding the turn until the page scrolls. */
+  turn: (dx: number, dy: number) => void;
+  /** Let go of the board: the turn stays until the page scrolls, then eases back. */
+  release: () => void;
   /** Tilt towards the pointer, or back to centre with null. */
   hover: (point: BoardPoint | null) => void;
   /** Light the copper from a point on the canvas. */
@@ -116,11 +122,14 @@ export function useBoardScene({ story: storyRef, stage: stageRef, canvas, route:
     let loading = false;
     let frame = 0;
     let lastFrame = 0;
-    // The scroll fraction and pointer position the scene eases towards, and where it is now.
+    // The scroll fraction, pointer position and drag turn the scene eases towards, and where each is now.
     let target = 0;
     let pose = 0;
     let targetPointer: BoardPoint = [.5, .5];
     let pointer: BoardPoint = [.5, .5];
+    let targetTurn: BoardTurn = [0, 0];
+    let turn: BoardTurn = [0, 0];
+    let turning = false;
     let lastProgress = 0;
     let previousOpening = -1;
     let pulse: { start: number; origin: BoardPoint } | null = null;
@@ -137,7 +146,13 @@ export function useBoardScene({ story: storyRef, stage: stageRef, canvas, route:
       const ease = reduced ? 1 : 1 - Math.exp(-dt / 165);
       lastFrame = now;
       const tween = (from: number, to: number) => Math.abs(from - to) < .001 ? to : from + (to - from) * ease;
-      pose = tween(pose, target);
+      turn = [tween(turn[0], targetTurn[0]), tween(turn[1], targetTurn[1])];
+      // A turned board comes back to its pose before the story moves on.
+      const turnedAway = Math.abs(turn[0]) + Math.abs(turn[1]) > .05;
+      if (!turnedAway) {
+        const step = reduced ? 1 : storySpeed * dt / 1000;
+        pose += Math.max(-step, Math.min(step, tween(pose, target) - pose));
+      }
       pointer = [tween(pointer[0], targetPointer[0]), tween(pointer[1], targetPointer[1])];
       const percent = Math.round(pose * 100);
       if (percent !== lastProgress) {
@@ -162,12 +177,13 @@ export function useBoardScene({ story: storyRef, stage: stageRef, canvas, route:
       if (!light) pulse = null;
       const showRoute = next.reveal > .01 && next.routeOpacity > .01;
       const layout = wide.matches ? { progress: next.composition, width: stage!.clientWidth, height: stage!.clientHeight } : null;
-      projected = scene.paint(next.camera, next.separation, pointer, highlights, layout, showRoute, light);
+      projected = scene.paint(turnedView(next.camera, turn), next.separation, pointer, highlights, layout, showRoute, light);
       drawRoute(route!, showRoute && projected ? projected.trace : null, next.reveal, next.routeOpacity, reduced);
       placeCallouts(callouts, highlights, projected);
 
-      // Keep animating until the pose, the pointer tilt and any pulse have settled.
-      if (pose !== target || pointer.some((position, index) => position !== targetPointer[index]) || pulse) queue();
+      // Keep animating until the pose, the pointer tilt, the turn and any pulse have settled.
+      const settling = (current: number[], goal: number[]) => current.some((value, index) => value !== goal[index]);
+      if (pose !== target || settling(pointer, targetPointer) || settling(turn, targetTurn) || pulse) queue();
       else lastFrame = 0;
     }
 
@@ -177,7 +193,9 @@ export function useBoardScene({ story: storyRef, stage: stageRef, canvas, route:
       const distance = story!.offsetHeight - stage!.offsetHeight;
       if (distance < 30) return;
       const top = parseFloat(getComputedStyle(stage!).top) || 0;
-      target = clampUnit((top - story!.getBoundingClientRect().top) / distance);
+      const next = clampUnit((top - story!.getBoundingClientRect().top) / distance);
+      if (next !== target && !turning) targetTurn = [0, 0];
+      target = next;
       queue();
     }
 
@@ -195,14 +213,13 @@ export function useBoardScene({ story: storyRef, stage: stageRef, canvas, route:
         scene = create(display, data, componentChapters.map(({ reference }) => reference));
         if (!scene) throw new Error("WebGL is unavailable.");
         controls.current = {
-          pose(value) {
-            target = value;
-            if (wide.matches) {
-              const travel = story!.offsetHeight - stage!.offsetHeight;
-              const top = parseFloat(getComputedStyle(stage!).top) || 0;
-              window.scrollTo({ top: window.scrollY + story!.getBoundingClientRect().top - top + value * travel, behavior: "instant" });
-            }
+          turn(dx, dy) {
+            turning = true;
+            targetTurn = turnBy(targetTurn, dx, dy);
             queue();
+          },
+          release() {
+            turning = false;
           },
           hover(value) {
             targetPointer = motion.matches ? [.5, .5] : value ?? [.5, .5];
@@ -215,6 +232,8 @@ export function useBoardScene({ story: storyRef, stage: stageRef, canvas, route:
         };
         setStatus("ready");
         scroll();
+        // A page opened partway down shows the board in place rather than playing up to it.
+        pose = target;
         queue();
       } catch {
         if (!controller.signal.aborted) setStatus("stills");

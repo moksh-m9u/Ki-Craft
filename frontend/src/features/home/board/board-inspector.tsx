@@ -16,26 +16,23 @@ function pointerPosition(event: PointerEvent<HTMLCanvasElement>): BoardPoint {
 }
 
 /**
- * Inspect the original routed board by scrolling or interacting with the viewer. Dragging the
- * board scrubs through the story; a click without a drag lights the copper from that point.
+ * Inspect the original routed board by scrolling or interacting with the viewer. Scrolling plays
+ * the story; dragging turns the board in 3D until the next scroll; a click without a drag lights
+ * the copper from that point.
  */
 export function BoardInspector({ children }: { children: ReactNode }) {
   const root = useRef<HTMLElement>(null);
   const { surface: pin, pulse: tracePulse, aim, light } = useTraceLight<HTMLDivElement>();
   const canvas = useRef<HTMLCanvasElement>(null);
   const trace = useRef<SVGPathElement>(null);
-  const drag = useRef<{ x: number; y: number; pose: number; moved: boolean } | null>(null);
+  const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   // False on the server and on phones: every chapter is then a plain, readable list item.
   const wideLayout = useStoryLayout(root);
   const { status, progress, controls } = useBoardScene({ story: root, stage: pin, canvas, route: trace });
 
-  function setPose(value: number): void {
-    controls.current?.pose(value);
-  }
-
   function startDrag(event: PointerEvent<HTMLCanvasElement>): void {
     if (!event.isPrimary || event.button !== 0) return;
-    drag.current = { x: event.clientX, y: event.clientY, pose: progress / 100, moved: false };
+    drag.current = { x: event.clientX, y: event.clientY, moved: false };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
@@ -44,16 +41,23 @@ export function BoardInspector({ children }: { children: ReactNode }) {
     const start = drag.current;
     if (!start || !event.isPrimary) return;
     const dx = event.clientX - start.x;
-    const dy = start.y - event.clientY;
+    const dy = event.clientY - start.y;
+    // A small wobble during a click is still a click, so it lights the copper instead.
     if (!start.moved && Math.hypot(dx, dy) < 6) return;
     start.moved = true;
-    const distance = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
-    setPose(clampUnit(start.pose + distance / 300));
+    controls.current?.turn(dx, dy);
+    start.x = event.clientX;
+    start.y = event.clientY;
   }
 
   function endDrag(event: PointerEvent<HTMLCanvasElement>): void {
     if (event.isPrimary && drag.current && !drag.current.moved) controls.current?.pulse(pointerPosition(event));
+    cancelDrag();
+  }
+
+  function cancelDrag(): void {
     drag.current = null;
+    controls.current?.release();
   }
 
   const chapter = boardChapter(progress / 100);
@@ -78,7 +82,7 @@ export function BoardInspector({ children }: { children: ReactNode }) {
               <div className="board-art">
                 <img className="board-poster" src="/kicraft/feather-poster.png" alt="An angled view of the assembled Feather RP2040 circuit board" width="617" height="547" fetchPriority="high" />
                 <canvas ref={canvas} aria-hidden="true" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag}
-                  onPointerCancel={() => { drag.current = null; controls.current?.hover(null); }}
+                  onPointerCancel={() => { cancelDrag(); controls.current?.hover(null); }}
                   onPointerLeave={() => { if (!drag.current) controls.current?.hover(null); }} />
                 <svg className="board-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                   <path ref={trace} pathLength="1" vectorEffect="non-scaling-stroke" opacity="0" />

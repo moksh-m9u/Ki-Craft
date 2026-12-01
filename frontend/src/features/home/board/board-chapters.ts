@@ -51,4 +51,4 @@ const routingChapter: BoardChapter = {
 export const boardChapters: BoardChapter[] = [routingChapter, ...componentChapters];
 
 /** Shown under the board in the wide layout. */
-export const boardInstructions = "Scroll to turn the board. Click it to light the traces.";
+export const boardInstructions = "Drag to turn the board, scroll to take it apart. Click it to light the traces.";
