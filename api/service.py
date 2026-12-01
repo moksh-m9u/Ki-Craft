@@ -20,19 +20,23 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Generator
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from config.settings import DATABASE_URL, GENERATION_MAX_IMAGES, RETRIEVAL_K
+from config.settings import DATABASE_URL, RETRIEVAL_K
 from src.browse import DocumentSummary, document_chunks, figure_path, list_documents
 from src.chunk import Chunk
 from src.db.connection import create_db_engine, ping
 from src.embed import load_embedding_model
 from src.figures import figure_file
-from src.llm import ChosenModel, default_llm
+from src.llm import ChosenModel, create_llm, default_llm
 from src.logger import get_logger
 from src.retrieval.generate import StreamEvent, answer_query_stream
 from src.retrieval.prompt import PromptFigure
 from src.retrieval.search import PostgresRetriever, retrieve_chunks
 from src.retrieval.usage import Usage
+
+if TYPE_CHECKING:
+    from api.schemas import LLMSettings
 
 logger = get_logger(__name__)
 
@@ -97,24 +101,50 @@ class RAGService:
         await self.ensure_ready()
         return await asyncio.to_thread(retrieve_chunks, self.get_retriever(top_k), query)
 
+    def choose_model(self, llm: LLMSettings | None) -> ChosenModel:
+        """Build the model a request asks for, or the default one.
+
+        This is the one place that picks the default model. Cheap (no network
+        call), so the routers call it before anything else and an unknown
+        model fails fast.
+
+        Args:
+            llm: The request's ``llm`` object, or None for the server's
+                default model (``src/llm.py:default_llm``).
+
+        Returns:
+            The chat client with its catalogue ids.
+
+        Raises:
+            UnknownModelError: If ``llm`` names a provider or model that is
+                not in the catalogue; ``api/main.py`` maps it to 422.
+        """
+        if llm is None:
+            return default_llm()
+        return create_llm(
+            llm.provider,
+            llm.model,
+            llm.api_key.get_secret_value(),
+            temperature=llm.temperature,
+            max_tokens=llm.max_tokens,
+        )
+
     def stream_answer(
         self,
         query: str,
         top_k: int,
-        max_images: int = GENERATION_MAX_IMAGES,
-        model: ChosenModel | None = None,
+        max_images: int,
+        model: ChosenModel,
     ) -> Generator[StreamEvent, None, None]:
         """Retrieve chunks and return the answer as a stream of events.
 
-        Blocking: call it from a worker thread, after ``ensure_ready``. This is
-        the one place that picks the default model when none is given.
+        Blocking: call it from a worker thread, after ``ensure_ready``.
 
         Args:
             query: The user's question.
             top_k: How many chunks to retrieve.
             max_images: Most images to send to the model (0 = all).
-            model: A model from ``src/llm.py:create_llm``; the default
-                Gemini model when omitted.
+            model: The model to answer with, from :meth:`choose_model`.
 
         Returns:
             The generator from ``answer_query_stream``: ``("chunks", ...)``,
@@ -122,16 +152,14 @@ class RAGService:
             then ``("usage", Usage)``.
             Nothing runs until it is iterated.
         """
-        return answer_query_stream(
-            self.get_retriever(top_k), query, model or default_llm(), max_images=max_images
-        )
+        return answer_query_stream(self.get_retriever(top_k), query, model, max_images=max_images)
 
     async def answer(
         self,
         query: str,
         top_k: int,
-        max_images: int = GENERATION_MAX_IMAGES,
-        model: ChosenModel | None = None,
+        max_images: int,
+        model: ChosenModel,
     ) -> tuple[str, list[Chunk], list[PromptFigure], Usage]:
         """Retrieve chunks and generate a full answer.
 

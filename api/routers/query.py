@@ -15,35 +15,19 @@ from contextlib import closing
 from typing import Annotated
 
 from anyio import CancelScope
-from fastapi import APIRouter, Body, HTTPException, Request
+from fastapi import APIRouter, Body, Request
 from fastapi.responses import StreamingResponse
 from starlette.concurrency import iterate_in_threadpool, run_in_threadpool
 
 from api.openapi_examples import QUERY_BODY_EXAMPLES, error_responses
 from api.responses import answer_payload, retrieve_response
-from api.schemas import LLMSettings, QueryRequest, QueryResponse
+from api.schemas import QueryRequest, QueryResponse
 from api.service import RAGService
-from src.llm import ChosenModel, LLMProviderError, UnknownModelError, create_llm
+from src.llm import ChosenModel, LLMProviderError
 from src.logger import get_logger
 
 logger = get_logger(__name__)
 router = APIRouter(tags=["query"])
-
-
-def _requested_model(llm: LLMSettings | None) -> ChosenModel | None:
-    """Build the requested model, or leave model selection to the service."""
-    if llm is None:
-        return None
-    try:
-        return create_llm(
-            llm.provider,
-            llm.model,
-            llm.api_key.get_secret_value(),
-            temperature=llm.temperature,
-            max_tokens=llm.max_tokens,
-        )
-    except UnknownModelError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @router.post(
@@ -73,13 +57,12 @@ async def query(
     """Retrieve chunks and generate a full answer.
 
     Raises:
-        HTTPException: 422 when ``llm`` names a provider or model that is
-            not in the catalogue.
+        UnknownModelError: When ``llm`` names a provider or model that is
+            not in the catalogue; ``api/main.py`` maps it to 422.
     """
     service = request.app.state.service
-    answer, chunks, figures, usage = await service.answer(
-        req.query, req.top_k, req.max_images, model=_requested_model(req.llm)
-    )
+    model = service.choose_model(req.llm)
+    answer, chunks, figures, usage = await service.answer(req.query, req.top_k, req.max_images, model)
     retrieval = retrieve_response(req.query, chunks)
     result = answer_payload(answer, retrieval.num_chunks, figures, usage)
     return QueryResponse(**retrieval.model_dump(), **result.model_dump())
@@ -93,7 +76,7 @@ def _sse(event: str, data: dict) -> str:
 def _stream_frames(
     service: RAGService,
     req: QueryRequest,
-    model: ChosenModel | None,
+    model: ChosenModel,
 ) -> Generator[str, None, None]:
     """Format the service events as SSE frames.
 
@@ -104,7 +87,7 @@ def _stream_frames(
     it, before or after the first token, ends the stream with an ``error``
     event (the 200 status has already been sent).
     """
-    events = service.stream_answer(req.query, req.top_k, req.max_images, model=model)
+    events = service.stream_answer(req.query, req.top_k, req.max_images, model)
     with closing(events):
         _, chunks = next(events)
         _, figures = next(events)
@@ -155,12 +138,12 @@ async def query_stream(
 ) -> StreamingResponse:
     """Take a question and model options and stream the answer over SSE.
 
-    An invalid model raises HTTPException (422). Store and retrieval errors
+    An invalid model raises UnknownModelError (422). Store and retrieval errors
     before the first frame reach the application's HTTP error handlers; model
     errors arrive later, as ``error`` events.
     """
     service = request.app.state.service
-    model = _requested_model(req.llm)
+    model = service.choose_model(req.llm)
     await service.ensure_ready()
     frames = _stream_frames(service, req, model)
     # StreamingResponse sends HTTP headers before it reads the body iterator,

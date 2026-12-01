@@ -24,7 +24,7 @@ from sqlalchemy.exc import InterfaceError, OperationalError
 
 from api.routers import documents, images, providers, query, retrieval, system
 from api.service import RAGService, StoreUnavailableError
-from src.llm import LLMProviderError
+from src.llm import LLMProviderError, UnknownModelError
 from src.logger import get_logger
 
 logger = get_logger(__name__)
@@ -82,6 +82,12 @@ async def invalid_request(request: Request, exc: RequestValidationError) -> JSON
     """
     errors = [{k: v for k, v in error.items() if k != "input"} for error in exc.errors()]
     return JSONResponse(status_code=422, content={"detail": jsonable_encoder(errors)})
+
+
+@app.exception_handler(UnknownModelError)
+async def unknown_model(request: Request, exc: UnknownModelError) -> JSONResponse:
+    """The request's ``llm`` names a provider or model not in the catalogue: 422."""
+    return JSONResponse(status_code=422, content={"detail": str(exc)})
 
 
 @app.exception_handler(LLMProviderError)
