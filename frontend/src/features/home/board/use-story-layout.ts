@@ -7,7 +7,7 @@
 import { useEffect, useState, type RefObject } from "react";
 
 /** The screens that get the scroll story. */
-export const scrollStoryMedia = "(min-width: 960px) and (min-height: 680px) and (prefers-reduced-motion: no-preference)";
+export const scrollStoryMedia = "(min-width: 960px) and (min-height: 540px) and (prefers-reduced-motion: no-preference)";
 
 /**
  * Track which layout applies to the story in ``root`` and run the list layout's reveal.
