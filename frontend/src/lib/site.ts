@@ -1,4 +1,4 @@
-/** Build page metadata from the public origin selected for deployment. */
+/** Site-wide names and links (repository, documents, datasheet requests) and page metadata from the public origin. */
 
 import type { Metadata } from "next";
 
@@ -48,4 +48,12 @@ export function publicMetadata(path: string, title: string, description: string)
 export function documentHref(id: string, page = 1): string {
   const path = `/library/${encodeURIComponent(id)}`;
   return page > 1 ? `${path}?page=${page}` : path;
+}
+
+/** Prefill a GitHub issue asking for a datasheet to be indexed, naming the part when it is known. */
+export function datasheetRequestHref(part = ""): string {
+  return `${repositoryUrl}/issues/new?${new URLSearchParams({
+    title: `Datasheet request: ${part}`,
+    body: `Part number: ${part}\nManufacturer:\nLink to the datasheet PDF:\nWhat you want to ask about it:\n`,
+  })}`;
 }

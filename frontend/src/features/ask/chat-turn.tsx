@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { followUpQuestions, partInfo } from "@/lib/parts";
 import { itemCount } from "@/lib/format";
-import { questionHref, saysNotStated } from "@/lib/questions";
+import { questionHref } from "@/lib/questions";
 import { RichText } from "@/features/evidence/rich-text";
 import { FigureCard } from "@/features/evidence/figure-card";
 import type { EvidenceSelection } from "./evidence-panel";
@@ -12,6 +12,14 @@ import type { Turn } from "./use-conversation";
 import { WorkspaceIcon } from "./workspace-icons";
 import { Citation, type CitationTarget } from "./citation";
 import { friendlyError } from "./errors";
+
+/** Answers that say the context lacks the fact use this wording, which the answer prompt asks for. */
+const notStated = /\b(?:do(?:es)? not (?:state|specify|mention|contain|provide|include)|not (?:stated|specified|mentioned))\b/i;
+
+/** Report whether an answer says the indexed documents do not state what was asked. */
+function saysNotStated(answer: string): boolean {
+  return notStated.test(answer);
+}
 
 const number = new Intl.NumberFormat("en-US");
 

@@ -4,7 +4,8 @@
 
 import { useEffect, useRef } from "react";
 import { unindexedParts } from "@/lib/parts";
-import { datasheetRequestHref, questionLimit } from "@/lib/questions";
+import { questionLimit } from "@/lib/questions";
+import { datasheetRequestHref } from "@/lib/site";
 import type { Mode } from "./use-conversation";
 
 type Props = {
