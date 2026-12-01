@@ -1,4 +1,4 @@
-/* The Evidence pane on the Ask page: its header and the list of retrieved chunks. The chunk contents are styled in features/evidence. */
+/* The Evidence pane on the Ask page: its header and the list of retrieved chunks. Its component is evidence-panel.tsx here; the chunk contents are styled in features/evidence. */
 
 .evidence-panel {
   min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr);

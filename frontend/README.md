@@ -35,7 +35,7 @@ Start: src/app/ask/page.tsx                         loads the Ask route
   -> lib/rag/client.ts                             sends QueryRequest and reads QueryEvent
   -> app/api/rag/[...path]/route.ts                  relays the response from FastAPI
   -> lib/rag/sse.ts                                reads one event at a time from the bytes
-  -> features/evidence/evidence-panel.tsx           follows C and IMG labels to their sources
+  -> features/ask/evidence-panel.tsx               follows C and IMG labels to their sources
   -> features/evidence/chunk-content.tsx            draws summary, original text, figures and tables
 Data: QueryRequest -> retrieval / token / done events -> turn state -> chat and evidence
 Try: open browser Network and watch the /query/stream EventStream as the Evidence pane fills.

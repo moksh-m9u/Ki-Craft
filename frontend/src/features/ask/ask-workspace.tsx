@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Brand } from "@/components/brand";
-import { EvidencePanel, type EvidenceSelection } from "@/features/evidence/evidence-panel";
+import { EvidencePanel, type EvidenceSelection } from "./evidence-panel";
 import { useIndexedParts } from "@/lib/use-indexed-parts";
 import { useAppearance } from "./appearance";
 import { AppearanceDialog } from "./appearance-dialog";

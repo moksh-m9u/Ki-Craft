@@ -7,7 +7,7 @@ import { itemCount } from "@/lib/format";
 import { questionHref, saysNotStated } from "@/lib/questions";
 import { RichText } from "@/features/evidence/rich-text";
 import { FigureCard } from "@/features/evidence/figure-card";
-import type { EvidenceSelection } from "@/features/evidence/evidence-panel";
+import type { EvidenceSelection } from "./evidence-panel";
 import type { Turn } from "./use-conversation";
 import { WorkspaceIcon } from "./workspace-icons";
 import { Citation, type CitationTarget } from "./citation";
