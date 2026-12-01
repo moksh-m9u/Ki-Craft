@@ -70,6 +70,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+
 @app.exception_handler(RequestValidationError)
 async def invalid_request(request: Request, exc: RequestValidationError) -> JSONResponse:
     """A body that fails validation: 422, without echoing the input.
@@ -130,4 +131,4 @@ app.include_router(images.router, prefix="/v1")
 
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="0.0.0.0", port=8001)
