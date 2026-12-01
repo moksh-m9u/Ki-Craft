@@ -2,7 +2,7 @@
 
 The two functions that run SQL (``is_stored``, ``write_document``) are
 replaced by an in-memory database, so no test needs Postgres; their SQL is
-checked live (see AGENTS.md, Checkpoint 6)."""
+checked live (see docs/HISTORY.md, Checkpoint 6)."""
 
 import base64
 import json
