@@ -6,8 +6,6 @@ The query path's last step. ``answer_query_stream`` retrieves chunks
 it is given; ``src/retrieval/usage.py`` counts its tokens and prices it.
 Retrieval and generation run under one LangSmith trace, so a query shows up
 as one run.
-The default model and a user-chosen model share this one path; only the
-``ChosenModel`` passed in differs.
 """
 
 from __future__ import annotations

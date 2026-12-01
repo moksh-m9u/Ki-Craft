@@ -451,7 +451,7 @@ src/
 api/
   main.py                FastAPI app: lifespan, error handlers, routers
   routers/               endpoints by purpose: system, retrieval, query, providers, documents, images
-  service.py             owns the database engine and embedding client, picks the default LLM
+  service.py             owns the database engine and embedding client, chooses each request's model
   responses.py           turns chunks and figures into response bodies
   schemas.py             request and response models
   openapi_examples.py    docs text and example payloads shown at /docs

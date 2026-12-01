@@ -116,7 +116,7 @@ src/browse.py           lists stored documents and a document's chunks in order 
 api/main.py             FastAPI app: lifespan, error handlers, include_router calls
 api/routers/            endpoints by purpose: system, retrieval, query, providers, documents, images
 api/openapi_examples.py docs text and example payloads shown at /docs
-api/service.py          RAGService: owns the store and retriever, picks the default LLM; returns Chunk objects
+api/service.py          RAGService: owns the store and retriever, chooses each request's model; returns Chunk objects
 api/responses.py        Chunk, PromptFigure, DocumentSummary -> response bodies; builds figure URLs
 api/schemas.py          Pydantic request and response models
 api/requirements.txt    the packages the Docker image installs for the API

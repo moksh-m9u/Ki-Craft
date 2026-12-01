@@ -1,18 +1,17 @@
 """Backing service for the FastAPI endpoints.
 
 Wraps the retrieval stack (``src.retrieval``) and the corpus reads
-(``src/browse.py``) behind a lazy-loaded, thread-safe service so endpoints
-stay thin. It holds the two heavy objects, created once: the watsonx
+(``src/browse.py``) behind one service that connects on first use, so
+endpoints stay thin. It holds the two heavy objects, created once: the watsonx
 embedding client and the Postgres engine (a connection pool to Neon). It
 returns project objects (``Chunk``, ``PromptFigure``, ``DocumentSummary``);
 the routers turn them into response bodies with ``api/responses.py``. All
 blocking work (SQL, embedding calls, LLM calls) runs in a worker thread via
 ``asyncio.to_thread`` so FastAPI's event loop is never blocked.
 
-Every query, with the default model or a caller-chosen one, goes through
-``stream_answer`` and so through the one generation path
-(``answer_query_stream``). The LangSmith UI shows one ``AnswerQuery`` run with
-``RetrieveChunks`` and ``GenerateAnswerStream`` nested underneath.
+Every query goes through ``stream_answer`` to ``answer_query_stream``
+(``src/retrieval/generate.py``), whose docstring explains the one generation
+path.
 """
 
 from __future__ import annotations
@@ -22,7 +21,7 @@ from collections.abc import Generator
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from config.settings import DATABASE_URL, RETRIEVAL_K
+from config.settings import DATABASE_URL
 from src.browse import DocumentSummary, document_chunks, figure_path, list_documents
 from src.chunk import Chunk
 from src.db.connection import create_db_engine, ping
@@ -59,7 +58,11 @@ class RAGService:
         self._load_lock = asyncio.Lock()
 
     async def ensure_ready(self) -> None:
-        """Connect on first use (idempotent, thread-safe).
+        """Connect on first use; later calls return at once.
+
+        Requests that arrive together while it connects wait on one
+        ``asyncio.Lock``, so only one of them connects. The lock guards
+        coroutines on the event loop, not threads: call it from async code.
 
         Raises:
             StoreUnavailableError: If the embedding client cannot be built or
@@ -82,15 +85,15 @@ class RAGService:
         self._embedding, self._engine = embedding, engine
         logger.info("Postgres ready.")
 
-    def get_retriever(self, top_k: int | None = None) -> PostgresRetriever:
-        """Return a retriever for ``top_k`` chunks (``RETRIEVAL_K`` when not given).
+    def get_retriever(self, top_k: int) -> PostgresRetriever:
+        """Return a retriever for ``top_k`` chunks.
 
         A retriever only holds references to the engine and the embedding
         client, so building one per request costs nothing.
         """
         if self._engine is None:
             raise RuntimeError("The database is not connected")
-        return PostgresRetriever(self._engine, self._embedding, k=top_k or RETRIEVAL_K)
+        return PostgresRetriever(self._engine, self._embedding, k=top_k)
 
     async def retrieve(self, query: str, top_k: int) -> list[Chunk]:
         """Retrieve the ``top_k`` chunks for a query without generating an answer.
