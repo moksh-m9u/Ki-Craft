@@ -7,7 +7,7 @@ import { LitBackdrop } from "@/features/home/lit-backdrop";
 import { DocumentChunks } from "@/features/library/document-chunks";
 import { documentHref, publicMetadata } from "@/lib/site";
 import { RagError } from "@/lib/rag/http";
-import { partInfo } from "@/lib/parts";
+import { partInfo, starterQuestion } from "@/lib/parts";
 import { questionHref } from "@/lib/questions";
 import { getDocumentChunks } from "@/lib/rag/server";
 
@@ -60,7 +60,7 @@ export default async function DocumentPage({ params, searchParams }: Props) {
         {info && <p className="document-eyebrow">{info.kind}<span>{info.maker}</span></p>}
         <h1>{info?.name ?? document}</h1>
         {info && <p>{info.description}</p>}
-        <Link className="button" href={questionHref(info?.starter ?? `What are the key specifications and design considerations for ${document}?`)}>Ask about this part <span aria-hidden="true">↗</span></Link>
+        <Link className="button" href={questionHref(starterQuestion(document))}>Ask about this part <span aria-hidden="true">↗</span></Link>
       </header>
       {result ? <DocumentChunks document={document} page={page} data={result} /> : (
         <div className="library-message">

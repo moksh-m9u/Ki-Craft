@@ -3,7 +3,7 @@
  * routing; each of the others points at a component on the board and links to a question.
  */
 
-import { packageDimensionsQuestion, questionHref, suggestedQuestions } from "@/lib/questions";
+import { questionHref, questions } from "@/lib/questions";
 
 export type BoardChapter = {
   /** The component's reference designator on the board, or null for the routing chapter. */
@@ -25,19 +25,19 @@ export const componentChapters: (BoardChapter & { reference: string })[] = [
     reference: "X6", name: "USB-C", start: .55, side: "left",
     feature: "Check a package against its footprint",
     note: "Look at the mounting pads under the USB-C shell. When you’re checking fit, KiCraft can find the package dimensions and the datasheet table they came from.",
-    action: "Compare two LM2596 packages", href: questionHref(packageDimensionsQuestion),
+    action: "Compare two LM2596 packages", href: questionHref(questions.packageDimensions),
   },
   {
     reference: "IC1", name: "RP2040", start: .71, side: "right",
     feature: "Find out what a pin does",
     note: "Every trace leaving this chip starts at a pin. Ask about a pin by name, then open the cited passage to read the manufacturer’s description in context.",
-    action: "Look up the LM317 adjust pin", href: questionHref(suggestedQuestions[2].question),
+    action: "Look up the LM317 adjust pin", href: questionHref(questions.pinFunctions),
   },
   {
     reference: "JP1", name: "Pin header", start: .86, side: "left",
     feature: "Read an output curve under load",
     note: "What happens to the output voltage when a device on the header draws current? Try that question with the LM555 and inspect the cited curve alongside the answer.",
-    action: "Ask about the LM555 load curve", href: questionHref(suggestedQuestions[1].question),
+    action: "Ask about the LM555 load curve", href: questionHref(questions.loadCurve),
   },
 ];
 

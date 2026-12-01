@@ -84,6 +84,36 @@ There is an interaction with embeddings: the watsonx model accepts only 512 toke
 
 **Status:** keep. Cap summary length for new uploads and measure the effect with the evaluation set (Checkpoint 5).
 
+### The chunk type: our `Chunk`, not LangChain's `Document`
+
+**Today:** one dataclass, `src/chunk.py:Chunk` (`record_id`, `source`, `chunk_id`, `summary`, `raw_text`, `tables_html`, `image_paths`), is the only chunk shape in the code. Ingestion builds it (without a record id), the exports in `json/` hold it, storing gives it its id, and retrieval, the prompt, the citation check and the API pass it. The query path switched to it during Checkpoint 6; ingestion followed on 2026-12-01, when the exports also stopped carrying figures as base64.
+
+Before that, ingestion built LangChain `Document` objects: the summary in `page_content`, and the original text, tables and base64 figures as a JSON string inside `metadata["original_content"]`. The exports were never LangChain's format either. A serialised `Document` is `{page_content, metadata, id, type}`, while our files were `{chunk_id, enhanced_content, metadata.original_content{...}}`, so no LangChain loader could read them as they were. Moving to `Chunk` changed one custom format for a clearer one; it gave up no plug-and-play that existed.
+
+| Option | Strengths | Weaknesses |
+|---|---|---|
+| Our own `Chunk` dataclass (chosen) | Every field is named and typed, so a misspelt field fails at once instead of reading an empty metadata key; one shape from ingestion to the API; `read_export` checks each export entry against its fields; easy to explain from one file | A LangChain component that expects `Document`s needs a small adapter |
+| LangChain `Document` everywhere (not pursued) | Plugs straight into LangChain vector stores, text splitters, retrievers, rerankers and evaluation helpers | Everything except the text is an untyped `metadata` dict; the code never showed what a chunk holds, and the old exports nested a JSON string inside it |
+| Both, converted at every step (not pursued) | Each side keeps its own type | Two shapes to keep in step; this was the old state of ingestion |
+
+**What the adapter is.** LangChain has no converter for our type, but the mapping is one line:
+
+```python
+Document(page_content=chunk.summary, metadata={"record_id": chunk.record_id, "source": chunk.source, "chunk_id": chunk.chunk_id})
+```
+
+It is needed only where we hand chunks to a LangChain component that expects Documents:
+- LangChain vector stores (`PGVector.add_documents`, Chroma);
+- text splitters;
+- anything built on `BaseRetriever`: `ContextualCompressionRetriever`, LangChain's rerankers, and `EnsembleRetriever` for hybrid search;
+- some evaluation helpers.
+
+None of these is used today. `PostgresRetriever` is our own and returns `Chunk` objects, and storage goes through SQLAlchemy. The one place that already shows chunks in the `Document` layout is the LangSmith trace: `src/retrieval/search.py:_trace_documents` writes `page_content` and `metadata` dicts so the LangSmith UI displays them as documents.
+
+**How to defend it:** "Our chunks carry more than text: original text, tables, figure paths and a stable record id, which figure URLs depend on. A typed dataclass makes that visible and checked, where a `Document` hides it in a dictionary. LangChain stays at the edges: the chat model clients, the embedding client, and the trace. If a LangChain component ever needs Documents, a one-line adapter converts at that edge, and the core types stay ours."
+
+**Status:** keep. Add a `chunk_to_document` helper only when a real caller needs it, most likely hybrid search or re-ranking after the Checkpoint 5 baseline, and only if a LangChain implementation is chosen for it.
+
 ## 3. Enrichment (chunk summaries)
 
 **Today:** for every chunk with tables or figures, a vision model receives the text, the tables, and the images and writes a summary (`src/ingestion/enrich.py`). The summary becomes the embedded `page_content`. `ENHANCEMENT_BACKEND` (or `scripts/ingest.py --backend`) picks the model: `huggingface` (GLM-4.5V on the Hugging Face router; the free credit is gone) or `local` (Qwen3.5-4B, 4-bit, served on the owner's Mac by `mlx_vlm.server`; added 2026-11-16).

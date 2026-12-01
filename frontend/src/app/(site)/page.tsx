@@ -8,7 +8,8 @@ import { DesignExample } from "@/features/home/design-example";
 import { FeatureRail } from "@/features/home/feature-rail";
 import { LibraryList } from "@/features/home/library-list";
 import { Wordmark } from "@/features/home/wordmark";
-import { datasheetRequestHref, packageDimensionsQuestion, questionHref, suggestedQuestions } from "@/lib/questions";
+import { starterQuestion } from "@/lib/parts";
+import { datasheetRequestHref, questionHref, questions } from "@/lib/questions";
 import { publicMetadata, repositoryUrl, siteDescription } from "@/lib/site";
 import "@/features/home/home.css";
 import "@/features/home/home-ending.css";
@@ -24,7 +25,7 @@ const audiences = [
   {
     who: "Engineers", title: "Checking a value in a design review",
     text: "You need one number with its test conditions, and you need to trust it. Every value comes with its source, so you can check it before it goes on the schematic.",
-    question: "What is the TLV1117 dropout voltage at its maximum output current?",
+    question: starterQuestion("tlv1117"),
   },
 ];
 
@@ -48,7 +49,7 @@ const featureExamples = [
     part: "LM555", type: "Characteristic curve", name: "Read a load curve",
     description: "Check how high output voltage changes with source current and temperature.",
     image: "/kicraft/lm555-characteristic-3.jpg", alt: "LM555 high-output voltage drop versus source current at three temperatures",
-    link: questionHref(suggestedQuestions[1].question), action: "Ask about this curve",
+    link: questionHref(questions.loadCurve), action: "Ask about this curve",
   },
   {
     part: "LM2596", type: "Layout drawing", name: "Review a layout",
@@ -59,7 +60,7 @@ const featureExamples = [
   {
     part: "LM2596", type: "Package table", name: "Check the package size",
     description: "Compare nominal body sizes before choosing a footprint.",
-    link: questionHref(packageDimensionsQuestion), action: "Ask about these packages",
+    link: questionHref(questions.packageDimensions), action: "Ask about these packages",
   },
   {
     part: "Library", type: "Indexed documents", name: "Look up another part",

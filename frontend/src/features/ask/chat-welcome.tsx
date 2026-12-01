@@ -1,6 +1,6 @@
 /** What an empty chat shows: a prompt, suggested questions, and the parts that can be asked about. */
 
-import { partInfo } from "@/lib/parts";
+import { partInfo, starterQuestion } from "@/lib/parts";
 import { suggestedQuestions } from "@/lib/questions";
 
 type Props = {
@@ -32,7 +32,7 @@ export function ChatWelcome({ indexed, waking, onPick }: Props) {
           {indexed.map((id) => {
             const info = partInfo(id);
             return <li key={id}>
-              <button type="button" title={info?.description} onClick={() => onPick(info?.starter ?? `What are the key specifications of ${id}?`)}>
+              <button type="button" title={info?.description} onClick={() => onPick(starterQuestion(id))}>
                 <strong>{info?.name ?? id.toUpperCase()}</strong>
                 {info && <span>{info.kind}</span>}
               </button>

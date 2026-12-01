@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { partInfo } from "@/lib/parts";
+import { followUpQuestions, partInfo } from "@/lib/parts";
 import { itemCount } from "@/lib/format";
-import { followUpQuestions, questionHref, saysNotStated } from "@/lib/questions";
+import { questionHref, saysNotStated } from "@/lib/questions";
 import { RichText } from "@/features/evidence/rich-text";
 import { FigureCard } from "@/features/evidence/figure-card";
 import type { EvidenceSelection } from "@/features/evidence/evidence-panel";

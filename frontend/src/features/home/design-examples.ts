@@ -1,6 +1,6 @@
 /** Worked examples transcribed from the datasheets already indexed by KiCraft. */
 
-import { packageDimensionsQuestion, suggestedQuestions } from "@/lib/questions";
+import { questions } from "@/lib/questions";
 
 type Evidence =
   | { image: string; alt: string; width: number; height: number }
@@ -25,7 +25,7 @@ export const designExamples: Example[] = [
     label: "Reference circuit",
     part: "LM2596",
     document: "lm2596",
-    question: suggestedQuestions[0].question,
+    question: questions.referenceCircuit,
     answer: "The Texas Instruments reference circuit converts an unregulated 12 V input to a 5 V, 3 A output. It uses the fixed 5 V version of the regulator.",
     facts: [
       ["Inductor", "33 µH"],
@@ -47,7 +47,7 @@ export const designExamples: Example[] = [
     label: "Load curve",
     part: "LM555",
     document: "lm555",
-    question: suggestedQuestions[1].question,
+    question: questions.loadCurve,
     answer: "The plot shows the difference between the supply voltage and the high output voltage. That drop increases as the timer sources more current.",
     note: "Choose the curve for your temperature before reading across to the voltage axis. Figure 3 plots three temperatures for supplies from 5 V to 15 V.",
     source: "LM555 datasheet, Figure 3",
@@ -63,7 +63,7 @@ export const designExamples: Example[] = [
     label: "Pin functions",
     part: "LM317",
     document: "lm317",
-    question: suggestedQuestions[2].question,
+    question: questions.pinFunctions,
     answer: "Connect a resistor divider to ADJUST to set the output voltage. INPUT receives the supply, and OUTPUT feeds the load.",
     note: "This table covers TO-220 (legacy chip), TO-263, and SOT-223. Check the package drawing before assigning the footprint.",
     source: "LM317 datasheet, §5 pin functions",
@@ -77,7 +77,7 @@ export const designExamples: Example[] = [
     label: "Package dimensions",
     part: "LM2596",
     document: "lm2596",
-    question: packageDimensionsQuestion,
+    question: questions.packageDimensions,
     answer: "The datasheet lists nominal body sizes for the five-pin TO-220 and TO-263 versions. Use the package code to match the drawing to the part you’ll order.",
     note: "For land pattern and clearance checks, use the detailed package drawing.",
     source: "LM2596 datasheet, package information",

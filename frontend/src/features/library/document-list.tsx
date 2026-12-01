@@ -1,7 +1,7 @@
 /** Link each indexed document to its stored chunks, describe the part, and show the API's actual counts. */
 
 import Link from "next/link";
-import { partInfo } from "@/lib/parts";
+import { partInfo, starterQuestion } from "@/lib/parts";
 import { questionHref } from "@/lib/questions";
 import { documentHref } from "@/lib/site";
 import type { IndexedDocument } from "@/lib/rag/types";
@@ -31,7 +31,7 @@ export function DocumentList({ documents }: { documents: IndexedDocument[] }) {
               <div><dt>Figures</dt><dd>{document.image_count}</dd></div>
               <div><dt>Tables</dt><dd>{document.table_count}</dd></div>
             </dl>
-            <Link className="document-ask" href={questionHref(info?.starter ?? `What are the key specifications and design considerations for ${document.id}?`)} prefetch={false}>
+            <Link className="document-ask" href={questionHref(starterQuestion(document.id))} prefetch={false}>
               Ask about this part <span aria-hidden="true">→</span>
             </Link>
           </li>
