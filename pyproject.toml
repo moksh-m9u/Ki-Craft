@@ -26,8 +26,6 @@ dev = [
     "pytest>=8.0",
     # FastAPI's TestClient (tests/api/) is built on httpx.
     "httpx>=0.27",
-    # The local golden-set review page (streamlit run evals/review.py).
-    "streamlit>=1.28",
 ]
 
 [project.optional-dependencies]

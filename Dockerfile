@@ -1,7 +1,7 @@
-# Multimodal RAG - FastAPI backend image.
+# The FastAPI backend image.
 #
-# Render builds the API from this image. The server binds the `PORT` variable
-# the platform sets (default 8000).
+# Render runs this image from Docker Hub (CONTRIBUTING.md, "Deploying"). The
+# server binds the `PORT` variable the platform sets (default 8000).
 #
 # Build:   docker build -t multimodal-rag-api .
 # Run:     docker run --rm -p 8000:8000 --env-file .env multimodal-rag-api
@@ -23,9 +23,6 @@ RUN pip install --no-cache-dir -r api/requirements.txt
 # .dockerignore is an allowlist, so this copies only the backend code (api/,
 # src/, config/) and the figure files (dbv2/images); the chunks live in Postgres.
 COPY . .
-
-# Writable runtime artifacts (logs are also mirrored to stdout).
-RUN mkdir -p /app/logs && chmod -R u+w /app
 
 ENV PORT=8000
 EXPOSE 8000

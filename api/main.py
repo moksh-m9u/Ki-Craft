@@ -6,9 +6,9 @@ routers in ``api/routers/``, where the endpoints live. The routers declare
 short paths (``/query``); the ``/v1`` prefix is added here.
 
 Run:
-    uvicorn api.main:app --reload --port 8000
+    uvicorn api.main:app --reload --port 8001
 
-Interactive docs live at ``http://localhost:8000/docs``.
+Interactive docs live at ``http://localhost:8001/docs``.
 """
 
 from __future__ import annotations

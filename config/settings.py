@@ -1,11 +1,9 @@
-"""Central configuration and environment variable loading.
+"""Every tunable and environment variable, in one place.
 
-All tunable knobs for the pipeline live here so they can be changed from a
-single place.  Secrets are read from the ``.env`` file (loaded once at import)
-and may be overridden by real environment variables.
-
-Module docstrings keep the file self-explanatory; see each section below for
-the pipeline stage it controls.
+Values come from the environment. ``load_dotenv`` runs once at import and fills
+in what ``.env`` sets and the environment does not, so a real environment
+variable always wins over ``.env``. Each section below names the pipeline stage
+it controls.
 """
 
 from __future__ import annotations
@@ -15,7 +13,6 @@ from typing import Literal, get_args
 
 from dotenv import load_dotenv
 
-# Load secrets from a .env file if present (safe to call multiple times).
 load_dotenv()
 
 
@@ -31,7 +28,7 @@ def _env_choice(name: str, default: str, allowed: tuple[str, ...]) -> str:
         raise ValueError(f"{name}={value!r} is not one of: {', '.join(allowed)}")
     return value
 
-# API credentials (loaded from environment / .env)
+# API credentials
 GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
 HF_TOKEN: str = os.getenv("HF_TOKEN", "")
 WATSONX_API_KEY: str = os.getenv("WATSONX_API_KEY", "")
@@ -40,13 +37,13 @@ WATSONX_PROJECT_ID: str = os.getenv("WATSONX_PROJECT_ID", "")
 WATSONX_URL: str = os.getenv("WATSONX_URL", "https://eu-de.ml.cloud.ibm.com")
 
 # Model selection
-# Embedding model (served by watsonx.ai) used to vectorise chunks during
-# ingestion and retrieval.  Changing it requires re-indexing the store.
+# Embedding model (served by watsonx.ai) for chunk summaries and questions.
+# Changing it means re-embedding every chunk.
 EMBEDDING_MODEL: str = "ibm/granite-embedding-278m-multilingual"
 # The model's context limit; longer inputs are truncated by watsonx.
 EMBEDDING_MAX_INPUT_TOKENS: int = 512
-# Default provider and model used to answer retrieval queries.  Both must be
-# listed in config/providers.py; the API key is GEMINI_API_KEY.
+# Default provider and model for answers. Both must be listed in
+# config/providers.py; the API key is GEMINI_API_KEY.
 GENERATION_PROVIDER: str = "gemini"
 GENERATION_MODEL: str = "gemini-3.5-flash-lite"
 
@@ -96,7 +93,7 @@ RETRIEVAL_LAMBDA_MULT: float = float(os.getenv("RETRIEVAL_LAMBDA_MULT", "0.5"))
 RETRIEVAL_SCORE_THRESHOLD: float = float(os.getenv("RETRIEVAL_SCORE_THRESHOLD", "0.5"))
 
 # Generation settings
-# Sent only to models whose catalogue entry accepts a temperature.  The
+# Sent only to models whose catalogue entry accepts a temperature. The
 # default model (gemini-3.5-flash-lite) uses fixed sampling, so this value
 # does not reach it.
 GENERATION_TEMPERATURE: float = 0.0
@@ -107,9 +104,8 @@ GENERATION_TEMPERATURE: float = 0.0
 # A request's max_images overrides it.
 GENERATION_MAX_IMAGES: int = int(os.getenv("GENERATION_MAX_IMAGES", "3"))
 
-# Maximum output tokens for the generation model.  Limits cost and prevents
-# runaway responses.  512 is a good balance for concise technical answers;
-# increase if answers get truncated.  Override via env.
+# Output token limit per answer, to cap cost and runaway replies. Raise it if
+# answers stop mid-sentence.
 GENERATION_MAX_TOKENS: int = int(os.getenv("GENERATION_MAX_TOKENS", "512"))
 
 # PDF extraction settings (unstructured partition_pdf)
@@ -173,4 +169,3 @@ LOCAL_ENHANCEMENT_MAX_PIXELS: int = int(os.getenv("LOCAL_ENHANCEMENT_MAX_PIXELS"
 LOCAL_ENHANCEMENT_REPETITION_PENALTY: float = float(os.getenv("LOCAL_ENHANCEMENT_REPETITION_PENALTY", "1.1"))
 # Off: the summary is the whole answer, and reasoning would spend max_tokens.
 LOCAL_ENHANCEMENT_THINKING: bool = os.getenv("LOCAL_ENHANCEMENT_THINKING", "false").lower() == "true"
-

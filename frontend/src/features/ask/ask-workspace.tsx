@@ -19,7 +19,7 @@ import { defaultSettings, useConversation } from "./use-conversation";
 import { usePaneLayout } from "./use-pane-layout";
 import { useServerWaking } from "./use-server-waking";
 import { WorkspaceIcon } from "./workspace-icons";
-// In this order, the order the rules had when they were one file.
+// Order matters: where two rules are equally specific, the later file wins.
 import "./ask-layout.css";
 import "./ask-chat.css";
 import "./ask-evidence.css";

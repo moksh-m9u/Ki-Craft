@@ -57,8 +57,8 @@ documents = Table(
 chunks = Table(
     "chunks",
     metadata,
-    # No server default: ingestion assigns each chunk's id (uuid4), and the first
-    # chunks kept the ids they had before Postgres, so their figure URLs still work.
+    # No server default: ingestion assigns each chunk's id (uuid4), and figure
+    # URLs carry it, so the id must come from the data, never from the database.
     Column("id", UUID(as_uuid=True), primary_key=True),
     Column("document_id", UUID(as_uuid=True), ForeignKey("documents.id", ondelete="CASCADE"), nullable=False),
     Column("chunk_id", Integer, nullable=False),

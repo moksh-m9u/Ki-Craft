@@ -15,10 +15,11 @@ from typing import Literal
 @dataclass(frozen=True)
 class ModelInfo:
     """Metadata for a single model."""
-    id: str                    # model identifier used in API calls
-    display_name: str          # human-readable name for UI
-    input_price_per_1m: float  # USD per 1M input tokens (0 if unknown/free)
-    output_price_per_1m: float # USD per 1M output tokens (0 if unknown/free)
+    id: str
+    display_name: str
+    # USD per million tokens; 0 when free or unknown.
+    input_price_per_1m: float
+    output_price_per_1m: float
     supports_vision: bool = False
     # False for models that reject a custom temperature (OpenAI o-series) or
     # ignore it (Gemini fixed-sampling and GPT-5 models); src/llm.py then
@@ -34,12 +35,14 @@ class ModelInfo:
 @dataclass(frozen=True)
 class ProviderInfo:
     """Metadata for a provider."""
-    id: str                    # short key: "gemini", "groq", "huggingface", "openai"
-    display_name: str          # "Google Gemini", "Groq", "Hugging Face", "OpenAI"
+    # The key a request's llm.provider names: "gemini", "groq", "huggingface", "openai".
+    id: str
+    display_name: str
     # Wire protocol, which picks the LangChain client in src/llm.py: "gemini"
     # for Google's API, "openai" for any OpenAI-compatible chat API.
     protocol: Literal["gemini", "openai"]
-    base_url: str | None = None # endpoint for OpenAI-compatible providers; None means OpenAI itself
+    # Endpoint of an OpenAI-compatible provider; None means OpenAI itself.
+    base_url: str | None = None
     models: tuple[ModelInfo, ...] = ()
 
 
@@ -154,7 +157,6 @@ GROQ_MODELS = (
 )
 
 # Hugging Face Inference Providers (OpenAI-compatible router)
-# These use the HF router at https://router.huggingface.co/v1 with HF token
 HF_MODELS = (
     ModelInfo(
         id="meta-llama/Llama-3.3-70B-Instruct",
@@ -283,7 +285,6 @@ OPENAI_MODELS = (
     ),
 )
 
-# Registry
 ALL_PROVIDERS: tuple[ProviderInfo, ...] = (
     ProviderInfo(
         id="gemini",
