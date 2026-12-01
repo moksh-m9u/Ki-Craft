@@ -17,7 +17,7 @@ type Scene = NonNullable<ReturnType<typeof createPcbScene>>;
 type Projection = ReturnType<Scene["paint"]>;
 
 /** What the page's own pointer handlers ask of the scene. */
-export type BoardControls = {
+type BoardControls = {
   /** Jump to a scroll fraction, scrolling the page to match in the story layout. */
   pose: (value: number) => void;
   /** Tilt towards the pointer, or back to centre with null. */
@@ -27,7 +27,7 @@ export type BoardControls = {
 };
 
 /** "loading" until the scene is ready or has failed; "stills" means the poster image stays. */
-export type BoardStatus = "loading" | "ready" | "stills";
+type BoardStatus = "loading" | "ready" | "stills";
 
 type Elements = {
   /** The whole story section, whose height is the scroll distance. */

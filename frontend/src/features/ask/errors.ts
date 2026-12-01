@@ -1,6 +1,6 @@
 /** Turn the API's error status and detail into words a visitor can act on. */
 
-export type FriendlyError = {
+type FriendlyError = {
   /** What happened and what to do, in one or two sentences. */
   message: string;
   /** Whether asking the same question again is likely to work. */

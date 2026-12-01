@@ -1,6 +1,6 @@
 /** What each indexed document is, in words a student recognises, and spotting part numbers the library lacks. */
 
-export type PartInfo = {
+type PartInfo = {
   /** The name printed on the document, which may differ from the id's case. */
   name: string;
   kind: string;

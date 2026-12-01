@@ -7,7 +7,7 @@ export type ChunkContent = {
   image_urls: string[];
 };
 
-export type RetrievedChunk = ChunkContent & {
+type RetrievedChunk = ChunkContent & {
   /** Position in this query, used by answer citations such as C1. */
   chunk_id: number;
   record_id: string | null;
@@ -40,7 +40,7 @@ export type Citations = {
   unknown: string[];
 };
 
-export type Usage = {
+type Usage = {
   model: string;
   input_tokens: number;
   output_tokens: number;

@@ -16,7 +16,7 @@ type EvidenceLayout = "closed" | "split" | "expanded";
 type NarrowPane = "chat" | "sidebar" | "evidence";
 
 /** A side pane's width and the range its divider may drag it through. */
-export type PaneSize = { width: number; min: number; max: number; resize: (width: number) => void };
+type PaneSize = { width: number; min: number; max: number; resize: (width: number) => void };
 
 /** Clamp a number into a range, the lower bound winning when they cross. */
 function between(min: number, value: number, max: number): number {

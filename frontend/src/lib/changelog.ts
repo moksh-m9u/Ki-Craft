@@ -1,6 +1,6 @@
 /** What changed in KiCraft that a visitor would notice, newest first. Add an entry when a change ships. */
 
-export type ChangelogEntry = {
+type ChangelogEntry = {
   /** ISO date the change went live. */
   date: string;
   title: string;

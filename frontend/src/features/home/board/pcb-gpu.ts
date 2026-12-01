@@ -49,7 +49,7 @@ export function uploadMesh(gl: WebGLRenderingContext, attributes: Attributes, ve
 }
 
 /** The off-screen target the shadow pass draws depth into. */
-export type ShadowTarget = { framebuffer: WebGLFramebuffer; texture: WebGLTexture; depth: WebGLRenderbuffer };
+type ShadowTarget = { framebuffer: WebGLFramebuffer; texture: WebGLTexture; depth: WebGLRenderbuffer };
 
 /**
  * Allocate the texture and depth buffer used to record which objects block the key light.

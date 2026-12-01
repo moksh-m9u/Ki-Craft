@@ -15,13 +15,13 @@ import { compileProgram, createShadowTarget, uploadMesh, type Attributes, type G
 import { shadowResolution } from "./pcb-shaders";
 
 /** The camera for one frame: angles in radians, and ``pan`` (-1 to 1) for which side the board moves to. */
-export type CameraView = { tilt: number; spin: number; yaw: number; pan: number };
+type CameraView = { tilt: number; spin: number; yaw: number; pan: number };
 
 /** How the board fills the stage in the wide layout, and the stage's size in CSS pixels. */
-export type StageLayout = { progress: number; width: number; height: number };
+type StageLayout = { progress: number; width: number; height: number };
 
 /** A copper pulse: where it started on the board (mm from the centre), how far it has spread (0 to 1), and its fade. */
-export type CopperPulse = { origin: Vec2; progress: number; opacity: number };
+type CopperPulse = { origin: Vec2; progress: number; opacity: number };
 
 /** Where things land on screen after a paint, in percent of the canvas. */
 export type Projection = {

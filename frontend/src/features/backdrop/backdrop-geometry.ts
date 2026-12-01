@@ -6,9 +6,9 @@
  * Coordinates are in the same 1440 x 900 box as the other backdrops.
  */
 
-export type Point = { x: number; y: number };
+type Point = { x: number; y: number };
 export type Rect = { x: number; y: number; width: number; height: number };
-export type Label = Point & { text: string };
+type Label = Point & { text: string };
 
 /** Everything drawn on the board besides its traces. */
 export type BoardArt = {

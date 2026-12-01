@@ -9,7 +9,7 @@ import type { Answer, Figure, Retrieval } from "@/lib/rag/types";
 import { ChunkContent } from "@/features/evidence/chunk-content";
 import { FigureCard } from "@/features/evidence/figure-card";
 
-export type EvidenceTab = "chunks" | "figures";
+type EvidenceTab = "chunks" | "figures";
 export type EvidenceSelection = { tab: EvidenceTab; label?: string };
 
 type Props = {

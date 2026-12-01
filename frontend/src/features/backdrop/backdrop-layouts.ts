@@ -9,9 +9,9 @@
 import { pcbLayout, type BoardArt, type Rect } from "./backdrop-geometry";
 
 /** A light that travels a trace on a timer. */
-export type Signal = { trace: number; duration: number; delay: number };
+type Signal = { trace: number; duration: number; delay: number };
 /** A signal placed by scroll instead of time; ``order`` delays its start along the scroll. */
-export type ScrollSignal = { trace: number; order: number };
+type ScrollSignal = { trace: number; order: number };
 export type Layout = {
   traces: string[];
   signals: Signal[];
