@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Brand } from "./brand";
 import { repositoryUrl } from "@/lib/site";
+import "./site-header.css";
 
 /** Line icons in the shapes most sites use: a light bulb for examples, an open book for the library, sparkles for news. */
 const icons = {

@@ -1,13 +1,3 @@
-.library-page { max-width: 1130px; padding-block: clamp(58px, 8vw, 112px) 100px; }
-.library-heading { margin: 0 0 clamp(32px, 4vw, 48px); max-width: 720px; }
-.library-heading h1 {
-  margin: 0 0 16px; font-size: clamp(2.5rem, 5.4vw, 4.5rem); line-height: 1.05;
-  font-weight: 600; letter-spacing: -.036em; overflow-wrap: anywhere; text-wrap: balance;
-}
-.library-heading p {
-  max-width: 52ch; margin: 0 0 24px; color: var(--muted);
-  font-size: clamp(1.125rem, 1.45vw, 1.3125rem); line-height: 1.6;
-}
 .page-count { color: var(--muted); font-size: 1rem; margin: 0 0 14px; }
 
 /* Cards in the style of Home's worked example: solid dark ground, faint border, bold name, values in ruled rows. */
@@ -52,7 +42,7 @@
 .library-message p { margin: 0 0 12px; }
 .library-back { display: inline-block; margin-bottom: 23px; color: var(--copper); font-size: 1rem; }
 .document-page { max-width: 960px; }
-.document-page .library-heading h1 { font-size: clamp(2.75rem, 6vw, 4.5rem); }
+.document-page .page-heading h1 { font-size: clamp(2.75rem, 6vw, 4.5rem); }
 .document-eyebrow { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 10px; color: var(--text); font-size: 1.0625rem; font-weight: 500; }
 .document-eyebrow span { color: var(--copper); font-weight: 400; }
 

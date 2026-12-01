@@ -54,9 +54,9 @@ export default async function DocumentPage({ params, searchParams }: Props) {
 
   return (
     <LitBackdrop variant="board">
-    <section className="library-page document-page page-width">
+    <section className="content-page document-page page-width">
       <Link className="library-back" href="/library" prefetch={false}>← Datasheet library</Link>
-      <header className="library-heading">
+      <header className="page-heading">
         {info && <p className="document-eyebrow">{info.kind}<span>{info.maker}</span></p>}
         <h1>{info?.name ?? document}</h1>
         {info && <p>{info.description}</p>}

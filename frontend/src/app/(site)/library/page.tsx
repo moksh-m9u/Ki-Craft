@@ -19,8 +19,8 @@ export default async function LibraryPage() {
   const documents = await getDocuments().catch(() => null);
   return (
     <LitBackdrop variant="board">
-      <section className="library-page page-width">
-        <header className="library-heading">
+      <section className="content-page page-width">
+        <header className="page-heading">
           <h1>Datasheet library</h1>
           <p>Browse the documents KiCraft searches when you ask a question. Open a chunk to see its original text, tables, and figures.</p>
           <Link className="button" href="/ask">Ask KiCraft <span aria-hidden="true">↗</span></Link>

@@ -3,6 +3,7 @@
 "use client";
 
 import { useId, type KeyboardEvent, type ReactNode } from "react";
+import "./tabs.css";
 
 type Tab<Key extends string> = { id: Key; label: string };
 

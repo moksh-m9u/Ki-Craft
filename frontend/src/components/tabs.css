@@ -1,0 +1,15 @@
+/* The tab strip and panel used by components/tabs.tsx. */
+
+.tabs {
+  display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.tabs button {
+  background: transparent; border: 0; padding: 10px 8px 8px;
+  min-height: 44px; border-bottom: 2px solid transparent; color: var(--muted);
+  font-size: .9375rem; line-height: 1.4; white-space: nowrap;
+}
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-selected="true"] { border-bottom-color: var(--green); color: var(--text); }
+.tabs button:focus-visible { outline-offset: -3px; }
+.tab-panel:focus-visible { outline-offset: -2px; }

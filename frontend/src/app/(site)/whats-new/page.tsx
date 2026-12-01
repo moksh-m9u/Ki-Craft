@@ -4,7 +4,6 @@ import Link from "next/link";
 import { LitBackdrop } from "@/features/backdrop/lit-backdrop";
 import { changelog } from "@/lib/changelog";
 import { publicMetadata } from "@/lib/site";
-import "@/features/library/library.css";
 import "./whats-new.css";
 
 export const metadata = publicMetadata("/whats-new", "What's new", "Recent changes to KiCraft, the PCB design copilot that answers from electronics datasheets.");
@@ -15,8 +14,8 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "lo
 export default function WhatsNewPage() {
   return (
     <LitBackdrop variant="chip">
-      <section className="library-page whats-new page-width">
-        <header className="library-heading">
+      <section className="content-page whats-new page-width">
+        <header className="page-heading">
           <h1>What’s new</h1>
           <p>KiCraft is built in the open. These are the changes you would notice, newest first.</p>
           <Link className="button" href="/ask">Ask KiCraft <span aria-hidden="true">↗</span></Link>
