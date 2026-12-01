@@ -1,15 +1,17 @@
 """Ingest PDFs, or existing chunk exports, into Postgres.
 
 A PDF goes through :func:`src.ingestion.pipeline.run_complete_ingestion_pipeline`:
-the chunk export goes to ``<exports>/<pdf name>.json``, figures to
-``<images>``, and the chunks to the database at ``DATABASE_URL_DIRECT``. A PDF whose export already exists
-is skipped, so an interrupted batch can be re-run with the same command.
+figures go to ``<images>``, the chunk export (which names those files) to
+``<exports>/<pdf name>.json``, and the chunks to the database at
+``DATABASE_URL_DIRECT``. A PDF whose export already exists, or that the
+database already holds, is skipped, so an interrupted batch can be re-run
+with the same command.
 
 A ``.json`` export goes through :func:`src.ingestion.pipeline.store_export`:
 its summaries are embedded as they are, with no summary model. It is skipped
 if the database already holds that document, unless ``--replace`` is given:
-then the document's old chunks and figure files are replaced, after the new
-summaries have been embedded. This is also how a new database is filled:
+then the document's old chunks are replaced, after the new summaries have
+been embedded. Its figure files must already be where the export says. This is also how a new database is filled:
 ``alembic upgrade head``, then ``python -m scripts.ingest json/*.json``.
 
 A file that fails is logged and the batch moves on; nothing of it is stored.
@@ -60,7 +62,8 @@ def main() -> int:
     parser.add_argument("paths", nargs="+", help="PDF files, folders of PDFs, or .json chunk exports")
     parser.add_argument("--backend", choices=sorted(ENHANCEMENT_BACKENDS), default=ENHANCEMENT_BACKEND,
                         help="summary model backend (default: ENHANCEMENT_BACKEND, %(default)s)")
-    parser.add_argument("--images", default=IMAGES_DIR, help="figure files folder (default: %(default)s)")
+    parser.add_argument("--images", default=IMAGES_DIR,
+                        help="for PDFs: folder the figure files are written to (default: %(default)s)")
     parser.add_argument("--exports", default=JSON_EXPORT_DIR, help="chunk exports folder (default: %(default)s)")
     parser.add_argument("--replace", action="store_true",
                         help="for .json exports: replace a document the database already holds")
@@ -77,7 +80,7 @@ def main() -> int:
         t0 = time.monotonic()
         try:
             if pdf.suffix.lower() == ".json":
-                store_export(pdf, args.images, replace=args.replace)
+                store_export(pdf, replace=args.replace)
             else:
                 run_complete_ingestion_pipeline(pdf, args.images, args.exports, args.backend)
         except FileExistsError as exc:

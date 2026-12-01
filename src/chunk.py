@@ -7,9 +7,11 @@ build them (``src/db/chunks.py``), retrieval returns them
 (``api/responses.py``). Each field is named and typed, so a reader sees what a
 chunk holds without knowing which keys a metadata dict happens to carry.
 
-LangChain's ``Document`` appears only at the edges that need it: ingestion
-builds Documents before storing, and the LangSmith trace records chunks in
-the Document layout so its UI can show them.
+Ingestion uses the same shape: summarising builds chunks without a
+``record_id``, the chunk exports in ``json/`` hold them, and storing gives
+each one its id (``src/ingestion/``). LangChain's ``Document`` appears only
+in the LangSmith trace, which records chunks in that layout so its UI can
+show them.
 """
 
 from __future__ import annotations
@@ -23,7 +25,8 @@ class Chunk:
 
     Attributes:
         record_id: The chunk's primary key in Postgres (a UUID string). Figure
-            URLs contain it. None only for chunks built in tests.
+            URLs contain it. None before the chunk is stored (ingestion and
+            exports) and in tests.
         source: The document's name, its PDF's file name without ``.pdf``
             (``lm317``).
         chunk_id: Position in the document, counted from 1 at ingestion.

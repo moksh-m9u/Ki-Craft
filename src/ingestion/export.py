@@ -1,57 +1,77 @@
-"""Export processed chunks to JSON.
+"""Write and read chunk exports: one document's summarised chunks as JSON.
 
-Writes the summarised chunks to ``json/<source>.json``: each chunk's summary
-and its original text, tables and figures (base64). Summarising is the slow,
-paid step, so the export keeps its result: ``src/ingestion/pipeline.py:store_export``
-stores records from it, and it can rebuild the store without summarising again
+An export (``json/<source>.json``) is a list with one entry per chunk, holding
+the fields of :class:`src.chunk.Chunk` except ``record_id``, which a chunk gets
+only when it is stored: ``source``, ``chunk_id``, ``summary``, ``raw_text``,
+``tables_html`` and ``image_paths``. Figures are not inside the export;
+``image_paths`` names their files under the images folder.
+
+Summarising is the slow, paid step, so the export keeps its result: the
+pipeline writes it before storing (``src/ingestion/pipeline.py``), and it can
+rebuild the database without summarising again
 (``python -m scripts.ingest json/<source>.json``).
 """
 
 from __future__ import annotations
 
 import json
+from dataclasses import asdict, fields
 from pathlib import Path
-from typing import Any
 
-from langchain_core.documents import Document
-
+from src.chunk import Chunk
 from src.logger import get_logger
 
 logger = get_logger(__name__)
 
+_FIELDS = {field.name for field in fields(Chunk)} - {"record_id"}
 
-def export_chunks_to_json(chunks: list[Document], filename: str | Path) -> list[dict]:
-    """Export processed LangChain Documents to a clean JSON file.
 
-    Each entry contains ``chunk_id``, ``enhanced_content`` and metadata with
-    the original ``raw_text``, ``tables_html`` and ``images_base64``.
+def write_export(chunks: list[Chunk], path: str | Path) -> None:
+    """Write one document's chunks to ``path`` as an export.
 
     Args:
-        chunks: List of LangChain Documents.
-        filename: Output JSON file path, ``json/<source>.json`` in the pipeline.
+        chunks: The document's chunks in reading order, not yet stored.
+        path: The export file, ``json/<source>.json`` in the pipeline.
+    """
+    entries = [{key: value for key, value in asdict(chunk).items() if key != "record_id"} for chunk in chunks]
+    Path(path).write_text(json.dumps(entries, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    logger.info("Exported %d chunks to %s", len(entries), path)
+
+
+def read_export(path: str | Path) -> list[Chunk]:
+    """Read an export back as chunks, checking it is safe to store.
+
+    The document's name is the file name without ``.json``, and every entry
+    must carry it.
+
+    Args:
+        path: A ``<source>.json`` export, as :func:`write_export` writes it.
 
     Returns:
-        The exported data as a list of dicts.
+        The chunks in reading order, each with ``record_id`` None.
+
+    Raises:
+        ValueError: If the export is empty, an entry has other fields or
+            another ``source``, the chunk ids are not 1 to n in order, a
+            summary is empty, or a figure file is missing.
     """
-    export_data: list[dict[str, Any]] = []
-
-    for i, doc in enumerate(chunks):
-        raw_meta = doc.metadata.get("original_content", "{}")
-        if isinstance(raw_meta, str):
-            original = json.loads(raw_meta)
-        else:
-            original = raw_meta
-
-        export_data.append(
-            {
-                "chunk_id": i + 1,
-                "enhanced_content": doc.page_content,
-                "metadata": {"original_content": original},
-            }
-        )
-
-    with open(filename, "w", encoding="utf-8") as f:
-        json.dump(export_data, f, indent=2, ensure_ascii=False)
-
-    logger.info("Exported %d chunks to %s", len(export_data), filename)
-    return export_data
+    source = Path(path).stem
+    entries = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(entries, list) or not entries:
+        raise ValueError(f"{source}: the export holds no chunks")
+    chunks: list[Chunk] = []
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != _FIELDS:
+            raise ValueError(f"{source}: an entry does not have exactly the fields {sorted(_FIELDS)}")
+        chunks.append(Chunk(record_id=None, **entry))
+    if [chunk.chunk_id for chunk in chunks] != list(range(1, len(chunks) + 1)):
+        raise ValueError(f"{source}: chunk ids are not 1..{len(chunks)} in order")
+    for chunk in chunks:
+        if chunk.source != source:
+            raise ValueError(f"{source}: chunk {chunk.chunk_id} belongs to {chunk.source}")
+        if not chunk.summary.strip():
+            raise ValueError(f"{source}: chunk {chunk.chunk_id} has no summary")
+        missing = [figure for figure in chunk.image_paths if not Path(figure).is_file()]
+        if missing:
+            raise ValueError(f"{source}: chunk {chunk.chunk_id} names missing figure files {missing}")
+    return chunks

@@ -4,19 +4,16 @@ Each unstructured chunk is split into its text, tables and images, and a
 vision model writes a searchable summary of all three. The model is served
 over the OpenAI chat protocol by one of two backends, chosen by
 ``ENHANCEMENT_BACKEND``: the Hugging Face router, or a local
-``mlx_vlm.server``. Each chunk becomes a LangChain ``Document`` with the
-summary as ``page_content`` and the original content in
-``metadata["original_content"]``.
+``mlx_vlm.server``. The pipeline (``src/ingestion/pipeline.py``) pairs each
+summary with the chunk's text, tables and figures to build a ``Chunk``.
 """
 
 from __future__ import annotations
 
-import json
 import os
 import time
 from typing import Any
 
-from langchain_core.documents import Document
 from langsmith import traceable
 from langsmith.wrappers import wrap_openai
 from openai import APIConnectionError, OpenAI, OpenAIError
@@ -50,15 +47,10 @@ def separate_content_types(chunk: Any) -> dict:
         chunk: An Unstructured chunk with a ``text`` and ``metadata``.
 
     Returns:
-        Dict with keys ``text`` (str), ``tables`` (list[str]),
-        ``images`` (list[str]) and ``types`` (set of type names).
+        Dict with keys ``text`` (str), ``tables`` (list[str], HTML) and
+        ``images`` (list[str], base64 JPEG).
     """
-    content_data: dict = {
-        "text": chunk.text,
-        "tables": [],
-        "images": [],
-        "types": ["text"],
-    }
+    content_data: dict = {"text": chunk.text, "tables": [], "images": []}
 
     orig_elements = getattr(chunk.metadata, "orig_elements", None)
     if orig_elements is None:
@@ -68,17 +60,14 @@ def separate_content_types(chunk: Any) -> dict:
         element_type = type(element).__name__
 
         if element_type == "Table":
-            content_data["types"].append("table")
             table_html = getattr(element.metadata, "text_as_html", element.text)
             content_data["tables"].append(table_html)
 
         elif element_type == "Image":
             img_b64 = getattr(element.metadata, "image_base64", None)
             if img_b64:
-                content_data["types"].append("image")
                 content_data["images"].append(img_b64)
 
-    content_data["types"] = list(set(content_data["types"]))
     return content_data
 
 
@@ -226,31 +215,29 @@ def create_ai_enhanced_summary(
 
 
 @traceable(run_type="chain", name="SummariseChunks")
-def summarise_chunks(chunks: list, backend: str = ENHANCEMENT_BACKEND, document: str = "") -> list[Document]:
-    """Summarise every chunk and wrap each as a LangChain ``Document``.
+def summarise_chunks(contents: list[dict], backend: str = ENHANCEMENT_BACKEND, document: str = "") -> list[str]:
+    """Write a searchable summary for every chunk.
 
     A chunk with tables or images gets a model summary; a text-only chunk
     keeps its text as the summary, with no model call.
 
     Args:
-        chunks: Unstructured chunks, in document order.
+        contents: Each chunk's content, from :func:`separate_content_types`,
+            in document order.
         backend: ``huggingface`` or ``local``; see ``ENHANCEMENT_BACKENDS``.
         document: What the chunks belong to; named in every summary prompt.
 
     Returns:
-        One Document per chunk: the summary as ``page_content``, and
-        ``metadata["original_content"]`` holding ``raw_text``, ``tables_html``
-        and ``images_base64``.
+        One summary per chunk, in the same order.
 
     Raises:
         SummaryError: If any chunk's summary fails; no partial list is returned.
     """
     client = create_enhancement_client(backend)
-    documents: list[Document] = []
+    summaries: list[str] = []
     started = time.monotonic()
 
-    for i, chunk in enumerate(chunks, start=1):
-        content = separate_content_types(chunk)
+    for i, content in enumerate(contents, start=1):
         if content["tables"] or content["images"]:
             t0 = time.monotonic()
             summary = create_ai_enhanced_summary(
@@ -258,26 +245,12 @@ def summarise_chunks(chunks: list, backend: str = ENHANCEMENT_BACKEND, document:
             )
             logger.info(
                 "  Chunk %d/%d: summarised (%d tables, %d images) in %.1fs",
-                i, len(chunks), len(content["tables"]), len(content["images"]), time.monotonic() - t0,
+                i, len(contents), len(content["tables"]), len(content["images"]), time.monotonic() - t0,
             )
         else:
             summary = content["text"]
-            logger.info("  Chunk %d/%d: text only, kept as is", i, len(chunks))
+            logger.info("  Chunk %d/%d: text only, kept as is", i, len(contents))
+        summaries.append(summary)
 
-        documents.append(
-            Document(
-                page_content=summary,
-                metadata={
-                    "original_content": json.dumps(
-                        {
-                            "raw_text": content["text"],
-                            "tables_html": content["tables"],
-                            "images_base64": content["images"],
-                        }
-                    )
-                },
-            )
-        )
-
-    logger.info("Summarised %d chunks with %s in %.0fs", len(documents), backend, time.monotonic() - started)
-    return documents
+    logger.info("Summarised %d chunks with %s in %.0fs", len(summaries), backend, time.monotonic() - started)
+    return summaries

@@ -94,15 +94,15 @@ src/ingestion/          offline pipeline: PDF -> elements -> chunks -> summaries
   extract.py              unstructured partition_pdf (hi_res, tables, images); drops headers, footers, logos
   chunk.py                chunk_by_title
   enrich.py               vision LLM summary per chunk (HF router GLM-4.5V, or local mlx_vlm Qwen3.5-4B)
-  export.py               chunks -> JSON export
-  pipeline.py             export -> rows with figure files; runs the steps and writes Postgres
+  export.py               Chunk list <-> JSON export (figure paths, no bytes)
+  pipeline.py             runs the steps: summaries -> figure files -> export -> Postgres rows
 src/retrieval/
   search.py               pgvector search (similarity, MMR, threshold), PostgresRetriever
   prompt.py               build the multimodal prompt, label chunks (C1) and figures (IMG1)
   citations.py            read the finished answer's [C1] and [IMG1] citations and check them
   generate.py             retrieve, stream the answer from the model, trace
   usage.py                add up streamed token counts and price them from the catalogue
-src/chunk.py            Chunk: the typed chunk every query step passes (no LangChain Document)
+src/chunk.py            Chunk: the typed chunk ingestion and every query step pass (no LangChain Document)
 src/figures.py          a stored figure path -> its file, only inside IMAGES_DIR
 src/db/chunks.py        the shared SELECT for stored chunks, row -> Chunk
 src/db/connection.py    Neon URL -> SQLAlchemy URL for psycopg 3
@@ -213,6 +213,7 @@ Recorded so no agent re-opens them. Dates are when the owner decided.
 - 2026-11-30: **The Streamlit dashboard is removed.** The Next.js site in `frontend/` (live at kicraft.vercel.app) is the one UI: it asks questions with figures and citations and browses documents and chunks through the API. Two UIs on one API meant every API change was made twice. `app/`, its screenshots in `assets/` and `.streamlit/` are deleted, and `pandas` and `plotly` with them; git history keeps the dashboard. Streamlit stays only as a dev dependency for the local golden-set review page (`evals/review.py`).
 - 2026-11-30: **Unused dependencies removed.** `langchain`, `langchain-community`, `pillow` and the exact `opencv-python-headless` pin were never imported (`unstructured` brings Pillow and `opencv-python` itself), and `unstructured[all-docs]` became `unstructured[pdf]`, since only PDFs are ingested. The lock lost 30 packages, among them `langgraph`, `openai-whisper` and the Office parsers. One page of `data/lm317.pdf` went through hi_res extraction and chunking unchanged.
 - 2026-12-01: **Query path cleanup (breaking API change).** Removed the response fields only the Streamlit dashboard read: `total_images` and `total_tables` from `RetrieveResponse`, `image_count`, `has_table`, `has_image` and `metadata` from each chunk (retrieved and stored), and `answer_characters` from `/v1/query` and the `done` event. Both query routes build their answer part with one function (`api/responses.py:answer_payload`), so the `done` event's `usage` is now checked against `UsageMetadata` too. Generation takes one `src/llm.py:ChosenModel` (client, provider id, model id, whether it reads images) instead of three separate arguments, and fills a typed `src/retrieval/usage.py:Usage` instead of a dict.
+- 2026-12-01: **Exports name figure files instead of carrying them.** Each `json/<source>.json` entry is now a `Chunk` without its record id (`source`, `chunk_id`, `summary`, `raw_text`, `tables_html`, `image_paths`); the base64 figures, byte-identical to `dbv2/images`, are gone, and `json/` went from 34 MB to 0.9 MB. Ingestion passes `Chunk` end to end instead of LangChain `Document`s with a JSON string in their metadata: `src/ingestion/pipeline.py:save_figures` writes the figure files only after every summary has succeeded, `src/ingestion/export.py` writes and checks exports, and `store_export` no longer writes or deletes files. A PDF the database already holds is refused before summarising. The six exports were converted mechanically (no summarising, no embedding); all 310 chunks and 276 figures match the old exports and the `dev` database. Git history still holds the old 35 MB.
 
 ## Checkpoints for the current phase
 

@@ -1,26 +1,25 @@
-"""Turn chunk exports into stored chunks, and run the PDF-to-Postgres pipeline.
+"""Run the PDF-to-Postgres pipeline, and store chunk exports.
 
-A chunk export (``json/<source>.json``) holds each chunk's summary and its
-original text, tables and figures (base64). :func:`rows_from_export` writes
-each figure to a file under the images folder and turns the export into rows
-for the ``chunks`` and ``images`` tables (``src/db/schema.py``).
+Ingestion passes chunks in one shape, :class:`src.chunk.Chunk`, from the
+summaries to the database:
 
-:func:`store_export` is the one way new chunks reach the database: it checks an
-export, embeds its summaries, writes the figure files and stores the rows in
-one transaction (``src/db/store.py:write_document``). :func:`run_complete_ingestion_pipeline` turns one PDF into an
-export and then hands it to :func:`store_export`, so a PDF and an existing
-export are stored the same way.
+    PDF -> elements -> unstructured chunks -> each chunk's text, tables, figures
+        -> summaries -> Chunk objects (figure files written) -> json/<source>.json
+        -> embed the summaries -> chunks and images rows
 
-The figure bytes stay files on disk (``IMAGES_DIR``) and the database holds
-their paths; object storage replaces the folder when uploads arrive
-(Checkpoint 7).
+:func:`run_complete_ingestion_pipeline` turns one PDF into an export (written
+by ``src/ingestion/export.py``) and hands it to :func:`store_export`, which is
+the one way new chunks reach the database. An export already on disk is
+stored the same way, so the database can be rebuilt without summarising.
+
+The figure bytes stay files on disk (``IMAGES_DIR``); the export and the
+database hold their paths. Object storage replaces the folder when uploads
+arrive (Checkpoint 7).
 """
 
 from __future__ import annotations
 
 import base64
-import binascii
-import json
 import uuid
 from pathlib import Path
 
@@ -33,102 +32,109 @@ from config.settings import (
     IMAGES_DIR,
     JSON_EXPORT_DIR,
 )
+from src.chunk import Chunk
 from src.db.connection import create_db_engine
 from src.db.store import is_stored, write_document
 from src.embed import load_embedding_model
 from src.ingestion.chunk import create_chunks_by_title
-from src.ingestion.enrich import summarise_chunks
-from src.ingestion.export import export_chunks_to_json
+from src.ingestion.enrich import separate_content_types, summarise_chunks
+from src.ingestion.export import read_export, write_export
 from src.ingestion.extract import document_context, partition_document, remove_page_decoration
 from src.logger import get_logger
 
 logger = get_logger(__name__)
 
 
-def rows_from_export(
-    export: list[dict],
-    source: str,
-    vectors: list[list[float]],
-    images_dir: str | Path = IMAGES_DIR,
-) -> tuple[list[dict], list[dict]]:
-    """Write an export's figures to files and build its ``chunks`` and ``images`` rows.
+def save_figures(source: str, contents: list[dict], summaries: list[str], images_dir: str | Path) -> list[Chunk]:
+    """Write each chunk's figures to files and build the document's chunks.
 
-    Figure ``n`` of chunk ``c`` is written to ``<images_dir>/<source>_c<c>_img<n>.jpg``
-    and its path, as ``images_dir`` was given, is stored in ``images.path``.
+    Figure ``n`` of chunk ``c`` goes to ``<images_dir>/<source>_c<c>_img<n>.jpg``,
+    and its path, as ``images_dir`` was given, goes into ``image_paths``.
+    Files of an earlier run of the same document that this run does not
+    write are deleted, so the folder holds exactly the figures the export names.
+
+    Args:
+        source: The document's name, used in the figure file names.
+        contents: Each chunk's text, tables and base64 figures, from
+            ``separate_content_types``, in reading order.
+        summaries: One summary per chunk, in the same order.
+        images_dir: Folder the figure files are written to.
+
+    Returns:
+        The chunks, numbered from 1, each with ``record_id`` None.
+    """
+    images_dir = Path(images_dir)
+    images_dir.mkdir(parents=True, exist_ok=True)
+    old_files = set(images_dir.glob(f"{source}_c*_img*.jpg"))
+    chunks: list[Chunk] = []
+    for chunk_id, (content, summary) in enumerate(zip(contents, summaries, strict=True), start=1):
+        paths = []
+        for position, b64 in enumerate(content["images"]):
+            path = images_dir / f"{source}_c{chunk_id}_img{position}.jpg"
+            path.write_bytes(base64.b64decode(b64))
+            paths.append(path)
+        chunks.append(
+            Chunk(
+                record_id=None,
+                source=source,
+                chunk_id=chunk_id,
+                summary=summary,
+                raw_text=content["text"],
+                tables_html=list(content["tables"]),
+                image_paths=[str(path) for path in paths],
+            )
+        )
+    written = {Path(path) for chunk in chunks for path in chunk.image_paths}
+    for stale in old_files - written:
+        stale.unlink()
+    return chunks
+
+
+def rows_from_chunks(chunks: list[Chunk], vectors: list[list[float]]) -> tuple[list[dict], list[dict]]:
+    """Build the ``chunks`` and ``images`` rows for a document's chunks.
+
     Every chunk gets a new random record id; the caller adds ``document_id``.
 
     Args:
-        export: Entries with ``chunk_id``, ``enhanced_content`` and
-            ``metadata.original_content`` (``raw_text``, ``tables_html``,
-            ``images_base64``), as :func:`export_chunks_to_json` writes them.
-        source: Document name, used in the figure file names.
-        vectors: One embedding per chunk, in export order.
-        images_dir: Folder the figure files are written to.
+        chunks: The chunks from an export, in reading order.
+        vectors: One embedding per chunk, in the same order.
 
     Returns:
         ``(chunk_rows, image_rows)``, ready to insert.
     """
-    images_dir = Path(images_dir)
-    images_dir.mkdir(parents=True, exist_ok=True)
     chunk_rows: list[dict] = []
     image_rows: list[dict] = []
-    for chunk, vector in zip(export, vectors, strict=True):
-        original = chunk["metadata"]["original_content"]
+    for chunk, vector in zip(chunks, vectors, strict=True):
         record_id = uuid.uuid4()
-        for position, b64 in enumerate(original.get("images_base64", [])):
-            path = images_dir / f"{source}_c{chunk['chunk_id']}_img{position}.jpg"
-            path.write_bytes(base64.b64decode(b64))
-            image_rows.append({"chunk_id": record_id, "position": position, "path": str(path)})
         chunk_rows.append(
             {
                 "id": record_id,
-                "chunk_id": chunk["chunk_id"],
-                "raw_text": original.get("raw_text", ""),
-                "tables_html": list(original.get("tables_html", [])),
-                "summary": chunk["enhanced_content"],
+                "chunk_id": chunk.chunk_id,
+                "raw_text": chunk.raw_text,
+                "tables_html": chunk.tables_html,
+                "summary": chunk.summary,
                 "embedding": vector,
             }
+        )
+        image_rows.extend(
+            {"chunk_id": record_id, "position": position, "path": path}
+            for position, path in enumerate(chunk.image_paths)
         )
     return chunk_rows, image_rows
 
 
-def _check_export(export: list, source: str) -> None:
-    """Raise ValueError unless ``export`` is safe to store: ids in order, summaries, figures."""
-    if not isinstance(export, list) or not export:
-        raise ValueError(f"{source}: the export holds no chunks")
-    if [chunk.get("chunk_id") for chunk in export] != list(range(1, len(export) + 1)):
-        raise ValueError(f"{source}: chunk ids are not 1..{len(export)} in order")
-    for chunk in export:
-        if not str(chunk.get("enhanced_content") or "").strip():
-            raise ValueError(f"{source}: chunk {chunk['chunk_id']} has no summary")
-        for b64 in chunk["metadata"]["original_content"].get("images_base64", []):
-            try:
-                base64.b64decode(b64, validate=True)
-            except binascii.Error as exc:
-                raise ValueError(f"{source}: chunk {chunk['chunk_id']} has a figure that does not decode") from exc
-
-
 @traceable(run_type="chain", name="StoreExport")
-def store_export(
-    export_path: str | Path,
-    images_dir: str | Path = IMAGES_DIR,
-    replace: bool = False,
-    engine: Engine | None = None,
-) -> int:
-    """Add one chunk export to the database: embed its summaries, write its figures and rows.
+def store_export(export_path: str | Path, replace: bool = False, engine: Engine | None = None) -> int:
+    """Add one chunk export to the database: embed its summaries and write its rows.
 
     The document's name (``source``) is the export's file name without
-    ``.json``. The steps run in an order that keeps the stored document
-    whole if one fails: the export is checked and every summary is embedded
-    (the network call) before anything is written. Then the figure files are
-    written and the old document is replaced in one transaction. Figure files
-    of the old version that the new one does not reuse are deleted last. One
-    gap remains: if the transaction fails during ``--replace``, the old rows
-    stay but figure files with the same name already hold the new images.
+    ``.json``. The export is checked and every summary is embedded (the
+    network call) before anything is written, then the old document is
+    replaced in one transaction, so a failure leaves the stored document as
+    it was. Figure files are not touched: the export names files already on disk.
 
     Args:
-        export_path: A ``<source>.json`` export, as :func:`export_chunks_to_json` writes it.
-        images_dir: Folder the figure files are written to.
+        export_path: A ``<source>.json`` export, as ``write_export`` writes it.
         replace: Replace the document if the database already holds it. Its
             chunks get new record ids, so its old figure URLs return 404.
         engine: The database to write to; ``DATABASE_URL_DIRECT`` when omitted.
@@ -137,29 +143,21 @@ def store_export(
         The number of chunks stored.
 
     Raises:
-        ValueError: If the export is empty, its chunk ids are out of order, a
-            summary is empty or a figure does not decode; nothing is changed.
+        ValueError: If the export is broken (see ``read_export``); nothing is changed.
         FileExistsError: If the database already holds ``source`` and
             ``replace`` is false; nothing is changed.
     """
     source = Path(export_path).stem
-    export = json.loads(Path(export_path).read_text(encoding="utf-8"))
-    _check_export(export, source)
+    chunks = read_export(export_path)
 
     engine = engine or create_db_engine(DATABASE_URL_DIRECT, "DATABASE_URL_DIRECT")
     if is_stored(engine, source) and not replace:
         raise FileExistsError(f"the database already holds {source}; pass --replace to replace it")
 
-    vectors = load_embedding_model().embed_documents([chunk["enhanced_content"] for chunk in export])
-
-    old_files = set(Path(images_dir).glob(f"{source}_c*_img*.jpg"))
-    chunk_rows, image_rows = rows_from_export(export, source, vectors, images_dir)
+    vectors = load_embedding_model().embed_documents([chunk.summary for chunk in chunks])
+    chunk_rows, image_rows = rows_from_chunks(chunks, vectors)
     write_document(engine, source, chunk_rows, image_rows)
-
-    stale = old_files - {Path(row["path"]) for row in image_rows}
-    for path in stale:
-        path.unlink()
-    logger.info("Stored %d chunks from %s (%d stale figure files removed)", len(chunk_rows), export_path, len(stale))
+    logger.info("Stored %d chunks and %d figures from %s", len(chunk_rows), len(image_rows), export_path)
     return len(chunk_rows)
 
 
@@ -174,9 +172,11 @@ def run_complete_ingestion_pipeline(
     """Ingest one PDF: partition, drop page decoration, chunk, summarise, export, store.
 
     The document's name (``source``) is the PDF file name without its suffix.
-    The export is written first and then stored by :func:`store_export`. If
-    storing fails, the export stays on disk, so the slow summaries are not
-    lost: store it with ``python -m scripts.ingest json/<source>.json``.
+    Both refusals come before any paid work. Figure files are written only
+    once every summary has succeeded, then the export, which
+    :func:`store_export` stores. If storing fails, the export stays on disk,
+    so the slow summaries are not lost: store it with
+    ``python -m scripts.ingest json/<source>.json``.
 
     Args:
         pdf_path: The PDF to ingest.
@@ -198,11 +198,15 @@ def run_complete_ingestion_pipeline(
     export_path = Path(export_dir) / f"{source}.json"
     if export_path.exists():
         raise FileExistsError(f"{export_path} exists; {source} looks ingested already")
+    engine = engine or create_db_engine(DATABASE_URL_DIRECT, "DATABASE_URL_DIRECT")
+    if is_stored(engine, source):
+        raise FileExistsError(f"the database already holds {source}")
 
     elements = partition_document(pdf_path)
     document = document_context(elements, source)
-    chunks = create_chunks_by_title(remove_page_decoration(elements))
-    summarised = summarise_chunks(chunks, backend, document)
+    contents = [separate_content_types(chunk) for chunk in create_chunks_by_title(remove_page_decoration(elements))]
+    summaries = summarise_chunks(contents, backend, document)
+    chunks = save_figures(source, contents, summaries, images_dir)
     export_path.parent.mkdir(parents=True, exist_ok=True)
-    export_chunks_to_json(summarised, export_path)
-    return store_export(export_path, images_dir, engine=engine)
+    write_export(chunks, export_path)
+    return store_export(export_path, engine=engine)

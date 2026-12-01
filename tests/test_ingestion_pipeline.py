@@ -1,4 +1,4 @@
-"""Tests for src/ingestion/pipeline.py: chunk exports become stored chunks.
+"""Tests for src/ingestion/pipeline.py and export.py: chunks become an export, then stored chunks.
 
 The two functions that run SQL (``is_stored``, ``write_document``) are
 replaced by an in-memory database, so no test needs Postgres; their SQL is
@@ -7,13 +7,14 @@ checked live (see AGENTS.md, Checkpoint 6)."""
 import base64
 import json
 import uuid
-from pathlib import Path
 
 import langsmith
 import pytest
 
+from src.chunk import Chunk
 from src.ingestion import pipeline
-from src.ingestion.pipeline import rows_from_export, run_complete_ingestion_pipeline
+from src.ingestion.export import read_export, write_export
+from src.ingestion.pipeline import rows_from_chunks, run_complete_ingestion_pipeline, save_figures
 
 JPEG = b"\xff\xd8\xff\xe0fig"
 
@@ -26,91 +27,122 @@ def _no_tracing():
     langsmith.configure(enabled=None)
 
 
-def _export() -> list[dict]:
-    """A two-chunk export as export_chunks_to_json writes it."""
+def _contents() -> list[dict]:
+    """Two chunks' content as ``separate_content_types`` returns it."""
     return [
-        {
-            "chunk_id": 1,
-            "enhanced_content": "summary one",
-            "metadata": {"original_content": {"raw_text": "text one", "tables_html": [], "images_base64": []}},
-        },
-        {
-            "chunk_id": 2,
-            "enhanced_content": "summary two",
-            "metadata": {
-                "original_content": {
-                    "raw_text": "text two",
-                    "tables_html": ["<table/>"],
-                    "images_base64": [base64.b64encode(JPEG).decode(), base64.b64encode(b"second").decode()],
-                }
-            },
-        },
+        {"text": "text one", "tables": [], "images": []},
+        {"text": "text two", "tables": ["<table/>"],
+         "images": [base64.b64encode(JPEG).decode(), base64.b64encode(b"second").decode()]},
     ]
 
 
-def test_rows_carry_the_export_and_figure_files(tmp_path):
+def _chunks(images_dir) -> list[Chunk]:
+    """The two chunks with their figures written to ``images_dir``."""
+    return save_figures("ne555", _contents(), ["summary one", "summary two"], images_dir)
+
+
+def test_save_figures_writes_files_and_builds_chunks(tmp_path):
     images_dir = tmp_path / "images"
-    chunk_rows, image_rows = rows_from_export(_export(), "ne555", [[1.0], [2.0]], images_dir)
-
-    assert [r["summary"] for r in chunk_rows] == ["summary one", "summary two"]
-    assert [r["chunk_id"] for r in chunk_rows] == [1, 2]
-    assert [r["embedding"] for r in chunk_rows] == [[1.0], [2.0]]
-    assert chunk_rows[1]["tables_html"] == ["<table/>"] and chunk_rows[0]["tables_html"] == []
-    assert chunk_rows[1]["raw_text"] == "text two"
-    assert all(isinstance(r["id"], uuid.UUID) for r in chunk_rows)
-    assert image_rows == [
-        {"chunk_id": chunk_rows[1]["id"], "position": 0, "path": str(images_dir / "ne555_c2_img0.jpg")},
-        {"chunk_id": chunk_rows[1]["id"], "position": 1, "path": str(images_dir / "ne555_c2_img1.jpg")},
-    ]
+    chunks = _chunks(images_dir)
+    assert chunks[1] == Chunk(
+        record_id=None, source="ne555", chunk_id=2, summary="summary two", raw_text="text two",
+        tables_html=["<table/>"],
+        image_paths=[str(images_dir / "ne555_c2_img0.jpg"), str(images_dir / "ne555_c2_img1.jpg")],
+    )
+    assert chunks[0].chunk_id == 1 and chunks[0].image_paths == []
     assert (images_dir / "ne555_c2_img0.jpg").read_bytes() == JPEG
+
+
+def test_save_figures_removes_only_this_documents_stale_files(tmp_path):
+    (tmp_path / "ne555_c9_img0.jpg").write_bytes(b"figure of a chunk that no longer exists")
+    (tmp_path / "lm555_c1_img0.jpg").write_bytes(b"another document")
+    _chunks(tmp_path)
+    assert not (tmp_path / "ne555_c9_img0.jpg").exists()
+    assert (tmp_path / "lm555_c1_img0.jpg").exists()
 
 
 def test_stored_paths_keep_the_images_dir_as_given(tmp_path, monkeypatch):
     """A relative images folder gives repo-relative paths, like the shipped figures."""
     monkeypatch.chdir(tmp_path)
-    _, image_rows = rows_from_export(_export(), "ne555", [[1.0], [2.0]], "dbv2/images")
-    assert image_rows[0]["path"] == "dbv2/images/ne555_c2_img0.jpg"
+    assert _chunks("dbv2/images")[1].image_paths[0] == "dbv2/images/ne555_c2_img0.jpg"
+
+
+def test_export_round_trip_holds_paths_not_bytes(tmp_path):
+    chunks = _chunks(tmp_path / "img")
+    write_export(chunks, tmp_path / "ne555.json")
+    entries = json.loads((tmp_path / "ne555.json").read_text())
+    assert set(entries[1]) == {"source", "chunk_id", "summary", "raw_text", "tables_html", "image_paths"}
+    assert read_export(tmp_path / "ne555.json") == chunks
+
+
+def test_rows_carry_the_chunks_and_figure_paths(tmp_path):
+    chunks = _chunks(tmp_path)
+    chunk_rows, image_rows = rows_from_chunks(chunks, [[1.0], [2.0]])
+    assert [r["summary"] for r in chunk_rows] == ["summary one", "summary two"]
+    assert [r["chunk_id"] for r in chunk_rows] == [1, 2]
+    assert [r["embedding"] for r in chunk_rows] == [[1.0], [2.0]]
+    assert chunk_rows[1]["tables_html"] == ["<table/>"] and chunk_rows[1]["raw_text"] == "text two"
+    assert all(isinstance(r["id"], uuid.UUID) for r in chunk_rows)
+    assert image_rows == [
+        {"chunk_id": chunk_rows[1]["id"], "position": 0, "path": chunks[1].image_paths[0]},
+        {"chunk_id": chunk_rows[1]["id"], "position": 1, "path": chunks[1].image_paths[1]},
+    ]
 
 
 def test_existing_export_stops_before_any_work(tmp_path, monkeypatch):
     (tmp_path / "ne555.json").write_text("[]")
-
-    def forbidden(*args, **kwargs):
-        raise AssertionError("no step should run")
-
-    monkeypatch.setattr(pipeline, "partition_document", forbidden)
+    monkeypatch.setattr(pipeline, "partition_document", lambda path: pytest.fail("no step should run"))
     with pytest.raises(FileExistsError):
-        run_complete_ingestion_pipeline("data/ne555.pdf", export_dir=tmp_path)
+        run_complete_ingestion_pipeline("data/ne555.pdf", export_dir=tmp_path, engine="fake-engine")
 
 
-def test_pipeline_writes_the_export_then_stores_it(tmp_path, monkeypatch):
+def test_stored_document_stops_before_any_paid_work(tmp_path, monkeypatch, database):
+    database.documents["ne555"] = {"chunks": [], "images": []}
+    monkeypatch.setattr(pipeline, "partition_document", lambda path: pytest.fail("no step should run"))
+    with pytest.raises(FileExistsError, match="already holds"):
+        run_complete_ingestion_pipeline("data/ne555.pdf", export_dir=tmp_path, engine="fake-engine")
+
+
+def test_pipeline_writes_figures_and_export_then_stores_it(tmp_path, monkeypatch, database):
     """A PDF is stored through store_export, the same path as an existing export."""
     seen = {}
     monkeypatch.setattr(pipeline, "partition_document", lambda path: ["element"])
-    monkeypatch.setattr(pipeline, "create_chunks_by_title", lambda elements: ["chunk"])
+    monkeypatch.setattr(pipeline, "create_chunks_by_title", lambda elements: ["chunk one", "chunk two"])
     monkeypatch.setattr(pipeline, "document_context", lambda elements, source: f"{source}: header")
     monkeypatch.setattr(pipeline, "remove_page_decoration", lambda elements: elements)
+    contents = iter(_contents())
+    monkeypatch.setattr(pipeline, "separate_content_types", lambda chunk: next(contents))
     monkeypatch.setattr(
         pipeline, "summarise_chunks",
-        lambda chunks, backend, document: seen.update(document=document) or ["summarised"],
-    )
-    monkeypatch.setattr(
-        pipeline, "export_chunks_to_json",
-        lambda docs, filename: Path(filename).write_text(json.dumps(_export())),
+        lambda contents, backend, document: seen.update(document=document) or ["summary one", "summary two"],
     )
     monkeypatch.setattr(pipeline, "load_embedding_model", _Embedder)
-    database = _Database(monkeypatch)
 
     run_complete_ingestion_pipeline(
-        "data/ne555.pdf",
-        images_dir=tmp_path / "img",
-        export_dir=tmp_path / "json",
-        engine="fake-engine",
+        "data/ne555.pdf", images_dir=tmp_path / "img", export_dir=tmp_path / "json", engine="fake-engine"
     )
-    assert (tmp_path / "json" / "ne555.json").exists()
     assert seen["document"] == "ne555: header"
+    assert [c.summary for c in read_export(tmp_path / "json" / "ne555.json")] == ["summary one", "summary two"]
     assert [r["summary"] for r in database.documents["ne555"]["chunks"]] == ["summary one", "summary two"]
     assert (tmp_path / "img" / "ne555_c2_img0.jpg").read_bytes() == JPEG
+
+
+def test_failed_summary_writes_no_figures(tmp_path, monkeypatch, database):
+    monkeypatch.setattr(pipeline, "partition_document", lambda path: ["element"])
+    monkeypatch.setattr(pipeline, "create_chunks_by_title", lambda elements: ["chunk"])
+    monkeypatch.setattr(pipeline, "document_context", lambda elements, source: "")
+    monkeypatch.setattr(pipeline, "remove_page_decoration", lambda elements: elements)
+    monkeypatch.setattr(pipeline, "separate_content_types", lambda chunk: _contents()[1])
+
+    def failing(*args):
+        raise RuntimeError("summary model down")
+
+    monkeypatch.setattr(pipeline, "summarise_chunks", failing)
+    with pytest.raises(RuntimeError):
+        run_complete_ingestion_pipeline(
+            "data/ne555.pdf", images_dir=tmp_path / "img", export_dir=tmp_path / "json", engine="fake-engine"
+        )
+    assert not (tmp_path / "img").exists() and not (tmp_path / "json").exists()
 
 
 class _Embedder:
@@ -147,23 +179,19 @@ class _Database:
         return [r["id"] for r in self.documents.get(source, {}).get("chunks", [])]
 
 
-def _store(tmp_path, monkeypatch, embedder: _Embedder | None = None) -> _Embedder:
-    """Point store_export at an offline embedder and write the export file."""
-    embedder = embedder or _Embedder()
-    monkeypatch.setattr(pipeline, "load_embedding_model", lambda: embedder)
-    (tmp_path / "ne555.json").write_text(json.dumps(_export()))
-    return embedder
-
-
 @pytest.fixture
 def database(monkeypatch) -> _Database:
     """An empty in-memory database."""
     return _Database(monkeypatch)
 
 
-def _put(tmp_path, monkeypatch, replace: bool = False, embedder: _Embedder | None = None):
-    _store(tmp_path, monkeypatch, embedder)
-    return pipeline.store_export(tmp_path / "ne555.json", tmp_path / "img", replace=replace, engine="fake-engine")
+def _put(tmp_path, monkeypatch, replace: bool = False, embedder: _Embedder | None = None) -> int:
+    """Write the two-chunk export (once) and store it with an offline embedder."""
+    monkeypatch.setattr(pipeline, "load_embedding_model", lambda: embedder or _Embedder())
+    export = tmp_path / "ne555.json"
+    if not export.exists():
+        write_export(_chunks(tmp_path / "img"), export)
+    return pipeline.store_export(export, replace=replace, engine="fake-engine")
 
 
 def test_store_export_adds_its_chunks_without_summarising(tmp_path, monkeypatch, database):
@@ -173,9 +201,8 @@ def test_store_export_adds_its_chunks_without_summarising(tmp_path, monkeypatch,
     stored = database.documents["ne555"]
     assert [r["summary"] for r in stored["chunks"]] == ["summary one", "summary two"]
     assert [r["embedding"] for r in stored["chunks"]] == [[11.0, 1.0, 0.0], [11.0, 1.0, 0.0]]
-    assert len(stored["images"]) == 2
+    assert [r["path"] for r in stored["images"]] == [str(tmp_path / "img" / f"ne555_c2_img{n}.jpg") for n in (0, 1)]
     assert embedder.calls == 1, "every summary is embedded once"
-    assert (tmp_path / "img" / "ne555_c2_img0.jpg").read_bytes() == JPEG
 
 
 def test_store_export_refuses_a_document_already_stored(tmp_path, monkeypatch, database):
@@ -188,60 +215,42 @@ def test_store_export_refuses_a_document_already_stored(tmp_path, monkeypatch, d
     assert embedder.calls == 0, "refused before the embedding call"
 
 
-def test_replace_swaps_the_chunks_and_removes_stale_figures(tmp_path, monkeypatch, database):
+def test_replace_swaps_the_chunks_and_keeps_the_figure_files(tmp_path, monkeypatch, database):
     _put(tmp_path, monkeypatch)
     old_ids = set(database.ids())
-    (tmp_path / "img" / "ne555_c9_img0.jpg").write_bytes(b"old figure of a chunk that no longer exists")
-    (tmp_path / "img" / "lm555_c1_img0.jpg").write_bytes(b"another document")
-
     _put(tmp_path, monkeypatch, replace=True)
     assert len(database.ids()) == 2
     assert not old_ids & set(database.ids()), "replaced chunks get new record ids"
-    assert not (tmp_path / "img" / "ne555_c9_img0.jpg").exists()
     assert (tmp_path / "img" / "ne555_c2_img0.jpg").read_bytes() == JPEG
-    assert (tmp_path / "img" / "lm555_c1_img0.jpg").exists(), "other documents are untouched"
 
 
 def test_failed_embedding_leaves_the_stored_document_as_it_was(tmp_path, monkeypatch, database):
-    """Embedding runs before anything is written or deleted."""
+    """Embedding runs before anything is written."""
     _put(tmp_path, monkeypatch)
     before = database.ids()
-    (tmp_path / "img" / "ne555_c9_img0.jpg").write_bytes(b"old figure")
     with pytest.raises(RuntimeError, match="embedding service down"):
         _put(tmp_path, monkeypatch, replace=True, embedder=_Embedder(fail=True))
     assert database.ids() == before
-    assert (tmp_path / "img" / "ne555_c9_img0.jpg").exists()
-
-
-def test_failed_database_write_keeps_old_figure_files(tmp_path, monkeypatch, database):
-    """Stale figure files are removed only after the transaction succeeds."""
-    _put(tmp_path, monkeypatch)
-    (tmp_path / "img" / "ne555_c9_img0.jpg").write_bytes(b"old figure")
-
-    def failing_write(*args):
-        raise RuntimeError("connection lost")
-
-    monkeypatch.setattr(pipeline, "write_document", failing_write)
-    with pytest.raises(RuntimeError, match="connection lost"):
-        _put(tmp_path, monkeypatch, replace=True)
-    assert (tmp_path / "img" / "ne555_c9_img0.jpg").exists()
 
 
 @pytest.mark.parametrize(
     "broken, message",
     [
         (lambda e: e[1].update(chunk_id=5), "chunk ids"),
-        (lambda e: e[0].update(enhanced_content=" "), "no summary"),
-        (lambda e: e[1]["metadata"]["original_content"].update(images_base64=["not base64!"]), "does not decode"),
+        (lambda e: e[0].update(summary=" "), "no summary"),
+        (lambda e: e[1].update(source="lm555"), "belongs to lm555"),
+        (lambda e: e[1].update(image_paths=["dbv2/images/missing.jpg"]), "missing figure"),
+        (lambda e: e[0].update(images_base64=[]), "exactly the fields"),
     ],
 )
 def test_a_broken_export_is_rejected_before_any_change(tmp_path, monkeypatch, database, broken, message):
-    export = _export()
-    broken(export)
-    embedder = _store(tmp_path, monkeypatch)
-    (tmp_path / "ne555.json").write_text(json.dumps(export))
+    write_export(_chunks(tmp_path / "img"), tmp_path / "ne555.json")
+    entries = json.loads((tmp_path / "ne555.json").read_text())
+    broken(entries)
+    (tmp_path / "ne555.json").write_text(json.dumps(entries))
+    embedder = _Embedder()
+    monkeypatch.setattr(pipeline, "load_embedding_model", lambda: embedder)
     with pytest.raises(ValueError, match=message):
-        pipeline.store_export(tmp_path / "ne555.json", tmp_path / "img", engine="fake-engine")
+        pipeline.store_export(tmp_path / "ne555.json", engine="fake-engine")
     assert embedder.calls == 0
-    assert not (tmp_path / "img").exists()
     assert database.documents == {}

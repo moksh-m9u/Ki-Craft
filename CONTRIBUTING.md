@@ -263,12 +263,13 @@ Ingestion of PDFs is not needed to use the six documents that ship with the repo
 - It calls a vision model once for every chunk with tables or figures. `--backend huggingface` (the default) uses GLM-4.5V on the Hugging Face router, which needs `HF_TOKEN` and credit. `--backend local` uses a model on your Mac through `mlx_vlm.server`; see below.
 - It calls watsonx once per chunk for the embedding.
 - It writes to the database at `DATABASE_URL_DIRECT`, and figure files to `dbv2/images`.
-- One script, `scripts/ingest.py`, takes either input. Both are stored by the same function, `src/ingestion/pipeline.py:store_export`: a PDF is first turned into an export, then stored like any other. Each figure becomes a file in `dbv2/images`, and the `images` table holds its path; the `documents` table holds the `source` name.
+- One script, `scripts/ingest.py`, takes either input. Both are stored by the same function, `src/ingestion/pipeline.py:store_export`: a PDF is first turned into an export, then stored like any other. Each figure becomes a file in `dbv2/images` once every summary has succeeded; the export lists each chunk's figure paths (`image_paths`), and the `images` table stores them. The `documents` table holds the `source` name.
+- An export (`json/<name>.json`) holds one entry per chunk with the fields of `src/chunk.py:Chunk` except the record id: `source`, `chunk_id`, `summary`, `raw_text`, `tables_html` and `image_paths`. Figures are files, never inside the export.
 
 | Input | What it does |
 |---|---|
-| a PDF, or a folder of PDFs | Parses, chunks, summarises, writes the export to `json/<pdf name>.json`, then stores it as below. It skips a PDF whose export already exists, and refuses one the database already holds. If storing fails, the export stays, so `python -m scripts.ingest json/<pdf name>.json` finishes the job without summarising again |
-| a `json/<name>.json` export | Embeds the existing summaries and stores the chunks, with no summarising. It refuses a document the database already holds unless `--replace` is given; replacing embeds first, then swaps the old chunks for the new ones in one transaction, and removes old figure files last. Replaced chunks get new record ids |
+| a PDF, or a folder of PDFs | Parses, chunks, summarises, writes the figure files and then the export to `json/<pdf name>.json`, and stores it as below. It skips a PDF whose export already exists or that the database already holds, before any summarising. If storing fails, the export stays, so `python -m scripts.ingest json/<pdf name>.json` finishes the job without summarising again |
+| a `json/<name>.json` export | Embeds the existing summaries and stores the chunks, with no summarising. It refuses a document the database already holds unless `--replace` is given; replacing embeds first, then swaps the old chunks for the new ones in one transaction. The figure files the export names must already exist; they are not changed. Replaced chunks get new record ids |
 
 PDF parsing needs programs that no Python dependency file installs: poppler reads PDFs, tesseract does OCR, libmagic detects file types and pandoc converts formats.
 
@@ -308,10 +309,10 @@ Then ingest one PDF, or every PDF in a folder:
 python -m scripts.ingest data/ --backend local
 ```
 
-To check the summaries before they reach the shared database, send the chunks to a scratch database (for example a throwaway Neon branch, by pointing `DATABASE_URL_DIRECT` at it for this one command) and the figures to a scratch folder. The export still goes to `json/`:
+To check the summaries before they reach the shared database, send the chunks to a scratch database (for example a throwaway Neon branch, by pointing `DATABASE_URL_DIRECT` at it for this one command). The figures still go to `dbv2/images` and the export to `json/`, since the export names the figure files where they were written:
 
 ```bash
-DATABASE_URL_DIRECT=<scratch database URL> python -m scripts.ingest data/ne555.pdf --backend local --images /tmp/trial/images
+DATABASE_URL_DIRECT=<scratch database URL> python -m scripts.ingest data/ne555.pdf --backend local
 ```
 
 Once the summaries look right, store that export as it is, with no summary model call (it is refused if the database already holds that document):
@@ -320,7 +321,7 @@ Once the summaries look right, store that export as it is, with no summary model
 python -m scripts.ingest json/ne555.json
 ```
 
-Each PDF is done in full or not at all. A PDF whose export (`json/<name>.json`) already exists is skipped, and a PDF that fails is logged while the batch carries on, so an interrupted overnight run resumes with the same command. `--images` and `--exports` write figures and exports somewhere other than the tracked folders, for a trial run.
+Each PDF is done in full or not at all. A PDF whose export (`json/<name>.json`) already exists is skipped, and a PDF that fails is logged while the batch carries on, so an interrupted overnight run resumes with the same command. `--images` and `--exports` write figures and exports somewhere other than the tracked folders, for a throwaway run: an export written that way names figures the API will not serve, since it serves only files inside `dbv2/images`. If you reject a run's summaries, delete its export; the next run of that PDF rewrites its figure files and removes the ones it no longer has.
 
 The summary settings are environment variables (defaults in `config/settings.py`):
 
@@ -406,7 +407,7 @@ src/
   llm.py                 the one chat model factory: catalogue entry -> LangChain client
   db/schema.py           Postgres tables: documents, chunks (vector(768)), images
   db/connection.py       Neon URL -> SQLAlchemy URL for psycopg 3
-  chunk.py               Chunk: the typed chunk every query step passes
+  chunk.py               Chunk: the typed chunk ingestion and every query step pass
   figures.py             a stored figure path -> its file, only inside the images folder
   db/chunks.py           the shared SELECT for stored chunks, row -> Chunk
   browse.py              lists the stored documents and a document's chunks in order
@@ -416,8 +417,8 @@ src/
     extract.py             unstructured partition_pdf
     chunk.py               chunk_by_title
     enrich.py              vision LLM summary per chunk
-    export.py              chunks -> JSON export
-    pipeline.py            stores an export: embeds summaries, writes figure files and Postgres rows
+    export.py              Chunk list <-> JSON export (figure paths, no bytes)
+    pipeline.py            PDF to export (writes figure files), and an export to Postgres rows
   retrieval/
     search.py              pgvector search (similarity, MMR, threshold) and the retriever
     prompt.py              builds the multimodal prompt, chooses and labels the figures

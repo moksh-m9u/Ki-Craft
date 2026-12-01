@@ -100,8 +100,9 @@ def test_cut_off_summary_is_kept(monkeypatch):
 def test_text_only_chunks_make_no_call(monkeypatch):
     bodies = _server(monkeypatch, lambda r: _reply("unused"))
     chunk = SimpleNamespace(text="plain text", metadata=SimpleNamespace(orig_elements=[]))
-    docs = enrich.summarise_chunks([chunk], backend="local")
-    assert docs[0].page_content == "plain text"
+    content = enrich.separate_content_types(chunk)
+    assert content == {"text": "plain text", "tables": [], "images": []}
+    assert enrich.summarise_chunks([content], backend="local") == ["plain text"]
     assert bodies == []
 
 
