@@ -40,8 +40,8 @@ def test_embedding_matches_the_watsonx_model():
     assert schema.chunks.c.embedding.type.dim == 768 == schema.EMBEDDING_DIMENSIONS
 
 
-def test_chunk_ids_come_from_chroma_not_the_database():
-    # Figure URLs carry the Chroma record id, so the database must not invent one.
+def test_chunk_ids_come_from_ingestion_not_the_database():
+    # Figure URLs carry the chunk's record id, which ingestion assigns, so the database must not invent one.
     assert schema.chunks.c.id.server_default is None
     assert schema.documents.c.id.server_default is not None
 

@@ -10,7 +10,7 @@ answer with a multimodal LLM. Responses include the answer text **plus** the
 supporting evidence: the exact document chunks, their tables, and their figures.
 
 - Interactive docs: `GET /docs` (Swagger UI) — try every endpoint in the browser.
-- Base URL: `http://localhost:8000` locally. In production, use the deployed URL
+- Base URL: `http://localhost:8001` locally. In production, use the deployed URL
   (e.g. `https://your-app.onrender.com`). Everything below is relative to it.
 - Versioning: every endpoint is under `/v1` except `/` and `/health`, which stay
   unversioned so uptime probes keep a fixed URL. A breaking change would go to
@@ -314,7 +314,7 @@ model is still working (that can take tens of seconds).
 | `error` | `{"status": 502, "message": "..."}` | replaces `done` if the provider fails, before or after the first `token`. Unexpected server errors carry `status: 500` |
 
 ```bash
-curl -N http://localhost:8000/v1/query/stream \
+curl -N http://localhost:8001/v1/query/stream \
   -H 'Content-Type: application/json' \
   -d '{"query": "Tell me about the pin configuration of the LM317.", "top_k": 5}'
 ```
@@ -335,9 +335,9 @@ provider failure as a real HTTP `502`, use `POST /v1/query`.
 ## 5. Working example (plain JS)
 
 ```js
-const BASE = "http://localhost:8000"; // or your deployed URL
+const BASE = "http://localhost:8001"; // or your deployed URL
 
-async function ask(query, top_k = 10) {
+async function ask(query, top_k = 5) {
   const res = await fetch(`${BASE}/v1/query`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -398,17 +398,14 @@ can load them.
 ## 7. Prerequisites before you point a browser at this
 
 - **CORS:** the API **allows browser access** from a configured allow-list of
-  origins (currently `http://localhost:5173`, `http://localhost:3000`,
-  `http://127.0.0.1:5173` — your local Vite dev server is covered). For a
-  production frontend URL, the backend must add it to
+  origins (currently `http://localhost:3000` and `http://127.0.0.1:3000`, the
+  Next.js dev server). For a production frontend URL, the backend must add it to
   `CORS_ALLOWED_ORIGINS` (a comma-separated env var), e.g.
-  `CORS_ALLOWED_ORIGINS=https://app.example.com,http://localhost:5173`.
+  `CORS_ALLOWED_ORIGINS=https://app.example.com,http://localhost:3000`.
   Non-browser clients are unaffected.
 
-- **Health check:** always `GET /health` before hammering the API — the vector
-  store loads lazily, so the very first request can take a few seconds.
-
-- **Non-browser clients** (curl, Node, mobile apps) are unaffected by CORS.
+- **Health check:** call `GET /health` first. The database (Neon) sleeps when
+  idle and the free API host sleeps too, so the first request can take a while.
 
 ---
 

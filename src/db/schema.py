@@ -5,21 +5,16 @@ retrieval searches ``chunks.embedding`` with pgvector
 (``src/retrieval/search.py``), and ``src/browse.py`` lists documents and
 chunks from them. The migration in ``migrations/versions/`` creates them.
 
-They replaced a Chroma store on 2026-11-24; one Chroma record mapped like this:
+One chunk of a document is spread over three tables:
 
-    Chroma record                      Postgres
-    id (UUID)                       -> chunks.id, unchanged, so figure URLs
-                                       /v1/images/{record_id}/{position} keep working
-    metadata.source                 -> documents.source
-    metadata.chunk_id               -> chunks.chunk_id (1, 2, ... within a document)
-    page_content (vision summary)   -> chunks.summary
-    embedding of the summary        -> chunks.embedding, vector(768)
-    metadata.raw_text               -> chunks.raw_text
-    metadata.tables_html (JSON)     -> chunks.tables_html, text[]
-    metadata.image_paths (JSON)     -> images, one row per figure
+    documents.source                the document's name (its PDF file name)
+    chunks.id (UUID)                the record id in figure URLs /v1/images/{record_id}/{position}
+    chunks.chunk_id                 1, 2, ... in reading order within the document
+    chunks.summary                  the vision summary, and chunks.embedding its vector(768)
+    chunks.raw_text, tables_html    the original text and tables (text[])
+    images                          one row per figure: its position and file path
 
-``has_image`` and ``has_table`` are not stored: they follow from ``images``
-and ``tables_html``. Page numbers and bounding boxes arrive with Checkpoint 7.
+Page numbers and bounding boxes arrive with Checkpoint 7.
 
 SQLAlchemy Core is used, not its ORM: each ``Table`` is a plain description
 of columns that queries are written against, with no classes or sessions.
@@ -62,8 +57,8 @@ documents = Table(
 chunks = Table(
     "chunks",
     metadata,
-    # No server default: the first chunks kept their Chroma record ids, and new
-    # chunks get theirs from ingestion (uuid4).
+    # No server default: ingestion assigns each chunk's id (uuid4), and the first
+    # chunks kept the ids they had before Postgres, so their figure URLs still work.
     Column("id", UUID(as_uuid=True), primary_key=True),
     Column("document_id", UUID(as_uuid=True), ForeignKey("documents.id", ondelete="CASCADE"), nullable=False),
     Column("chunk_id", Integer, nullable=False),

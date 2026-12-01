@@ -36,9 +36,9 @@ logger = get_logger(__name__)
 def nearest_chunks(engine: Engine, vector: list[float], n: int) -> list[Row]:
     """The ``n`` chunks whose embeddings are closest to ``vector``, nearest first.
 
-    pgvector's ``<=>`` operator is cosine distance (0 = same direction), the
-    metric the Chroma collection used. Every row is compared: an exact scan,
-    fast at this size; an HNSW index can be added when the corpus grows.
+    pgvector's ``<=>`` operator is cosine distance (0 = same direction).
+    Every row is compared: an exact scan, fast at this size; an HNSW index
+    can be added when the corpus grows.
 
     Args:
         engine: The Postgres engine (``src/db/connection.py``).
@@ -62,8 +62,7 @@ def nearest_chunks(engine: Engine, vector: list[float], n: int) -> list[Row]:
 def search_postgres(engine: Engine, vector: list[float], search_type: str, k: int) -> list[Chunk]:
     """Find chunks for one question embedding with the configured search type.
 
-    Each type does what LangChain's Chroma retriever did, so answers do not
-    change with the store:
+    The types are the search types of LangChain's vector store retrievers:
 
     * ``similarity``: the ``k`` nearest chunks.
     * ``mmr``: the ``RETRIEVAL_FETCH_K`` nearest (at least ``k``), then
@@ -92,8 +91,8 @@ def search_postgres(engine: Engine, vector: list[float], search_type: str, k: in
         picked = maximal_marginal_relevance(
             np.array(vector, dtype=np.float32), [row.embedding for row in pool], RETRIEVAL_LAMBDA_MULT, k
         )
-        # Nearest first, as Chroma returned them: the order sets the C1..C5
-        # labels and which figures fit under the image cap.
+        # Nearest first, not in the order MMR picked them: the order sets the
+        # C1..C5 labels and which figures fit under the image cap.
         rows = [pool[i] for i in sorted(picked)]
     elif search_type == "similarity_score_threshold":
         rows = [row for row in nearest_chunks(engine, vector, k) if 1 - row.distance >= RETRIEVAL_SCORE_THRESHOLD]

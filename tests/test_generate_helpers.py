@@ -1,15 +1,8 @@
-"""Tests for the pure helpers in src/retrieval/generate.py and prompt.py.
-
-Cloud/model dependencies are optional; the module is skipped entirely when
-they are not installed so the suite stays lightweight.
-"""
+"""Tests for the pure helpers in src/retrieval/generate.py and prompt.py."""
 
 from pathlib import Path
 
 import pytest
-
-pytest.importorskip("langsmith")
-pytest.importorskip("langchain_core")
 
 from src.chunk import Chunk
 from src.retrieval.generate import _extract_text, _trace_inputs

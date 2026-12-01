@@ -1,4 +1,4 @@
-"""Tests for config/settings.py: the LangSmith tracing switch."""
+"""Tests for config/settings.py: the LangSmith tracing switch and choice settings such as the search type."""
 
 import importlib
 
@@ -52,3 +52,19 @@ def test_legacy_flag_alone_still_enables(reload_settings):
 def test_tracing_is_off_when_nothing_is_set(reload_settings):
     settings = reload_settings()
     assert settings.LANGSMITH_TRACING is False
+
+
+def test_env_choice_reads_an_allowed_value(monkeypatch):
+    monkeypatch.setenv("RETRIEVAL_SEARCH_TYPE", "similarity")
+    assert config.settings._env_choice("RETRIEVAL_SEARCH_TYPE", "mmr", ("similarity", "mmr")) == "similarity"
+
+
+def test_env_choice_falls_back_to_the_default(monkeypatch):
+    monkeypatch.delenv("RETRIEVAL_SEARCH_TYPE", raising=False)
+    assert config.settings._env_choice("RETRIEVAL_SEARCH_TYPE", "mmr", ("similarity", "mmr")) == "mmr"
+
+
+def test_env_choice_names_the_allowed_values(monkeypatch):
+    monkeypatch.setenv("RETRIEVAL_SEARCH_TYPE", "MMR")
+    with pytest.raises(ValueError, match="'MMR' is not one of: similarity, mmr"):
+        config.settings._env_choice("RETRIEVAL_SEARCH_TYPE", "mmr", ("similarity", "mmr"))

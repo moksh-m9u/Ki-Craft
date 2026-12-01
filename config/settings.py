@@ -187,9 +187,9 @@ LOCAL_ENHANCEMENT_THINKING: bool = os.getenv("LOCAL_ENHANCEMENT_THINKING", "fals
 # API server
 # Browser origins allowed to call the API (CORS).  Comma-separated so you can
 # add the production frontend URL later, e.g.
-#   CORS_ALLOWED_ORIGINS=https://app.example.com,http://localhost:5173
+#   CORS_ALLOWED_ORIGINS=https://app.example.com,http://localhost:3000
 # Non-browser clients (curl, servers, mobile) are never blocked by CORS.
-_CORS_DEFAULT = "http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173"
+_CORS_DEFAULT = "http://localhost:3000,http://127.0.0.1:3000"
 CORS_ALLOWED_ORIGINS: list[str] = [
     o.strip() for o in os.getenv("CORS_ALLOWED_ORIGINS", _CORS_DEFAULT).split(",") if o.strip()
 ]
