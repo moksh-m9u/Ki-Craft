@@ -204,7 +204,7 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **Monkeypatch.** pytest's built-in fixture for temporarily replacing an attribute, such as a function inside a module, for one test. It puts the original back when the test ends. Here it swaps the database reads, the embedding client and the LLM builders for fakes.
 
-**Fake (test double).** A small stand-in object that behaves like the real dependency for the few methods the code calls. `_FakeStore` has only `as_retriever`, and `_FakeLLM` has only `stream`.
+**Fake (test double).** A small stand-in object that behaves like the real dependency for the few methods the code calls. `_FakeRetriever` has only `invoke`, and `_FakeLLM` has only `stream`.
 
 **Protocol.** A Python type (`typing.Protocol`) that names the methods an argument must have, without making callers inherit from anything. `src/retrieval/search.py:Retriever` says a retriever is anything with `invoke(query) -> list[Chunk]`: `PostgresRetriever` matches it, and so do the test fakes, and a type checker can check both.
 

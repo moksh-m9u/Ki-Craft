@@ -105,6 +105,8 @@ src/retrieval/
   usage.py                add up streamed token counts and price them from the catalogue
 src/chunk.py            Chunk: the typed chunk ingestion and every query step pass (no LangChain Document)
 src/figures.py          a stored figure path -> its file, only inside IMAGES_DIR
+src/tables.py           an HTML table -> Markdown for prompts (summaries and answers); spans repeated per cell
+src/logger.py           get_logger: one log format, to stdout and logs/pipeline.log
 src/db/chunks.py        the shared SELECT for stored chunks, row -> Chunk
 src/db/connection.py    Neon URL -> SQLAlchemy URL for psycopg 3
 src/db/store.py         one document's rows: is_stored, write_document (one transaction), read_document, copy_document
