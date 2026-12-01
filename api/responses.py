@@ -39,21 +39,12 @@ def image_url(record_id: str, position: int) -> str:
 
 
 def _content(chunk: Chunk) -> dict:
-    """The fields every chunk body shares: its summary, text, tables and figure URLs.
-
-    Figure URLs need the record id, so a chunk without one (built in a test)
-    lists none.
-    """
-    image_urls = (
-        [image_url(chunk.record_id, position) for position in range(len(chunk.image_paths))]
-        if chunk.record_id
-        else []
-    )
+    """The fields every chunk body shares: its summary, text, tables and figure URLs."""
     return {
-        "enhanced_content": chunk.summary or "",
+        "enhanced_content": chunk.summary,
         "raw_text": chunk.raw_text,
         "tables_html": chunk.tables_html,
-        "image_urls": image_urls,
+        "image_urls": [image_url(chunk.record_id, position) for position in range(len(chunk.image_paths))],
     }
 
 

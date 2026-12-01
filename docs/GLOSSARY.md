@@ -206,6 +206,8 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **Fake (test double).** A small stand-in object that behaves like the real dependency for the few methods the code calls. `_FakeStore` has only `as_retriever`, and `_FakeLLM` has only `stream`.
 
+**Protocol.** A Python type (`typing.Protocol`) that names the methods an argument must have, without making callers inherit from anything. `src/retrieval/search.py:Retriever` says a retriever is anything with `invoke(query) -> list[Chunk]`: `PostgresRetriever` matches it, and so do the test fakes, and a type checker can check both.
+
 **Mock transport.** An `httpx` feature that answers HTTP requests from a Python function instead of the network. The OpenAI SDK sends its requests through `httpx`, so `tests/test_trace_structure.py` gives a real `ChatOpenAI` client a mock transport: the client, LangChain's tracing and the SDK's logs are all real, but nothing leaves the machine.
 
 **TestClient.** FastAPI's in-process HTTP client, built on `httpx`. It sends real requests to the app without starting a server or opening a port. Used inside `with`, it also runs the app's lifespan.

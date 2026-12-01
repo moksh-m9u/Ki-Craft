@@ -11,6 +11,7 @@ run inside the ``AnswerQuery`` trace.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Protocol
 
 import numpy as np
 from langchain_core.embeddings import Embeddings
@@ -101,6 +102,17 @@ def search_postgres(engine: Engine, vector: list[float], search_type: str, k: in
     return [chunk_from_row(row) for row in rows]
 
 
+class Retriever(Protocol):
+    """Anything that turns a question into chunks, best first.
+
+    ``PostgresRetriever`` is the one the API uses; tests pass small fakes.
+    """
+
+    def invoke(self, query: str) -> list[Chunk]:
+        """Return the chunks for ``query``."""
+        ...
+
+
 @dataclass(frozen=True)
 class PostgresRetriever:
     """Embeds a question and searches Postgres; ``invoke`` matches a LangChain retriever's.
@@ -148,11 +160,11 @@ def _trace_documents(chunks: list[Chunk]) -> dict:
 
 
 @traceable(run_type="retriever", name="RetrieveChunks", process_outputs=_trace_documents)
-def retrieve_chunks(retriever, query: str) -> list[Chunk]:
+def retrieve_chunks(retriever: Retriever, query: str) -> list[Chunk]:
     """Run retrieval and return matching chunks.
 
     Args:
-        retriever: The configured retriever.
+        retriever: The retriever to ask, usually a ``PostgresRetriever``.
         query: The user's question.
 
     Returns:

@@ -24,7 +24,7 @@ from src.chunk import Chunk
 from src.llm import ChosenModel, LLMProviderError
 from src.logger import get_logger
 from src.retrieval.prompt import PromptFigure, build_messages, prompt_stats, select_figures
-from src.retrieval.search import retrieve_chunks
+from src.retrieval.search import Retriever, retrieve_chunks
 from src.retrieval.usage import Usage, capture_usage, estimate_cost
 
 logger = get_logger(__name__)
@@ -60,6 +60,14 @@ def _empty_answer_message(finish_reason: str | None, usage: Usage) -> str:
             "Raise max_tokens and try again."
         )
     return f"The model returned no answer text (finish_reason: {finish_reason or 'not reported'})."
+
+
+def _record_prompt(messages: list, chunks: list[Chunk], usage: Usage) -> None:
+    """Record the prompt's size on ``usage`` and log it."""
+    prompt_chars, prompt_images = prompt_stats(messages[1].content)
+    prompt_chars += len(messages[0].content)
+    usage.prompt_chars, usage.prompt_images, usage.chunks_used = prompt_chars, prompt_images, len(chunks)
+    logger.info("Prompt: %d chunks, %d figures, %d characters of text", len(chunks), prompt_images, prompt_chars)
 
 
 def _attach_figures_to_trace(run_tree, figures: list[PromptFigure]) -> None:
@@ -115,7 +123,7 @@ def _query_output(events: list[StreamEvent]) -> dict:
     dangerously_allow_filesystem=True,
 )
 def answer_query_stream(
-    retriever,
+    retriever: Retriever,
     query: str,
     model: ChosenModel,
     *,
@@ -131,7 +139,7 @@ def answer_query_stream(
     injected by LangSmith.
 
     Args:
-        retriever: Vector store retriever.
+        retriever: Finds the chunks for the question, usually a ``PostgresRetriever``.
         query: The user's question.
         model: The chat model to answer with and its catalogue ids
             (``src/llm.py``). A model that does not read images is sent none.
@@ -157,7 +165,7 @@ def answer_query_stream(
     yield "figures", figures
 
     usage = Usage(model=model.model_id)
-    for token in generate_answer_stream(chunks, query, model, figures=figures, usage=usage):
+    for token in generate_answer_stream(chunks, query, model, usage=usage, figures=figures):
         yield "token", token
     yield "usage", usage
 
@@ -173,10 +181,10 @@ def generate_answer_stream(
     query: str,
     model: ChosenModel,
     *,
+    usage: Usage,
     figures: Sequence[PromptFigure] = (),
-    usage: Usage | None = None,
 ) -> Iterator[str]:
-    """Stream an answer from ``llm`` for already retrieved chunks.
+    """Stream an answer from ``model`` for already retrieved chunks.
 
     Traced as a ``chain`` run that stays open until the last token. The model
     call itself appears under it as LangChain's own ``llm`` run, which carries
@@ -186,11 +194,11 @@ def generate_answer_stream(
         chunks: Retrieved document chunks.
         query: The original user query.
         model: The chat model to answer with and its catalogue ids.
-        figures: The figures to send, from :func:`select_figures`; none
-            for a text-only model.
         usage: Filled in place with token counts, latency and prompt size
             as the stream runs, so the caller can read it after the last
-            token; a fresh one is used when omitted.
+            token.
+        figures: The figures to send, from :func:`select_figures`; none
+            for a text-only model.
 
     Yields:
         Answer token strings.
@@ -200,21 +208,8 @@ def generate_answer_stream(
             without writing any answer text (for example, it spent its whole
             ``max_tokens`` budget on reasoning).
     """
-    if usage is None:
-        usage = Usage(model=model.model_id)
-
     messages = build_messages(chunks, query, list(figures))
-
-    prompt_chars, prompt_images = prompt_stats(messages[1].content)
-    prompt_chars += len(messages[0].content)
-    usage.prompt_chars, usage.prompt_images, usage.chunks_used = prompt_chars, prompt_images, len(chunks)
-
-    logger.info(
-        "Prompt: %d chunks, %d figures, %d characters of text",
-        len(chunks),
-        prompt_images,
-        prompt_chars,
-    )
+    _record_prompt(messages, chunks, usage)
 
     start = time.perf_counter()
     wrote_text = False
