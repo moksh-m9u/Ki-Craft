@@ -252,10 +252,7 @@ Each checkpoint is a set of small commits. Finish one, let the owner test and pu
 - Cache answers keyed by question embedding similarity plus an exact match on part numbers. The key also includes the model, `top_k`, and the corpus version, and failures are never cached.
 - Optional: a small router model that decides between a cache hit, retrieval, or a direct answer.
 
-**Checkpoint 9. Deployment.**
-- Set the watsonx and database (Neon) variables on the Render service.
-- Set `API_BASE_URL` (the Render API) and `SITE_URL` on the Vercel project.
-- Document the deploy in `CONTRIBUTING.md`.
+**Checkpoint 9. Deployment.** Status: done (2026-12-01); deployed and checked by the owner. The API image runs on Render against the Neon `production` branch, the site runs on Vercel at kicraft.vercel.app through its `/api/rag` proxy, and the deploy steps are in `CONTRIBUTING.md` ("Deploying").
 
 ## Later phases (not now)
 

@@ -14,6 +14,7 @@ This guide sets up the project for development: installing it, running each part
 - [Database](#database)
 - [Ingesting a new PDF](#ingesting-a-new-pdf)
 - [Running with Docker](#running-with-docker)
+- [Deploying](#deploying)
 - [Configuration](#configuration)
 - [Project structure](#project-structure)
 - [Making a change](#making-a-change)
@@ -38,11 +39,11 @@ The six documents' summaries ship in `json/` and their figures in `dbv2/images/`
 Clone the repository:
 
 ```bash
-git clone https://github.com/moksh-m9u/Multimodal-Rag.git
+git clone https://github.com/moksh-m9u/Ki-Craft.git
 ```
 
 ```bash
-cd Multimodal-Rag
+cd Ki-Craft
 ```
 
 Create the virtual environment and install every dependency (API, ingestion, tests). `pyproject.toml` lists them and `uv.lock` pins the exact versions; uv also downloads Python 3.13 if the machine lacks it:
@@ -371,6 +372,30 @@ docker login
 
 ```bash
 docker buildx build --platform linux/amd64 -t <user>/multimodal-rag-api:latest --push .
+```
+
+## Deploying
+
+The API runs on Render from the image above and reads the Neon `production` branch; the website runs on Vercel and reaches the API only through its `/api/rag` proxy. Deploy the API first, so the site never calls an older API than the one it was built against.
+
+1. Build and push the amd64 image (the two commands at the end of [Running with Docker](#running-with-docker)).
+2. On the Render service, choose Manual Deploy, Deploy latest reference. Render pulls the new `:latest` image and keeps the old container serving until the new one passes its health check, which takes a few minutes. The service's environment holds `DATABASE_URL` (the production pooled string), `GEMINI_API_KEY`, `WATSONX_API_KEY`, `WATSONX_PROJECT_ID` and `WATSONX_URL`.
+3. Check the API (the free service sleeps when idle, so the first request can take a minute):
+
+```bash
+curl https://kicraft.onrender.com/health
+```
+
+4. Deploy the website from `frontend/`, with any uncommitted frontend changes stashed first, because the Vercel CLI uploads the working files, not the last commit. The project and its two variables (`API_BASE_URL`, `SITE_URL`) are described in [frontend/README.md](frontend/README.md#deployment).
+
+```bash
+cd frontend && vercel deploy --prod
+```
+
+5. Check the site: the library page loads its document list from the API, so a `200` shows both halves are connected.
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" https://kicraft.vercel.app/library
 ```
 
 ## Configuration

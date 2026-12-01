@@ -35,7 +35,7 @@ It starts where every design starts: the datasheet. Today it answers questions a
 | 2. Schematic review | Check a KiCad schematic against the datasheets of its parts: pins, feedback dividers, decoupling | `░░░░░░░░░░` planned |
 | 3. Design agent | Draft schematics in KiCad from requirements, and assist with placement and layout | `░░░░░░░░░░` planned |
 
-Phase 1 so far: a cleaned-up, explainable codebase, an API with streaming answers and labelled figure citations, a pipeline that ingests any PDF, and Postgres with pgvector as the one database. Next: an evaluation set that measures accuracy (drafted), hybrid search, uploading your own PDFs through the API with page-level citations, and a hosted demo.
+Phase 1 so far: a cleaned-up, explainable codebase, an API with streaming answers and labelled figure citations, a pipeline that ingests any PDF, and Postgres with pgvector as the one database. Next: an evaluation set that measures accuracy (drafted), hybrid search, and uploading your own PDFs through the API with page-level citations. The hosted demo is live at [kicraft.vercel.app](https://kicraft.vercel.app).
 
 ## What it does today
 
@@ -114,7 +114,7 @@ Setup, running the API and the website, ingesting your own PDFs and Docker are c
 
 ## Contributing
 
-Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), or open a [GitHub issue](https://github.com/moksh-m9u/Multimodal-Rag/issues) to discuss an idea.
+Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), or open a [GitHub issue](https://github.com/moksh-m9u/Ki-Craft/issues) to discuss an idea.
 
 ## License
 
