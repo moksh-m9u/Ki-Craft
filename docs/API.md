@@ -397,12 +397,11 @@ can load them.
 
 ## 7. Prerequisites before you point a browser at this
 
-- **CORS:** the API **allows browser access** from a configured allow-list of
-  origins (currently `http://localhost:3000` and `http://127.0.0.1:3000`, the
-  Next.js dev server). For a production frontend URL, the backend must add it to
-  `CORS_ALLOWED_ORIGINS` (a comma-separated env var), e.g.
-  `CORS_ALLOWED_ORIGINS=https://app.example.com,http://localhost:3000`.
-  Non-browser clients are unaffected.
+- **No CORS:** the API sends no CORS headers, so a page on another origin
+  cannot call it from the browser. Call it from your own server instead, as the
+  Next.js site does through its `/api/rag` proxy; that also keeps the API's
+  address and any `llm.api_key` handling off the browser's network tab.
+  Non-browser clients (curl, scripts, servers) are unaffected.
 
 - **Health check:** call `GET /health` first. The database (Neon) sleeps when
   idle and the free API host sleeps too, so the first request can take a while.

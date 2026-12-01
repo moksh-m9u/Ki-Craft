@@ -18,16 +18,6 @@ from dotenv import load_dotenv
 # Load secrets from a .env file if present (safe to call multiple times).
 load_dotenv()
 
-# LangSmith tracing has one switch here: LANGSMITH_TRACING, falling back to the
-# legacy LANGCHAIN_TRACING_V2. The langsmith library reads *_TRACING_V2 before
-# *_TRACING, so without this a LANGCHAIN_TRACING_V2=true in .env would win over
-# LANGSMITH_TRACING=false. Writing the decision to LANGSMITH_TRACING_V2, the
-# name langsmith checks first, makes it final.
-LANGSMITH_TRACING: bool = (
-    (os.getenv("LANGSMITH_TRACING") or os.getenv("LANGCHAIN_TRACING_V2") or "false").strip().lower() == "true"
-)
-os.environ["LANGSMITH_TRACING_V2"] = "true" if LANGSMITH_TRACING else "false"
-
 
 def _env_choice(name: str, default: str, allowed: tuple[str, ...]) -> str:
     """Read ``name`` from the environment and check it is one of ``allowed``.
@@ -183,14 +173,4 @@ LOCAL_ENHANCEMENT_MAX_PIXELS: int = int(os.getenv("LOCAL_ENHANCEMENT_MAX_PIXELS"
 LOCAL_ENHANCEMENT_REPETITION_PENALTY: float = float(os.getenv("LOCAL_ENHANCEMENT_REPETITION_PENALTY", "1.1"))
 # Off: the summary is the whole answer, and reasoning would spend max_tokens.
 LOCAL_ENHANCEMENT_THINKING: bool = os.getenv("LOCAL_ENHANCEMENT_THINKING", "false").lower() == "true"
-
-# API server
-# Browser origins allowed to call the API (CORS).  Comma-separated so you can
-# add the production frontend URL later, e.g.
-#   CORS_ALLOWED_ORIGINS=https://app.example.com,http://localhost:3000
-# Non-browser clients (curl, servers, mobile) are never blocked by CORS.
-_CORS_DEFAULT = "http://localhost:3000,http://127.0.0.1:3000"
-CORS_ALLOWED_ORIGINS: list[str] = [
-    o.strip() for o in os.getenv("CORS_ALLOWED_ORIGINS", _CORS_DEFAULT).split(",") if o.strip()
-]
 

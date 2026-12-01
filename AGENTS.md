@@ -111,7 +111,7 @@ src/db/store.py         one document's rows: is_stored, write_document (one tran
 src/db/schema.py        Postgres tables (documents, chunks with vector(768), images), SQLAlchemy Core
 migrations/             Alembic migrations that create those tables (alembic.ini at the root)
 src/browse.py           lists stored documents and a document's chunks in order (no search)
-api/main.py             FastAPI app: CORS, lifespan, include_router calls
+api/main.py             FastAPI app: lifespan, error handlers, include_router calls
 api/routers/            endpoints by purpose: system, retrieval, query, providers, documents, images
 api/openapi_examples.py docs text and example payloads shown at /docs
 api/service.py          RAGService: owns the store and retriever, picks the default LLM; returns Chunk objects
@@ -177,7 +177,7 @@ Notes:
 
 ## Environment variables
 
-`GEMINI_API_KEY`, `HF_TOKEN`, `WATSONX_API_KEY`, `WATSONX_PROJECT_ID`, `WATSONX_URL`, `DATABASE_URL` (Neon, pooled), `DATABASE_URL_DIRECT` (Neon, direct; migrations and bulk copies), `PRODUCTION_DATABASE_URL_DIRECT` (read only by `scripts/copy_document.py`), `API_BASE_URL`, `CORS_ALLOWED_ORIGINS`, `GENERATION_MAX_TOKENS`, and the LangSmith variables (`LANGSMITH_API_KEY`, `LANGSMITH_TRACING`, `LANGSMITH_PROJECT`). See `config/settings.py` for defaults. `LANGSMITH_TRACING` is the one tracing switch: when it is unset the legacy `LANGCHAIN_TRACING_V2` is used, and `config/settings.py` writes the result to `LANGSMITH_TRACING_V2`, which the langsmith library checks first.
+`GEMINI_API_KEY`, `HF_TOKEN`, `WATSONX_API_KEY`, `WATSONX_PROJECT_ID`, `WATSONX_URL`, `DATABASE_URL` (Neon, pooled), `DATABASE_URL_DIRECT` (Neon, direct; migrations and bulk copies), `PRODUCTION_DATABASE_URL_DIRECT` (read only by `scripts/copy_document.py`), `API_BASE_URL`, `GENERATION_MAX_TOKENS`, and the LangSmith variables (`LANGSMITH_API_KEY`, `LANGSMITH_TRACING`, `LANGSMITH_PROJECT`). See `config/settings.py` for defaults. The langsmith library reads the LangSmith variables itself (`config/settings.py` only loads `.env`); `LANGSMITH_TRACING=true` turns tracing on.
 
 Ingestion summaries: `ENHANCEMENT_BACKEND` (`huggingface` or `local`) and the `ENHANCEMENT_*` and `LOCAL_ENHANCEMENT_*` tunables; see the ingestion section of `CONTRIBUTING.md`.
 
