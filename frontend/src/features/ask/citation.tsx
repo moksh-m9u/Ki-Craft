@@ -8,7 +8,7 @@ import { figureSrc } from "@/lib/rag/paths";
 
 /** What a citation points at: a retrieved passage, or a figure that was sent to the model. */
 export type CitationTarget =
-  | { kind: "chunk"; source: string | null; text: string }
+  | { kind: "chunk"; source: string; text: string }
   | { kind: "figure"; source: string; url: string; chunkId: number };
 
 type Props = {
@@ -40,7 +40,7 @@ export function Citation({ label, target, onOpen }: Props) {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const pressed = useRef(false);
   const id = `citation-preview-${label}-${useRef(Math.random().toString(36).slice(2)).current}`;
-  const documentName = target.source ? partInfo(target.source)?.name ?? target.source : "Unknown document";
+  const documentName = partInfo(target.source)?.name ?? target.source;
 
   // Keep the card inside the chat column: measure it once shown and slide it back from either edge.
   useLayoutEffect(() => {

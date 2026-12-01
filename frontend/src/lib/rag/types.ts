@@ -10,8 +10,8 @@ export type ChunkContent = {
 type RetrievedChunk = ChunkContent & {
   /** Position in this query, used by answer citations such as C1. */
   chunk_id: number;
-  record_id: string | null;
-  source: string | null;
+  record_id: string;
+  source: string;
 };
 
 export type StoredChunk = ChunkContent & {

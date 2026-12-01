@@ -107,7 +107,7 @@ export function EvidencePanel({ result, answer, waiting, selected, onSelect, act
                     >
                       <span className="source-tag">{label}</span>
                       <span className="chunk-trigger-copy">
-                        <strong>{chunk.source || "Untitled source"}</strong>
+                        <strong>{chunk.source}</strong>
                         <small>{itemCount(chunk.image_urls.length, "figure")} · {itemCount(chunk.tables_html.length, "table")}</small>
                       </span>
                       {citedChunks.has(chunk.chunk_id) && <span className="cited-mark">Cited</span>}

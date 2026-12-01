@@ -41,7 +41,7 @@ function answerMarkdown(turn: Turn): string {
   const cited = new Set(turn.answer?.citations.chunks);
   const citedFigures = new Set(turn.answer?.citations.figures);
   const sources = [
-    ...chunks.filter(({ chunk_id }) => cited.has(chunk_id)).map(({ chunk_id, source }) => `- [C${chunk_id}] ${source ?? "Unknown document"}`),
+    ...chunks.filter(({ chunk_id }) => cited.has(chunk_id)).map(({ chunk_id, source }) => `- [C${chunk_id}] ${source}`),
     ...figures.filter(({ label }) => citedFigures.has(label)).map(({ label, source, chunk_id }) => `- [${label}] ${source}, figure from C${chunk_id}`),
   ];
   return [`**Question:** ${turn.question}`, "", turn.text.trim(), ...(sources.length ? ["", "Sources:", ...sources] : [])].join("\n");
@@ -59,8 +59,7 @@ function sourceSummary(turn: Turn): { label: string; documents: { id: string; co
   const counts = new Map<string, number>();
   for (const { chunk_id, source } of chunks) {
     if (useCited && !cited.has(chunk_id)) continue;
-    const id = source ?? "Unknown";
-    counts.set(id, (counts.get(id) ?? 0) + 1);
+    counts.set(source, (counts.get(source) ?? 0) + 1);
   }
   return {
     label: useCited ? "From" : turn.stage === "complete" ? "Searched" : "Reading",

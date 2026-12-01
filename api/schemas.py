@@ -131,11 +131,8 @@ class ChunkPayload(ChunkContent):
     """One retrieved chunk: its summary, original text, tables and figure URLs."""
 
     chunk_id: int = Field(..., description="1-based position of the chunk in this response.")
-    record_id: str | None = Field(
-        None,
-        description="Stable ID of the chunk in the store; part of its figure URLs.",
-    )
-    source: str | None = Field(None, description="Name of the source document.")
+    record_id: str = Field(..., description="Stable ID of the chunk in the store; part of its figure URLs.")
+    source: str = Field(..., description="Name of the source document.")
 
     model_config = ConfigDict(
         json_schema_extra={

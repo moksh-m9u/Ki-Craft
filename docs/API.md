@@ -179,9 +179,9 @@ minus `answer`, `figures`, `citations` and `usage`):
 | `enhanced_content` | string | Markdown text. Render with a markdown parser (it uses `**bold**`, headings, lists). This is the search-friendly summary. |
 | `raw_text` | string | Plain OCR text from the PDF. Use for a "raw source" toggle. |
 | `tables_html` | string[] | Each entry is a full `<table>...</table>` HTML string. Inject as HTML (sanitise first) or parse into your own table component. |
-| `record_id` | string \| null | The chunk's id in the database. Stable, and part of its image URLs. |
+| `record_id` | string | The chunk's id in the database. Stable, and part of its image URLs. |
 | `image_urls` | string[] | Relative HTTP path of each figure. **Prefix with the base URL** (see §5). |
-| `source` | string \| null | Source filename, if the chunk knows it. |
+| `source` | string | Name of the source document. |
 
 ### The figures the model saw
 
