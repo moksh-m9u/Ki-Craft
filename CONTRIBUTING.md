@@ -462,8 +462,10 @@ Every tunable lives in `config/settings.py`.
 | `GENERATION_MODEL` | `gemini-3.5-flash-lite` | Default answer model |
 | `GENERATION_MAX_TOKENS` | `512` | Output limit per answer (environment variable) |
 | `GENERATION_MAX_IMAGES` | `3` | Most figures sent to the model, in chunk order; 0 sends all (environment variable) |
-| `RETRIEVAL_SEARCH_TYPE` | `mmr` | `similarity`, `mmr`, or `similarity_score_threshold` (environment variable; anything else stops startup) |
+| `RETRIEVAL_SEARCH_TYPE` | `hybrid` | `hybrid`, `similarity`, `mmr`, or `similarity_score_threshold` (environment variable; anything else stops startup) |
 | `RETRIEVAL_K` | `5` | Chunks returned; all of them go to the model (environment variable) |
+| `RETRIEVAL_MERGE_DEPTH` | `50` | Hybrid only: how many results of the embedding and the BM25 rankings the merge looks at (environment variable) |
+| `RETRIEVAL_RRF_K` | `60` | Hybrid only: RRF's constant; each chunk scores `1 / (k + rank)` per ranking (environment variable) |
 | `RETRIEVAL_FETCH_K` | `20` | MMR only: candidates fetched before MMR picks `RETRIEVAL_K` (environment variable) |
 | `RETRIEVAL_LAMBDA_MULT` | `0.5` | MMR only: 1 is pure relevance, 0 is pure diversity (environment variable) |
 | `RETRIEVAL_SCORE_THRESHOLD` | `0.5` | `similarity_score_threshold` only: minimum relevance score (environment variable) |
@@ -483,7 +485,7 @@ config/
 src/
   embed.py               the one embedding factory (watsonx Granite)
   llm.py                 the one chat model factory: catalogue entry -> LangChain client
-  db/schema.py           Postgres tables: documents, chunks (vector(768)), images
+  db/schema.py           Postgres tables: documents, chunks (vector(768), generated search words), images
   db/connection.py       Neon URL -> SQLAlchemy URL for psycopg 3
   chunk.py               Chunk: the typed chunk ingestion and every query step pass
   figures.py             a stored figure path -> its file, only inside the images folder
