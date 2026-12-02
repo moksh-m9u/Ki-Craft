@@ -511,7 +511,7 @@ Clients never notice any of these changes.
 
 ## 14. Testing and evaluation
 
-**Today:** 29 pytest tests that mock external services, plus `evals/golden_set.json` (76 questions); the old `evals/testing.json` and its dashboard were deleted on 2026-11-24.
+**Today:** pytest tests that mock external services, plus `evals/golden_set.json` (82 questions) and `evals/score_retrieval.py`, which scores retrieval against it; the old `evals/testing.json` and its dashboard were deleted on 2026-11-24.
 
 Unit tests prove the code does what it says. They do not prove answers are right. The evaluation set does that: for each question, the expected document, the expected page or chunk, and the expected answer.
 
@@ -522,9 +522,22 @@ Metrics:
 
 The Postgres migration does not need it: the migration copies the same embeddings under the same record ids, so it is checked by comparing the record ids pgvector and Chroma return for the same questions, which is stricter than a hit rate (decided 2026-11-21).
 
+**Retrieval baseline (2026-12-02, draft questions).** Recorded on the owner's request before any question was reviewed, so later strategies have a fixed point to compare with; re-run with `--reviewed-only` once the review is done and record that beside it. `python -m evals.score_retrieval` on the Neon `dev` branch, all 82 questions (27 text, 22 table, 14 figure, 13 not stated, 6 selection). "Final" is a correct chunk among the 5 the model sees; "pool" among the nearest 20 by plain similarity, before MMR; a selection question needs one from every candidate datasheet.
+
+| Type | n | Final, MMR 0.5 (live setting) | Final, similarity | Pool (nearest 20) | MRR |
+|---|---|---|---|---|---|
+| text | 27 | 85% | 93% | 100% | 0.79 |
+| table | 22 | 73% | 86% | 100% | 0.69 |
+| figure | 14 | 71% | 86% | 93% | 0.68 |
+| not stated | 13 | 38% | 38% | 92% | 0.29 |
+| selection | 6 | 0% | 17% | 17% | 0.04 |
+| **all** | 82 | **66%** | **76%** | 91% | 0.61 |
+
+All 5 final chunks came from the question's own datasheet(s) for 38% of questions with MMR and 70% with similarity. Reading: the embedding search finds the right chunk for nearly every single-document question, MMR then drops it for about one in ten, and a top 5 taken over the whole corpus rarely covers every datasheet a comparison needs.
+
 **How to defend it:** "Every retrieval change (chunk size, embedding model, hybrid search, cache threshold) is a trade-off I can only claim with numbers, so I built the evaluation set before optimising. A database swap that should change nothing is checked by comparing results directly."
 
-**Status:** Checkpoint 5, after the migration (Checkpoint 6) and before hybrid search.
+**Status:** Checkpoint 5. Retrieval scoring and its draft baseline done (2026-12-02); owner review of the 82 questions and answer scoring still to do. Strategies (similarity, MMR settings, keyword, hybrid, document filter) are compared against this baseline next.
 
 ## 15. Agent frameworks (LangGraph and others)
 
