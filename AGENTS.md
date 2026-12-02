@@ -129,7 +129,7 @@ scripts/                CLI ingestion: PDFs or json/ exports into Postgres (scri
                         copy_document.py copies documents from dev to production unchanged
 dbv2/images/            the figure files whose paths the database stores
 json/                   per-document chunk exports (summaries included); Postgres can be rebuilt from them
-evals/                  evaluation questions and notes
+evals/                  golden set (golden_set.json), score_retrieval.py, and review.py (Streamlit page to review the set)
 tests/                  pytest suite (no network)
 ```
 
@@ -237,8 +237,9 @@ Each checkpoint is a set of small commits. Finish one, let the owner test and pu
 
 **Checkpoint 5. Evaluation baseline.** Runs after Checkpoint 6, on Postgres.
 - Turn the old `evals/testing.json` (deleted 2026-11-24 with `app/rag_eval_dashboard.py`, its viewer) into a small golden set covering text, table, figure, and "not stated" questions per document. The agent drafts each question with its expected answer and page; the owner reviews every one.
-  Drafted 2026-11-21 as `evals/golden_set.json` (76 questions, on `main`). The review page `evals/review.py` and its doc lines are parked on the local branch `feat/golden-set-review` (2026-11-22); merge or rebase it when Checkpoint 5 resumes, and add `streamlit` back to the `dev` dependency group with it (removed from `main` on 2026-12-01 because nothing on `main` uses it).
+  Drafted 2026-11-21 as `evals/golden_set.json` (76 questions); 6 `selection` questions added 2026-12-02, which compare parts across datasheets and list each candidate document under `sources`. The owner reviews them in `evals/review.py` (`streamlit run evals/review.py` with the API running), restored on 2026-12-02 from `feat/golden-set-review` with `streamlit` back in the `dev` group; that branch can be deleted once this lands.
 - One script reports retrieval hit rate and answer correctness.
+  Retrieval half done 2026-12-01: `evals/score_retrieval.py` (hit rate in the final 5 and in the pool of 20, mean reciprocal rank, own-document rate, each miss). The answer half waits; the owner is weighing a friend's fine-tuned judge, `kaushik-harsh-99/Qwen3.5-2B-RAG-Decision` on Hugging Face.
 - Record the baseline in `docs/TRADEOFFS.md` so later changes (chunking, embeddings, hybrid search, cache) are measured, not guessed.
 
 **Checkpoint 7. Upload and ingest through the API.** This is the product goal of the phase.

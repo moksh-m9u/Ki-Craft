@@ -14,6 +14,10 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **MMR (Maximal Marginal Relevance).** A way to pick results that are relevant to the question but different from each other. Here it fetches the 20 nearest chunks and keeps 5 (`top_k`), so the prompt does not get five copies of the same table. `src/retrieval/search.py`.
 
+**Hit rate.** The share of evaluation questions for which retrieval returned at least one chunk that holds the answer, counted within the first k results ("hit rate at 5"). `evals/score_retrieval.py`.
+
+**MRR (Mean Reciprocal Rank).** The average over questions of 1 divided by the rank of the first correct result: 1 when it is first, 0.5 when second, 0 when it is missing. Unlike the hit rate, it rewards finding the right chunk near the top. `evals/score_retrieval.py`.
+
 **top_k.** How many chunks retrieval returns for a question. Here every returned chunk's text and tables go into the prompt, so `top_k` is also the model's context size. Default `RETRIEVAL_K` = 5; a request can override it.
 
 **Image cap (`max_images`).** The most figures sent to the model per question, taken in chunk order. Images cost far more input tokens than text, so this is the main cost control. Default `GENERATION_MAX_IMAGES` = 3; 0 sends every image.

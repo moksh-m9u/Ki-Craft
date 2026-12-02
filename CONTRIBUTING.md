@@ -462,7 +462,7 @@ scripts/                 ingestion (ingest.py) and the dev-to-production copy (c
 dbv2/images/             the figure files whose paths the database stores
 json/                    per-document chunk exports; Postgres can be rebuilt from them
 data/                    source PDFs
-evals/                   evaluation questions and notes
+evals/                   golden set (golden_set.json), score_retrieval.py, and review.py (Streamlit page to review the set)
 tests/                   pytest suite (no network)
 docs/                    API reference, trade-offs, product research, glossary
 Dockerfile               backend image

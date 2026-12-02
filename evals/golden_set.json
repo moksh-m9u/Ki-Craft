@@ -2,12 +2,13 @@
   "version": 1,
   "status": "draft: every question needs the owner's review before it counts",
   "how_to_read": {
-    "type": "text, table, figure or not_stated: where the answer lives in the PDF",
+    "type": "text, table, figure, not_stated or selection: where the answer lives in the PDF; selection questions compare parts across documents",
     "pages": "PDF page numbers of data/<document>.pdf where the answer is printed",
     "relevant_record_ids": "store record ids whose chunk holds the answer; retrieval is a hit when any is retrieved. The first is the best one",
     "relevant_chunk_ids": "the same chunks by stored chunk_id, for reading in the Explorer; record ids are what the script checks",
     "key_facts": "values a correct answer must contain (the script will normalise units and spacing); empty for not_stated",
-    "reviewed": "false until the owner has checked the question, answer, pages and chunks"
+    "reviewed": "false until the owner has checked the question, answer, pages and chunks",
+    "sources": "selection questions only, in place of pages and relevant_chunk_ids: each candidate document with its pages and chunk ids; retrieval is a hit only when every document has a chunk retrieved"
   },
   "questions": [
     {
@@ -1761,6 +1762,259 @@
       "relevant_chunk_ids": [
         7,
         17
+      ],
+      "notes": null,
+      "reviewed": false
+    },
+    {
+      "id": "selection-01",
+      "document": "several",
+      "type": "selection",
+      "question": "I need 5 V at 2.5 A from a 24 V supply. Which of the LM317, TLV1117 and LM2596 can do it?",
+      "expected_answer": "Only the LM2596: it is a step-down switching regulator for up to 3 A with inputs up to 40 V. The LM317 supplies about 1.5 A, and the TLV1117 800 mA with at most 15 V in.",
+      "key_facts": [
+        "LM2596",
+        "3 A",
+        "1.5 A",
+        "800 mA"
+      ],
+      "sources": [
+        {
+          "document": "lm2596",
+          "pages": [
+            1
+          ],
+          "chunk_ids": [
+            1
+          ]
+        },
+        {
+          "document": "lm317",
+          "pages": [
+            1
+          ],
+          "chunk_ids": [
+            1
+          ]
+        },
+        {
+          "document": "tlv1117",
+          "pages": [
+            1
+          ],
+          "chunk_ids": [
+            1
+          ]
+        }
+      ],
+      "relevant_record_ids": [
+        "22f97649-1b21-45a6-8c21-91713308fe49",
+        "13e95b0b-8abf-423f-99f2-64f952aed28a",
+        "bef57012-a607-4300-b4d9-44c1a4d60abb"
+      ],
+      "notes": null,
+      "reviewed": false
+    },
+    {
+      "id": "selection-02",
+      "document": "several",
+      "type": "selection",
+      "question": "I want 3.3 V from a 5 V rail at 500 mA. Should I use the LM317 or the TLV1117?",
+      "expected_answer": "The TLV1117. Its dropout is about 1.1 V to 1.35 V at 500 mA (lower on the new chip), so 1.7 V of headroom is enough. The LM317 needs up to 3 V of headroom to stay in regulation.",
+      "key_facts": [
+        "TLV1117",
+        "3 V"
+      ],
+      "sources": [
+        {
+          "document": "tlv1117",
+          "pages": [
+            1,
+            8
+          ],
+          "chunk_ids": [
+            11,
+            1
+          ]
+        },
+        {
+          "document": "lm317",
+          "pages": [
+            14
+          ],
+          "chunk_ids": [
+            18
+          ]
+        }
+      ],
+      "relevant_record_ids": [
+        "05a292ad-0f41-4553-9da3-099200c82d30",
+        "bef57012-a607-4300-b4d9-44c1a4d60abb",
+        "a1f4eefe-8471-49ed-96ce-7b2e826a7ffd"
+      ],
+      "notes": null,
+      "reviewed": false
+    },
+    {
+      "id": "selection-03",
+      "document": "several",
+      "type": "selection",
+      "question": "I want an adjustable supply from 1.25 V up to 30 V at about 1 A. Which regulator in the library fits?",
+      "expected_answer": "The LM317 (adjustable 1.25 V to 37 V, 1.5 A) fits, and so does the adjustable LM2596 (1.2 V to 37 V, 3 A, and more efficient). The adjustable TLV1117 only reaches 13.8 V.",
+      "key_facts": [
+        "LM317",
+        "LM2596",
+        "13.8 V"
+      ],
+      "sources": [
+        {
+          "document": "lm317",
+          "pages": [
+            1
+          ],
+          "chunk_ids": [
+            1
+          ]
+        },
+        {
+          "document": "lm2596",
+          "pages": [
+            1
+          ],
+          "chunk_ids": [
+            1
+          ]
+        },
+        {
+          "document": "tlv1117",
+          "pages": [
+            1
+          ],
+          "chunk_ids": [
+            1
+          ]
+        }
+      ],
+      "relevant_record_ids": [
+        "13e95b0b-8abf-423f-99f2-64f952aed28a",
+        "22f97649-1b21-45a6-8c21-91713308fe49",
+        "bef57012-a607-4300-b4d9-44c1a4d60abb"
+      ],
+      "notes": null,
+      "reviewed": false
+    },
+    {
+      "id": "selection-04",
+      "document": "several",
+      "type": "selection",
+      "question": "Going from 12 V to 5 V at 1 A, which wastes less power as heat: the LM317 or the LM2596?",
+      "expected_answer": "The LM2596. As a switching regulator its 5 V version is about 80% efficient at 12 V in and 3 A out. The LM317 is linear, so it dissipates (Vin - Vout) x Iout, about 7 W here, and needs a heat sink.",
+      "key_facts": [
+        "LM2596",
+        "80%"
+      ],
+      "sources": [
+        {
+          "document": "lm2596",
+          "pages": [
+            6
+          ],
+          "chunk_ids": [
+            12
+          ]
+        },
+        {
+          "document": "lm317",
+          "pages": [
+            23
+          ],
+          "chunk_ids": [
+            30
+          ]
+        }
+      ],
+      "relevant_record_ids": [
+        "763a0068-9d5b-43a6-8345-eeeb114d5116",
+        "8bcfe678-594d-4dbe-ae0a-ba7125a36356"
+      ],
+      "notes": "The 7 W comes from the LM317's power dissipation formula, not a printed number.",
+      "reviewed": false
+    },
+    {
+      "id": "selection-05",
+      "document": "several",
+      "type": "selection",
+      "question": "My circuit runs from an 18 V supply. Which 555 timer in the library can run from it directly?",
+      "expected_answer": "The SE555, rated for 4.5 V to 18 V. The NA555, NE555 and SA555 are rated 4.5 V to 16 V, and so is the LM555.",
+      "key_facts": [
+        "SE555",
+        "18 V",
+        "16 V"
+      ],
+      "sources": [
+        {
+          "document": "ne555",
+          "pages": [
+            4,
+            18
+          ],
+          "chunk_ids": [
+            27,
+            5
+          ]
+        },
+        {
+          "document": "lm555",
+          "pages": [
+            15
+          ],
+          "chunk_ids": [
+            22
+          ]
+        }
+      ],
+      "relevant_record_ids": [
+        "c820ac2c-6f6a-4503-94dc-734b9b98835a",
+        "15455c2d-4a2f-44b5-a38c-47207fbad6e0",
+        "fed95966-1803-42ec-9f8b-b4bad6c391f7"
+      ],
+      "notes": "The summary of lm555 chunk 7 says the LM555's maximum supply is 18 V; its power supply section (chunk 22) says 4.5 V to 16 V. Check the PDF.",
+      "reviewed": false
+    },
+    {
+      "id": "selection-06",
+      "document": "several",
+      "type": "selection",
+      "question": "The timer must work from -55 °C to 125 °C. Which 555 in the library is rated for that?",
+      "expected_answer": "The SE555, rated -55 °C to 125 °C. The LM555 is rated 0 °C to 70 °C, and the other NE555-family parts for narrower ranges than the SE555.",
+      "key_facts": [
+        "SE555",
+        "-55",
+        "125"
+      ],
+      "sources": [
+        {
+          "document": "ne555",
+          "pages": [
+            4
+          ],
+          "chunk_ids": [
+            5
+          ]
+        },
+        {
+          "document": "lm555",
+          "pages": [
+            4
+          ],
+          "chunk_ids": [
+            7
+          ]
+        }
+      ],
+      "relevant_record_ids": [
+        "15455c2d-4a2f-44b5-a38c-47207fbad6e0",
+        "e464ca17-240c-49cb-afa9-4a2379cba879"
       ],
       "notes": null,
       "reviewed": false
