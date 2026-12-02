@@ -211,17 +211,18 @@ python -m pytest -q -p no:cacheprovider tests/test_embed.py
 
 ## Evaluation
 
-The golden set (`evals/golden_set.json`, 82 questions the owner approved) measures retrieval and answers. Each script reads the Neon `dev` database and `.env`; results and findings are in `docs/TRADEOFFS.md`, section 14.
+The golden set (`evals/golden_set.json`, 82 questions the owner approved and an audit corrected) measures retrieval and answers. Each script reads the Neon `dev` database and `.env`; results and findings are in `docs/TRADEOFFS.md`, section 14.
 
 | Script | What it does | Calls | Saved so reruns repeat |
 |---|---|---|---|
 | `evals/review.py` | Streamlit page to review and approve questions (needs the API running) | none | - |
 | `evals/score_retrieval.py` | Scores the live search: right chunk in the final 5 and the nearest 20, per type and document | watsonx, one per question | nothing to save; the search is deterministic |
 | `evals/compare_retrieval.py` | Compares search methods and query variants (rewrite, HyDE) with paired bootstrap intervals | Gemini only for missing variants | `evals/query_variants.json`; embeddings in `evals/cache/` (not committed) |
-| `evals/record_answers.py` | Records live answers: chunks, figures, citations, tokens | Gemini, one per question, 15 a minute | `evals/results/answers-<model>-<search>.jsonl`; delete it to record a new run |
-| `evals/judge_answers.py` | Key-fact check, and scores from a local judge model on the Mac's GPU | none (downloads the 4.6 GB model once) | `evals/results/judged-...jsonl` |
-| `evals/grade_answers.py` | Grades recorded answers against the expected answers with Qwen3.5-4B on the Mac (MLX), beside the key-fact check | none; needs `uv sync --extra local` | `evals/results/graded-...jsonl` |
-| `evals/select_parts.py` | Chooses parts from spec cards for the selection questions | Gemini only for missing cards or needs | `evals/part_cards.json` |
+| `evals/record_answers.py` | Records answers (live search, or `--search hybrid` / `hybrid-named`): chunks, figures, citations, tokens | Gemini, one per question, 15 a minute | `evals/results/answers-<model>-<search>.jsonl`; delete it to record a new run |
+| `evals/grade_answers.py` | Grades recorded answers against the current expected answers with Qwen3.5-4B on the Mac (MLX), beside the key-fact check; compares runs | none; needs `uv sync --extra local` | `evals/results/graded-...jsonl`; redone when a reference changes |
+| `evals/select_parts.py` | Chooses parts from spec cards for the selection questions | Gemini only for missing or changed cards and needs | `evals/part_cards.json` |
+
+The scripts share small modules rather than importing from each other: `corpus_search.py` (in-memory embedding, BM25 and hybrid search, and the `HybridRetriever`), `key_facts.py` (the whole-value fact check), `stats.py` (the paired bootstrap interval) and `rate_limit.py` (Gemini free-tier pacing).
 
 ```bash
 python -m evals.score_retrieval --reviewed-only
@@ -232,22 +233,18 @@ python -m evals.compare_retrieval --held-out
 ```
 
 ```bash
-python -m evals.record_answers
+python -m evals.record_answers --search hybrid-named
 ```
 
 ```bash
-python -m evals.judge_answers evals/results/answers-gemini-3.5-flash-lite-mmr.jsonl
-```
-
-```bash
-python -m evals.grade_answers evals/results/answers-gemini-3.5-flash-lite-mmr.jsonl
+python -m evals.grade_answers evals/results/answers-gemini-3.5-flash-lite-mmr.jsonl evals/results/answers-gemini-3.5-flash-lite-hybrid-named.jsonl
 ```
 
 ```bash
 python -m evals.select_parts
 ```
 
-Gemini at temperature 0 can still vary between runs, which is why its outputs are saved rather than regenerated. `uv add` and a plain `uv sync` remove the `local` extra, so run `uv sync --extra local` again afterwards. The judge loads `torch`, `transformers` and `safetensors`, which `unstructured[pdf]` already installs; it is pinned to the model revision it was measured with.
+Gemini at temperature 0 can still vary between runs, which is why its outputs are saved rather than regenerated. `uv add` and a plain `uv sync` remove the `local` extra, so run `uv sync --extra local` again afterwards.
 
 ## Database
 
@@ -503,7 +500,7 @@ scripts/                 ingestion (ingest.py) and the dev-to-production copy (c
 dbv2/images/             the figure files whose paths the database stores
 json/                    per-document chunk exports; Postgres can be rebuilt from them
 data/                    source PDFs
-evals/                   golden set, its review page (review.py), retrieval scoring and strategy comparison, answer recording and judging, part selection
+evals/                   golden set, its review page (review.py), retrieval scoring and strategy comparison, answer recording and grading, part selection
 tests/                   pytest suite (no network)
 docs/                    API reference, trade-offs, product research, glossary
 Dockerfile               backend image

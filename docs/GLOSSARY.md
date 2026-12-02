@@ -34,11 +34,11 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **RRF (Reciprocal Rank Fusion).** A simple way to merge two ranked lists: each result scores `1 / (k + rank)` in every list it appears in, and the scores are added. It needs no tuning of score scales, which is why hybrid search usually uses it.
 
-**AUC (area under the ROC curve).** How well a score ranks two groups apart: the chance that a randomly chosen good item scores higher than a randomly chosen bad one. 0.5 is a coin toss, 1 is perfect. Used to test whether the judge's scores follow what is known about each answer. `docs/TRADEOFFS.md`, section 14.
+**AUC (area under the ROC curve).** How well a score ranks two groups apart: the chance that a randomly chosen good item scores higher than a randomly chosen bad one. 0.5 is a coin toss, 1 is perfect. Used to test whether a judge's scores follow what is known about each answer. `docs/TRADEOFFS.md`, section 14.
 
 **Bootstrap interval.** A range for a measured difference built by redrawing the questions at random, with replacement, thousands of times and recomputing the difference each time; the middle 95% of the results is the 95% interval. When it stays above zero, the lead is unlikely to come from which questions happen to be in the set. `evals/compare_retrieval.py:paired_difference`.
 
-**LLM judge.** A model that scores another model's answer, here `kaushik-harsh-99/Qwen3.5-2B-RAG-Decision`, which reads the question, the evidence and the answer and returns a 0 to 1 score per criterion. `evals/judge_answers.py`.
+**LLM judge.** A model that scores another model's answer. Here a local Qwen3.5-4B grades each answer as correct, partial or incorrect against the golden set's expected answer (reference-based grading), which small models do far better than scoring an answer with nothing to compare it to. `evals/grade_answers.py`.
 
 **Spec card.** A part's ratings per variant (input and output voltage, current, headroom, efficiency, temperature range), extracted once from its datasheet with the chunk each value came from, so choosing a part is arithmetic over numbers rather than a text search. `evals/select_parts.py`.
 

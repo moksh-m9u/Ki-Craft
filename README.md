@@ -31,11 +31,11 @@ It starts where every design starts: the datasheet. Today it answers questions a
 
 | Phase | Goal | Progress |
 |---|---|---|
-| 1. Datasheet assistant | Trustworthy answers from datasheets: text, tables, figures, cited | `████░░░░░░` 40%, in progress |
+| 1. Datasheet assistant | Trustworthy answers from datasheets: text, tables, figures, cited | `█████░░░░░` 50%, in progress |
 | 2. Schematic review | Check a KiCad schematic against the datasheets of its parts: pins, feedback dividers, decoupling | `░░░░░░░░░░` planned |
 | 3. Design agent | Draft schematics in KiCad from requirements, and assist with placement and layout | `░░░░░░░░░░` planned |
 
-Phase 1 so far: a cleaned-up, explainable codebase, an API with streaming answers and labelled figure citations, a pipeline that ingests any PDF, and Postgres with pgvector as the one database. Next: an evaluation set that measures accuracy (drafted), hybrid search, and uploading your own PDFs through the API with page-level citations. The hosted demo is live at [kicraft.vercel.app](https://kicraft.vercel.app).
+Phase 1 so far: a cleaned-up, explainable codebase, an API with streaming answers and labelled figure citations, a pipeline that ingests any PDF, Postgres with pgvector as the one database, and an evaluation set of 82 reviewed questions that measures retrieval and answer accuracy (hybrid search raised correct answers from 61% to 79% in evaluation). Next: hybrid search in production, and uploading your own PDFs through the API with page-level citations. The hosted demo is live at [kicraft.vercel.app](https://kicraft.vercel.app).
 
 ## What it does today
 
