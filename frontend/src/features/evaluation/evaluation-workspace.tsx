@@ -3,7 +3,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Brand } from "@/components/brand";
 import { useAppearance } from "@/features/ask/appearance";
 import { data, strategy } from "./data";
@@ -12,7 +12,7 @@ import "@/features/evidence/evidence.css";
 import "./evaluation.css";
 
 const statusLabel: Record<Section["status"], string> = {
-  kept: "Kept", dropped: "Dropped", baseline: "Live today", method: "Method",
+  live: "Live today", kept: "Kept", dropped: "Dropped", baseline: "Old live search", method: "Method",
 };
 /** Sections in sidebar order, so reading top to bottom follows the sidebar. */
 const ordered = groups.flatMap((group) => sections.filter((section) => section.group === group));
@@ -92,6 +92,9 @@ function Introduction() {
   const hybrid = data.answers.runs[1];
   const search = (method: string) => strategy(method, "question").all;
   const selection = data.selection.outcomes;
+  const counts = data.golden_set.by_type;
+  const example = data.retrieval.example;
+  const mmrRun = data.answers.example.runs[0];
   return (
     <section id={INTRODUCTION} className="doc-section doc-intro">
       <p className="doc-eyebrow">Evaluation</p>
@@ -102,7 +105,7 @@ function Introduction() {
       </p>
 
       <div className="doc-stats">
-        <div><strong>{live.correct}% → {hybrid.correct}%</strong><span>answers graded correct, live search → hybrid search</span></div>
+        <div><strong>{live.correct}% → {hybrid.correct}%</strong><span>answers graded correct, MMR → hybrid search</span></div>
         <div><strong>{search("mmr 0.5 (live)")}% → {search("hybrid, chosen docs")}%</strong><span>questions whose evidence reaches the model</span></div>
         <div><strong>{selection.filter((o) => o.right).length} of {selection.length}</strong><span>part-selection questions answered right by spec cards</span></div>
       </div>
@@ -119,30 +122,136 @@ function Introduction() {
         right passage in front of the model most often?
       </p>
 
-      <h2>Terms used on this page</h2>
+      <h2>Words used on this page</h2>
       <dl className="doc-terms">
         <div><dt>Chunk</dt><dd>One passage of a datasheet: a section of text, a table or a figure with its caption. The library holds 310 of them across six datasheets. Each was summarised by a vision model when it was added.</dd></div>
-        <div><dt>Golden set</dt><dd>{data.golden_set.questions} questions written for this evaluation, each with its expected answer and the chunks that hold it. The owner reviewed every one.</dd></div>
-        <div><dt>Hit rate</dt><dd>The share of questions where a chunk holding the answer is among the 5 the model receives. It scores search alone, with no model involved.</dd></div>
-        <div><dt>Graded correct</dt><dd>The share of real answers that agree with the expected answer, judged by a grading model and checked against the key values.</dd></div>
+        <div><dt>Golden set</dt><dd>{data.golden_set.questions} questions written for this evaluation ({counts.text} about text, {counts.table} about tables, {counts.figure} about figures, {counts.not_stated} whose honest answer is &ldquo;not stated&rdquo;, {counts.selection} asking which part to choose). Each has its expected answer, the key values a correct answer must contain, and the chunks that hold it. The owner reviewed every one.</dd></div>
         <div><dt>Search method</dt><dd><em>How</em> the library is searched: by meaning (embeddings), by words (BM25), or both.</dd></div>
         <div><dt>Query variant</dt><dd><em>What</em> is searched for: the question as typed, or a version of it a model rewrote first.</dd></div>
-        <div><dt>Interval</dt><dd>The range a gain would likely fall in on a different but similar set of questions. A gain whose interval stays above zero is not luck.</dd></div>
       </dl>
+
+      <h2>What we measure</h2>
+      <p>
+        A question goes through three stages, and each stage has its own measures. Every measure is scored against the golden set, so two
+        approaches are always compared on the same questions. The example in each card is the question this page follows throughout:{" "}
+        <em>{example.question}</em> Its answer, 20&nbsp;M&Omega;, is in chunk 8 of the LM555 datasheet.
+      </p>
+
+      <h3 className="doc-stage"><span>1</span>Search: does the evidence reach the model?</h3>
+      <p>These need no language model at all: they only check which chunks search returned, so they are exact and free to rerun.</p>
+      <div className="doc-measures">
+        <Measure name="Hit rate" headline
+          asks="Were the 5 chunks the model receives enough to answer the question?"
+          scored={<>Each question scores 1 or 0, then the scores are averaged. Usually one chunk holding the answer is enough. When the
+            answer is split across chunks, all of them must be there; for a part-selection question, one from every candidate datasheet.</>}
+          example={<>MMR returned {exampleChunks(mmrRun.chunks)}: no chunk 8, so 0. Hybrid search returned chunk 8 first, so 1.</>}
+          result={`${search("mmr 0.5 (live)")}% for MMR, ${search("hybrid")}% for hybrid search`}
+          why="The model can only answer from what it is given, so this is the main search number." />
+        <Measure name="Hit rate by question type"
+          asks="Where does a method win or fail?"
+          scored="The same hit rate, counted separately for text, table, figure, not-stated and selection questions."
+          example={<>MMR finds the answer for {strategy("mmr 0.5 (live)", "question").by_type.table}% of table questions; hybrid search for{" "}
+            {strategy("hybrid", "question").by_type.table}%.</>}
+          why="An overall number can hide a method that is good at text and bad at tables." />
+        <Measure name="Mean reciprocal rank (MRR)"
+          asks="How high does the evidence rank, not just whether it made the top 5?"
+          scored={<>A question scores 1 when the first sufficient chunk is ranked 1st, &frac12; when 2nd, &#8531; when 3rd, and 0 when it is not
+            in the top 20. The scores are averaged. 1.0 would mean always first.</>}
+          example={<>By embedding similarity chunk 8 is 6th, so &#8537; &asymp; 0.17; hybrid search puts it 1st, so 1.</>}
+          result={`${strategy("similarity", "question").mrr.toFixed(2)} for embedding search, ${strategy("hybrid", "question").mrr.toFixed(2)} for hybrid search`}
+          why="Earlier chunks get the first figure slots and the model's closest attention." />
+      </div>
+
+      <h3 className="doc-stage"><span>2</span>Answers: did the model get it right?</h3>
+      <p>
+        Every question is answered through the real answer path with each search, and every answer is saved with the chunks it saw. Two
+        independent checks then score it.
+      </p>
+      <div className="doc-measures">
+        <Measure name="Graded correct" headline
+          asks="Does the answer agree with the expected answer?"
+          scored={<>A small model on a laptop ({data.answers.grader}) reads the question, the expected answer and the key values, and grades
+            the answer correct, partial or incorrect with a one-sentence reason. Only &ldquo;correct&rdquo; counts. For a not-stated question,
+            correct means saying so and inventing no value.</>}
+          example={<>MMR&rsquo;s answer said the value is not stated and quoted 10&nbsp;M&Omega; from a graph: incorrect. Hybrid&rsquo;s answer
+            said 20&nbsp;M&Omega; for 15&nbsp;V operation: correct.</>}
+          result={`${live.correct}% for MMR, ${hybrid.correct}% for hybrid search`}
+          why="It is what a user experiences: was the answer right?" />
+        <Measure name="Key facts found"
+          asks="Does the answer contain the values it must?"
+          scored={<>Plain code, no model. Each question lists its key values; the check finds them after normalising units, LaTeX and spacing,
+            matches whole values only (24 is not found in 240), and accepts 0.8&nbsp;A as 800&nbsp;mA. It reports the share found.</>}
+          example={<>The key value is &ldquo;{data.answers.example.key_facts.join("”, “")}&rdquo;: found in hybrid&rsquo;s answer, not in MMR&rsquo;s.</>}
+          why="It is exact and cannot be talked round, but it cannot tell a value that belongs to the wrong part." />
+        <Measure name="Agreement"
+          asks="Do the grader and the fact check agree?"
+          scored="Where every key value is found the grade should be correct, and where none is found it should be incorrect. Each disagreement means one of the two is wrong, so a person reads those."
+          example={<>On hybrid&rsquo;s answers the two agree on {hybrid.agreement.agree} of the {hybrid.agreement.decisive} answers where the fact check is decisive.</>}
+          why="Neither check is trusted alone; together they leave only a short list to read by hand." />
+        <Measure name="Figure sent"
+          asks="For a figure question, did the right figure actually reach the model?"
+          scored="Search can find the right chunk while its figure is still left out, because at most 3 figures are sent, in chunk order."
+          example={<>In {hybrid.figure_cut.join(" and ")} search found the chunk, but its figure was cut.</>}
+          why="It separates a figure problem from a search problem." />
+      </div>
+
+      <h3 className="doc-stage"><span>3</span>Choosing parts: is the recommended part right?</h3>
+      <div className="doc-measures">
+        <Measure name="Right part chosen" headline
+          asks="For a question like “which of these regulators can do 5 V at 2.5 A?”, is the chosen part one the golden set accepts?"
+          scored="Yes or no per selection question, counted over the six."
+          result={`${selection.filter((o) => o.right).length} of ${selection.length} with spec cards`}
+          why="Choosing a part is arithmetic over ratings, so it is checked as a decision, not as text." />
+      </div>
+
+      <h3 className="doc-stage"><span>+</span>Comparing two approaches</h3>
+      <p>
+        A gain such as <strong>+22 points [+12, +33]</strong> has two parts. The first number is the gain on these {data.golden_set.questions}{" "}
+        questions: the share of questions one approach gets right minus the share the other does. The range in brackets is a 95% interval:
+        how far that gain could move if the set held other, similar questions. It is found by redrawing the questions at random thousands of
+        times (a bootstrap) and keeping the middle 95% of the gains. When the whole range stays above zero, the gain is very unlikely to be
+        luck; when it crosses zero, the two approaches cannot be told apart on this set.
+      </p>
 
       <h2>How to read this page</h2>
       <p>Each section explains one approach, shows it on a real question, gives its result in one line, and ends with its numbers. The label beside each title says where it stands:</p>
       <ul className="doc-legend">
-        <li><span className="eval-status" data-status="baseline">Live today</span> the search KiCraft runs now, the baseline everything is measured against.</li>
+        <li><span className="eval-status" data-status="live">Live today</span> the search KiCraft runs now: hybrid search, since 3 December 2026.</li>
+        <li><span className="eval-status" data-status="baseline">Old live search</span> MMR, the search KiCraft ran before, which everything is measured against.</li>
         <li><span className="eval-status" data-status="kept">Kept</span> it earned its place and is part of what ships next.</li>
         <li><span className="eval-status" data-status="dropped">Dropped</span> tried and measured, but not worth its cost.</li>
         <li><span className="eval-status" data-status="method">Method</span> a building block or a way of measuring, explained so the rest makes sense.</li>
       </ul>
       <p>
-        One question is followed all the way through: <em>{data.retrieval.example.question}</em> The live search misses its answer, hybrid
-        search finds it, and every method and variant is shown on it.
+        One question is followed all the way through: <em>{data.retrieval.example.question}</em> MMR misses its answer, hybrid search
+        finds it, and every method and variant is shown on it.
       </p>
     </section>
+  );
+}
+
+/** Name a run's chunks the way people read them: "LM555 chunks 21, 1, 6, 3 and 17". */
+function exampleChunks(chunks: string[]): string {
+  const numbers = chunks.map((chunk) => chunk.split("#")[1]);
+  const source = chunks[0]?.split(" ")[0].toUpperCase() ?? "";
+  return `${source} chunks ${numbers.slice(0, -1).join(", ")} and ${numbers.at(-1)}`;
+}
+
+/** One measure: what it asks, how it is scored, the running example, its result, and why it is worth having. */
+function Measure({ name, asks, scored, example, result, why, headline = false }: {
+  name: string; asks: string; scored: ReactNode; example?: ReactNode; result?: string; why: string; headline?: boolean;
+}) {
+  return (
+    <article className="doc-measure" data-headline={headline || undefined}>
+      <h4>{name}{headline && <span>Headline</span>}</h4>
+      <p className="doc-measure-asks">{asks}</p>
+      <dl>
+        <div><dt>How it is scored</dt><dd>{scored}</dd></div>
+        {example && <div><dt>On the example</dt><dd>{example}</dd></div>}
+        {result && <div><dt>Result</dt><dd>{result}</dd></div>}
+        <div><dt>Why it matters</dt><dd>{why}</dd></div>
+      </dl>
+    </article>
   );
 }
 

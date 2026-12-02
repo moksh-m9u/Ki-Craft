@@ -17,8 +17,8 @@ export type Section = {
   ask: string;
   /** The result in one line, shown under the explanation. */
   verdict: string;
-  /** Whether the approach was kept, dropped, or is the current baseline. */
-  status: "kept" | "dropped" | "baseline" | "method";
+  /** Whether the approach is live, kept, dropped, the old live search everything is measured against, or a method of measuring. */
+  status: "live" | "kept" | "dropped" | "baseline" | "method";
   body: ReactNode;
   /** The numbers shown at the end of the section. */
   numbers: ReactNode;
@@ -82,8 +82,8 @@ export const sections: Section[] = [
     numbers: <MethodNumbers method="similarity" />,
   },
   {
-    id: "mmr", group: "Search methods", title: "MMR (live today)", status: "baseline",
-    ask: "Why does the live search, MMR, score lowest?",
+    id: "mmr", group: "Search methods", title: "MMR (old live search)", status: "baseline",
+    ask: "Why did the old live search, MMR, score lowest?",
     verdict: `${pct("mmr 0.5 (live)")} of questions, the lowest of all methods. Less variety (λ 0.9) gives ${pct("mmr 0.9")}.`,
     body: <>
       <p>
@@ -93,7 +93,7 @@ export const sections: Section[] = [
       </p>
       <p>
         Datasheets are the wrong shape for it. Each one has 29 to 77 chunks about the same part, so the answer chunk usually has close
-        neighbours, and pushing for variety swaps it for a neighbour that says something else. Tables suffer most: the live search
+        neighbours, and pushing for variety swaps it for a neighbour that says something else. Tables suffer most: MMR
         finds the answer for {strategy("mmr 0.5 (live)", "question").by_type.table}% of table questions, against{" "}
         {strategy("similarity", "question").by_type.table}% for plain similarity.
       </p>
@@ -124,9 +124,9 @@ export const sections: Section[] = [
     numbers: <MethodNumbers method="keyword" />,
   },
   {
-    id: "hybrid", group: "Search methods", title: "Hybrid (RRF)", status: "kept",
+    id: "hybrid", group: "Search methods", title: "Hybrid (RRF)", status: "live",
     ask: "What does hybrid search combine, and how?",
-    verdict: `${pct("hybrid")} of questions with no model call: ${formatInterval(data.retrieval.against_live[0])} over the live search.`,
+    verdict: `${pct("hybrid")} of questions with no model call: ${formatInterval(data.retrieval.against_live[0])} over MMR, the old live search. Live in KiCraft since 3 December 2026.`,
     body: <>
       <p>
         Hybrid search runs embedding search and keyword search separately, then merges their two rankings with
@@ -279,14 +279,14 @@ export const sections: Section[] = [
     body: <>
       <p>
         Finding the right chunk is only useful if the answer improves, so every question was answered three times through the real answer
-        path: the live search, hybrid search, and hybrid search on the named datasheets, with Gemini 3.5 Flash-Lite writing each answer from
+        path: MMR (then the live search), hybrid search, and hybrid search on the named datasheets, with Gemini 3.5 Flash-Lite writing each answer from
         the 5 chunks and up to 3 of their figures. Every answer is saved with the chunks and figures the model saw, its citations and its token
         counts.
       </p>
       <p>The example question, answered both ways:</p>
       <AnswerComparison />
       <p>
-        The live search never gave the model chunk 8, so the model honestly said the value is not stated; hybrid search gave it chunk 8 and it
+        MMR never gave the model chunk 8, so the model honestly said the value is not stated; hybrid search gave it chunk 8 and it
         answered. Tables gain most (from {live.by_type.table}% to {hybridRun.by_type.table}%). Figure questions stay near half: in{" "}
         {hybridRun.figure_cut.join(" and ")}, search found the right chunk but it ranked 4th or 5th, and the 3-figure limit, which takes
         figures in chunk order, cut its figure.
@@ -410,15 +410,19 @@ export const sections: Section[] = [
     </div>,
   },
   {
-    id: "next", group: "Where it leads", title: "What ships next", status: "kept",
-    ask: "So what changes in KiCraft?",
-    verdict: "Hybrid search inside Postgres, kept to the datasheets the user chose or named, with no extra model call per question.",
+    id: "next", group: "Where it leads", title: "What shipped, and what is next", status: "kept",
+    ask: "So what changed in KiCraft?",
+    verdict: "Hybrid search inside Postgres is the live search since 3 December 2026, with no extra model call per question. Keeping it to the datasheets the user chose comes next.",
     body: <>
       <p>
-        The live search will move from MMR to hybrid search inside the database: pgvector for the embedding half, Postgres&rsquo;s built-in
-        full-text search for the keyword half, and the RRF merge in one query, restricted to the datasheets the user chose or, failing that,
-        the ones the question names. Postgres&rsquo;s text ranking is not exactly BM25, so the new search is measured on this same golden set
-        before it replaces the live one.
+        On 3 December 2026 the live search moved from MMR to hybrid search inside the database: pgvector for the embedding half, and the
+        BM25 formula written in SQL for the keyword half, over each chunk&rsquo;s words stored in a column Postgres keeps up to date. The two
+        rankings are merged with RRF. Before it went live it was run on this same golden set: it finds the answer for{" "}
+        {pct("hybrid")} of questions, exactly as measured here, with the same top 5 chunks on 81 of 82 questions.
+      </p>
+      <p>
+        Next is keeping the search to the datasheets the user chose ({pct("hybrid, chosen docs")} here), which needs queries scoped to
+        documents, part of uploading your own PDFs.
       </p>
       <p>
         Query rewriting and HyDE are not worth a model call per question here. Figures are the next limit: the figure cap cuts some

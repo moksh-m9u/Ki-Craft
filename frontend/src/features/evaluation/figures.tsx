@@ -58,7 +58,7 @@ export function StrategyGrid() {
         </table>
       </div>
       <figcaption>
-        Share of questions whose answer chunks are among the {data.retrieval.final_k} the model receives. Outlined: the live search today, and the best with no
+        Share of questions whose answer chunks are among the {data.retrieval.final_k} the model receives. Outlined: MMR, the old live search, and the best with no
         model call. &ldquo;Similarity, 8 chunks&rdquo; gives the model 8 chunks, so it is not a fair match for the others. Not stated and selection have 13 and 6
         questions, so one question moves them by 8 and 17 points.
       </figcaption>
@@ -129,7 +129,7 @@ export function IntervalList() {
   const heldOut = new Map(data.retrieval.held_out.against_live.map((row) => [`${row.method}/${row.variant}`, row]));
   return (
     <table className="eval-table">
-      <thead><tr><th scope="col">Against the live search</th><th scope="col">All {data.golden_set.questions}</th><th scope="col">Held out ({data.retrieval.held_out.questions})</th></tr></thead>
+      <thead><tr><th scope="col">Against MMR (old live search)</th><th scope="col">All {data.golden_set.questions}</th><th scope="col">Held out ({data.retrieval.held_out.questions})</th></tr></thead>
       <tbody>
         {data.retrieval.against_live.map((row) => {
           const other = heldOut.get(`${row.method}/${row.variant}`);
