@@ -121,10 +121,10 @@ api/responses.py        Chunk, PromptFigure, DocumentSummary -> response bodies;
 api/schemas.py          Pydantic request and response models
 api/requirements.txt    the packages the Docker image installs for the API
 frontend/               the product UI: Next.js (App Router), React, TypeScript; deployed on Vercel
-  src/app/                pages (home, ask, library, what's new), the /api/rag proxy, sitemap, robots
-  src/features/           one folder per area: ask, evidence, home (board/: the WebGL board), library; backdrop is the circuit background several pages share
+  src/app/                pages (home, ask, library, what's new, evaluation), the /api/rag proxy, sitemap, robots
+  src/features/           one folder per area: ask, evidence, evaluation (every evaluated approach explained on one documentation page), home (board/: the WebGL board), library; backdrop is the circuit background several pages share
   src/lib/                site metadata, the parts catalogue, the RAG client and its types
-  tools/                  build_board_assets.py, which builds the homepage board's mesh data
+  tools/                  build_board_assets.py, which builds the homepage board's mesh data; build_evaluation_data.py, which builds the evaluation page's data from evals/results
 scripts/                CLI ingestion: PDFs or json/ exports into Postgres (scripts/ingest.py);
                         copy_document.py copies documents from dev to production unchanged
 dbv2/images/            the figure files whose paths the database stores

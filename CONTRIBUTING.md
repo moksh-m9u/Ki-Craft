@@ -244,6 +244,14 @@ python -m evals.grade_answers evals/results/answers-gemini-3.5-flash-lite-mmr.js
 python -m evals.select_parts
 ```
 
+The website's Evaluation page (`/evaluation`) shows these results from a snapshot, `frontend/src/features/evaluation/evaluation-data.json`, since the site never reads `evals/` itself. After an evaluation run (`compare_retrieval.py` also saves `evals/results/retrieval-comparison.json` and its `-held-out` twin for it), rebuild and commit the snapshot from the repository root:
+
+```bash
+python frontend/tools/build_evaluation_data.py
+```
+
+The page's explanations live in `frontend/src/features/evaluation/sections.tsx`; a new approach gets a section there.
+
 Gemini at temperature 0 can still vary between runs, which is why its outputs are saved rather than regenerated. `uv add` and a plain `uv sync` remove the `local` extra, so run `uv sync --extra local` again afterwards.
 
 ## Database

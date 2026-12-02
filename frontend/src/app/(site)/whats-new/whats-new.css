@@ -43,3 +43,4 @@
 @media (max-width: 640px) {
   .changelog > li { grid-template-columns: 1fr; gap: 6px; }
 }
+.whats-new .page-actions { display: flex; flex-wrap: wrap; gap: 10px; }

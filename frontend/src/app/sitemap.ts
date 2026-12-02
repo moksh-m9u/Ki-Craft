@@ -13,6 +13,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = publicOrigin();
   if (!origin) return [];
   const ids = await getDocuments().then(({ items }) => items.map(({ id }) => id), () => launchLibrary);
-  return ["/", "/library", "/whats-new", ...ids.map((id) => documentHref(id))]
+  return ["/", "/library", "/whats-new", "/evaluation", ...ids.map((id) => documentHref(id))]
     .map((path) => ({ url: new URL(path, origin).href }));
 }

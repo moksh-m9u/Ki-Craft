@@ -1,0 +1,1679 @@
+{
+ "golden_set": {
+  "questions": 82,
+  "by_type": {
+   "text": 27,
+   "table": 22,
+   "figure": 14,
+   "not_stated": 13,
+   "selection": 6
+  }
+ },
+ "retrieval": {
+  "final_k": 5,
+  "rows": [
+   {
+    "method": "similarity",
+    "variant": "question",
+    "all": 76,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 38,
+     "selection": 50,
+     "table": 82,
+     "text": 89
+    },
+    "mrr": 0.6
+   },
+   {
+    "method": "similarity",
+    "variant": "rewrite",
+    "all": 74,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 54,
+     "selection": 17,
+     "table": 77,
+     "text": 89
+    },
+    "mrr": 0.55
+   },
+   {
+    "method": "similarity",
+    "variant": "hyde",
+    "all": 77,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 46,
+     "selection": 0,
+     "table": 86,
+     "text": 93
+    },
+    "mrr": 0.61
+   },
+   {
+    "method": "similarity",
+    "variant": "summary hyde",
+    "all": 70,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 38,
+     "selection": 17,
+     "table": 77,
+     "text": 81
+    },
+    "mrr": 0.58
+   },
+   {
+    "method": "similarity",
+    "variant": "q + rewrite",
+    "all": 76,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 46,
+     "selection": 33,
+     "table": 77,
+     "text": 93
+    },
+    "mrr": 0.59
+   },
+   {
+    "method": "similarity",
+    "variant": "q + hyde",
+    "all": 79,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 46,
+     "selection": 33,
+     "table": 86,
+     "text": 93
+    },
+    "mrr": 0.6
+   },
+   {
+    "method": "similarity",
+    "variant": "q + summary hyde",
+    "all": 74,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 46,
+     "selection": 33,
+     "table": 82,
+     "text": 85
+    },
+    "mrr": 0.63
+   },
+   {
+    "method": "similarity",
+    "variant": "fusion",
+    "all": 76,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 38,
+     "selection": 17,
+     "table": 91,
+     "text": 89
+    },
+    "mrr": 0.61
+   },
+   {
+    "method": "mmr 0.5 (live)",
+    "variant": "question",
+    "all": 63,
+    "by_type": {
+     "figure": 71,
+     "not_stated": 38,
+     "selection": 17,
+     "table": 64,
+     "text": 81
+    },
+    "mrr": 0.6
+   },
+   {
+    "method": "mmr 0.5 (live)",
+    "variant": "rewrite",
+    "all": 56,
+    "by_type": {
+     "figure": 71,
+     "not_stated": 54,
+     "selection": 17,
+     "table": 36,
+     "text": 74
+    },
+    "mrr": 0.55
+   },
+   {
+    "method": "mmr 0.5 (live)",
+    "variant": "hyde",
+    "all": 66,
+    "by_type": {
+     "figure": 79,
+     "not_stated": 46,
+     "selection": 0,
+     "table": 64,
+     "text": 85
+    },
+    "mrr": 0.61
+   },
+   {
+    "method": "mmr 0.5 (live)",
+    "variant": "summary hyde",
+    "all": 68,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 38,
+     "selection": 17,
+     "table": 73,
+     "text": 81
+    },
+    "mrr": 0.58
+   },
+   {
+    "method": "mmr 0.5 (live)",
+    "variant": "q + rewrite",
+    "all": 60,
+    "by_type": {
+     "figure": 71,
+     "not_stated": 46,
+     "selection": 17,
+     "table": 50,
+     "text": 78
+    },
+    "mrr": 0.59
+   },
+   {
+    "method": "mmr 0.5 (live)",
+    "variant": "q + hyde",
+    "all": 67,
+    "by_type": {
+     "figure": 71,
+     "not_stated": 54,
+     "selection": 17,
+     "table": 59,
+     "text": 89
+    },
+    "mrr": 0.6
+   },
+   {
+    "method": "mmr 0.5 (live)",
+    "variant": "q + summary hyde",
+    "all": 67,
+    "by_type": {
+     "figure": 79,
+     "not_stated": 54,
+     "selection": 17,
+     "table": 64,
+     "text": 81
+    },
+    "mrr": 0.63
+   },
+   {
+    "method": "mmr 0.5 (live)",
+    "variant": "fusion",
+    "all": 65,
+    "by_type": {
+     "figure": 71,
+     "not_stated": 46,
+     "selection": 17,
+     "table": 64,
+     "text": 81
+    },
+    "mrr": 0.61
+   },
+   {
+    "method": "mmr 0.9",
+    "variant": "question",
+    "all": 73,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 38,
+     "selection": 33,
+     "table": 77,
+     "text": 89
+    },
+    "mrr": 0.6
+   },
+   {
+    "method": "mmr 0.9",
+    "variant": "rewrite",
+    "all": 74,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 54,
+     "selection": 17,
+     "table": 73,
+     "text": 93
+    },
+    "mrr": 0.55
+   },
+   {
+    "method": "mmr 0.9",
+    "variant": "hyde",
+    "all": 82,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 62,
+     "selection": 17,
+     "table": 91,
+     "text": 93
+    },
+    "mrr": 0.61
+   },
+   {
+    "method": "mmr 0.9",
+    "variant": "summary hyde",
+    "all": 71,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 38,
+     "selection": 17,
+     "table": 77,
+     "text": 85
+    },
+    "mrr": 0.58
+   },
+   {
+    "method": "mmr 0.9",
+    "variant": "q + rewrite",
+    "all": 73,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 46,
+     "selection": 17,
+     "table": 73,
+     "text": 93
+    },
+    "mrr": 0.59
+   },
+   {
+    "method": "mmr 0.9",
+    "variant": "q + hyde",
+    "all": 80,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 54,
+     "selection": 33,
+     "table": 86,
+     "text": 93
+    },
+    "mrr": 0.6
+   },
+   {
+    "method": "mmr 0.9",
+    "variant": "q + summary hyde",
+    "all": 72,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 46,
+     "selection": 17,
+     "table": 77,
+     "text": 85
+    },
+    "mrr": 0.63
+   },
+   {
+    "method": "mmr 0.9",
+    "variant": "fusion",
+    "all": 73,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 38,
+     "selection": 33,
+     "table": 77,
+     "text": 89
+    },
+    "mrr": 0.61
+   },
+   {
+    "method": "similarity, 8 chunks",
+    "variant": "question",
+    "all": 82,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 46,
+     "selection": 50,
+     "table": 95,
+     "text": 93
+    },
+    "mrr": 0.6
+   },
+   {
+    "method": "similarity, 8 chunks",
+    "variant": "rewrite",
+    "all": 80,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 62,
+     "selection": 33,
+     "table": 82,
+     "text": 96
+    },
+    "mrr": 0.55
+   },
+   {
+    "method": "similarity, 8 chunks",
+    "variant": "hyde",
+    "all": 85,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 69,
+     "selection": 17,
+     "table": 100,
+     "text": 93
+    },
+    "mrr": 0.61
+   },
+   {
+    "method": "similarity, 8 chunks",
+    "variant": "summary hyde",
+    "all": 79,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 54,
+     "selection": 17,
+     "table": 91,
+     "text": 93
+    },
+    "mrr": 0.58
+   },
+   {
+    "method": "similarity, 8 chunks",
+    "variant": "q + rewrite",
+    "all": 87,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 62,
+     "selection": 50,
+     "table": 95,
+     "text": 100
+    },
+    "mrr": 0.59
+   },
+   {
+    "method": "similarity, 8 chunks",
+    "variant": "q + hyde",
+    "all": 88,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 69,
+     "selection": 33,
+     "table": 95,
+     "text": 100
+    },
+    "mrr": 0.6
+   },
+   {
+    "method": "similarity, 8 chunks",
+    "variant": "q + summary hyde",
+    "all": 82,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 54,
+     "selection": 33,
+     "table": 95,
+     "text": 93
+    },
+    "mrr": 0.63
+   },
+   {
+    "method": "similarity, 8 chunks",
+    "variant": "fusion",
+    "all": 80,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 46,
+     "selection": 17,
+     "table": 95,
+     "text": 96
+    },
+    "mrr": 0.61
+   },
+   {
+    "method": "keyword",
+    "variant": "question",
+    "all": 78,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 77,
+     "selection": 0,
+     "table": 86,
+     "text": 85
+    },
+    "mrr": 0.59
+   },
+   {
+    "method": "keyword",
+    "variant": "rewrite",
+    "all": 73,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 62,
+     "selection": 0,
+     "table": 77,
+     "text": 81
+    },
+    "mrr": 0.52
+   },
+   {
+    "method": "keyword",
+    "variant": "hyde",
+    "all": 79,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 69,
+     "selection": 17,
+     "table": 91,
+     "text": 85
+    },
+    "mrr": 0.6
+   },
+   {
+    "method": "keyword",
+    "variant": "summary hyde",
+    "all": 74,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 62,
+     "selection": 33,
+     "table": 82,
+     "text": 78
+    },
+    "mrr": 0.51
+   },
+   {
+    "method": "keyword",
+    "variant": "q + rewrite",
+    "all": 78,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 62,
+     "selection": 0,
+     "table": 86,
+     "text": 89
+    },
+    "mrr": 0.56
+   },
+   {
+    "method": "keyword",
+    "variant": "q + hyde",
+    "all": 79,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 69,
+     "selection": 17,
+     "table": 91,
+     "text": 85
+    },
+    "mrr": 0.61
+   },
+   {
+    "method": "keyword",
+    "variant": "q + summary hyde",
+    "all": 73,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 54,
+     "selection": 17,
+     "table": 82,
+     "text": 81
+    },
+    "mrr": 0.49
+   },
+   {
+    "method": "keyword",
+    "variant": "fusion",
+    "all": 85,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 85,
+     "selection": 17,
+     "table": 95,
+     "text": 89
+    },
+    "mrr": 0.69
+   },
+   {
+    "method": "hybrid",
+    "variant": "question",
+    "all": 85,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 77,
+     "selection": 17,
+     "table": 100,
+     "text": 93
+    },
+    "mrr": 0.69
+   },
+   {
+    "method": "hybrid",
+    "variant": "rewrite",
+    "all": 79,
+    "by_type": {
+     "figure": 100,
+     "not_stated": 69,
+     "selection": 0,
+     "table": 82,
+     "text": 89
+    },
+    "mrr": 0.64
+   },
+   {
+    "method": "hybrid",
+    "variant": "hyde",
+    "all": 88,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 77,
+     "selection": 17,
+     "table": 100,
+     "text": 96
+    },
+    "mrr": 0.69
+   },
+   {
+    "method": "hybrid",
+    "variant": "summary hyde",
+    "all": 80,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 69,
+     "selection": 17,
+     "table": 91,
+     "text": 85
+    },
+    "mrr": 0.61
+   },
+   {
+    "method": "hybrid",
+    "variant": "q + rewrite",
+    "all": 84,
+    "by_type": {
+     "figure": 100,
+     "not_stated": 69,
+     "selection": 0,
+     "table": 95,
+     "text": 93
+    },
+    "mrr": 0.68
+   },
+   {
+    "method": "hybrid",
+    "variant": "q + hyde",
+    "all": 88,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 77,
+     "selection": 17,
+     "table": 100,
+     "text": 96
+    },
+    "mrr": 0.7
+   },
+   {
+    "method": "hybrid",
+    "variant": "q + summary hyde",
+    "all": 83,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 77,
+     "selection": 17,
+     "table": 91,
+     "text": 89
+    },
+    "mrr": 0.64
+   },
+   {
+    "method": "hybrid",
+    "variant": "fusion",
+    "all": 85,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 69,
+     "selection": 17,
+     "table": 95,
+     "text": 96
+    },
+    "mrr": 0.69
+   },
+   {
+    "method": "hybrid, named docs",
+    "variant": "question",
+    "all": 87,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 69,
+     "selection": 33,
+     "table": 100,
+     "text": 93
+    },
+    "mrr": 0.68
+   },
+   {
+    "method": "hybrid, named docs",
+    "variant": "rewrite",
+    "all": 78,
+    "by_type": {
+     "figure": 100,
+     "not_stated": 62,
+     "selection": 0,
+     "table": 82,
+     "text": 89
+    },
+    "mrr": 0.64
+   },
+   {
+    "method": "hybrid, named docs",
+    "variant": "hyde",
+    "all": 85,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 62,
+     "selection": 17,
+     "table": 100,
+     "text": 96
+    },
+    "mrr": 0.7
+   },
+   {
+    "method": "hybrid, named docs",
+    "variant": "summary hyde",
+    "all": 83,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 69,
+     "selection": 17,
+     "table": 95,
+     "text": 89
+    },
+    "mrr": 0.62
+   },
+   {
+    "method": "hybrid, named docs",
+    "variant": "q + rewrite",
+    "all": 87,
+    "by_type": {
+     "figure": 100,
+     "not_stated": 77,
+     "selection": 0,
+     "table": 95,
+     "text": 96
+    },
+    "mrr": 0.68
+   },
+   {
+    "method": "hybrid, named docs",
+    "variant": "q + hyde",
+    "all": 87,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 69,
+     "selection": 17,
+     "table": 100,
+     "text": 96
+    },
+    "mrr": 0.7
+   },
+   {
+    "method": "hybrid, named docs",
+    "variant": "q + summary hyde",
+    "all": 83,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 77,
+     "selection": 17,
+     "table": 91,
+     "text": 89
+    },
+    "mrr": 0.64
+   },
+   {
+    "method": "hybrid, named docs",
+    "variant": "fusion",
+    "all": 85,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 62,
+     "selection": 33,
+     "table": 95,
+     "text": 96
+    },
+    "mrr": 0.69
+   },
+   {
+    "method": "hybrid, per named doc",
+    "variant": "question",
+    "all": 80,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 62,
+     "selection": 33,
+     "table": 91,
+     "text": 89
+    },
+    "mrr": 0.64
+   },
+   {
+    "method": "hybrid, per named doc",
+    "variant": "rewrite",
+    "all": 77,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 62,
+     "selection": 17,
+     "table": 77,
+     "text": 89
+    },
+    "mrr": 0.59
+   },
+   {
+    "method": "hybrid, per named doc",
+    "variant": "hyde",
+    "all": 85,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 54,
+     "selection": 33,
+     "table": 100,
+     "text": 96
+    },
+    "mrr": 0.65
+   },
+   {
+    "method": "hybrid, per named doc",
+    "variant": "summary hyde",
+    "all": 80,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 62,
+     "selection": 33,
+     "table": 91,
+     "text": 89
+    },
+    "mrr": 0.56
+   },
+   {
+    "method": "hybrid, per named doc",
+    "variant": "q + rewrite",
+    "all": 87,
+    "by_type": {
+     "figure": 100,
+     "not_stated": 69,
+     "selection": 17,
+     "table": 95,
+     "text": 96
+    },
+    "mrr": 0.62
+   },
+   {
+    "method": "hybrid, per named doc",
+    "variant": "q + hyde",
+    "all": 87,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 69,
+     "selection": 17,
+     "table": 100,
+     "text": 96
+    },
+    "mrr": 0.66
+   },
+   {
+    "method": "hybrid, per named doc",
+    "variant": "q + summary hyde",
+    "all": 82,
+    "by_type": {
+     "figure": 86,
+     "not_stated": 77,
+     "selection": 33,
+     "table": 86,
+     "text": 89
+    },
+    "mrr": 0.59
+   },
+   {
+    "method": "hybrid, per named doc",
+    "variant": "fusion",
+    "all": 85,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 54,
+     "selection": 50,
+     "table": 95,
+     "text": 96
+    },
+    "mrr": 0.64
+   },
+   {
+    "method": "hybrid, chosen docs",
+    "variant": "question",
+    "all": 89,
+    "by_type": {
+     "figure": 100,
+     "not_stated": 77,
+     "selection": 33,
+     "table": 100,
+     "text": 93
+    },
+    "mrr": 0.7
+   },
+   {
+    "method": "hybrid, chosen docs",
+    "variant": "rewrite",
+    "all": 80,
+    "by_type": {
+     "figure": 100,
+     "not_stated": 77,
+     "selection": 0,
+     "table": 82,
+     "text": 89
+    },
+    "mrr": 0.66
+   },
+   {
+    "method": "hybrid, chosen docs",
+    "variant": "hyde",
+    "all": 88,
+    "by_type": {
+     "figure": 100,
+     "not_stated": 69,
+     "selection": 17,
+     "table": 100,
+     "text": 96
+    },
+    "mrr": 0.71
+   },
+   {
+    "method": "hybrid, chosen docs",
+    "variant": "summary hyde",
+    "all": 84,
+    "by_type": {
+     "figure": 93,
+     "not_stated": 69,
+     "selection": 17,
+     "table": 95,
+     "text": 93
+    },
+    "mrr": 0.62
+   },
+   {
+    "method": "hybrid, chosen docs",
+    "variant": "q + rewrite",
+    "all": 87,
+    "by_type": {
+     "figure": 100,
+     "not_stated": 77,
+     "selection": 0,
+     "table": 95,
+     "text": 96
+    },
+    "mrr": 0.68
+   },
+   {
+    "method": "hybrid, chosen docs",
+    "variant": "q + hyde",
+    "all": 88,
+    "by_type": {
+     "figure": 100,
+     "not_stated": 69,
+     "selection": 17,
+     "table": 100,
+     "text": 96
+    },
+    "mrr": 0.72
+   },
+   {
+    "method": "hybrid, chosen docs",
+    "variant": "q + summary hyde",
+    "all": 84,
+    "by_type": {
+     "figure": 100,
+     "not_stated": 77,
+     "selection": 17,
+     "table": 91,
+     "text": 89
+    },
+    "mrr": 0.65
+   },
+   {
+    "method": "hybrid, chosen docs",
+    "variant": "fusion",
+    "all": 88,
+    "by_type": {
+     "figure": 100,
+     "not_stated": 69,
+     "selection": 33,
+     "table": 95,
+     "text": 96
+    },
+    "mrr": 0.71
+   }
+  ],
+  "against_live": [
+   {
+    "method": "hybrid",
+    "variant": "question",
+    "diff": 22.0,
+    "low": 12.2,
+    "high": 32.9
+   },
+   {
+    "method": "hybrid, named docs",
+    "variant": "question",
+    "diff": 23.2,
+    "low": 13.4,
+    "high": 32.9
+   },
+   {
+    "method": "hybrid, chosen docs",
+    "variant": "question",
+    "diff": 25.6,
+    "low": 15.9,
+    "high": 35.4
+   },
+   {
+    "method": "hybrid",
+    "variant": "q + hyde",
+    "diff": 24.4,
+    "low": 14.6,
+    "high": 35.4
+   },
+   {
+    "method": "keyword",
+    "variant": "question",
+    "diff": 14.6,
+    "low": 3.7,
+    "high": 26.8
+   },
+   {
+    "method": "similarity",
+    "variant": "question",
+    "diff": 12.2,
+    "low": 2.4,
+    "high": 22.0
+   }
+  ],
+  "held_out": {
+   "questions": 76,
+   "against_live": [
+    {
+     "method": "hybrid",
+     "variant": "question",
+     "diff": 22.4,
+     "low": 11.8,
+     "high": 32.9
+    },
+    {
+     "method": "hybrid, named docs",
+     "variant": "question",
+     "diff": 22.4,
+     "low": 13.2,
+     "high": 32.9
+    },
+    {
+     "method": "hybrid, chosen docs",
+     "variant": "question",
+     "diff": 23.7,
+     "low": 14.5,
+     "high": 34.2
+    },
+    {
+     "method": "hybrid",
+     "variant": "q + hyde",
+     "diff": 25.0,
+     "low": 14.5,
+     "high": 35.5
+    },
+    {
+     "method": "keyword",
+     "variant": "question",
+     "diff": 14.5,
+     "low": 2.6,
+     "high": 26.3
+    },
+    {
+     "method": "similarity",
+     "variant": "question",
+     "diff": 10.5,
+     "low": 1.3,
+     "high": 21.1
+    }
+   ]
+  },
+  "example": {
+   "id": "lm555-08",
+   "question": "What is the largest total timing resistance (RA + RB) the LM555 allows?",
+   "words": [
+    {
+     "word": "what",
+     "chunks": 215,
+     "idf": 0.37
+    },
+    {
+     "word": "is",
+     "chunks": 265,
+     "idf": 0.16
+    },
+    {
+     "word": "the",
+     "chunks": 297,
+     "idf": 0.04
+    },
+    {
+     "word": "largest",
+     "chunks": 0,
+     "idf": 0.0
+    },
+    {
+     "word": "total",
+     "chunks": 20,
+     "idf": 2.72
+    },
+    {
+     "word": "timing",
+     "chunks": 23,
+     "idf": 2.58
+    },
+    {
+     "word": "resistance",
+     "chunks": 29,
+     "idf": 2.36
+    },
+    {
+     "word": "ra",
+     "chunks": 18,
+     "idf": 2.82
+    },
+    {
+     "word": "rb",
+     "chunks": 4,
+     "idf": 4.24
+    },
+    {
+     "word": "lm555",
+     "chunks": 29,
+     "idf": 2.36
+    },
+    {
+     "word": "allows",
+     "chunks": 13,
+     "idf": 3.14
+    }
+   ],
+   "dense": [
+    {
+     "source": "lm555",
+     "chunk_id": 21,
+     "relevant": false,
+     "similarity": 0.823
+    },
+    {
+     "source": "lm555",
+     "chunk_id": 11,
+     "relevant": false,
+     "similarity": 0.823
+    },
+    {
+     "source": "lm555",
+     "chunk_id": 13,
+     "relevant": false,
+     "similarity": 0.816
+    },
+    {
+     "source": "lm555",
+     "chunk_id": 1,
+     "relevant": false,
+     "similarity": 0.804
+    },
+    {
+     "source": "lm555",
+     "chunk_id": 6,
+     "relevant": false,
+     "similarity": 0.804
+    },
+    {
+     "source": "lm555",
+     "chunk_id": 8,
+     "relevant": true,
+     "similarity": 0.788
+    }
+   ],
+   "keyword": [
+    {
+     "source": "lm555",
+     "chunk_id": 17,
+     "relevant": false
+    },
+    {
+     "source": "lm555",
+     "chunk_id": 16,
+     "relevant": false
+    },
+    {
+     "source": "lm555",
+     "chunk_id": 8,
+     "relevant": true
+    },
+    {
+     "source": "ne555",
+     "chunk_id": 25,
+     "relevant": false
+    },
+    {
+     "source": "ne555",
+     "chunk_id": 26,
+     "relevant": false
+    }
+   ],
+   "hybrid": [
+    {
+     "source": "lm555",
+     "chunk_id": 8,
+     "relevant": true,
+     "dense_rank": 6,
+     "keyword_rank": 3,
+     "rrf": 0.031
+    },
+    {
+     "source": "lm555",
+     "chunk_id": 17,
+     "relevant": false,
+     "dense_rank": 10,
+     "keyword_rank": 1,
+     "rrf": 0.0307
+    },
+    {
+     "source": "lm555",
+     "chunk_id": 16,
+     "relevant": false,
+     "dense_rank": 14,
+     "keyword_rank": 2,
+     "rrf": 0.0296
+    },
+    {
+     "source": "lm555",
+     "chunk_id": 1,
+     "relevant": false,
+     "dense_rank": 4,
+     "keyword_rank": 23,
+     "rrf": 0.0277
+    },
+    {
+     "source": "ne555",
+     "chunk_id": 13,
+     "relevant": false,
+     "dense_rank": 15,
+     "keyword_rank": 10,
+     "rrf": 0.0276
+    }
+   ],
+   "variants": {
+    "rewrite": "LM555 timing resistance RA RB max maximum total resistance ohms kiloohms",
+    "hyde": "For the LM555, the maximum recommended total timing resistance (RA + RB) is [value] megohms, measured with VCC = [value] V and an ambient temperature of TA = [value] degrees C to ensure proper astable and monostable timing operation.",
+    "summary_hyde": "This chunk details the LM555 timer part number and its maximum allowable total timing resistance (RA + RB) for proper circuit operation under specified conditions. Questions this chunk answers: 1. What is the largest total timing resistance (RA + RB) the LM555 allows? 2. What is the maximum recommended sum of RA and RB for the LM555?"
+   }
+  }
+ },
+ "answers": {
+  "questions": 82,
+  "grader": "mlx-community/Qwen3.5-4B-MLX-4bit",
+  "runs": [
+   {
+    "run": "mmr",
+    "label": "MMR (live)",
+    "retrieval": 63,
+    "correct": 62,
+    "by_type": {
+     "figure": 50,
+     "not_stated": 92,
+     "selection": 0,
+     "table": 55,
+     "text": 74
+    },
+    "key_facts": 69,
+    "agreement": {
+     "agree": 45,
+     "decisive": 51
+    },
+    "input_tokens": 6146,
+    "figures_sent": 172,
+    "figures_cited": 6,
+    "figure_cut": [],
+    "gain": null
+   },
+   {
+    "run": "hybrid",
+    "label": "Hybrid",
+    "retrieval": 85,
+    "correct": 79,
+    "by_type": {
+     "figure": 43,
+     "not_stated": 92,
+     "selection": 33,
+     "table": 91,
+     "text": 93
+    },
+    "key_facts": 85,
+    "agreement": {
+     "agree": 55,
+     "decisive": 59
+    },
+    "input_tokens": 7466,
+    "figures_sent": 199,
+    "figures_cited": 7,
+    "figure_cut": [
+     "lm555-09"
+    ],
+    "gain": {
+     "diff": 17.1,
+     "low": 7.3,
+     "high": 26.8
+    }
+   },
+   {
+    "run": "hybrid-named",
+    "label": "Hybrid, named datasheets",
+    "retrieval": 87,
+    "correct": 79,
+    "by_type": {
+     "figure": 50,
+     "not_stated": 100,
+     "selection": 50,
+     "table": 91,
+     "text": 81
+    },
+    "key_facts": 83,
+    "agreement": {
+     "agree": 52,
+     "decisive": 57
+    },
+    "input_tokens": 7686,
+    "figures_sent": 212,
+    "figures_cited": 4,
+    "figure_cut": [
+     "lm555-09",
+     "tlv1117-09"
+    ],
+    "gain": {
+     "diff": 17.1,
+     "low": 6.1,
+     "high": 28.0
+    }
+   }
+  ],
+  "example": {
+   "id": "lm555-08",
+   "question": "What is the largest total timing resistance (RA + RB) the LM555 allows?",
+   "expected": "20 Mohm for 15 V operation, set by the threshold current (footnote 5 of the electrical characteristics).",
+   "key_facts": [
+    "20"
+   ],
+   "runs": [
+    {
+     "run": "mmr",
+     "label": "MMR (live)",
+     "answer": "The provided documents do not state the largest total timing resistance allowed by the LM555. However, Figure 16 [IMG2] shows resistance lines up to $10\\text{ M}\\Omega$ for $(R_A + 2R_B)$ [C5].",
+     "chunks": [
+      "lm555 #21",
+      "lm555 #1",
+      "lm555 #6",
+      "lm555 #3",
+      "lm555 #17"
+     ],
+     "retrieval_hit": false,
+     "grade": "incorrect",
+     "reason": "The answer is incorrect because it cites a different resistance formula (RA + 2RB) and a different value (10 MΩ) than the reference answer, which specifies the maximum total timing resistance (RA + RB) as 20 Mohm.",
+     "key_facts_found": 0.0
+    },
+    {
+     "run": "hybrid",
+     "label": "Hybrid",
+     "answer": "Based on the provided documents, the maximum total resistance $(R_A + R_B)$ for 15 V operation is 20 M$\\Omega$ [C1].",
+     "chunks": [
+      "lm555 #8",
+      "lm555 #17",
+      "lm555 #16",
+      "lm555 #1",
+      "ne555 #13"
+     ],
+     "retrieval_hit": true,
+     "grade": "correct",
+     "reason": "The answer correctly identifies the value of 20 MΩ for 15 V operation and includes the necessary citation.",
+     "key_facts_found": 1.0
+    }
+   ]
+  }
+ },
+ "selection": {
+  "outcomes": [
+   {
+    "id": "selection-01",
+    "question": "I need 5 V at 2.5 A from a 24 V supply. Which of the LM317, TLV1117 and LM2596 can do it?",
+    "chosen": [
+     "LM2596 5-V Version",
+     "LM2596 Adjustable Voltage Version"
+    ],
+    "expected": [
+     "LM2596"
+    ],
+    "right": true
+   },
+   {
+    "id": "selection-02",
+    "question": "I want 3.3 V from a 5 V rail at 500 mA. Should I use the LM317 or the TLV1117?",
+    "chosen": [
+     "TLV1117"
+    ],
+    "expected": [
+     "TLV1117"
+    ],
+    "right": true
+   },
+   {
+    "id": "selection-03",
+    "question": "I want an adjustable supply from 1.25 V up to 30 V at about 1 A. Which regulator in the library fits?",
+    "chosen": [
+     "LM317",
+     "LM317-N",
+     "LM317A",
+     "LM317HV",
+     "LM2596 Adjustable Voltage Version"
+    ],
+    "expected": [
+     "LM317",
+     "LM2596"
+    ],
+    "right": true
+   },
+   {
+    "id": "selection-04",
+    "question": "Going from 12 V to 5 V at 1 A, which wastes less power as heat: the LM317 or the LM2596?",
+    "chosen": [
+     "LM2596 5-V Version"
+    ],
+    "expected": [
+     "LM2596"
+    ],
+    "right": true
+   },
+   {
+    "id": "selection-05",
+    "question": "My circuit runs from an 18 V supply. Which 555 timer in the library is consistently specified to run from it directly?",
+    "chosen": [
+     "NE555 SE555"
+    ],
+    "expected": [
+     "SE555"
+    ],
+    "right": true
+   },
+   {
+    "id": "selection-06",
+    "question": "The timer must work from -55 °C to 125 °C. Which 555 in the library is rated for that?",
+    "chosen": [
+     "NE555 SE555"
+    ],
+    "expected": [
+     "SE555"
+    ],
+    "right": true
+   }
+  ],
+  "example": {
+   "id": "selection-02",
+   "question": "I want 3.3 V from a 5 V rail at 500 mA. Should I use the LM317 or the TLV1117?",
+   "need": {
+    "kind": "regulator",
+    "vin_v": 5,
+    "vout_min_v": 3.3,
+    "vout_max_v": 3.3,
+    "iout_a": 0.5,
+    "temp_min_c": null,
+    "temp_max_c": null,
+    "prefer": "least heat"
+   },
+   "verdicts": [
+    {
+     "name": "TLV1117",
+     "passes": true,
+     "reasons": [],
+     "heat_w": 0.85
+    },
+    {
+     "name": "TLV1117-33",
+     "passes": true,
+     "reasons": [],
+     "heat_w": 0.85
+    },
+    {
+     "name": "LM317",
+     "passes": false,
+     "reasons": [
+      "only 1.70 V of headroom, needs 3.0 V"
+     ],
+     "heat_w": 0.85
+    },
+    {
+     "name": "LM317-N",
+     "passes": false,
+     "reasons": [
+      "only 1.70 V of headroom, needs 3.0 V"
+     ],
+     "heat_w": 0.85
+    },
+    {
+     "name": "LM317A",
+     "passes": false,
+     "reasons": [
+      "only 1.70 V of headroom, needs 3.0 V"
+     ],
+     "heat_w": 0.85
+    },
+    {
+     "name": "LM317HV",
+     "passes": false,
+     "reasons": [
+      "only 1.70 V of headroom, needs 3.0 V"
+     ],
+     "heat_w": 0.85
+    },
+    {
+     "name": "LM317M",
+     "passes": false,
+     "reasons": [
+      "only 1.70 V of headroom, needs 3.0 V"
+     ],
+     "heat_w": 0.85
+    },
+    {
+     "name": "LM317L",
+     "passes": false,
+     "reasons": [
+      "0.5 A above its 0.1 A maximum",
+      "only 1.70 V of headroom, needs 3.0 V"
+     ],
+     "heat_w": 0.85
+    },
+    {
+     "name": "LM317L-N",
+     "passes": false,
+     "reasons": [
+      "0.5 A above its 0.1 A maximum",
+      "only 1.70 V of headroom, needs 3.0 V"
+     ],
+     "heat_w": 0.85
+    },
+    {
+     "name": "TLV1117-15",
+     "passes": false,
+     "reasons": [
+      "Vout 3.3 V above its 1.5 V maximum"
+     ],
+     "heat_w": 0.85
+    },
+    {
+     "name": "TLV1117-18",
+     "passes": false,
+     "reasons": [
+      "Vout 3.3 V above its 1.8 V maximum"
+     ],
+     "heat_w": 0.85
+    },
+    {
+     "name": "TLV1117-25",
+     "passes": false,
+     "reasons": [
+      "Vout 3.3 V above its 2.5 V maximum"
+     ],
+     "heat_w": 0.85
+    },
+    {
+     "name": "TLV1117-50",
+     "passes": false,
+     "reasons": [
+      "Vin 5 V below its 6.4 V minimum",
+      "Vout 3.3 V below its 5.0 V minimum"
+     ],
+     "heat_w": 0.85
+    }
+   ],
+   "chosen": [
+    "TLV1117"
+   ]
+  },
+  "card": {
+   "part": "TLV1117",
+   "kind": "linear regulator",
+   "variants": [
+    {
+     "name": "TLV1117",
+     "vin_min_v": 2.7,
+     "vin_max_v": 15.0,
+     "vout_min_v": 1.25,
+     "vout_max_v": 13.8,
+     "iout_max_a": 0.8,
+     "headroom_v": 1.5,
+     "efficiency_pct": null,
+     "efficiency_conditions": null,
+     "temp_min_c": -40.0,
+     "temp_max_c": 125.0
+    },
+    {
+     "name": "TLV1117-15",
+     "vin_min_v": 2.9,
+     "vin_max_v": 15.0,
+     "vout_min_v": 1.5,
+     "vout_max_v": 1.5,
+     "iout_max_a": 0.8,
+     "headroom_v": 1.5,
+     "efficiency_pct": null,
+     "efficiency_conditions": null,
+     "temp_min_c": -40.0,
+     "temp_max_c": 125.0
+    },
+    {
+     "name": "TLV1117-18",
+     "vin_min_v": 3.2,
+     "vin_max_v": 15.0,
+     "vout_min_v": 1.8,
+     "vout_max_v": 1.8,
+     "iout_max_a": 0.8,
+     "headroom_v": 1.5,
+     "efficiency_pct": null,
+     "efficiency_conditions": null,
+     "temp_min_c": -40.0,
+     "temp_max_c": 125.0
+    },
+    {
+     "name": "TLV1117-25",
+     "vin_min_v": 3.9,
+     "vin_max_v": 15.0,
+     "vout_min_v": 2.5,
+     "vout_max_v": 2.5,
+     "iout_max_a": 0.8,
+     "headroom_v": 1.5,
+     "efficiency_pct": null,
+     "efficiency_conditions": null,
+     "temp_min_c": -40.0,
+     "temp_max_c": 125.0
+    },
+    {
+     "name": "TLV1117-33",
+     "vin_min_v": 4.7,
+     "vin_max_v": 15.0,
+     "vout_min_v": 3.3,
+     "vout_max_v": 3.3,
+     "iout_max_a": 0.8,
+     "headroom_v": 1.5,
+     "efficiency_pct": null,
+     "efficiency_conditions": null,
+     "temp_min_c": -40.0,
+     "temp_max_c": 125.0
+    },
+    {
+     "name": "TLV1117-50",
+     "vin_min_v": 6.4,
+     "vin_max_v": 15.0,
+     "vout_min_v": 5.0,
+     "vout_max_v": 5.0,
+     "iout_max_a": 0.8,
+     "headroom_v": 1.5,
+     "efficiency_pct": null,
+     "efficiency_conditions": null,
+     "temp_min_c": -40.0,
+     "temp_max_c": 125.0
+    }
+   ],
+   "evidence": {
+    "TLV1117.vin_min_v": 1,
+    "TLV1117.vin_max_v": 1,
+    "TLV1117.vout_min_v": 1,
+    "TLV1117.vout_max_v": 1,
+    "TLV1117.iout_max_a": 1,
+    "TLV1117.headroom_v": 19,
+    "TLV1117.temp_min_c": 7,
+    "TLV1117.temp_max_c": 7,
+    "TLV1117-15.vin_min_v": 7,
+    "TLV1117-15.vin_max_v": 7,
+    "TLV1117-15.vout_min_v": 1,
+    "TLV1117-15.vout_max_v": 1,
+    "TLV1117-15.iout_max_a": 7,
+    "TLV1117-15.headroom_v": 19,
+    "TLV1117-15.temp_min_c": 7,
+    "TLV1117-15.temp_max_c": 7,
+    "TLV1117-18.vin_min_v": 7,
+    "TLV1117-18.vin_max_v": 7,
+    "TLV1117-18.vout_min_v": 1,
+    "TLV1117-18.vout_max_v": 1,
+    "TLV1117-18.iout_max_a": 7,
+    "TLV1117-18.headroom_v": 19,
+    "TLV1117-18.temp_min_c": 7,
+    "TLV1117-18.temp_max_c": 7,
+    "TLV1117-25.vin_min_v": 7,
+    "TLV1117-25.vin_max_v": 7,
+    "TLV1117-25.vout_min_v": 1,
+    "TLV1117-25.vout_max_v": 1,
+    "TLV1117-25.iout_max_a": 7,
+    "TLV1117-25.headroom_v": 19,
+    "TLV1117-25.temp_min_c": 7,
+    "TLV1117-25.temp_max_c": 7,
+    "TLV1117-33.vin_min_v": 7,
+    "TLV1117-33.vin_max_v": 7,
+    "TLV1117-33.vout_min_v": 1,
+    "TLV1117-33.vout_max_v": 1,
+    "TLV1117-33.iout_max_a": 7,
+    "TLV1117-33.headroom_v": 19,
+    "TLV1117-33.temp_min_c": 7,
+    "TLV1117-33.temp_max_c": 7,
+    "TLV1117-50.vin_min_v": 7,
+    "TLV1117-50.vin_max_v": 7,
+    "TLV1117-50.vout_min_v": 1,
+    "TLV1117-50.vout_max_v": 1,
+    "TLV1117-50.iout_max_a": 7,
+    "TLV1117-50.headroom_v": 19,
+    "TLV1117-50.temp_min_c": 7,
+    "TLV1117-50.temp_max_c": 7
+   }
+  }
+ }
+}

@@ -18,7 +18,10 @@ export default function WhatsNewPage() {
         <header className="page-heading">
           <h1>What’s new</h1>
           <p>KiCraft is built in the open. These are the changes you would notice, newest first.</p>
-          <Link className="button" href="/ask">Ask KiCraft <span aria-hidden="true">↗</span></Link>
+          <div className="page-actions">
+            <Link className="button" href="/ask">Ask KiCraft <span aria-hidden="true">↗</span></Link>
+            <Link className="button" href="/evaluation">How we test search <span aria-hidden="true">↗</span></Link>
+          </div>
         </header>
         <ol className="changelog">
           {changelog.map(({ date, title, changes }) => (

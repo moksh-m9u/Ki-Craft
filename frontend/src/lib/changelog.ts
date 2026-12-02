@@ -9,6 +9,13 @@ type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-12-02", title: "How we test search",
+    changes: [
+      "A new Evaluation page explains every search and answering approach we tried on 82 datasheet questions, with a worked example and its score.",
+      "It shows why hybrid search, which combines meaning and exact words, finds the evidence for 89% of questions against 63% for today's search.",
+    ],
+  },
+  {
     date: "2026-11-30", title: "Faster to check, harder to misread",
     changes: [
       "Hover a citation such as [C1] to read its passage without leaving the answer.",
