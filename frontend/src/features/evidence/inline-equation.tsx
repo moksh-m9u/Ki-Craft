@@ -5,8 +5,13 @@ import type { ReactNode } from "react";
 const symbols: Record<string, string> = {
   le: "≤", leq: "≤", ge: "≥", geq: "≥", approx: "≈", neq: "≠",
   times: "×", cdot: "·", div: "÷", pm: "±", mp: "∓",
-  mu: "µ", Omega: "Ω", ohm: "Ω", alpha: "α", beta: "β", tau: "τ", pi: "π",
-  circ: "°", degree: "°", left: "", right: "",
+  mu: "µ", Omega: "Ω", ohm: "Ω", circ: "°", degree: "°", left: "", right: "",
+  // Greek letters datasheets use: θJA, ΔV, η for efficiency, ρ for duty cycle, ω, λ, σ, φ.
+  alpha: "α", beta: "β", gamma: "γ", Gamma: "Γ", delta: "δ", Delta: "Δ", epsilon: "ε", varepsilon: "ε",
+  zeta: "ζ", eta: "η", theta: "θ", Theta: "Θ", vartheta: "ϑ", kappa: "κ", lambda: "λ", Lambda: "Λ",
+  nu: "ν", xi: "ξ", pi: "π", Pi: "Π", rho: "ρ", sigma: "σ", Sigma: "Σ", tau: "τ", upsilon: "υ",
+  phi: "φ", varphi: "φ", Phi: "Φ", chi: "χ", psi: "ψ", Psi: "Ψ", omega: "ω",
+  infty: "∞", to: "→", rightarrow: "→", sim: "∼", propto: "∝", partial: "∂", sqrt: "√",
   ",": " ", ";": " ", " ": " ", "!": "", quad: " ",
 };
 

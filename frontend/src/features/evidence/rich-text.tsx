@@ -21,8 +21,11 @@ function inline(text: string, cite?: Citation): ReactNode {
     if (index % 2 === 0) return part;
     if (part.startsWith("`")) {
       // Models sometimes put a formula in backticks (`$\frac{R_B}{R_A}$`); a span that is exactly one formula is math, not code.
-      const wrapped = math.exec(part.slice(1, -1).trim());
-      if (wrapped) return <InlineEquation key={index} source={wrapped[1] ?? wrapped[2]} original={part.slice(1, -1)} />;
+      const inner = part.slice(1, -1).trim();
+      const shownInside = displayMath.exec(inner);
+      if (shownInside) return <InlineEquation key={index} source={(shownInside[1] ?? shownInside[2]).trim()} original={inner} display />;
+      const wrapped = math.exec(inner);
+      if (wrapped) return <InlineEquation key={index} source={wrapped[1] ?? wrapped[2]} original={inner} />;
       return <code key={index}>{part.slice(1, -1)}</code>;
     }
     if (part.startsWith("**")) return <strong key={index}>{inline(part.slice(2, -2), cite)}</strong>;
