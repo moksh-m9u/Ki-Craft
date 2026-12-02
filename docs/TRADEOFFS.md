@@ -587,6 +587,21 @@ Three lessons from getting there:
 
 It reads the evidence well and the answer poorly: correctness scores sit between 0.51 and 0.88 and barely follow the facts, citation accuracy is almost flat (0.38 to 0.54), and correct "not stated" refusals score lower on abstention (0.42) than other answers (0.50). It was trained on general question answering, not datasheets. Use it, for now, as a retrieval-quality signal; correctness stays with the key-fact check, and a judge for prose and refusals is still to choose.
 
+**Reference-based grading with a local model (2026-12-02).** The golden set has an expected answer and key facts for every question, so the judge only has to say whether an answer agrees with them, which is far easier than scoring an answer with nothing to compare. `python -m evals.grade_answers` asks Qwen3.5-4B (4-bit, MLX, the model the local ingestion summaries already use, so nothing new is downloaded) to grade each recorded answer correct, partial or incorrect with a one-sentence reason; a "not stated" answer is correct only if it says so and invents no value. About 3 seconds an answer on this Mac, no API calls, and greedy decoding gives the same grade every run.
+
+| Type | n | Correct | Partial | Incorrect |
+|---|---|---|---|---|
+| text | 27 | 20 | 1 | 6 |
+| table | 22 | 11 | 1 | 10 |
+| figure | 14 | 6 | 0 | 8 |
+| not stated | 13 | 12 | 0 | 1 |
+| selection | 6 | 1 | 1 | 4 |
+| all | 82 | 50 (61%) | 3 | 29 |
+
+Where the key-fact check is decisive (all facts found, or none: 55 answers), the grader agrees with it on 47 (85%). Reading the 8 disagreements against the references: the grader was right on 3 (an answer that gave the TO-263 value to the wrong package, a selection answer that declined to recommend while naming both parts, and a correct answer that skipped an example number), the fact check on 4 (the grader called correct answers wrong over a symbol name or extra detail), and 1 is a tie. Each catches mistakes the other misses: string matching cannot see a value attached to the wrong part or a non-answer, and the small model is sometimes too strict. So both run, and their disagreements are what a person reads. It is a much better correctness signal than the reference-free judge above (whose correctness scores separated right from wrong answers at an AUC of 0.60).
+
+The live system answers 61% of the reviewed questions correctly by this grader; with retrieval finding the right chunk for 68%, most wrong answers start in retrieval, which is what hybrid search addresses.
+
 **How to defend it:** "Every retrieval change (chunk size, embedding model, hybrid search, cache threshold) is a trade-off I can only claim with numbers, so I built the evaluation set before optimising. A database swap that should change nothing is checked by comparing results directly."
 
 **Status:** Checkpoint 5. Retrieval scoring, its baseline and the owner's review of all 82 questions done (2026-12-02); answer scoring has a key-fact check and a local judge that tracks retrieval but not correctness, so a judge for prose and refusals is still to choose. Strategies compared on 2026-12-02 (`evals/compare_retrieval.py`, above); hybrid search with a document filter is the recommended next change, and component selection gets spec cards with Checkpoint 7.

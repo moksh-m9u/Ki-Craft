@@ -220,6 +220,7 @@ The golden set (`evals/golden_set.json`, 82 questions the owner approved) measur
 | `evals/compare_retrieval.py` | Compares search methods and query variants (rewrite, HyDE) with paired bootstrap intervals | Gemini only for missing variants | `evals/query_variants.json`; embeddings in `evals/cache/` (not committed) |
 | `evals/record_answers.py` | Records live answers: chunks, figures, citations, tokens | Gemini, one per question, 15 a minute | `evals/results/answers-<model>-<search>.jsonl`; delete it to record a new run |
 | `evals/judge_answers.py` | Key-fact check, and scores from a local judge model on the Mac's GPU | none (downloads the 4.6 GB model once) | `evals/results/judged-...jsonl` |
+| `evals/grade_answers.py` | Grades recorded answers against the expected answers with Qwen3.5-4B on the Mac (MLX), beside the key-fact check | none; needs `uv sync --extra local` | `evals/results/graded-...jsonl` |
 | `evals/select_parts.py` | Chooses parts from spec cards for the selection questions | Gemini only for missing cards or needs | `evals/part_cards.json` |
 
 ```bash
@@ -239,10 +240,14 @@ python -m evals.judge_answers evals/results/answers-gemini-3.5-flash-lite-mmr.js
 ```
 
 ```bash
+python -m evals.grade_answers evals/results/answers-gemini-3.5-flash-lite-mmr.jsonl
+```
+
+```bash
 python -m evals.select_parts
 ```
 
-Gemini at temperature 0 can still vary between runs, which is why its outputs are saved rather than regenerated. The judge loads `torch`, `transformers` and `safetensors`, which `unstructured[pdf]` already installs; it is pinned to the model revision it was measured with.
+Gemini at temperature 0 can still vary between runs, which is why its outputs are saved rather than regenerated. `uv add` and a plain `uv sync` remove the `local` extra, so run `uv sync --extra local` again afterwards. The judge loads `torch`, `transformers` and `safetensors`, which `unstructured[pdf]` already installs; it is pinned to the model revision it was measured with.
 
 ## Database
 
