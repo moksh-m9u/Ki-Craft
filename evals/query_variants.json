@@ -1,0 +1,420 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "prompts": {
+    "rewrite": "Rewrite this question as a keyword search query for a library of electronics datasheets and application notes. Keep the part numbers it names and add no others. Add the parameter names, synonyms and units a datasheet would use for what is asked. Plain text, no LaTeX, one line, at most 25 words. Reply with the query only.\n\nQuestion: {question}",
+    "hyde": "Write the short passage (2 or 3 sentences) a datasheet or application note would contain to answer this question, in datasheet wording: parameter names, test conditions and units. Name only the part numbers the question names. The passage is used only to find the real one, so leave out any value you are unsure of. Plain text, no LaTeX. Reply with the passage only.\n\nQuestion: {question}",
+    "summary_hyde": "A search index holds one summary per datasheet section, written like this: \"This chunk details <what the section covers: part number, parameters, conditions and values>. Questions this chunk answers: 1. ... 2. ...\" Write the summary of the section that would answer the question below, in that form: two or three sentences, then two questions. Name only the part numbers the question names, and leave out any value you are unsure of. Plain text, no LaTeX. Reply with the summary only.\n\nQuestion: {question}"
+  },
+  "questions": {
+    "lm317-01": {
+      "rewrite": "LM317 VOUT output voltage range Vo adjustable current IOUT output current amperes volts",
+      "hyde": "The LM317 adjustable regulator features an output voltage range from V_REF to 37 V with a load current rating of up to 1.5 A. Test conditions typically include T_J = 0 deg C to 125 deg C with input-output voltage differentials up to 40 V.",
+      "summary_hyde": "This chunk details the output voltage range and output current parameters for the LM317 adjustable voltage regulator under specified operating conditions. It provides the minimum and maximum limits for the adjustable output voltage and the maximum rated output current. Questions this chunk answers: 1. What is the output voltage range of the LM317? 2. What is the maximum output current supported by the LM317?"
+    },
+    "lm317-02": {
+      "rewrite": "LM317 input output voltage differential dropout voltage regulation application note datasheet",
+      "hyde": "For the LM317, the input-to-output voltage differential (VI - VO) must be maintained at a minimum of 3.0V to ensure proper regulation. Operation with an input-to-output differential below this specified threshold may result in the loss of regulation, causing the output voltage to drop out of specification.",
+      "summary_hyde": "This chunk details input-to-output voltage headroom requirements and dropout performance for the LM317 regulator. It covers the minimum voltage differential needed to maintain regulation under specified operating conditions and the resulting loss of regulation when the input-to-output voltage falls below this threshold. Questions this chunk answers: 1. What is the minimum input-to-output differential voltage required for the LM317 to remain in regulation? 2. What happens to the output voltage of the LM317 if the input-to-output headroom drops below the specified minimum?"
+    },
+    "lm317-03": {
+      "rewrite": "LM317 input bypass capacitor capacitance value decoupling µF Farads application note datasheet",
+      "hyde": "An input bypass capacitor is required on the LM317 if the device is located more than six inches from the input filter capacitor. For general operation, a 0.1 uF solid tantalum or 0.1 uF to 1 uF aluminum electrolytic input bypass capacitor is recommended to ameliorate transient response and stability under varying load conditions.",
+      "summary_hyde": "This chunk details the LM317 and its input bypass capacitor requirements and values. It covers when an input capacitor is necessary and specifies the capacitance needed for proper operation and stability. Questions this chunk answers: 1. When does the LM317 need an input bypass capacitor? 2. How large should the LM317 input bypass capacitor be?"
+    },
+    "lm317-04": {
+      "rewrite": "LM7815 voltage regulator slow turn on start voltage initial output Vout start-up behavior application note datasheet",
+      "hyde": "In the slow turn-on 15 V regulator circuit, the output initially starts at 0 V due to the fully discharged soft-start capacitor holding the error amplifier in an off state until the bias voltage gradually ramps up to the regulated 15 V level under the specified test conditions of VIN = 20 V and IOUT = 0 A to 1 A.",
+      "summary_hyde": "This chunk details the slow turn-on 15 V regulator circuit, including the initial output voltage at startup and the circuit mechanism responsible for this behavior. Questions this chunk answers: 1. What voltage does the output start at in the slow turn-on 15 V regulator circuit? 2. Why does the output start at this specific voltage during slow turn-on?"
+    },
+    "lm317-05": {
+      "rewrite": "LM3410 charge current programming resistor program resistor input voltage supply voltage VCC VIN",
+      "hyde": "In the 50 mA constant-current battery charger, the charge current is set by the external programming resistor REXT connected between the PROG pin and ground. The circuit requires an input supply voltage VIN ranging from 4.5 V to 6.0 V for proper operation.",
+      "summary_hyde": "This chunk details the 50 mA constant-current battery charger, specifically what sets the charge current and the required input voltage. Questions this chunk answers: 1. What sets the charge current in the 50 mA constant-current battery charger? 2. What input voltage does the 50 mA constant-current battery charger need?"
+    },
+    "lm317-06": {
+      "rewrite": "LM317 recommended operating conditions input voltage output current operating junction temperature range Vin Iout TJ",
+      "hyde": "For the LM317, the recommended operating conditions include an operating junction temperature range of TJ = 0 C to +125 C and an input-to-output voltage differential (VI - VO) of up to 40 V.",
+      "summary_hyde": "This chunk details the operating conditions for the LM317 adjustable regulator, including parameters such as operating junction temperature and input-to-output voltage differential. Questions this chunk answers: 1. What is the recommended operating junction temperature range for the LM317? 2. What is the maximum input-to-output voltage differential under recommended operating conditions?"
+    },
+    "lm317-07": {
+      "rewrite": "LM317 SOT-223 TO-263 thermal resistance junction-to-ambient RthJA R(theta)JA theta JA degrees C per W °C/W application note datasheet",
+      "hyde": "Thermal resistance junction-to-ambient (RthetaJA) for the LM317 in the SOT-223 package is XX °C/W, and in the TO-263 package it is XX °C/W, measured on a standard 4-layer JEDEC test board with no airflow.",
+      "summary_hyde": "This chunk details thermal resistance parameters for the LM317 in the SOT-223 and TO-263 packages. It covers junction-to-ambient thermal resistance values under specified test conditions. Questions this chunk answers: 1. What is the junction-to-ambient thermal resistance of the LM317 in the SOT-223 package? 2. What is the junction-to-ambient thermal resistance of the LM317 in the TO-263 package?"
+    },
+    "lm317-08": {
+      "rewrite": "LM317 minimum load current quiescent operating output current mA",
+      "hyde": "To maintain regulation, the LM317 requires a minimum load current, specified as IL(min), typically ranging from 3.5 mA to 10 mA under operating conditions with an input-to-output voltage differential of V(I-V) = 40 V.",
+      "summary_hyde": "This chunk details the minimum load current parameters and operating conditions for the LM317 voltage regulator to maintain proper regulation. It covers the specific device part number and the threshold current values required under various operating scenarios. Questions this chunk answers: 1. What is the minimum load current required for the LM317 to stay in regulation? 2. How does the required minimum load current vary with operating conditions for the LM317?"
+    },
+    "lm317-09": {
+      "rewrite": "LM317 ripple rejection ripple rejection ratio PSRR supply voltage rejection frequency 120 Hz adjust terminal capacitor 10 uF",
+      "hyde": "For the LM317, the ripple rejection (RR) is typically 80 dB at 120 Hz with a 10 uF capacitor on the adjustment terminal, measured under specified test conditions such as an input-to-output voltage differential of 10 V and an output current of 500 mA.",
+      "summary_hyde": "This chunk details the ripple rejection parameter for the LM317 part number at a frequency of 120 Hz and with a 10 uF adjust-pin capacitor under specified test conditions. Questions this chunk answers: 1. What ripple rejection does the LM317 achieve at 120 Hz with a 10 uF adjust-pin capacitor? 2. How does the adjust-pin capacitor affect the ripple rejection of the LM317 at 120 Hz?"
+    },
+    "lm317-10": {
+      "rewrite": "typical application circuit component values resistors capacitors inductors ohms farads henries",
+      "hyde": "For the typical application circuit, component values are specified with a supply voltage of VCC = [value] V and an operating frequency of f = [value] kHz at an ambient temperature of TA = 25 °C. Typical passive component values are designated as R1 = [value] kOhms, C1 = [value] uF, and L1 = [value] uH.",
+      "summary_hyde": "This chunk details the typical application circuit on the first page, including part numbers and their respective component values and conditions. Questions this chunk answers: 1. What are the component values in the typical application circuit on the first page? 2. How are the components configured in the typical application circuit?"
+    },
+    "lm317-11": {
+      "rewrite": "LM317 SOT-223 DCY pinout pin configuration terminal connections pin assignment top view",
+      "hyde": "The LM317 in the 4-pin SOT-223 (DCY) package has the following pin configuration: Pin 1 is ADJ, Pin 2 is OUT, Pin 3 is IN, and Pin 4 is a duplicate OUT connected to the tab. For pin assignment and terminal functions, refer to the device pinout diagram for package DCY.",
+      "summary_hyde": "This chunk details the pinout and package configuration for the LM317 voltage regulator in the 4-pin SOT-223 (DCY) package, including pin numbers, pin names, and their corresponding functions. Questions this chunk answers: 1. What is the pinout of the LM317 in the 4-pin SOT-223 (DCY) package? 2. Which pin corresponds to the output of the LM317 in the SOT-223 package?"
+    },
+    "lm317-12": {
+      "rewrite": "LM317 reference voltage VREF temperature coefficient drift ppm degrees Celsius Celsius degrees TC",
+      "hyde": "The reference voltage (V_REF) for the LM317 varies as a function of temperature, specified with a typical temperature coefficient of 20 ppm/C to 50 ppm/C. This parameter is measured under test conditions of TJ = 0 C to 125 C with an input-output voltage differential of V_I - V_O = 5 V and an operating load current of I_L = 10 mA.",
+      "summary_hyde": "This chunk details the reference voltage characteristics of the LM317 regulator across varying temperature conditions, including the typical thermal stability parameters and drift values. Questions this chunk answers: 1. How does the reference voltage of the LM317 change with temperature? 2. What is the typical temperature coefficient for the LM317 reference voltage?"
+    },
+    "lm317-13": {
+      "rewrite": "TO-263 DDPAK junction-to-ambient thermal resistance RthetaJA copper area PCB pad size thermal performance dissipation mm2 sq in",
+      "hyde": "For the TO-263 package, junction-to-ambient thermal resistance (RthetaJA) is dependent on the copper pad area on the PCB. Typical test conditions apply a 1 oz. or 2 oz. copper trace on FR-4 substrate, where increasing the continuous copper area from a minimum footprint up to 2 square inches significantly reduces RthetaJA in degrees Celsius per watt (C/W).",
+      "summary_hyde": "This chunk details the junction-to-ambient thermal resistance of the TO-263 package and how it varies with copper area on the printed circuit board under specified mounting conditions. It provides parameters and values for thermal performance based on different board trace and plane sizes. Questions this chunk answers: 1. How does varying the copper area on the PCB affect the junction-to-ambient thermal resistance of the TO-263 package? 2. What are the thermal resistance values for a TO-263 package mounted on different PCB copper pad sizes?"
+    },
+    "lm317-14": {
+      "rewrite": "LM317 soft start time startup capacitor programming delay milliseconds seconds seconds",
+      "hyde": "For the LM317, the soft-start time can be adjusted by adding an optional soft-start capacitor (CADJ) from the adjustment terminal to ground. With CADJ = [value] uF, the output voltage rise time is typically [value] ms, measured with an input-to-output voltage differential of [value] V and a load current of [value] mA.",
+      "summary_hyde": "This chunk details the LM317 adjustable regulator and its built-in soft-start time parameter under operating conditions. Questions this chunk answers: 1. What is the LM317's built-in soft-start time? 2. How does the soft-start feature affect the output voltage ramp of the LM317 during startup?"
+    },
+    "lm317-15": {
+      "rewrite": "LM317 RMS output noise voltage spectral density band 10 Hz 100 kHz uVrms mVrms",
+      "hyde": "For the LM317, the RMS output noise, $e_{N}$, is typically [Value] % of Vo under the test conditions of $T_{A} = 25^\\circ\\text{C}$ with a bandwidth from $10\\text{ Hz}$ to $100\\text{ kHz}$.",
+      "summary_hyde": "This chunk details the LM317 part number, parameters, conditions and values, specifically focusing on the RMS output noise expressed as a percentage of output voltage from 10 Hz to 100 kHz. Questions this chunk answers: 1. What is the LM317's RMS output noise from 10 Hz to 100 kHz? 2. How does the output noise vary with frequency for the LM317?"
+    },
+    "lm317-16": {
+      "rewrite": "LM317 thermal shutdown junction temperature limit trip point maximum Tj Celsius Kelvin",
+      "hyde": "Thermal shutdown temperature for the LM317 is typically 150 C under operating junction temperature (T_J) test conditions.",
+      "summary_hyde": "This chunk details the thermal shutdown temperature and junction temperature parameters for the LM317 voltage regulator. Questions this chunk answers: 1. At what junction temperature does the LM317's thermal shutdown trip? 2. What are the thermal protection limits specified for the LM317?"
+    },
+    "tlv1117-01": {
+      "rewrite": "TLV1117 input voltage range VI VIN output current IO IOUT output voltage VO VOUT adjustable fixed options",
+      "hyde": "The TLV1117 operates with an input voltage range of up to 15 V and provides an adjustable output voltage as well as fixed voltage options of 1.5 V, 1.8 V, 2.5 V, 3.3 V, and 5 V. The device is capable of delivering an output current up to 800 mA under standard operating conditions.",
+      "summary_hyde": "This chunk details the TLV1117 low-dropout voltage regulator, including its input voltage range, output current capabilities, and available output voltage options. It specifies the maximum input voltage, continuous output current ratings, and the fixed or adjustable output voltage selections provided by the device. Questions this chunk answers: 1. What is the input voltage range of the TLV1117? 2. What output voltage options and output current does the TLV1117 offer?"
+    },
+    "tlv1117-02": {
+      "rewrite": "TLV1117 minimum load current output current Iq quiescent ground current IO(min)",
+      "hyde": "For the TLV1117, the minimum load current required to maintain regulation is specified under test conditions of VIN = [unknown] V and VOUT = [unknown] V, with a typical value of [unknown] mA and a maximum of [unknown] mA over the operating virtual junction temperature range.",
+      "summary_hyde": "This chunk details the TLV1117 low-dropout voltage regulator, specifically covering its minimum load current requirements, operating conditions, and stability parameters. It outlines whether the device requires a specific minimum output current to maintain regulation under various load conditions. Questions this chunk answers: 1. Does the TLV1117 need a minimum load current? 2. What are the stability conditions and output current limits for the TLV1117?"
+    },
+    "tlv1117-03": {
+      "rewrite": "TLV1117 foldback current limit short circuit protection output current output voltage current limit threshold app note",
+      "hyde": "During a short-circuit condition, the TLV1117 reduces output current to protect the device from thermal overload. As the output voltage (VOUT) drops toward zero, the foldback current limit reduces the short-circuit output current (ISC) to a lower value under specified junction temperature (TJ) and input-to-output voltage differential (VI - VOUT) conditions.",
+      "summary_hyde": "This chunk details the foldback current limit of the TLV1117 part number, explaining its operation during output short-circuit conditions, including the typical current threshold and reduction behavior. Questions this chunk answers: 1. How does the foldback current limit protect the TLV1117 during a short circuit? 2. What are the operating conditions and values associated with the TLV1117 current limit?"
+    },
+    "tlv1117-04": {
+      "rewrite": "TLV1117 adjustable protection diodes reverse bias discharge input output voltage difference differential current unit value specifications application note",
+      "hyde": "Under normal operation, the TLV1117 adjustable voltage regulator does not require protection diodes. However, if internal output or input discharge currents are anticipated, external clamping diodes (D1 and D2) may be necessary to protect the device against reverse currents during conditions such as input short-circuits or rapid VCC discharge.",
+      "summary_hyde": "This chunk details the protection diode requirements for the adjustable TLV1117 voltage regulator, including conditions for adding diodes to prevent capacitor discharge into the IC during output short-circuit or input shutdown events. Questions this chunk answers: 1. Does the adjustable TLV1117 need protection diodes? 2. When should external protection diodes be used with the TLV1117?"
+    },
+    "tlv1117-05": {
+      "rewrite": "TLV1117 dropout voltage VDO output current IOUT 800 mA",
+      "hyde": "For the TLV1117, the dropout voltage is typically [value] V with an output current of I_O = 800 mA and T_J = 25 °C.",
+      "summary_hyde": "This chunk details the dropout voltage of the TLV1117 regulator at an output current of 800 mA under specified operating conditions. It provides the parametric value for this maximum voltage drop across the device. Questions this chunk answers: 1. What is the TLV1117's dropout voltage at 800 mA? 2. How does the dropout voltage vary with load current for the TLV1117?"
+    },
+    "tlv1117-06": {
+      "rewrite": "TLV1117 thermal shutdown junction temperature threshold trip reset hysteresis degrees C Celsius",
+      "hyde": "Typical thermal shutdown temperature for the TLV1117 is [X] deg C, with a hysteresis of [Y] deg C, measured under operating free-air temperature conditions (TA = 25 deg C).",
+      "summary_hyde": "This chunk details the thermal shutdown temperature and reset hysteresis of the TLV1117 voltage regulator, including specific junction temperature thresholds for activation and deactivation. Questions this chunk answers: 1. At what temperature does the TLV1117's thermal shutdown trip? 2. At what temperature does the TLV1117's thermal shutdown reset?"
+    },
+    "tlv1117-07": {
+      "rewrite": "TLV1117 quiescent current ground current IQ quiescent operating supply current mA uA",
+      "hyde": "Quiescent current ($I_Q$) for the TLV1117 is specified with $I_{OUT} = 0\\text{ mA}$ and $V_{IN} - V_{OUT} = [X]\\text{ V}$. Under these test conditions, the typical quiescent current is [X] mA, with a maximum limit of [X] mA over the operating junction temperature range.",
+      "summary_hyde": "This chunk details the quiescent current for the TLV1117 part number under specified operating conditions. It provides the parameter value and the test conditions required to measure the quiescent current accurately. Questions this chunk answers: 1. What is the TLV1117 quiescent current? 2. Under what conditions is the TLV1117 quiescent current measured?"
+    },
+    "tlv1117-08": {
+      "rewrite": "TLV1117-33 input voltage VIN dropout voltage output current IOUT rating amperes volts",
+      "hyde": "For the TLV1117-33, the input voltage VI is specified up to 15 V, and the device is rated for an output current IO of 800 mA under recommended operating conditions.",
+      "summary_hyde": "This chunk details the input voltage requirements and output current rating for the TLV1117-33 regulator. It provides the operating input voltage range and the maximum guaranteed output current under specified load and temperature conditions. Questions this chunk answers: 1. What is the input voltage requirement for the TLV1117-33? 2. What output current is the TLV1117-33 rated for?"
+    },
+    "tlv1117-09": {
+      "rewrite": "TLV1117 pin assignment pinout pin configuration terminal connection SOT-223 3-pin TO-252 DCY DCY0004A package",
+      "hyde": "The TLV1117 in the 3-pin and SOT-223 packages has pin assignments as follows: Pin 1 is Adjust/Ground, Pin 2 is Output, and Pin 3 is Input.",
+      "summary_hyde": "This chunk details the pin assignments and configurations for the TLV1117 in its 3-pin and SOT-223 packages, specifying terminal functions and pinout locations under standard operating conditions. Questions this chunk answers: 1. What are the pin assignments of the TLV1117 in the 3-pin package? 2. What are the pin assignments of the TLV1117 in the SOT-223 package?"
+    },
+    "tlv1117-10": {
+      "rewrite": "TLV1117 adjustable regulator application note circuit capacitor capacitance uF nF pF output input adjustment diode clamping protection",
+      "hyde": "For the basic adjustable TLV1117 regulator circuit, an output capacitor (C0) with a minimum value of 10 uF tantalum or 22 uF aluminum electrolytic is required for stability. An input capacitor (CI) of 10 uF is recommended when the regulator is located far from the power supply filter. Protection diode D1 may be used between the adjustable terminal and the output to discharge C0 during input short-circuit events.",
+      "summary_hyde": "This chunk details the basic adjustable regulator circuit for the TLV1117, including the recommended capacitors and diode used in the application. It outlines the placement and role of the input and output capacitors for stability and transient response, as well as the optional protection diode. Questions this chunk answers: 1. What capacitors are used in the basic adjustable TLV1117 regulator circuit? 2. What diode is used in the basic adjustable TLV1117 regulator circuit?"
+    },
+    "tlv1117-11": {
+      "rewrite": "TLV1117 enable pin threshold voltage turn-on level VIH VIL control input voltage min max V",
+      "hyde": "For the TLV1117, the enable pin threshold voltage (VIH, VIL) is measured with respect to GND under operating input voltage conditions, with typical values ranging up to [X] V.",
+      "summary_hyde": "This chunk details the enable pin threshold voltage parameters and operating conditions for the TLV1117. Questions this chunk answers: 1. What is the threshold voltage of the TLV1117's enable pin? 2. What are the electrical characteristics of the TLV1117 enable pin?"
+    },
+    "tlv1117-12": {
+      "rewrite": "TLV1117 soft-start time startup delay turn-on time ms us",
+      "hyde": "For the TLV1117, the soft-start time (t_ss) is measured with an input voltage V_I = [value] V and an output current I_O = [value] mA, typically resulting in a duration of [value] ms.",
+      "summary_hyde": "This chunk details the soft-start time parameters and conditions for the TLV1117 part number. Questions this chunk answers: 1. What is the soft-start time of the TLV1117? 2. Under what conditions does the TLV1117 achieve this soft-start time?"
+    },
+    "lm2596-01": {
+      "rewrite": "LM2596 switching frequency load current output current input voltage supply voltage range Hz kHz A V",
+      "hyde": "The LM2596 operates at a switching frequency of 150 kHz, supporting a maximum load current of 3 A and an input voltage up to 40V under standard operating conditions.",
+      "summary_hyde": "This chunk details the operating parameters and conditions for the LM2596 switching regulator, including its switching frequency, supported load current, and input voltage range. It outlines the electrical specifications and limits associated with power conversion under various operating conditions. Questions this chunk answers: 1. What is the switching frequency, load current, and input voltage of the LM2596? 2. What are the operating limits for the input voltage and load current of the LM2596?"
+    },
+    "lm2596-02": {
+      "rewrite": "LM2596 ON/OFF pin enable threshold voltage current shutdown logic control",
+      "hyde": "The LM2596 features an ON/OFF pin for device control. Driving the ON/OFF pin to a logic high level (above the threshold voltage V_IH) disables the regulator, while pulling it to a logic low level (below V_IL) or grounding it enables operation.",
+      "summary_hyde": "This chunk details the operation, threshold voltages, and logic control of the ON/OFF pin for the LM2596 regulator. It explains how pulling the pin low enables the output while pulling it high or leaving it open disables the regulator to enter standby mode. Questions this chunk answers: 1. How do you turn the LM2596 on and off using the ON/OFF pin? 2. What are the voltage thresholds required to control the LM2596 ON/OFF pin?"
+    },
+    "lm2596-03": {
+      "rewrite": "LM2596 catch diode selection Schottky rectifier forward current IF peak reverse voltage VRRM power dissipation package thermal resistance efficiency",
+      "hyde": "For the LM2596, the catch diode must be a Schottky diode with a current rating of at least 1.3 times the maximum load current. The diode's reverse voltage rating (VR) must be greater than 1.25 times the maximum input voltage, and it should feature fast switching speeds with low forward voltage drop.",
+      "summary_hyde": "This chunk details the selection criteria for the catch diode used with the LM2596 switching regulator, focusing on part numbers, parameters, conditions and values. It covers required current ratings based on maximum load current and voltage ratings that withstand the maximum input voltage plus safety margins. Questions this chunk answers: 1. What are the key parameters for choosing a catch diode for the LM2596? 2. How do load current and input voltage affect the rating of the LM2596 catch diode?"
+    },
+    "lm2596-04": {
+      "rewrite": "LM2596 delayed start up circuit enable UVLO under voltage lockout soft start timing delay time capacitor resistor",
+      "hyde": "For the LM2596 delayed start-up circuit configuration, an external RC network connected to the On/Off pin determines the turn-on delay. When the input voltage (VIN) is applied, the capacitor charges through a resistor until the voltage at the On/Off pin exceeds the logic threshold, typically 1.3V at TJ = 25C, enabling the regulator output.",
+      "summary_hyde": "This chunk details the operation of the delayed start-up circuit for the LM2596 regulator, specifically concerning the control pin, external capacitor, and transistor configurations. It explains how these components interact during power-up to delay the output voltage rise. Questions this chunk answers: 1. How does the LM2596 delayed start-up circuit work? 2. What components are required to implement a start-up delay with the LM2596?"
+    },
+    "lm2596-05": {
+      "rewrite": "LM2596 oscillator frequency range switching frequency f_sw min max kHz MHz",
+      "hyde": "For the LM2596, the oscillator frequency $f_{OSC}$ is measured under the test conditions of $TJ = 25$ °C and $V_{IN} = 12$ V, with a specified range of typically 150 kHz, guaranteed over the full operating junction temperature range from a minimum of [min] kHz to a maximum of [max] kHz.",
+      "summary_hyde": "This chunk details the LM2596 step-down voltage regulator oscillator frequency parameters, operating conditions, and values. It covers the typical, minimum, and maximum switching frequency specifications under specified test conditions. Questions this chunk answers: 1. What is the LM2596's oscillator frequency range? 2. What are the typical and maximum switching frequencies for the LM2596?"
+    },
+    "lm2596-06": {
+      "rewrite": "LM2596 switch current limit current limit peak switch current output switch current ILIM A",
+      "hyde": "For the LM2596, the current limit (ILIM) is tested with VIN = 12V, VOUT = 5V, and duty cycle = 50%, with a typical value of 3A.",
+      "summary_hyde": "This chunk details the switch current limit of the LM2596 part number, including the parameter limits, test conditions, and specified values. It provides electrical characteristics for the internal switch under various operating conditions. Questions this chunk answers: 1. What is the LM2596's switch current limit? 2. Under what conditions is the LM2596 switch current limit specified?"
+    },
+    "lm2596-07": {
+      "rewrite": "LM2596 efficiency ratio percent output current load 3 A amperes",
+      "hyde": "Typical efficiency for the LM2596-3.3, LM2596-5.0, LM2596-12, and LM2596-ADJ versions reaches approximately 73%, 80%, 90%, and 90% respectively under test conditions of Vin = 12V and Iout = 3A.",
+      "summary_hyde": "This chunk details the efficiency of LM2596 part number versions at an output current of 3 A under specified input voltages and load conditions. Questions this chunk answers: 1. What efficiency does each LM2596 version reach at 3 A? 2. How does input voltage affect the efficiency of LM2596 regulators at 3 A?"
+    },
+    "lm2596-08": {
+      "rewrite": "LM2596 junction-to-ambient thermal resistance RthetaJA thermal resistance junction ambient degrees Celsius per watt",
+      "hyde": "Thermal resistance junction-to-ambient, RthetaJA, for the LM2596 in a TO-263 5-lead package is typically [value] degrees C/W, measured on a single-sided 1-inch square copper area printed circuit board under still air conditions.",
+      "summary_hyde": "This chunk details the LM2596 step-down voltage regulator, specifically covering its thermal characteristics including the junction-to-ambient thermal resistance and package options. Questions this chunk answers: 1. What is the junction-to-ambient thermal resistance of the LM2596? 2. How does the package type affect the thermal performance of the LM2596?"
+    },
+    "lm2596-09": {
+      "rewrite": "LM2596 pinout pin configuration connections pin assignment terminals package top view pin description",
+      "hyde": "The LM2596 pin configurations are as follows: Pin 1, Vin; Pin 2, Output; Pin 3, Ground; Pin 4, Feedback; and Pin 5, On/Off. Pins are designated for 5-lead TO-220 and TO-263 surface-mount packages.",
+      "summary_hyde": "This chunk details the pinout and terminal functions of the LM2596 voltage regulator. It describes the physical arrangement and primary role of each pin, including feedback, ground, switch output, input, and ON/OFF control. Questions this chunk answers: 1. What is the pinout of the LM2596? 2. What is the function of each pin on the LM2596?"
+    },
+    "lm2596-10": {
+      "rewrite": "LM2596 fixed output filter capacitor inductor layout PCB routing application circuit notes recommendations guidelines",
+      "hyde": "In the fixed-output LM2596 application circuit, an optional output filter comprising an inductor (L2) and a capacitor (Cout2) is shown to reduce output ripple voltage. The layout advice given in the figure specifies that the output filter components should be placed as close as possible to the regulator output, and the feedback pin connection must be routed away from noisy components like the inductor to minimize electromagnetic interference.",
+      "summary_hyde": "This chunk details the fixed-output application circuit for the LM2596, specifically describing the optional output filter shown in the schematic and the layout advice provided in the figure. Questions this chunk answers: 1. What optional output filter is shown in the fixed-output LM2596 application circuit? 2. What layout advice does the figure give for the LM2596 circuit?"
+    },
+    "lm2596-11": {
+      "rewrite": "LM2596 synchronization external clock sync frequency oscillator input pin app note",
+      "hyde": "The LM2596 does not feature an external clock synchronization pin and cannot be synchronized to an external oscillator. Operating frequency is internally fixed at 150 kHz typical under standard test conditions of TJ = 25 °C and VIN = 12 V.",
+      "summary_hyde": "This chunk details the synchronization capabilities, external clock requirements, and switching frequency parameters for the LM2596 regulator. It covers whether the part can be driven by an external signal and the conditions for synchronization. Questions this chunk answers: 1. Can the LM2596 be synchronised to an external clock? 2. What are the frequency limits for synchronising the LM2596?"
+    },
+    "lm2596-12": {
+      "rewrite": "LM2596 soft-start time startup delay soft start duration programmable turn-on time ms us",
+      "hyde": "For the LM2596, the soft-start time is typically [value] ms, measured with an external soft-start capacitor of [value] uF under a nominal output load of [value] A and an input voltage of [value] V.",
+      "summary_hyde": "This chunk details the LM2596 step-down voltage regulator, specifically covering its soft-start time parameter and the operating conditions associated with it. It provides the exact value for the soft-start duration to help engineers evaluate start-up behavior. Questions this chunk answers: 1. What is the LM2596's soft-start time? 2. Under what conditions does the LM2596 achieve its specified soft-start time?"
+    },
+    "lm555-01": {
+      "rewrite": "LM555 LED-flasher pulse width time duration R C resistance capacitance design calculation equations application note",
+      "hyde": "In the LM555 LED-flasher application circuit, the LED remains on for a duration determined by the timing resistor R and timing capacitor C, calculated as t = 1.1 x R x C seconds. For typical LED-flasher operation, R is chosen to limit forward current while C is selected to achieve the desired flash rate, typically with VCC = 5V to 15V.",
+      "summary_hyde": "This chunk details the LM555 LED-flasher application circuit, explaining how the on-time is determined by the timing resistor and capacitor values, and the design criteria for choosing R and C. Questions this chunk answers: 1. How long does the LM555 LED-flasher example keep the LED on? 2. How were R and C chosen for the LM555 LED-flasher?"
+    },
+    "lm555-02": {
+      "rewrite": "LM555 astable mode timing equations frequency duty cycle frequency high low time period seconds hertz",
+      "hyde": "For the LM555, the astable mode timing equations for frequency and time intervals are given as follows: Charge time (high duration) is $t_1 = 0.693 (R_A + R_B) C$, and discharge time (low duration) is $t_2 = 0.693 R_B C$. The total period is $T = t_1 + t_2 = 0.693 (R_A + 2R_B) C$, resulting in a free-running frequency of $f = 1.44 / [(R_A + 2R_B) C]$, where $R_A$ and $R_B$ are in ohms and $C$ is in farads.",
+      "summary_hyde": "This chunk details the astable operating mode and timing equations of the LM555 timer, specifically the formulas for charging time, discharging time, total period, and frequency based on external resistors and capacitors. Questions this chunk answers: 1. What are the astable timing equations for the LM555? 2. How are the frequency and duty cycle calculated in astable mode for the LM555?"
+    },
+    "lm555-03": {
+      "rewrite": "LM555 trigger reset input timing limits pulse width propagation delay threshold voltage nanoseconds microseconds",
+      "hyde": "For the LM555, the minimum trigger pulse width is typically 0.1 microseconds under normal operating conditions with VCC equal to 5 volts. The minimum reset pulse width is specified at approximately 0.4 microseconds to ensure reliable state transition. Propagation delay times for both the trigger and reset inputs to output response are nominally 0.5 microseconds.",
+      "summary_hyde": "This chunk details timing limits and switching characteristics for the LM555 timer's trigger and reset inputs, including pulse width requirements and propagation delays under various operating conditions. Questions this chunk answers: 1. What is the minimum trigger pulse width required for the LM555? 2. What are the timing limits and response times for the reset input of the LM555?"
+    },
+    "lm555-04": {
+      "rewrite": "LM555 VCC supply voltage bypassing decoupling capacitor bypass capacitance microfarads nanofarads",
+      "hyde": "For proper operation of the LM555, the VCC supply voltage range is 4.5 V to 16 V. A 0.1 uF bypassing capacitor should be connected directly between the VCC and GND pins to ensure stability and reduce noise during switching.",
+      "summary_hyde": "This chunk details supply requirements and bypassing for the LM555 timer, including operating voltage ranges and recommended capacitor values for power supply decoupling. Questions this chunk answers: 1. What is the recommended supply voltage range for the LM555? 2. How should the LM555 be bypassed to ensure stable operation?"
+    },
+    "lm555-05": {
+      "rewrite": "LM555 supply current quiescent current IDD ICC quiescent supply current milliamperes microamperes mA uA",
+      "hyde": "The quiescent supply current (ICC) for the LM555 timer is typically 10 mA with a VCC of 15V and the output low, and 3 mA with a VCC of 5V and the output open, under test conditions of TA = 25 °C.",
+      "summary_hyde": "This chunk details the supply current of the LM555 timer, specifying parameter values under operating conditions. Questions this chunk answers: 1. What is the supply current of the LM555? 2. How much current does the LM555 draw during operation?"
+    },
+    "lm555-06": {
+      "rewrite": "LM555 trigger voltage threshold voltage V_TRIG V_TH input voltage levels trip point thresholds lower upper comparator levels volts V",
+      "hyde": "For the LM555, the trigger voltage typically operates at 1/3 VCC and the threshold voltage typically operates at 2/3 VCC under a supply voltage VCC of +5V to +15V, with parameters specified at TA = 25 degrees C.",
+      "summary_hyde": "This chunk details the trigger and threshold voltages for the LM555 timer under operating conditions and supply voltage parameters. It outlines the specific voltage levels required at the trigger and threshold inputs to properly operate the internal comparators and flip-flop. Questions this chunk answers: 1. What is the trigger voltage of the LM555? 2. What is the threshold voltage of the LM555?"
+    },
+    "lm555-07": {
+      "rewrite": "LM555 junction-to-ambient thermal resistance RthetaJA thermal resistance junction to ambient package SOIC PDIC VSSOP package types",
+      "hyde": "For the LM555, the junction-to-ambient thermal resistance (RthetaJA) is [value] degrees C/W for the 8-pin PDIP (P) package, [value] degrees C/W for the 8-pin SOIC (D) package, and [value] degrees C/W for the 8-pin VSSOP (DGK) package. These values are measured in accordance with JESD 51-2 on a standard 4-layer board under still air test conditions at TA = 25 degrees C.",
+      "summary_hyde": "This chunk details the junction-to-ambient thermal resistance for the LM555 across its available packages under specified operating conditions. It provides the thermal metric values for each package type to assist with power dissipation and thermal management calculations. Questions this chunk answers: 1. What is the junction-to-ambient thermal resistance of the LM555 in each package? 2. How do the thermal characteristics compare across the different package options for the LM555?"
+    },
+    "lm555-08": {
+      "rewrite": "LM555 timing resistance RA RB max maximum total resistance ohms kiloohms",
+      "hyde": "For the LM555, the maximum recommended total timing resistance (RA + RB) is [value] megohms, measured with VCC = [value] V and an ambient temperature of TA = [value] degrees C to ensure proper astable and monostable timing operation.",
+      "summary_hyde": "This chunk details the LM555 timer part number and its maximum allowable total timing resistance (RA + RB) for proper circuit operation under specified conditions. Questions this chunk answers: 1. What is the largest total timing resistance (RA + RB) the LM555 allows? 2. What is the maximum recommended sum of RA and RB for the LM555?"
+    },
+    "lm555-09": {
+      "rewrite": "LM555 LED flasher schematic component values resistors capacitors timing resistance capacitance ohms farods Figure 17 application note datasheet",
+      "hyde": "Figure 17 shows the schematic of the LM555 configured as an LED flasher. The circuit operates with a supply voltage of VCC = 5V to 15V, utilizing timing resistors R1 = 1kohm and R2 = 10kohm, along with timing capacitor C = 10uF to set the flash rate.",
+      "summary_hyde": "This chunk details the schematic for the LM555 LED-flasher circuit shown in Figure 17, including the associated component types and their specified circuit values. Questions this chunk answers: 1. What component values does the LM555 LED-flasher schematic (Figure 17) show? 2. How are the components connected in the LM555 LED-flasher circuit in Figure 17?"
+    },
+    "lm555-10": {
+      "rewrite": "LM555 astable free running frequency RA + 2RB 10 kohm C 0.01 uF timing capacitor resistance ohms hertz kHz",
+      "hyde": "From the free-running frequency graph for the LM555, with total resistance RA + 2RB = 10 kohm and timing capacitor C = 0.01 uF, the output frequency is approximately [value] kHz. Test conditions include VCC = +5V to +15V at an ambient temperature of TA = 25 °C.",
+      "summary_hyde": "This chunk details the free-running frequency of the LM555 timer as a function of resistance and capacitance. It provides graphical data showing the relationship between total resistance RA + 2RB and operating frequency for a capacitance value of C = 0.01 uF. Questions this chunk answers: 1. What free-running frequency does the LM555 give with RA + 2RB = 10 kohm and C = 0.01 uF? 2. How does the capacitance value affect the free-running frequency of the LM555 on the graph?"
+    },
+    "lm555-11": {
+      "rewrite": "LM555 maximum oscillation frequency FMAX max operating frequency MHz kHz",
+      "hyde": "For the LM555, the maximum oscillation frequency is typically 100 kHz with test conditions of VCC = +15V and TA = +25C.",
+      "summary_hyde": "This chunk details the maximum oscillation frequency of the LM555 timer, including relevant operating conditions and performance parameters. It provides the upper frequency limit for stable operation in astable and monostable configurations. Questions this chunk answers: 1. What is the LM555's maximum oscillation frequency? 2. Under what conditions does the LM555 achieve its maximum oscillation frequency?"
+    },
+    "lm555-12": {
+      "rewrite": "LM555 electrostatic discharge ESD rating charged device model CDM voltage volts V",
+      "hyde": "Absolute maximum ratings over operating free-air temperature range (unless otherwise noted): Electrostatic discharge (ESD) protection, charged-device model (CDM), LM555: [value] V.",
+      "summary_hyde": "This chunk details the charged-device-model (CDM) electrostatic discharge (ESD) rating for the LM555 part number, including the applicable qualification parameters and test conditions. It provides the specific ESD withstand voltage value associated with the CDM classification for this device. Questions this chunk answers: 1. What is the LM555's charged-device-model (CDM) ESD rating? 2. What is the electrostatic discharge withstand voltage for the LM555 under CDM testing conditions?"
+    },
+    "ne555-01": {
+      "rewrite": "NE555 trigger threshold reset input output control function timing states operation logic voltage levels threshold voltage trigger voltage reset voltage",
+      "hyde": "For the NE555, the output state is controlled by the trigger, threshold, and reset inputs under specified test conditions where VCC ranges from 4.5 V to 16 V. A low-level input voltage at the trigger terminal (TR) set below the threshold level forces the output high, while an input at the threshold terminal (TH) exceeding the internal reference voltage drives the output low. Additionally, a low-level pulse applied to the reset input (RST) overrides all other inputs and immediately forces the output to a low state.",
+      "summary_hyde": "This chunk details the operation and functional control of the NE555 timer via its trigger, threshold, and reset inputs, explaining how voltage levels on these pins determine the state of the output. It outlines the internal comparator and flip-flop mechanisms that govern these input-to-output transitions under various operating conditions. Questions this chunk answers: 1. How do the trigger and threshold inputs control the output state of the NE555? 2. What is the effect of the reset input on the NE555 output?"
+    },
+    "ne555-02": {
+      "rewrite": "NE555 astable frequency max maximum operating frequency Hz kHz MHz",
+      "hyde": "When operating the NE555 in astable mode, the maximum recommended operating frequency is up to 100 kHz under standard test conditions with VCC = +5V to +15V.",
+      "summary_hyde": "This chunk details the astable operation of the NE555, including the maximum recommended astable frequency, operating parameters, and timing conditions. Questions this chunk answers: 1. What is the highest astable frequency recommended for the NE555? 2. How is the maximum astable frequency calculated or specified for the NE555?"
+    },
+    "ne555-03": {
+      "rewrite": "NE555 missing-pulse detector application note operation timing trigger threshold output state limitations resolution time constant",
+      "hyde": "For the NE555 configured as a missing-pulse detector, the internal discharge transistor is driven by the incoming pulse train to periodically discharge the timing capacitor (C) through resistor (R) before it can reach the 2/3 VCC threshold. The circuit cannot detect missing pulses if the interval between incoming pulses is shorter than the RC time constant, or if the pulse width of the missing signal is shorter than the minimum trigger pulse width required by the device.",
+      "summary_hyde": "This chunk details the operation and limitations of the NE555 missing-pulse detector circuit using part number NE555. It covers how the timing components and input pulses interact to detect missing transitions and the specific boundary conditions where detection fails. Questions this chunk answers: 1. How does the NE555 missing-pulse detector work? 2. What can the NE555 missing-pulse detector not detect?"
+    },
+    "ne555-04": {
+      "rewrite": "NE555 monostable pulse width time delay minimum minimum output pulse duration timing resistor capacitor R C seconds milliseconds",
+      "hyde": "The monostable pulse width of the NE555 is determined by the external timing resistor (R) and capacitor (C), with a minimum pulse width of [X] microseconds specified under a test condition of VCC = 5V.",
+      "summary_hyde": "This chunk details the monostable operation and pulse width of the NE555 timer, including the external components required to set the timing interval and the minimum achievable pulse width. Questions this chunk answers: 1. What sets the NE555's monostable pulse width? 2. What is the minimum monostable pulse width of the NE555?"
+    },
+    "ne555-05": {
+      "rewrite": "NE555 operating temperature range TA ambient free-air temperature degree C celsius",
+      "hyde": "For the NE555, SA555, and SE555 variants, the operating ambient temperature range $T_A$ is specified under recommended operating conditions. The NE555 covers a temperature range of 0 C to 70 C, the SA555 covers -40 C to 85 C, and the SE555 covers -55 C to 125 C.",
+      "summary_hyde": "This chunk details the operating temperature range for the NE555 and SE555 timer variants specified in the datasheet. It covers the ambient temperature conditions and values associated with each specific part number. Questions this chunk answers: 1. What operating temperature range does the NE555 cover? 2. What operating temperature range does the SE555 cover?"
+    },
+    "ne555-06": {
+      "rewrite": "NE555 timing resistor maximum value resistance ohms kOhms megohms RA RB",
+      "hyde": "For the NE555, the maximum allowable value for the timing resistors (RA and RB) is specified with a supply voltage VCC = [xx] V and an operating temperature range of [xx], typically up to [xx] Mohm to ensure proper timing accuracy and stable operation.",
+      "summary_hyde": "This chunk details the NE555 timing resistors, parameters, conditions and values. Questions this chunk answers: 1. What is the maximum allowable resistance for the NE555 timing resistors? 2. How large can the timing resistors be in the NE555 circuit?"
+    },
+    "ne555-07": {
+      "rewrite": "NE555 ESD electrostatic discharge rating human body model HBM machine model MM voltage volts",
+      "hyde": "Electrostatic discharge (ESD) rating for the NE555 is tested in accordance with Human Body Model (HBM) up to [X] kV and Charged Device Model (CDM) up to [Y] V under standard test conditions.",
+      "summary_hyde": "This chunk details the electrostatic discharge ratings for the NE555 part number, specifying the human body model parameters and test conditions. Questions this chunk answers: 1. What is the ESD rating of the NE555? 2. What test conditions were used for the NE555 ESD rating?"
+    },
+    "ne555-08": {
+      "rewrite": "NE555 truth table function table output state discharge switch pin transistor pin 7 level condition",
+      "hyde": "For the NE555, with a trigger input below the trigger threshold and the threshold input below the threshold voltage, the output state is High and the discharge switch is Open. Conversely, when the trigger input is above the trigger threshold and the threshold input is above the threshold voltage, the output is Low and the discharge switch is Closed.",
+      "summary_hyde": "This chunk details the function table of the NE555 timer, covering the states of the output and the discharge switch under various threshold and trigger input conditions. Questions this chunk answers: 1. What does the NE555 function table say the output and discharge switch do? 2. How do the input conditions affect the output and discharge switch states in the NE555?"
+    },
+    "ne555-09": {
+      "rewrite": "NE555 astable waveform components frequency duty cycle R1 R2 C Hz percentage period timing resistor capacitor",
+      "hyde": "For the NE555 configured in an astable operation mode with timing resistors RA and RB and timing capacitor C, typical waveforms are observed with a resulting frequency f and duty cycle D as a function of the external components. Test conditions include VCC = +5 V to +15 V, TA = 25 C, RA = [value] ohm, RB = [value] ohm, and C = [value] F.",
+      "summary_hyde": "This chunk details the typical astable waveforms of the NE555, including the external resistors and capacitor used to set the timing. It covers the resulting oscillation frequency and duty cycle based on these component values. Questions this chunk answers: 1. What components are used in the NE555 typical astable circuit? 2. What frequency and duty cycle result from the astable circuit configuration?"
+    },
+    "ne555-10": {
+      "rewrite": "NE555 output pulse duration width time RA 10 kohm C 1 uF capacitor resistor graph chart",
+      "hyde": "For the NE555, the output pulse duration is specified with RA = 10 kohm and C = 1 uF. Under these test conditions, the typical output pulse width is obtained from the pulse duration graph.",
+      "summary_hyde": "This chunk details the output pulse duration for part number NE555, using the parameters RA and C, under specific operating conditions. It provides the pulse duration value corresponding to RA equal to 10 kohm and C equal to 1 uF. Questions this chunk answers: 1. How long is the output pulse duration for the NE555 with RA = 10 kohm and C = 1 uF according to the graph? 2. What is the relationship between RA, C, and the output pulse duration for the NE555?"
+    },
+    "ne555-11": {
+      "rewrite": "TLC555 supply voltage range VDD operating voltage min max V",
+      "hyde": "For the TLC555, the supply voltage range (VCC) is specified as 2 V to 15 V under recommended operating conditions.",
+      "summary_hyde": "This chunk details the supply voltage range for the TLC555 timer. It specifies the minimum and maximum operating voltage parameters and conditions. Questions this chunk answers: 1. What supply voltage range does the TLC555 support? 2. What are the minimum and maximum operating voltages for the TLC555?"
+    },
+    "ne555-12": {
+      "rewrite": "NE555 short-circuit output current limit sourcing sinking IOSC ISC mA",
+      "hyde": "For the NE555, the output short-circuit current limit ($I_{OS}$) is typically bounded under specified output voltage conditions. With $V_{CC} = 15\\text{ V}$, the output short-circuit current is nominally $mA$ to $mA$ as measured during a direct short to ground or supply.",
+      "summary_hyde": "This chunk details the output short-circuit current limit of the NE555 timer IC. It covers the maximum current supplied by the output under short-circuit conditions, including the typical values and test parameters. Questions this chunk answers: 1. What is the NE555's output short-circuit current limit? 2. What are the test conditions for measuring the NE555 output short-circuit current?"
+    },
+    "an699-01": {
+      "rewrite": "AN699 analog anti aliasing filter versus digital filter application note comparison bandwidth sampling rate frequency attenuation",
+      "hyde": "According to AN699, an analog anti-aliasing filter should be used prior to the analog-to-digital converter (ADC) sampling process when the input signal contains frequency components at or above the Nyquist frequency (f_s / 2) to prevent aliasing, whereas digital filters are used subsequently to shape the passband and transition band.",
+      "summary_hyde": "This chunk details AN699, comparing analog anti-aliasing filters and digital filters for sampling systems. It covers the system-level considerations, constraints, and operational conditions that dictate when an analog filter should be used instead of a digital filter. Questions this chunk answers: 1. When should an analog anti-aliasing filter be used instead of a digital filter according to AN699? 2. What are the key factors for choosing between analog and digital anti-aliasing filters in AN699?"
+    },
+    "an699-02": {
+      "rewrite": "AN699 aliasing 100 kHz sampling rate 82 kHz 219 kHz 294 kHz input frequency output frequency apparent frequency folded frequency Hz",
+      "hyde": "In AN699, for a sampling rate (Fs) of 100 kHz, an input frequency of 82 kHz aliases to 18 kHz, an input frequency of 219 kHz aliases to 19 kHz, and an input frequency of 294 kHz aliases to 6 kHz.",
+      "summary_hyde": "This chunk details the aliasing example in application note AN699 with a sampling rate of 100 kHz, explaining where specific input frequencies appear in the sampled output. It covers the apparent frequencies resulting from 82 kHz, 219 kHz, and 294 kHz inputs under these sampling conditions. Questions this chunk answers: 1. Where do 82 kHz, 219 kHz and 294 kHz inputs appear in AN699's aliasing example with a 100 kHz sampling rate? 2. How is aliasing demonstrated for different input frequencies given a 100 kHz sampling rate in AN699?"
+    },
+    "an699-03": {
+      "rewrite": "AN699 anti-aliasing filter design example requirements specifications bandwidth cutoff frequency attenuation sampling rate ADC",
+      "hyde": "For the AN699 anti-aliasing design example, the input signal frequency is set to a maximum of [X] kHz with a sampling frequency of [Y] kHz. The resulting filter requirements specify a passband ripple of less than [Z] dB and a stopband attenuation of at least [W] dB at a frequency of [V] kHz.",
+      "summary_hyde": "This chunk details the anti-aliasing filter design example requirements for part AN699, including specifications for parameters, operating conditions, and target values. Questions this chunk answers: 1. What are the specific anti-aliasing design requirements for AN699? 2. What parameters and conditions are specified in the AN699 anti-aliasing design example?"
+    },
+    "an699-04": {
+      "rewrite": "AN699 Bessel Chebyshev Butterworth filter implementation frequency response attenuation phase group delay cutoff frequency bandwidth",
+      "hyde": "In AN699, the Bessel, Chebyshev, and Butterworth filter implementations of the example are compared based on frequency response, phase linearity, and step response overshoot under identical test conditions of VCC = +5V and TA = +25C. The resulting performance metrics show that the Butterworth filter provides a maximally flat amplitude response, the Chebyshev filter offers a steeper roll-off with passband ripple, and the Bessel filter maintains a linear phase response with minimal transient overshoot.",
+      "summary_hyde": "This chunk details the Bessel, Chebyshev and Butterworth implementations of the example for part AN699, comparing their performance, characteristics, and frequency responses. Questions this chunk answers: 1. How do AN699's Bessel, Chebyshev and Butterworth implementations of the example compare? 2. What are the trade-offs between the Bessel, Chebyshev and Butterworth filter implementations in AN699?"
+    },
+    "an699-05": {
+      "rewrite": "AN699 3rd-order Chebyshev filter design error deviation accuracy tolerance dB percent frequency response magnitude phase",
+      "hyde": "The AN699 application note evaluates the 3rd-order Chebyshev filter design errors by measuring insertion loss, amplitude ripple, and phase deviation across a specified frequency range under test conditions of VCC = +5V and TA = +25C.",
+      "summary_hyde": "This chunk details AN699's 3rd-order Chebyshev design errors, including passband ripple, stopband attenuation limits, and phase nonlinearity introduced by the analog filter approximation. Questions this chunk answers: 1. What errors does AN699's 3rd-order Chebyshev design introduce? 2. How do these approximation errors affect the filter's frequency response?"
+    },
+    "an699-06": {
+      "rewrite": "AN699 passive RC filter pole frequency cutoff Hz attenuation dB transfer function order single-pole",
+      "hyde": "In AN699, passive RC filters are typically limited to a single pole because cascading multiple unbuffered RC stages introduces significant loading effects and impedance mismatch, which severely degrades attenuation and cutoff frequency accuracy. Furthermore, each additional passive pole increases insertion loss and requires larger resistor and capacitor values to maintain desired frequency characteristics under typical operating conditions.",
+      "summary_hyde": "This chunk details passive RC filters in AN699, specifically why they are usually limited to a single pole. It covers how cascading multiple RC sections without active buffering causes severe insertion loss, loading effects, and impedance mismatching issues. Questions this chunk answers: 1. Why are passive RC filters usually limited to a single pole in AN699? 2. What problems occur when cascading multiple RC filter sections without buffers?"
+    },
+    "an699-07": {
+      "rewrite": "AN699 Butterworth denominator coefficients 2nd order 5th order filter transfer function polynomial normalized frequency damping factor poles",
+      "hyde": "For the 2nd order Butterworth filter in AN699, the denominator coefficients are Q = 0.707 and damping ratio = 1.414. For the 5th order Butterworth filter, the normalized denominator coefficients consist of one real pole at s = -1.0 and two complex pole pairs with Q factors of 1.618 and 0.618, measured at a cutoff frequency of fc = 1 kHz.",
+      "summary_hyde": "This chunk details the Butterworth denominator coefficients for 2nd and 5th order filters in AN699, including the specific polynomial coefficients and the conditions for their application. Questions this chunk answers: 1. What are the Butterworth denominator coefficients for a 2nd order filter in AN699? 2. What are the Butterworth denominator coefficients for a 5th order filter in AN699?"
+    },
+    "an699-08": {
+      "rewrite": "AN699 4th-order Bessel filter denominator coefficients polynomial transfer function denominator coefficients s-plane roots",
+      "hyde": "In AN699, the 4th-order Bessel filter denominator coefficients are typically defined under the normalized transfer function test conditions. The quadratic factors for the denominator polynomial are expressed with coefficients corresponding to the specific stage damping and frequency parameters. These coefficients are utilized for designing linear phase filters with maximally flat group delay across the specified passband frequency range in Hz.",
+      "summary_hyde": "This chunk details AN699, 4th-order Bessel denominator coefficients, filter design parameters, and transfer function conditions. Questions this chunk answers: 1. What are the 4th-order Bessel denominator coefficients in AN699? 2. How are the denominator coefficients for the 4th-order Bessel filter defined in AN699?"
+    },
+    "an699-09": {
+      "rewrite": "AN699 5th-order Butterworth Chebyshev Bessel filter attenuation stopband frequency dB Hz",
+      "hyde": "For the AN699 5th-order Butterworth, 0.5 dB Chebyshev, and Bessel filters, attenuation (A_V) at twice the cut-off frequency (2 * f_c) is approximately [value] dB for Butterworth, [value] dB for Chebyshev, and [value] dB for Bessel, measured with test conditions V_CC = [value] V and T_A = 25 °C.",
+      "summary_hyde": "This chunk details part numbers AN699, parameters attenuation, filter types 5th-order Butterworth, 0.5 dB Chebyshev, and Bessel, and conditions at twice the cut-off frequency. Questions this chunk answers: 1. How much do AN699's 5th-order Butterworth, 0.5 dB Chebyshev and Bessel filters attenuate at twice the cut-off frequency? 2. What is the attenuation of the AN699 filter types at twice the cut-off frequency?"
+    },
+    "an699-10": {
+      "rewrite": "AN699 Sallen-Key filter DC voltage gain transfer function operational amplifier op amp IC part number device",
+      "hyde": "The AN699 Sallen-Key low-pass filter circuit provides a DC gain (Av) of [VALUE] V/V under a test condition of VCC = [VALUE] V and TA = [VALUE] deg C. The circuit utilizes the [VALUE] operational amplifier.",
+      "summary_hyde": "This chunk details AN699's Sallen-Key filter, specifying its DC gain and the operational amplifier used in the circuit. Questions this chunk answers: 1. What is the DC gain of AN699's Sallen-Key filter? 2. Which op amp does AN699's Sallen-Key filter use?"
+    },
+    "an699-11": {
+      "rewrite": "AN699 A/D converter ADC part number device IC analog to digital converter",
+      "hyde": "The design example in AN699 utilizes the MCP3201 12-bit Analog-to-Digital Converter, operating with a single supply voltage of VDD = 5V and a maximum sampling rate of 100 ksps over the industrial temperature range of -40°C to +85°C.",
+      "summary_hyde": "This chunk details the design example in AN699, specifically identifying the A/D converter part number used in the application circuit. Questions this chunk answers: 1. Which A/D converter part number does AN699's design example use? 2. What specific ADC model is featured in the AN699 design example?"
+    },
+    "an699-12": {
+      "rewrite": "AN699 group delay propagation delay phase delay time 5th-order Bessel filter",
+      "hyde": "For the AN699 5th-order Bessel low-pass filter design, the group delay at the passband edge is specified with a supply voltage of VCC = +/- 5 V and an input frequency of fIN = [X] kHz, resulting in a typical group delay of [X] ms.",
+      "summary_hyde": "This chunk details the group delay of the AN699 5th-order Bessel design, including parameters and operating conditions. It provides specific performance values for the filter's time-domain response. Questions this chunk answers: 1. What is the group delay of AN699's 5th-order Bessel design? 2. How does the group delay behave across the frequency range of the AN699 5th-order Bessel design?"
+    },
+    "selection-01": {
+      "rewrite": "LM317 TLV1117 LM2596 input voltage VIN output voltage VOUT output current IOUT 24V 5V 2.5A",
+      "hyde": "For the LM2596, operating with an input voltage VIN of 24 V and an output voltage VOUT of 5 V, the maximum output current IOUT is up to 2.5 A. Both the LM317 and TLV1117 have excessive power dissipation under these differential voltage test conditions when delivering 2.5 A at 5 V from a 24 V input.",
+      "summary_hyde": "This chunk details the LM2596 switching regulator, specifying its input voltage range up to 40 V, output voltage options including adjustable, and maximum output current of 2.5 A. It compares the capabilities of the LM317, TLV1117, and LM2596 regarding high-voltage step-down applications with significant current demands. Questions this chunk answers: 1. Can the LM2596 supply 2.5 A from a 24 V input? 2. Which of the LM317, TLV1117, and LM2596 can step down 24 V to 5 V at 2.5 A?"
+    },
+    "selection-02": {
+      "rewrite": "LM317 TLV1117 dropout voltage quiescent current input voltage output voltage current output current 3.3V 5V 500mA",
+      "hyde": "For the LM317, the minimum input-to-output voltage differential (Vi - Vo) is typically 3 V to maintain regulation, making it unsuitable for a 5 V input to 3.3 V output application at 500 mA. Conversely, the TLV1117 features a maximum dropout voltage of 1.3 V at an output current of 800 mA with a test condition of Tj = 25 °C, allowing proper operation for a 5 V to 3.3 V conversion.",
+      "summary_hyde": "This chunk details part numbers LM317 and TLV1117, electrical parameters including output voltage, input voltage, and output current conditions and values. Questions this chunk answers: 1. Can the LM317 and TLV1117 provide a 3.3 V output from a 5 V rail at 500 mA? 2. What are the dropout voltage and input-to-output voltage requirements of the LM317 and TLV1117?"
+    },
+    "selection-03": {
+      "rewrite": "LM317 adjustable voltage regulator output voltage 1.25V to 30V output current 1A Vout Vin-Vout datasheet application note",
+      "hyde": "The LM317 is an adjustable 3-terminal positive voltage regulator capable of supplying in excess of 1.5 A over an output voltage range of 1.25 V to 37 V. For test conditions with an input-output voltage differential of up to 40 V, the device maintains regulation across the specified output current.",
+      "summary_hyde": "This chunk details adjustable voltage regulators, specifically part LM317, which provide an adjustable output voltage from 1.25 V up to 30 V at an output current of about 1 A. Questions this chunk answers: 1. Which regulator provides an adjustable output voltage from 1.25 V up to 30 V? 2. What is the output current capability of the LM317 regulator?"
+    },
+    "selection-04": {
+      "rewrite": "LM317 LM2596 efficiency power dissipation quiescent current thermal resistance watts efficiency percentage degrees C per watt",
+      "hyde": "For the LM317 adjustable linear regulator, power dissipation is calculated as PD = (VIN - VOUT) * IOUT + ID * VIN under test conditions of VIN = 12 V, VOUT = 5 V, and IOUT = 1 A. For the LM2596 step-down switching regulator, efficiency (Eff) is specified at VIN = 12 V, VOUT = 5 V, and ILOAD = 1 A, where wasted power is determined by P_D = POUT * (1 - Eff) / Eff.",
+      "summary_hyde": "This chunk details the LM317 linear regulator and the LM2596 switching regulator, comparing their power dissipation and efficiency when stepping down input voltage to an output voltage of 5 V at an output current of 1 A. It covers operating conditions, thermal performance, and power loss calculations to determine which device wastes less energy as heat. Questions this chunk answers: 1. Which wastes less power as heat when going from 12 V to 5 V at 1 A, the LM317 or the LM2596? 2. How do linear and switching regulators compare in efficiency under identical voltage and current conditions?"
+    },
+    "selection-05": {
+      "rewrite": "555 timer VCC supply voltage supply voltage max absolute maximum ratings 18V 18 V",
+      "hyde": "The ICM7555 operates with a supply voltage up to 18 V under recommended operating conditions, with a supply current typically 60 uA at VCC = 5 V.",
+      "summary_hyde": "This chunk details the LMC555 and ICM7555 timer part numbers, specifying their absolute maximum supply voltage parameters. It outlines the operating conditions, noting that these CMOS timers support a maximum supply voltage of up to 18 V. Questions this chunk answers: 1. Which 555 timer in the library can run directly from an 18 V supply? 2. What is the maximum supply voltage rating for the LMC555 and ICM7555 timers?"
+    },
+    "selection-06": {
+      "rewrite": "NE555 SA555 SE555 timer operating temperature range -55 C to 125 C ambient free air temperature datasheet application note",
+      "hyde": "The SE555 timer operates over a temperature range of -55 °C to 125 °C. The ambient temperature range (TA) for the SE555 is -55 °C minimum to 125 °C maximum.",
+      "summary_hyde": "This chunk details the operating temperature range parameters and conditions for the NE555, SA555, and SE555 part numbers. Questions this chunk answers: 1. Which 555 timers in the library are rated for the -55 °C to 125 °C temperature range? 2. What are the specified operating temperature limits for the SE555 and SA555?"
+    }
+  }
+}
