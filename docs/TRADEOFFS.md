@@ -17,7 +17,7 @@ A chosen option is not frozen. When an agent works on that area it should still 
 
 Ingestion is offline. A PDF is partitioned into elements (text, tables, images) by `unstructured`. The elements are grouped into chunks by section title, and a vision LLM writes one searchable summary per chunk. Only the summary is embedded (IBM watsonx Granite, 768 dimensions) and stored in Postgres with pgvector (Chroma until 2026-11-23). The original text, the tables (as HTML) and the figure paths are stored in the same rows; the figure files stay on disk.
 
-At query time the question is embedded and pgvector returns 5 diverse chunks (MMR over the 20 nearest by cosine distance). The original text, tables, and images are read back with them and sent to Gemini as a multimodal prompt. FastAPI serves this as `/v1/retrieve`, `/v1/query` (an optional `llm` object picks the model), and `/v1/query/stream` (SSE), and the Next.js site in `frontend/` is the UI.
+At query time the question is embedded, and hybrid search returns 5 chunks: Postgres ranks every chunk by embedding similarity (pgvector) and by BM25 keyword score, and the two rankings are merged with Reciprocal Rank Fusion. Until 2026-12-03 it was MMR over the 20 nearest by cosine distance. The original text, tables, and images are read back with them and sent to Gemini as a multimodal prompt. FastAPI serves this as `/v1/retrieve`, `/v1/query` (an optional `llm` object picks the model), and `/v1/query/stream` (SSE), and the Next.js site in `frontend/` is the UI.
 
 The central design idea is **index the summary, answer from the original**. Summaries are good for matching questions. Originals are good for exact numbers.
 
@@ -234,13 +234,13 @@ Verification, done 2026-11-23:
 
 ## 6. Retrieval
 
-**Today:** MMR with `k=5` and `fetch_k=20` (`src/retrieval/search.py`). The search type is a setting (`RETRIEVAL_SEARCH_TYPE`: `similarity`, `mmr`, or `similarity_score_threshold`), and each type's parameters are environment variables, so the evaluation set can compare them without code changes. Every retrieved chunk's text and tables reach the prompt, so `top_k` (default 5) is the context size, and at most `max_images` figures (default 3) are sent, in chunk order. Until 2026-11-15 the prompt silently used the text of only the first 5 of 10 chunks but the images of all 10.
+**Today:** hybrid search with `k=5` (`src/retrieval/search.py`, since 2026-12-03): the 50 nearest chunks by cosine distance and the 50 best by BM25, merged with RRF (`k=60`). BM25 runs in SQL over a generated `tsvector` column with a GIN index (migration 0002), using the evaluation's word rule, so it ranks exactly as the measured in-memory version did. The search type is a setting (`RETRIEVAL_SEARCH_TYPE`: `hybrid`, `similarity`, `mmr`, or `similarity_score_threshold`), and each type's parameters are environment variables, so the evaluation set can compare them without code changes. Every retrieved chunk's text and tables reach the prompt, so `top_k` (default 5) is the context size, and at most `max_images` figures (default 3) are sent, in chunk order. Until 2026-11-15 the prompt silently used the text of only the first 5 of 10 chunks but the images of all 10.
 
 | Option | Strengths | Weaknesses |
 |---|---|---|
 | Plain similarity top-k | Simplest; the most relevant chunks | Near-duplicates (the same table on two pages) crowd out other evidence |
-| MMR (current) | Diversity across sections | Can push out the second-best relevant chunk; the lambda setting is a magic number |
-| Hybrid (Postgres full-text plus dense, fused with RRF) (chosen, after the migration) | Exact matches on part numbers, pin names, and parameter symbols | Tuning the fusion; free once on Postgres |
+| MMR (live until 2026-12-03) | Diversity across sections | Can push out the second-best relevant chunk; the lambda setting is a magic number. Measured lowest of all methods (63%) |
+| Hybrid: pgvector plus BM25 in SQL, fused with RRF (chosen, live since 2026-12-03) | Exact matches on part numbers, pin names, and parameter symbols; 85% of questions against 63% for MMR, no model call | Two queries per question; BM25 written in SQL rather than taken from an engine |
 | Similarity score threshold | Drops weak matches instead of always returning k | Can return no chunks; the threshold must be tuned on the evaluation set |
 | Cross-encoder reranker on the top 20 to 30 (future option) | Large precision gains | An extra model call per query; a general-purpose reranker can lower precision on technical text, so test it first |
 | Query rewriting: multi-query or HyDE (to research) | Bridges wording gaps between the question and the summaries | One extra LLM call before retrieval |
@@ -261,7 +261,9 @@ For datasheets, hybrid search is the most valuable addition, because questions c
 - Search type configurable (Checkpoint 2, done).
 - Replace the hidden 5-chunk limit with `top_k` and an image cap (Checkpoint 2, done).
 - Add document filtering (Checkpoint 7).
-- Add hybrid search after the migration.
+- Add hybrid search after the migration (done 2026-12-03).
+
+**How BM25 got into Postgres (2026-12-03).** Three ways were weighed. ParadeDB's `pg_search` extension gives real BM25 in Postgres, but Neon refuses it ("deprecated and no longer allowed"). Postgres's own `ts_rank` has no rarity term (idf), so a word in every chunk counts as much as a part number. Keeping BM25 in Python means holding every chunk's words in the API's memory and reloading on each upload. Chosen: the BM25 formula in one SQL query over a generated `tsvector` column. Postgres's own word splitter breaks hyphenated part numbers differently from the evaluation's rule (only 41 of 82 questions got the same top 5), so the column is built with the evaluation's rule (`search_words()` in migration 0002), after which all 82 match. Hybrid search on the datasheets the user chose or names waits for document scoping (Checkpoint 7); HyDE was not shipped, since Question + HyDE found 72 of 82 against 70 for the plain question, a gain within noise (+2.4 points, interval -3.7 to +8.5) for a model call per question.
 
 ## 7. Generation
 
@@ -581,7 +583,7 @@ It chooses the expected parts on all 6 selection questions. A fixed-output regul
 
 **How to defend it:** "Every retrieval change (chunk size, embedding model, hybrid search, cache threshold) is a trade-off I can only claim with numbers, so I built the evaluation set before optimising, audited it against the PDFs, and checked that a retrieval gain reaches the answers. A database swap that should change nothing is checked by comparing results directly."
 
-**Status:** Checkpoint 5 done (2026-12-02): the reviewed and audited golden set, retrieval scoring and strategy comparison, recorded and graded answers for the live and hybrid searches, and the spec-card selector. Next: hybrid search in Postgres (a schema change, the owner's decision).
+**Status:** Checkpoint 5 done (2026-12-02): the reviewed and audited golden set, retrieval scoring and strategy comparison, recorded and graded answers for the live and hybrid searches, and the spec-card selector. Hybrid search moved into Postgres and became the live search on 2026-12-03 (section 6); restricting it to chosen or named datasheets waits for document scoping (Checkpoint 7).
 
 ## 15. Agent frameworks (LangGraph and others)
 

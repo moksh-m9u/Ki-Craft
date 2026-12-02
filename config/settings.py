@@ -64,8 +64,14 @@ DATABASE_URL_DIRECT: str = os.getenv("DATABASE_URL_DIRECT", "")
 PRODUCTION_DATABASE_URL_DIRECT: str = os.getenv("PRODUCTION_DATABASE_URL_DIRECT", "")
 
 # Retrieval settings
-# How the vector store picks chunks for a question. These are the three
-# search types LangChain's ``as_retriever`` accepts:
+# How chunks are picked for a question:
+#   hybrid                      embedding search and BM25 keyword search, their
+#                               rankings merged with Reciprocal Rank Fusion; the
+#                               default since 2026-12-03, when the evaluation
+#                               found it gives the model the answer's chunk for
+#                               85% of golden-set questions against 63% for mmr
+#                               (docs/TRADEOFFS.md, section 14)
+# and the three search types LangChain's ``as_retriever`` accepts:
 #   similarity                  the k nearest chunks by cosine similarity
 #   mmr                         fetch RETRIEVAL_FETCH_K nearest, keep k that are
 #                               relevant and different from each other
@@ -74,15 +80,20 @@ PRODUCTION_DATABASE_URL_DIRECT: str = os.getenv("PRODUCTION_DATABASE_URL_DIRECT"
 #                               return none
 # Every value below can be overridden by an environment variable of the same
 # name, so an evaluation run can compare them without editing code.
-RetrievalSearchType = Literal["similarity", "mmr", "similarity_score_threshold"]
+RetrievalSearchType = Literal["hybrid", "similarity", "mmr", "similarity_score_threshold"]
 RETRIEVAL_SEARCH_TYPES: tuple[str, ...] = get_args(RetrievalSearchType)
 RETRIEVAL_SEARCH_TYPE: RetrievalSearchType = _env_choice(  # type: ignore[assignment]
-    "RETRIEVAL_SEARCH_TYPE", "mmr", RETRIEVAL_SEARCH_TYPES
+    "RETRIEVAL_SEARCH_TYPE", "hybrid", RETRIEVAL_SEARCH_TYPES
 )
 # Number of chunks to return. Every returned chunk's text and tables go into
 # the prompt, so this is also the model's context size. A request's top_k
 # overrides it.
 RETRIEVAL_K: int = int(os.getenv("RETRIEVAL_K", "5"))
+# hybrid only: how many results of each ranking the merge looks at, and RRF's
+# constant k (each chunk scores 1 / (k + rank) per ranking; 60 is the value
+# from the original RRF paper and the one the evaluation measured).
+RETRIEVAL_MERGE_DEPTH: int = int(os.getenv("RETRIEVAL_MERGE_DEPTH", "50"))
+RETRIEVAL_RRF_K: int = int(os.getenv("RETRIEVAL_RRF_K", "60"))
 # mmr only: candidate pool the k chunks are chosen from.
 RETRIEVAL_FETCH_K: int = int(os.getenv("RETRIEVAL_FETCH_K", "20"))
 # mmr only: 1 ranks purely by relevance, 0 purely by diversity. 0.5 is

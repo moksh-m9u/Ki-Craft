@@ -98,7 +98,7 @@ src/ingestion/          offline pipeline: PDF -> elements -> chunks -> summaries
   export.py               Chunk list <-> JSON export (figure paths, no bytes)
   pipeline.py             runs the steps: summaries -> figure files -> export -> Postgres rows
 src/retrieval/
-  search.py               pgvector search (similarity, MMR, threshold), PostgresRetriever
+  search.py               hybrid search (pgvector + BM25 in SQL, merged with RRF), similarity, MMR, threshold; PostgresRetriever
   prompt.py               build the multimodal prompt, label chunks (C1) and figures (IMG1)
   citations.py            read the finished answer's [C1] and [IMG1] citations and check them
   generate.py             retrieve, stream the answer from the model, trace
@@ -110,7 +110,7 @@ src/logger.py           get_logger: one log format, to stdout and logs/pipeline.
 src/db/chunks.py        the shared SELECT for stored chunks, row -> Chunk
 src/db/connection.py    Neon URL -> SQLAlchemy URL for psycopg 3
 src/db/store.py         one document's rows: is_stored, write_document (one transaction), read_document, copy_document
-src/db/schema.py        Postgres tables (documents, chunks with vector(768), images), SQLAlchemy Core
+src/db/schema.py        Postgres tables (documents, chunks with vector(768) and generated search words, images), SQLAlchemy Core
 migrations/             Alembic migrations that create those tables (alembic.ini at the root)
 src/browse.py           lists stored documents and a document's chunks in order (no search)
 api/main.py             FastAPI app: lifespan, error handlers, include_router calls
@@ -138,8 +138,8 @@ Data flow at a glance:
 ```
 Ingestion (offline):  PDF -> partition_pdf -> chunk_by_title -> vision summary per chunk
                       -> embed summary (watsonx) -> Postgres rows (summary, vector(768),
-                      raw_text, tables_html, figure paths) + figure files on disk
-Query (online):       question -> embed -> pgvector MMR (k=5 of 20) -> rows as Chunks
+                      raw_text, tables_html, figure paths; Postgres derives search_words) + figure files on disk
+Query (online):       question -> embed -> pgvector nearest 50 + BM25 best 50 -> RRF -> top 5 rows as Chunks
                       -> multimodal prompt -> Gemini -> answer
 ```
 
@@ -217,6 +217,8 @@ Recorded so no agent re-opens them. Dates are when the owner decided.
 - 2026-11-30: **Unused dependencies removed.** `langchain`, `langchain-community`, `pillow` and the exact `opencv-python-headless` pin were never imported (`unstructured` brings Pillow and `opencv-python` itself), and `unstructured[all-docs]` became `unstructured[pdf]`, since only PDFs are ingested. The lock lost 30 packages, among them `langgraph`, `openai-whisper` and the Office parsers. One page of `data/lm317.pdf` went through hi_res extraction and chunking unchanged.
 - 2026-12-01: **Query path cleanup (breaking API change).** Removed the response fields only the Streamlit dashboard read: `total_images` and `total_tables` from `RetrieveResponse`, `image_count`, `has_table`, `has_image` and `metadata` from each chunk (retrieved and stored), and `answer_characters` from `/v1/query` and the `done` event. Both query routes build their answer part with one function (`api/responses.py:answer_payload`), so the `done` event's `usage` is now checked against `UsageMetadata` too. Generation takes one `src/llm.py:ChosenModel` (client, provider id, model id, whether it reads images) instead of three separate arguments, and fills a typed `src/retrieval/usage.py:Usage` instead of a dict.
 - 2026-12-01: **Exports name figure files instead of carrying them.** Each `json/<source>.json` entry is now a `Chunk` without its record id (`source`, `chunk_id`, `summary`, `raw_text`, `tables_html`, `image_paths`); the base64 figures, byte-identical to `dbv2/images`, are gone, and `json/` went from 34 MB to 0.9 MB. Ingestion passes `Chunk` end to end instead of LangChain `Document`s with a JSON string in their metadata: `src/ingestion/pipeline.py:save_figures` writes the figure files only after every summary has succeeded, `src/ingestion/export.py` writes and checks exports, and `store_export` no longer writes or deletes files. A PDF the database already holds is refused before summarising. The six exports were converted mechanically (no summarising, no embedding); all 310 chunks and 276 figures match the old exports and the `dev` database. Git history still holds the old 35 MB. The trade-off of `Chunk` over LangChain's `Document`, and the adapter to write when a LangChain component needs Documents, is in `docs/TRADEOFFS.md`, section 2 ("The chunk type").
+
+- 2026-12-03: **Hybrid search is the live search.** `RETRIEVAL_SEARCH_TYPE` defaults to `hybrid`: the 50 nearest chunks (pgvector) and the 50 best by BM25, merged with RRF (`k=60`), 5 returned, over all datasheets. The plain question is searched; Question + HyDE was not shipped (72 of 82 against 70, within noise, for a model call per question). BM25 is the formula in SQL over generated `search_words`/`search_length` columns with a GIN index (migration 0002), because Neon refuses the `pg_search` extension and `ts_rank` has no rarity term; the words follow the evaluation's rule, so Postgres ranks exactly as the measured version. The migration runs on `dev` and, with the owner's approval, on `production`. Restricting search to chosen or named datasheets waits for document scoping (Checkpoint 7).
 
 ## Checkpoints for the current phase
 

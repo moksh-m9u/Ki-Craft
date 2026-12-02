@@ -81,7 +81,7 @@ def run(questions: Iterable[dict]) -> list[QuestionScore]:
     scores = []
     for question in questions:
         vector = embedding.embed_query(question["question"])
-        final = search_postgres(engine, vector, RETRIEVAL_SEARCH_TYPE, RETRIEVAL_K)
+        final = search_postgres(engine, question["question"], vector, RETRIEVAL_SEARCH_TYPE, RETRIEVAL_K)
         pool = nearest_chunks(engine, vector, RETRIEVAL_FETCH_K)
         found = [(chunk.record_id, chunk.source) for chunk in final]
         scores.append(score_question(question, found, [(str(row.id), row.source) for row in pool]))

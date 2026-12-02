@@ -1,8 +1,8 @@
 """Postgres tables that hold the corpus (Checkpoint 6).
 
 Where it sits: ingestion writes these tables (``src/ingestion/pipeline.py``),
-retrieval searches ``chunks.embedding`` with pgvector
-(``src/retrieval/search.py``), and ``src/browse.py`` lists documents and
+retrieval searches ``chunks.embedding`` with pgvector and
+``chunks.search_words`` with BM25 (``src/retrieval/search.py``), and ``src/browse.py`` lists documents and
 chunks from them. The migration in ``migrations/versions/`` creates them.
 
 One chunk of a document is spread over three tables:
@@ -12,6 +12,7 @@ One chunk of a document is spread over three tables:
     chunks.chunk_id                 1, 2, ... in reading order within the document
     chunks.summary                  the vision summary, and chunks.embedding its vector(768)
     chunks.raw_text, tables_html    the original text and tables (text[])
+    chunks.search_words, search_length  the words keyword search scores, computed by Postgres
     images                          one row per figure: its position and file path
 
 Page numbers and bounding boxes arrive with Checkpoint 7.
@@ -26,8 +27,10 @@ from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     ARRAY,
     Column,
+    Computed,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     MetaData,
     Table,
@@ -36,7 +39,7 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import TSVECTOR, UUID
 
 # The watsonx Granite embedding model's output size (src/embed.py). A
 # different embedding model means a new column and re-embedding every chunk.
@@ -66,7 +69,19 @@ chunks = Table(
     Column("tables_html", ARRAY(Text), nullable=False, server_default=text("'{}'")),
     Column("summary", Text, nullable=False),
     Column("embedding", Vector(EMBEDDING_DIMENSIONS), nullable=False),
+    # Keyword search's words and word count. Postgres computes both from the
+    # summary, text and tables on every write (migration 0002 defines the
+    # functions), so nothing inserts them and they can never drift.
+    Column("search_words", TSVECTOR, Computed("chunk_search_words(summary, raw_text, tables_html)", persisted=True)),
+    Column(
+        "search_length",
+        Integer,
+        Computed("tsvector_word_count(chunk_search_words(summary, raw_text, tables_html))", persisted=True),
+    ),
     UniqueConstraint("document_id", "chunk_id"),
+    # A GIN index maps each word to the chunks holding it, so keyword search
+    # reads only chunks that share a word with the question.
+    Index("chunks_search_words", "search_words", postgresql_using="gin"),
 )
 
 images = Table(

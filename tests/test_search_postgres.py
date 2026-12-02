@@ -48,7 +48,7 @@ def pool(monkeypatch):
 
 
 def test_similarity_returns_the_k_nearest(pool):
-    found = search.search_postgres(None, [1.0, 0.0, 0.0], "similarity", 2)
+    found = search.search_postgres(None, "question", [1.0, 0.0, 0.0], "similarity", 2)
     assert [d.chunk_id for d in found] == [1, 2]
     assert pool.calls == [2]
 
@@ -56,7 +56,7 @@ def test_similarity_returns_the_k_nearest(pool):
 def test_mmr_skips_the_near_duplicate_and_keeps_nearest_first_order(pool, monkeypatch):
     monkeypatch.setattr(search, "RETRIEVAL_FETCH_K", 4)
     monkeypatch.setattr(search, "RETRIEVAL_LAMBDA_MULT", 0.3)
-    found = search.search_postgres(None, [1.0, 0.0, 0.0], "mmr", 2)
+    found = search.search_postgres(None, "question", [1.0, 0.0, 0.0], "mmr", 2)
     assert pool.calls == [4]
     # MMR picks chunk 1, then a chunk unlike it; chunk 2 is nearly a copy of 1.
     ids = [d.chunk_id for d in found]
@@ -66,19 +66,57 @@ def test_mmr_skips_the_near_duplicate_and_keeps_nearest_first_order(pool, monkey
 
 def test_mmr_pool_is_never_smaller_than_k(pool, monkeypatch):
     monkeypatch.setattr(search, "RETRIEVAL_FETCH_K", 1)
-    search.search_postgres(None, [1.0, 0.0, 0.0], "mmr", 3)
+    search.search_postgres(None, "question", [1.0, 0.0, 0.0], "mmr", 3)
     assert pool.calls == [3]
 
 
 def test_score_threshold_drops_chunks_below_it(pool, monkeypatch):
     monkeypatch.setattr(search, "RETRIEVAL_SCORE_THRESHOLD", 0.55)
-    found = search.search_postgres(None, [1.0, 0.0, 0.0], "similarity_score_threshold", 4)
+    found = search.search_postgres(None, "question", [1.0, 0.0, 0.0], "similarity_score_threshold", 4)
     assert [d.chunk_id for d in found] == [1, 2, 3]
 
 
 def test_unknown_search_type_is_rejected(pool):
-    with pytest.raises(ValueError, match="Unknown search type 'hybrid'"):
-        search.search_postgres(None, [1.0], "hybrid", 2)
+    with pytest.raises(ValueError, match="Unknown search type 'bm25'"):
+        search.search_postgres(None, "question", [1.0], "bm25", 2)
+
+
+def test_rrf_puts_a_chunk_good_in_both_rankings_first():
+    # "c" is only 3rd and 2nd, yet beats "a" and "x", which top one ranking each.
+    merged = search.reciprocal_rank_fusion([["a", "b", "c"], ["x", "c", "y"]], k=60)
+    assert merged[0] == "c"
+    assert set(merged) == {"a", "b", "c", "x", "y"}
+
+
+def test_rrf_scores_only_the_first_depth_places():
+    # With depth 1, "b" is ignored in the first ranking and comes in only through the second.
+    merged = search.reciprocal_rank_fusion([["a", "b"], ["c", "b"]], k=60, depth=1)
+    assert merged == ["a", "c"]
+
+
+def test_rrf_breaks_ties_by_first_appearance():
+    assert search.reciprocal_rank_fusion([["a"], ["b"]], k=60) == ["a", "b"]
+
+
+def test_hybrid_merges_both_searches_and_returns_k(monkeypatch):
+    rows = {n: _row(n, [1.0, 0.0, 0.0], 0.1) for n in range(1, 6)}
+    calls = {}
+
+    def fake_nearest(engine, vector, n):
+        calls["nearest"] = n
+        return [rows[1], rows[2], rows[3]]
+
+    def fake_keyword(engine, question, n):
+        calls["keyword"] = (question, n)
+        return [rows[4], rows[3], rows[5]]
+
+    monkeypatch.setattr(search, "nearest_chunks", fake_nearest)
+    monkeypatch.setattr(search, "keyword_chunks", fake_keyword)
+    monkeypatch.setattr(search, "RETRIEVAL_MERGE_DEPTH", 50)
+    found = search.search_postgres(None, "max RB?", [1.0, 0.0, 0.0], "hybrid", 3)
+    # Chunk 3 is in both lists, so it leads; then the two first places (1 before 4, seen first).
+    assert [chunk.chunk_id for chunk in found] == [3, 1, 4]
+    assert calls == {"nearest": 50, "keyword": ("max RB?", 50)}
 
 
 def test_retriever_embeds_the_question_once(pool):

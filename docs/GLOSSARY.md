@@ -30,9 +30,9 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **Re-ranker.** A second, slower model that rescores retrieved candidates against the question, reading both together (a cross-encoder). The usual pattern retrieves 20 to 100 candidates and keeps the best 3 to 10. Not used here yet.
 
-**Hybrid search.** Running a keyword search and a vector search together and merging the results. Keyword search catches exact tokens such as `TLV1117-33` or `VREF` that embeddings blur. Planned once the data is on Postgres.
+**Hybrid search.** Running a keyword search and a vector search together and merging the results. Keyword search catches exact tokens such as `TLV1117-33` or `VREF` that embeddings blur. The live search since 2026-12-03: pgvector and BM25 in Postgres, merged with RRF. `src/retrieval/search.py`.
 
-**RRF (Reciprocal Rank Fusion).** A simple way to merge two ranked lists: each result scores `1 / (k + rank)` in every list it appears in, and the scores are added. It needs no tuning of score scales, which is why hybrid search usually uses it.
+**RRF (Reciprocal Rank Fusion).** A simple way to merge two ranked lists: each result scores `1 / (k + rank)` in every list it appears in, and the scores are added. It needs no tuning of score scales, which is why hybrid search usually uses it. `src/retrieval/search.py:reciprocal_rank_fusion`.
 
 **AUC (area under the ROC curve).** How well a score ranks two groups apart: the chance that a randomly chosen good item scores higher than a randomly chosen bad one. 0.5 is a coin toss, 1 is perfect. Used to test whether a judge's scores follow what is known about each answer. `docs/TRADEOFFS.md`, section 14.
 
@@ -50,7 +50,13 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **Query rewriting and Query2doc.** Rewriting asks an LLM to turn the question into a better search query; it can drift away from what was asked. Query2doc keeps the original question and appends the generated text, which keeps the question's own words in the search. `evals/compare_retrieval.py`.
 
-**BM25.** The standard keyword ranking: a chunk scores for each query word it contains, more for rare words, with repeats and long chunks damped. Good at exact part numbers and terms that embeddings blur. `evals/compare_retrieval.py`.
+**BM25.** The standard keyword ranking: a chunk scores for each query word it contains, more for rare words, with repeats and long chunks damped. Good at exact part numbers and terms that embeddings blur. Computed in SQL over each chunk's `search_words` (`src/retrieval/search.py:keyword_chunks`); the evaluation's in-memory copy is `evals/corpus_search.py`.
+
+**tsvector.** Postgres's type for the words of a text: each distinct word with the positions it appears at, so a word's count is its number of positions. `chunks.search_words` holds one per chunk.
+
+**GIN index (Generalized Inverted Index).** An index that maps each word to the rows containing it, like the index at the back of a book. It lets keyword search read only the chunks that share a word with the question instead of every chunk. `chunks_search_words`, migration 0002.
+
+**Generated column.** A column whose value Postgres computes from other columns of the same row on every insert or update; it cannot be written directly. `chunks.search_words` and `search_length` are generated from the summary, text and tables, so ingestion and copies never need to fill them and they cannot fall out of step.
 
 **Multi-vector embeddings.** Storing more than one vector per chunk (for example one for the raw text and one for the summary) and matching a question against any of them. Better recall, more storage.
 

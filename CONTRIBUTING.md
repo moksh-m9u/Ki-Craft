@@ -302,6 +302,14 @@ alembic check
 
 `alembic check` reports any difference between `schema.py` and the database. A schema change is a new migration: edit `schema.py`, generate a draft with `alembic revision --autogenerate -m "what changed"`, read and correct it, and run `upgrade`. `alembic downgrade -1` undoes the latest one.
 
+A migration reaches `production` only after it has run on `dev` and the owner has approved it, and before the code that needs it is deployed. Every migration so far only adds, so the running API keeps working while it runs. This runs Alembic with `DATABASE_URL_DIRECT` replaced by the production string for that one command (`python-dotenv` never overrides a variable that is already set), without printing it:
+
+```bash
+python -c "import os; from dotenv import load_dotenv; load_dotenv(); os.environ['DATABASE_URL_DIRECT'] = os.environ['PRODUCTION_DATABASE_URL_DIRECT']; from alembic.config import main; main(['upgrade', 'head'])"
+```
+
+Migration `0002` adds each chunk's keyword-search words (`search_words`, `search_length`) as generated columns with a GIN index: Postgres fills them for existing rows when it runs and for every new row afterwards, so ingestion and `copy_document` need nothing extra.
+
 ## Ingesting a new PDF
 
 Ingestion of PDFs is not needed to use the six documents that ship with the repository (see [Database](#database)). Read this section before running it:
@@ -490,7 +498,7 @@ src/
     export.py              Chunk list <-> JSON export (figure paths, no bytes)
     pipeline.py            PDF to export (writes figure files), and an export to Postgres rows
   retrieval/
-    search.py              pgvector search (similarity, MMR, threshold) and the retriever
+    search.py              hybrid search (pgvector + BM25, RRF), similarity, MMR, threshold, and the retriever
     prompt.py              builds the multimodal prompt, chooses and labels the figures
     generate.py            retrieves, streams the answer, traces
     usage.py               adds up streamed token counts and prices them

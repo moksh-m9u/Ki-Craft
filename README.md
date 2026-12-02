@@ -35,7 +35,7 @@ It starts where every design starts: the datasheet. Today it answers questions a
 | 2. Schematic review | Check a KiCad schematic against the datasheets of its parts: pins, feedback dividers, decoupling | `░░░░░░░░░░` planned |
 | 3. Design agent | Draft schematics in KiCad from requirements, and assist with placement and layout | `░░░░░░░░░░` planned |
 
-Phase 1 so far: a cleaned-up, explainable codebase, an API with streaming answers and labelled figure citations, a pipeline that ingests any PDF, Postgres with pgvector as the one database, and an evaluation set of 82 reviewed questions that measures retrieval and answer accuracy (hybrid search raised correct answers from 62% to 79% in evaluation). Next: hybrid search in production, and uploading your own PDFs through the API with page-level citations. The hosted demo is live at [kicraft.vercel.app](https://kicraft.vercel.app).
+Phase 1 so far: a cleaned-up, explainable codebase, an API with streaming answers and labelled figure citations, a pipeline that ingests any PDF, Postgres with pgvector as the one database, and an evaluation set of 82 reviewed questions that measures retrieval and answer accuracy (hybrid search raised correct answers from 62% to 79% in evaluation, and is now the live search). Next: uploading your own PDFs through the API with page-level citations. The hosted demo is live at [kicraft.vercel.app](https://kicraft.vercel.app).
 
 ## What it does today
 
@@ -75,11 +75,11 @@ flowchart TB
         direction TB
         Q["question"]
         EMBED_Q["src/embed.py<br/>embed the question"]
-        MMR["search.py<br/>pgvector cosine, MMR keeps 5 of 20"]
+        SEARCH["search.py<br/>pgvector + BM25, merged with RRF, keeps 5"]
         REBUILD["src/db/chunks.py<br/>rows to Chunk: text, tables, figures"]
         GEN["prompt.py, generate.py<br/>multimodal prompt, Gemini 3.5 Flash-Lite"]
         ANSWER["answer"]
-        Q --> EMBED_Q --> MMR --> REBUILD --> GEN --> ANSWER
+        Q --> EMBED_Q --> SEARCH --> REBUILD --> GEN --> ANSWER
     end
 
     subgraph UI["Website (frontend/, Next.js)"]
@@ -92,7 +92,7 @@ flowchart TB
     JSON --> BUILD
     BUILD --> STORE
     BUILD --> IMAGES
-    STORE --> MMR
+    STORE --> SEARCH
     IMAGES --> REBUILD
     CHAT -- "HTTP" --> Q
     EXPLORE -- "HTTP, /v1/documents" --> STORE

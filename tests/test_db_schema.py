@@ -1,4 +1,4 @@
-"""Tests for the Postgres schema and its first migration (no database needed)."""
+"""Tests for the Postgres schema and the migrations that build it (no database needed)."""
 
 import importlib.util
 import io
@@ -7,16 +7,28 @@ from pathlib import Path
 from alembic.migration import MigrationContext
 from alembic.operations import Operations
 from sqlalchemy.dialects import postgresql
-from sqlalchemy.schema import CreateTable
+from sqlalchemy.schema import CreateColumn, CreateTable
 
 from src.db import schema
 
-MIGRATION = Path(__file__).resolve().parent.parent / "migrations" / "versions" / "0001_documents_chunks_images.py"
+VERSIONS = Path(__file__).resolve().parent.parent / "migrations" / "versions"
+MIGRATION = VERSIONS / "0001_documents_chunks_images.py"
+SEARCH_WORDS_MIGRATION = VERSIONS / "0002_chunk_search_words.py"
 
 
-def _migration_sql(direction: str) -> str:
-    """Run the first migration's upgrade or downgrade in offline mode and return its SQL."""
-    spec = importlib.util.spec_from_file_location("migration_0001", MIGRATION)
+def _words(sql: str) -> str:
+    """SQL with its whitespace collapsed and lower-cased, so layout and keyword case do not matter."""
+    return " ".join(sql.split()).lower()
+
+
+def _ddl(element) -> str:
+    """Compile a schema element to Postgres DDL, as compared words."""
+    return _words(str(element.compile(dialect=postgresql.dialect())))
+
+
+def _migration_sql(direction: str, migration: Path = MIGRATION) -> str:
+    """Run a migration's upgrade or downgrade in offline mode and return its SQL."""
+    spec = importlib.util.spec_from_file_location(migration.stem, migration)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     buffer = io.StringIO()
@@ -31,7 +43,10 @@ def _migration_sql(direction: str) -> str:
 def test_tables_and_columns():
     assert {name: [c.name for c in table.columns] for name, table in schema.metadata.tables.items()} == {
         "documents": ["id", "source", "created_at"],
-        "chunks": ["id", "document_id", "chunk_id", "raw_text", "tables_html", "summary", "embedding"],
+        "chunks": [
+            "id", "document_id", "chunk_id", "raw_text", "tables_html", "summary", "embedding",
+            "search_words", "search_length",
+        ],
         "images": ["chunk_id", "position", "path"],
     }
 
@@ -53,13 +68,32 @@ def test_deleting_a_document_deletes_its_chunks_and_images():
     assert (image_fk.column.table.name, image_fk.ondelete) == ("chunks", "CASCADE")
 
 
-def test_migration_creates_exactly_the_schema():
-    sql = " ".join(_migration_sql("upgrade").split())
-    assert "CREATE EXTENSION IF NOT EXISTS vector" in sql
+def _computed_columns() -> list:
+    """The columns Postgres computes itself, which migration 0002 adds."""
+    return [column for column in schema.chunks.columns if column.computed is not None]
+
+
+def test_migrations_create_exactly_the_schema():
+    first = _words(_migration_sql("upgrade"))
+    assert "create extension if not exists vector" in first
     for table in schema.metadata.sorted_tables:
-        # Alembic indents with spaces and SQLAlchemy with tabs, so compare words only.
-        expected = " ".join(str(CreateTable(table).compile(dialect=postgresql.dialect())).split())
-        assert expected in sql, f"migration and schema.py disagree on {table.name}"
+        # Migration 0001 creates every column except the computed ones 0002 adds.
+        expected = _ddl(CreateTable(table))
+        for column in _computed_columns():
+            expected = expected.replace(_ddl(CreateColumn(column)) + ", ", "")
+        assert expected in first, f"migration 0001 and schema.py disagree on {table.name}"
+    second = _words(_migration_sql("upgrade", SEARCH_WORDS_MIGRATION))
+    assert [column.name for column in _computed_columns()] == ["search_words", "search_length"]
+    for column in _computed_columns():
+        assert f"add column {_ddl(CreateColumn(column))}" in second, f"migration 0002 and schema.py disagree on {column.name}"
+    assert "create index chunks_search_words on chunks using gin (search_words)" in second
+
+
+def test_search_words_migration_downgrade_undoes_it():
+    sql = _words(_migration_sql("downgrade", SEARCH_WORDS_MIGRATION))
+    assert "drop column search_length, drop column search_words" in sql
+    for function in ("tsvector_word_count", "chunk_search_words", "search_words"):
+        assert f"drop function {function}(" in sql
 
 
 def test_migration_downgrade_drops_the_tables_children_first():
