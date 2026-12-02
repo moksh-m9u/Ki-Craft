@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from evals.select_parts import check, choose, chosen_parts, is_right, verify_card
+from evals.select_parts import check, choose, chosen_parts, full_name, is_right, verify_card
 
 LINEAR = {
     "name": "LM317", "vin_min_v": None, "vin_max_v": 40, "vout_min_v": 1.25, "vout_max_v": 37,
@@ -53,8 +53,8 @@ def test_wrong_kind_is_left_out() -> None:
 
 def test_least_heat_chooses_the_coolest_passing_part() -> None:
     cards = [
-        {"document": "lm317", "kind": "linear regulator", "variants": [LINEAR]},
-        {"document": "lm2596", "kind": "switching regulator", "variants": [SWITCHER]},
+        {"part": "LM317", "document": "lm317", "kind": "linear regulator", "variants": [LINEAR]},
+        {"part": "LM2596", "document": "lm2596", "kind": "switching regulator", "variants": [SWITCHER]},
     ]
     need = NEED | {"prefer": "least heat"}
     assert chosen_parts(choose(cards, need, set()), need) == ["LM2596-5.0"]
@@ -81,3 +81,10 @@ def test_card_values_are_checked_against_their_cited_chunk() -> None:
     assert findings["iout_max_a"] == "in cited chunk"
     assert findings["vin_max_v"] == "elsewhere in the datasheet"
     assert findings["headroom_v"] == "no citation"
+
+
+def test_a_variant_named_without_its_part_gets_the_part_number() -> None:
+    card = {"part": "LM2596", "document": "lm2596", "kind": "switching regulator", "variants": [SWITCHER | {"name": "5-V Version"}]}
+    assert full_name(card, card["variants"][0]) == "LM2596 5-V Version"
+    assert full_name(card, SWITCHER) == "LM2596-5.0"
+    assert chosen_parts(choose([card], NEED, set()), NEED) == ["LM2596 5-V Version"]

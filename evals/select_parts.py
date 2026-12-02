@@ -29,6 +29,7 @@ Usage:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import time
@@ -47,7 +48,7 @@ CARDS_FILE = Path(__file__).with_name("part_cards.json")
 # The documents that describe selectable parts; the application note describes a design method.
 PART_DOCUMENTS = ["lm317", "tlv1117", "lm2596", "lm555", "ne555"]
 
-CARD_PROMPT = """From the datasheet chunks below, fill this JSON spec card for choosing the part. Use only values the chunks state, and null when they do not. A family whose variants have different ratings (for example NE555, SA555, SE555, or fixed and adjustable versions) gets one entry per variant, named exactly as the datasheet prints it, starting with the part number (LM317, TLV1117-33). Give each value's chunk id in "evidence".
+CARD_PROMPT = """From the datasheet chunks below, fill this JSON spec card for choosing the part. Use only values the chunks state, and null when they do not. Give one entry per version with different electrical ratings (for example NE555, SA555 and SE555, or the 3.3 V, 5 V and adjustable versions), named with its part number as the datasheet prints it (LM317, TLV1117-33). Package and ordering codes of the same version (such as T, S, SX or DCY suffixes) are one entry, not several. Give each value's chunk id in "evidence".
 
 {{"part": str, "kind": "linear regulator" | "switching regulator" | "timer" | "other",
   "variants": [{{"name": str,
@@ -95,19 +96,34 @@ def _save(saved: dict) -> None:
     CARDS_FILE.write_text(json.dumps(saved, indent=2, ensure_ascii=False) + "\n")
 
 
+def _card_input(document: str) -> str:
+    """The text a document's card is made from: every chunk's summary and original text, labelled by chunk id."""
+    chunks = json.loads((ROOT / "json" / f"{document}.json").read_text())
+    return "\n\n".join(f"[chunk {c['chunk_id']}]\n{c['summary']}\n{c['raw_text']}" for c in chunks)
+
+
 def load_cards() -> list[dict]:
-    """Every document's spec card, made with Gemini unless saved cards came from the same prompt and model."""
+    """Every document's spec card, made with Gemini only when it is missing or its inputs changed.
+
+    A card is reused while the prompt, the model and a fingerprint of its
+    document's text (``source_sha256``) are unchanged, so correcting one
+    datasheet's chunks rebuilds only that card.
+    """
     saved = _saved()
-    if saved.get("prompt") == CARD_PROMPT and saved.get("model") == GENERATION_MODEL:
-        return saved["cards"]
-    model = _model()
+    current = saved.get("prompt") == CARD_PROMPT and saved.get("model") == GENERATION_MODEL
+    by_document = {card["document"]: card for card in saved.get("cards", [])} if current else {}
+    model = None
     cards = []
     for document in PART_DOCUMENTS:
-        chunks = json.loads((ROOT / "json" / f"{document}.json").read_text())
-        text = "\n\n".join(f"[chunk {c['chunk_id']}]\n{c['summary']}\n{c['raw_text']}" for c in chunks)
-        cards.append(_ask(model, CARD_PROMPT.format(chunks=text)) | {"document": document})
-    # New cards start with no saved needs, so a changed card prompt is never paired with old needs.
-    _save({"model": GENERATION_MODEL, "prompt": CARD_PROMPT, "cards": cards})
+        text = _card_input(document)
+        fingerprint = hashlib.sha256(text.encode()).hexdigest()
+        card = by_document.get(document)
+        if card is None or card.get("source_sha256") != fingerprint:
+            model = model or _model()
+            card = _ask(model, CARD_PROMPT.format(chunks=text)) | {"document": document, "source_sha256": fingerprint}
+        cards.append(card)
+    kept = {key: saved[key] for key in ("need_prompt", "needs") if current and key in saved}
+    _save({"model": GENERATION_MODEL, "prompt": CARD_PROMPT, "cards": cards} | kept)
     return cards
 
 
@@ -265,6 +281,12 @@ def check(variant: dict, kind: str, need: dict) -> Verdict | None:
     return Verdict(variant["name"], not reasons, reasons, heat)
 
 
+def full_name(card: dict, variant: dict) -> str:
+    """The variant's name with its part number, since datasheets often name variants alone ("5-V Version")."""
+    part, name = card["part"], variant["name"]
+    return name if part.lower() in name.lower() else f"{part} {name}"
+
+
 def choose(cards: list[dict], need: dict, named: set[str]) -> list[Verdict]:
     """Every relevant variant's verdict, passing ones first and the coolest first when least heat matters.
 
@@ -277,7 +299,7 @@ def choose(cards: list[dict], need: dict, named: set[str]) -> list[Verdict]:
         verdict
         for card in cards if not named or card["document"] in named
         for variant in card["variants"]
-        if (verdict := check(variant, card["kind"], need)) is not None
+        if (verdict := check(variant | {"name": full_name(card, variant)}, card["kind"], need)) is not None
     ]
     heat_first = need.get("prefer") == "least heat"
     return sorted(verdicts, key=lambda v: (not v.passes, v.heat_w if heat_first and v.heat_w is not None else 0))
