@@ -16,13 +16,17 @@ what else would do better. It crosses two choices:
   ways to use the documents a question is about.
 
 Gemini is called only to build the variants, three calls per question, and the
-text is saved in ``query_variants.json`` with the prompts that made it; a later
-run reuses it unless a prompt changes, so every strategy sees the same text and
+text is saved in ``query_variants.json`` with the prompts that made it and the
+question it was made from; a later run reuses it unless a prompt, the model or
+the question's wording changes, so every strategy sees the same text and
 the numbers can be reproduced. No answer is generated. The search methods
 themselves (embedding, BM25, RRF, hybrid) live in ``corpus_search.py`` and run
 in memory over every stored chunk; this script adds the query variants, MMR
 and the per-document variant, and scores everything with the same rules as
-``score_retrieval.py``.
+``score_retrieval.py``. Results are saved to
+``results/retrieval-comparison.json`` (with ``-held-out`` or ``-reviewed`` in
+the name for those runs), with a worked example of hybrid search on
+``EXAMPLE_QUESTION``, for the website's evaluation page.
 
 Usage:
     python -m evals.compare_retrieval
@@ -43,7 +47,7 @@ from langchain_core.vectorstores.utils import maximal_marginal_relevance
 
 from config.settings import GEMINI_API_KEY, GENERATION_MODEL, GENERATION_PROVIDER
 from evals.corpus_search import (
-    FINAL_K, Corpus, Search, embed_all, hybrid_ranking, load_corpus, mentioned_documents, rrf,
+    FINAL_K, MERGE_DEPTH, Corpus, Search, embed_all, hybrid_ranking, load_corpus, mentioned_documents, rrf, tokens,
 )
 from evals.rate_limit import wait_for_next_call
 from evals.scoring import GOLDEN_SET, QuestionScore, grouped, score_question, summarise
@@ -52,6 +56,9 @@ from src.llm import create_llm
 
 HERE = Path(__file__).parent
 VARIANTS_FILE = HERE / "query_variants.json"
+RESULTS_DIR = HERE / "results"
+# The question the saved worked example of hybrid search follows (its answer is in lm555 chunk 8).
+EXAMPLE_QUESTION = "lm555-08"
 POOL_K = 20
 
 PROMPTS = {
@@ -79,15 +86,16 @@ PROMPTS = {
 
 
 def generate_variants(questions: list[dict]) -> dict[str, dict[str, str]]:
-    """Return each question's ``rewrite`` and ``hyde`` text, calling Gemini only for what is missing.
+    """Return each question's ``rewrite``, ``hyde`` and ``summary_hyde`` text, calling Gemini only for what is missing.
 
     A variant is made again when its prompt or the model changed since it was
-    saved. Temperature is 0, so a run gives the same text as far as the model
+    saved, and all three when the question's wording changed (each entry keeps
+    the ``question`` it was made from). Temperature is 0, so a run gives the same text as far as the model
     allows. Calls are paced for the free tier, and the file is saved after each
     question, so an interrupted run keeps what it made.
 
     Returns:
-        ``{question_id: {"rewrite": text, "hyde": text}}``.
+        ``{question_id: {"question": text, "rewrite": text, "hyde": text, "summary_hyde": text}}``.
     """
     saved = json.loads(VARIANTS_FILE.read_text()) if VARIANTS_FILE.exists() else {}
     stale = {
@@ -101,6 +109,9 @@ def generate_variants(questions: list[dict]) -> dict[str, dict[str, str]]:
     model = None
     for question in questions:
         entry = variants.setdefault(question["id"], {})
+        if entry.get("question") != question["question"]:
+            entry.clear()
+            entry["question"] = question["question"]
         for kind, prompt in PROMPTS.items():
             if kind in entry:
                 continue
@@ -148,16 +159,15 @@ METHODS: dict[str, Method] = {
     "hybrid, chosen docs": lambda s, c: (hybrid_ranking(s, c, s.own)[:FINAL_K], hybrid_ranking(s, c, s.own)[:POOL_K]),
 }
 
-# Query2doc keeps the question and adds the generated text. Keyword search repeats the question so its own
-# words still outweigh the added ones (the paper repeats it 5 times beside a longer passage).
-QUESTION_REPEATS = 3
-
-
 def query_texts(question: str, variants: dict[str, str]) -> dict[str, tuple[str, str]]:
     """Each query variant as ``(text to embed, text for keyword search)``.
 
     ``question``, ``rewrite``, ``hyde`` and ``summary hyde`` search with that
-    text alone; the ``q + ...`` variants search with the question plus it.
+    text alone; the ``q + ...`` variants (Query2doc) search with the question
+    plus it. Keyword search scores each distinct query word once
+    (``Corpus.keyword``), so the question's words count once whatever the
+    added text says; repeating the question, as the Query2doc paper does for
+    a BM25 that weighs repeated query words, would change nothing here.
     """
     alone = {
         "question": question,
@@ -167,7 +177,8 @@ def query_texts(question: str, variants: dict[str, str]) -> dict[str, tuple[str,
     }
     texts = {kind: (text, text) for kind, text in alone.items()}
     for kind in ["rewrite", "hyde", "summary hyde"]:
-        texts[f"q + {kind}"] = (f"{question}\n{alone[kind]}", " ".join([question] * QUESTION_REPEATS + [alone[kind]]))
+        combined = f"{question}\n{alone[kind]}"
+        texts[f"q + {kind}"] = (combined, combined)
     return texts
 
 
@@ -199,8 +210,46 @@ def build_searches(question: dict, variants: dict[str, str], vectors: dict[str, 
     return single
 
 
-def compare(questions: list[dict]) -> dict[tuple[str, str], list[QuestionScore]]:
-    """Score every method with every query variant; keys are ``(method, variant)``."""
+def worked_example(question: dict, search: Search, corpus: Corpus) -> dict:
+    """How hybrid search ranks one question's chunks, step by step, for the evaluation page.
+
+    Returns the embedding ranking's top 6 with cosine similarity, the BM25
+    ranking's top 5, how rare each question word is (BM25's idf), and the
+    hybrid top 5 with each chunk's rank in both rankings and its RRF score.
+    """
+    relevant = set(question["relevant_record_ids"])
+    similarity = corpus.unit @ (search.vector / np.linalg.norm(search.vector))
+
+    def chunk(i: int) -> dict:
+        return {"source": corpus.sources[i], "chunk_id": corpus.chunks[i].chunk_id, "relevant": corpus.ids[i] in relevant}
+
+    def rank(ranking: list[int], i: int) -> int | None:
+        return ranking.index(i) + 1 if i in ranking[:MERGE_DEPTH] else None
+
+    merged = []
+    for i in rrf(search.dense, search.words)[:FINAL_K]:
+        dense, words = rank(search.dense, i), rank(search.words, i)
+        score = sum(1 / (60 + r) for r in (dense, words) if r)
+        merged.append(chunk(i) | {"dense_rank": dense, "keyword_rank": words, "rrf": round(score, 4)})
+    return {
+        "id": question["id"],
+        "question": question["question"],
+        "words": [
+            {"word": word, "chunks": sum(1 for counts in corpus.terms if word in counts), "idf": round(corpus.idf(word), 2)}
+            for word in dict.fromkeys(tokens(question["question"]))
+        ],
+        "dense": [chunk(i) | {"similarity": round(float(similarity[i]), 3)} for i in search.dense[:6]],
+        "keyword": [chunk(i) for i in search.words[:FINAL_K]],
+        "hybrid": merged,
+    }
+
+
+def compare(questions: list[dict]) -> tuple[dict[tuple[str, str], list[QuestionScore]], dict | None]:
+    """Score every method with every query variant; keys are ``(method, variant)``.
+
+    Returns the scores and, when ``EXAMPLE_QUESTION`` is among the questions,
+    its ``worked_example``.
+    """
     variants = generate_variants(questions)
     corpus = load_corpus()
     texts = {
@@ -208,8 +257,11 @@ def compare(questions: list[dict]) -> dict[tuple[str, str], list[QuestionScore]]
     }
     vectors = embed_all(texts)
     results: dict[tuple[str, str], list[QuestionScore]] = {}
+    example = None
     for question in questions:
         searches = build_searches(question, variants[question["id"]], vectors, corpus)
+        if question["id"] == EXAMPLE_QUESTION:
+            example = worked_example(question, searches["question"], corpus)
         for method_name, method in METHODS.items():
             for variant in VARIANTS:
                 final, pool = method(searches[variant], corpus)
@@ -217,7 +269,36 @@ def compare(questions: list[dict]) -> dict[tuple[str, str], list[QuestionScore]]
                 results.setdefault((method_name, variant), []).append(
                     score_question(question, as_pairs(final), as_pairs(pool))
                 )
-    return results
+    return results, example
+
+
+def save(results: dict[tuple[str, str], list[QuestionScore]], example: dict | None, path: Path) -> None:
+    """Write every strategy's per-question hits, its summary and the worked example as JSON.
+
+    The website's evaluation page is built from this file
+    (``frontend/tools/build_evaluation_data.py``); per-question hits let it
+    compute any paired interval without rerunning the search.
+    """
+    scores = next(iter(results.values()))
+    rows = [
+        {
+            "method": method, "variant": variant,
+            "final_hit": summarise(question_scores)["final_hit"],
+            "by_type": {kind: row["final_hit"] for kind, row in grouped(question_scores, "type").items()},
+            "mrr": summarise(question_scores)["mrr"],
+            "own_document": summarise(question_scores)["own_document"],
+            "hits": [int(score.final_hit) for score in question_scores],
+        }
+        for (method, variant), question_scores in results.items()
+    ]
+    data = {
+        "question_ids": [score.id for score in scores],
+        "types": [score.type for score in scores],
+        "final_k": FINAL_K,
+        "rows": rows,
+        "example": example,
+    }
+    path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
 
 
 def report(results: dict[tuple[str, str], list[QuestionScore]]) -> str:
@@ -268,10 +349,14 @@ def main() -> None:
         questions = [question for question in questions if question["reviewed"]]
     if args.held_out:
         questions = [question for question in questions if question["id"] not in PROMPT_TRIAL_QUESTIONS]
-    print(f"Questions: {len(questions)}. Final picks: {FINAL_K} (8 where named); pool: {POOL_K}.\n")
-    results = compare(questions)
+    print(f"Questions: {len(questions)}. Final picks: {FINAL_K} (8 for 'similarity, 8 chunks'); pool: {POOL_K}.\n")
+    results, example = compare(questions)
     print(report(results))
     print(significance(results))
+    suffix = "-reviewed" * args.reviewed_only + "-held-out" * args.held_out
+    path = RESULTS_DIR / f"retrieval-comparison{suffix}.json"
+    save(results, example, path)
+    print(f"Saved {path.relative_to(HERE.parent)}.")
 
 
 if __name__ == "__main__":

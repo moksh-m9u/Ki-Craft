@@ -36,7 +36,11 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **AUC (area under the ROC curve).** How well a score ranks two groups apart: the chance that a randomly chosen good item scores higher than a randomly chosen bad one. 0.5 is a coin toss, 1 is perfect. Used to test whether a judge's scores follow what is known about each answer. `docs/TRADEOFFS.md`, section 14.
 
+**Cross-validation.** Testing a tuned setting on questions it was not tuned on: the questions are split into groups (folds), the setting is fitted on all but one group and scored on the one left out, and this rotates until every question has been left out once. A setting that scores well only on the questions it was fitted on has memorised them (overfitting). Used to test learned retrieval weights, `docs/TRADEOFFS.md`, section 14.
+
 **Bootstrap interval.** A range for a measured difference built by redrawing the questions at random, with replacement, thousands of times and recomputing the difference each time; the middle 95% of the results is the 95% interval. When it stays above zero, the lead is unlikely to come from which questions happen to be in the set. `evals/compare_retrieval.py:paired_difference`.
+
+**Corpus fingerprint.** A short hash of every stored chunk (text, tables, summary, figure paths and embedding). It changes when any chunk is corrected, re-embedded, added or removed, so a saved evaluation result can name the corpus it was made on and be redone when that changes. `evals/corpus_search.py:Corpus.fingerprint`.
 
 **LLM judge.** A model that scores another model's answer. Here a local Qwen3.5-4B grades each answer as correct, partial or incorrect against the golden set's expected answer (reference-based grading), which small models do far better than scoring an answer with nothing to compare it to. `evals/grade_answers.py`.
 

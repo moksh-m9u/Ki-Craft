@@ -11,6 +11,16 @@ written by ``evals/record_answers.py`` as correct, partial or incorrect, with
 a one-sentence reason. A "not stated" question is correct only when the
 answer says the datasheet does not give it and invents no value.
 
+Grades are saved beside the answers (``answers-x.jsonl`` gives
+``graded-x.jsonl``), each with a hash of the exact prompt and grader model
+that made it, so a grade is redone whenever the answer, the question, the
+reference or the grader changes, and reused otherwise; each row also names
+its grader in plain text (``grader``), since the hash cannot be read back. Answers to an older
+wording of a question are left out and listed (``record_answers.py`` answers
+them again). For a figure question, each row also says whether a figure of a
+relevant chunk reached the model (``figure_sent``): the chunk can be found
+while its figure is cut by the per-answer figure limit.
+
 Grades are compared with the code's key-fact check (``key_facts.py:
 key_facts_found``): where the two disagree, one of them is wrong, and the
 list of disagreements is what a person reads to tell which. Greedy decoding
@@ -29,6 +39,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 from collections import Counter
@@ -84,6 +95,37 @@ def parse_grade(text: str) -> dict:
     return {"grade": grade if grade in GRADES else None, "reason": reply.get("reason") or text.strip()[:300]}
 
 
+def prompt_hash(entry: dict) -> str:
+    """A hash of the grading prompt and the grader model, the key a saved grade is reused under."""
+    return hashlib.sha256(f"{GRADER}\n{build_prompt(entry)}".encode()).hexdigest()[:16]
+
+
+def figure_sent(entry: dict, relevant: set[str]) -> bool | None:
+    """For a figure question, whether a figure of a relevant chunk was sent to the model.
+
+    None for other questions, and when no relevant chunk with figures was
+    retrieved (retrieval missed, which ``retrieval_hit`` already reports).
+    """
+    if entry["type"] != "figure":
+        return None
+    labels = {chunk["label"] for chunk in entry["chunks"] if chunk["record_id"] in relevant and chunk["image_paths"]}
+    if not labels:
+        return None
+    return any(figure["chunk"] in labels for figure in entry["figures"])
+
+
+def graded_path(answers: Path) -> Path:
+    """Where the grades of ``answers-x.jsonl`` go: ``graded-x.jsonl`` beside it.
+
+    Raises:
+        ValueError: If the name does not start with ``answers-``, since the
+            grades would then overwrite the answers.
+    """
+    if not answers.name.startswith("answers-"):
+        raise ValueError(f"{answers} is not an answers-*.jsonl file written by evals/record_answers.py")
+    return answers.with_name("graded-" + answers.name.removeprefix("answers-"))
+
+
 def agrees(grade: str | None, facts: float | None) -> bool | None:
     """Whether a grade matches the key-fact check: all facts found means correct, none means incorrect.
 
@@ -110,6 +152,13 @@ def summary(rows: list[dict]) -> str:
     disagreements = [row for row in rows if row["agrees"] is False]
     lines.append(f"\nDisagreements with the key-fact check ({len(disagreements)}):")
     lines += [f"  {row['id']:<13} graded {row['grade']}, facts {row['key_facts_found']:.0%}: {row['reason']}" for row in disagreements]
+    sent = [row for row in rows if row.get("figure_sent") is not None]
+    if sent:
+        missing = [row["id"] for row in sent if not row["figure_sent"]]
+        lines.append(
+            f"\nFigure questions whose relevant chunk was found: {len(sent)}; its figure reached the model in"
+            f" {len(sent) - len(missing)}" + (f" (not in {', '.join(missing)})" if missing else "")
+        )
     return "\n".join(lines)
 
 
@@ -118,24 +167,39 @@ def grade_file(answers: Path, grader: list) -> list[dict]:
 
     Each answer is graded against the golden set as it is now, not as it was
     when the answer was recorded, so a corrected reference applies to every
-    run. A saved grade is reused while its reference (``graded_against``) is
-    unchanged and redone when it changed; the key-fact check and its
-    agreement are recomputed every time, since they cost nothing. Retrieval is
-    re-scored the same way. ``grader`` holds the loaded model and processor
-    once loaded, so several files share one load.
+    run; an answer to an older wording of its question is left out and
+    listed. A saved grade is reused while its prompt and grader
+    (``prompt_hash``) are unchanged. The key-fact check, its agreement,
+    retrieval and ``figure_sent`` are recomputed every time, since they cost
+    nothing. ``grader`` holds the loaded model and processor once loaded, so
+    several files share one load.
+
+    Raises:
+        ValueError: If ``answers`` is not named ``answers-*.jsonl`` (``graded_path``).
     """
+    out = graded_path(answers)
     golden = {question["id"]: question for question in json.loads(GOLDEN_SET.read_text())["questions"]}
-    out = answers.with_name(answers.name.replace("answers-", "graded-"))
-    saved = {json.loads(line)["id"]: json.loads(line) for line in out.read_text().splitlines()} if out.exists() else {}
-    entries = []
-    for line in answers.read_text().splitlines():
-        entry = json.loads(line)
-        if line and not entry.get("error") and entry["id"] in golden:
-            question = golden[entry["id"]]
-            reference = {key: question.get(key) for key in ("type", "expected_answer", "key_facts")}
-            found = [(chunk["record_id"], chunk["source"]) for chunk in entry["chunks"]]
-            entries.append(entry | reference | {"retrieval_hit": score_question(question, found, []).final_hit})
-    todo = [e for e in entries if saved.get(e["id"], {}).get("graded_against") != e["expected_answer"]]
+    saved = {row["id"]: row for row in map(json.loads, filter(None, out.read_text().splitlines()))} if out.exists() else {}
+    # The last line of a question counts, as in record_answers.py.
+    recorded = {entry["id"]: entry for entry in map(json.loads, filter(None, answers.read_text().splitlines()))}
+    entries, outdated = [], []
+    for entry in recorded.values():
+        if entry.get("error") or entry["id"] not in golden:
+            continue
+        question = golden[entry["id"]]
+        if entry["question"] != question["question"]:
+            outdated.append(entry["id"])
+            continue
+        reference = {key: question.get(key) for key in ("type", "expected_answer", "key_facts")}
+        relevant = set(question["relevant_record_ids"])
+        found = [(chunk["record_id"], chunk["source"]) for chunk in entry["chunks"]]
+        entries.append(entry | reference | {
+            "retrieval_hit": score_question(question, found, []).final_hit,
+            "figure_sent": figure_sent(entry | reference, relevant),
+        })
+    if outdated:
+        print(f"{answers.name}: left out {len(outdated)} answers to an older wording ({', '.join(outdated)}); record them again.")
+    todo = [e for e in entries if saved.get(e["id"], {}).get("prompt_hash") != prompt_hash(e)]
     if todo:
         # Imported here so the summary and tests run without MLX installed.
         from mlx_vlm import generate, load
@@ -147,15 +211,16 @@ def grade_file(answers: Path, grader: list) -> list[dict]:
     for number, entry in enumerate(todo, start=1):
         prompt = apply_chat_template(processor, model.config, build_prompt(entry), num_images=0, enable_thinking=False)
         reply = generate(model, processor, prompt, max_tokens=120, temperature=0.0, verbose=False).text
-        saved[entry["id"]] = {"id": entry["id"], "graded_against": entry["expected_answer"]} | parse_grade(reply)
+        saved[entry["id"]] = {"id": entry["id"], "prompt_hash": prompt_hash(entry)} | parse_grade(reply)
         print(f"[{number}/{len(todo)}] {answers.name} {entry['id']}: {saved[entry['id']]['grade']}")
     rows = []
     for entry in entries:
         facts = key_facts_found(entry["answer"], entry["key_facts"] or [])
-        grade = saved[entry["id"]]
+        # A matching prompt_hash means GRADER made the grade, since the hash covers its name.
+        grade = {key: saved[entry["id"]][key] for key in ("id", "prompt_hash", "grade", "reason")} | {"grader": GRADER}
         rows.append(grade | {
             "type": entry["type"], "key_facts_found": facts, "agrees": agrees(grade["grade"], facts),
-            "retrieval_hit": entry["retrieval_hit"],
+            "retrieval_hit": entry["retrieval_hit"], "figure_sent": entry["figure_sent"],
         })
     out.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
     return rows
@@ -167,9 +232,12 @@ def comparison(runs: dict[str, list[dict]]) -> str:
     common = set.intersection(*({row["id"] for row in rows} for rows in runs.values()))
     by_id = {name: {row["id"]: row for row in rows} for name, rows in runs.items()}
     ids = sorted(common)
+    every = set.union(*({row["id"] for row in rows} for rows in runs.values()))
     correct = {name: [by_id[name][i]["grade"] == "correct" for i in ids] for name in names}
-    lines = [f"On the {len(ids)} questions every run answered (correct = graded correct by {GRADER}):",
-             f"{'run':<46} {'retrieval':>9} {'correct':>8}  gain over {names[0]} [95% interval]"]
+    lines = [f"On the {len(ids)} questions every run answered (correct = graded correct by {GRADER}):"]
+    if every - common:
+        lines.append(f"Left out, missing from at least one run: {', '.join(sorted(every - common))}")
+    lines.append(f"{'run':<46} {'retrieval':>9} {'correct':>8}  gain over {names[0]} [95% interval]")
     for name in names:
         hit = sum(by_id[name][i]["retrieval_hit"] for i in ids) / len(ids)
         rate = sum(correct[name]) / len(ids)

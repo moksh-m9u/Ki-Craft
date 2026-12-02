@@ -22,3 +22,22 @@ def test_key_facts_match_whole_values_only() -> None:
     assert key_facts_found("C2 is 0.1 µF", ["1 uF"]) == 0.0
     assert key_facts_found("a 21000 uF capacitor", ["1000"]) == 0.0
     assert key_facts_found("-40 to 105 °C", ["105"]) == 1.0
+
+
+def test_key_facts_ignore_citation_labels() -> None:
+    assert key_facts_found("Use 0.1 uF [C1].", ["1"]) == 0.0
+    assert key_facts_found("See [IMG3] and [C1, C3].", ["3"]) == 0.0
+    assert key_facts_found("Pin 1 is ground [C1].", ["1"]) == 1.0
+
+
+def test_key_facts_do_not_match_the_start_of_a_decimal() -> None:
+    assert key_facts_found("It needs 5.5 V.", ["5"]) == 0.0
+    assert key_facts_found("It needs 5 V.", ["5"]) == 1.0
+    assert key_facts_found("End of sentence 5.", ["5"]) == 1.0
+
+
+def test_key_facts_accept_a_current_in_other_units() -> None:
+    assert key_facts_found("Up to 0.8 A.", ["800 mA"]) == 1.0
+    assert key_facts_found("Up to 800mA.", ["0.8 A"]) == 1.0
+    assert key_facts_found("Takes 1.7 mA.", ["1700 uA"]) == 1.0
+    assert key_facts_found("Up to 8 A.", ["800 mA"]) == 0.0

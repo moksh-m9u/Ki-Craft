@@ -17,9 +17,15 @@ unchanged, so answers from the two searches can be compared. Each line holds:
   valid chunks, valid figures and invented labels;
 * token counts, latency and any error.
 
-The file is what ``evals/grade_answers.py`` grades. Lines are appended one
-question at a time and finished questions are skipped on the next run, so a
-stopped run resumes. Calls are paced for Gemini's free tier (15 requests a
+Each line also records the corpus it was made on (``corpus``, from
+``corpus_search.py:Corpus.fingerprint``). The file is what
+``evals/grade_answers.py`` grades. Lines are appended one question at a time,
+so a stopped run resumes. A saved line is kept only while it still answers
+the golden set as it is now: a question whose line holds an error, whose
+wording has changed since, or whose answer was made on a different corpus
+(a corrected or re-embedded chunk) is answered again, and the file is
+rewritten without the old line. The file therefore always holds one current
+answer per question. Calls are paced for Gemini's free tier (15 requests a
 minute) and a rate-limited call is retried after a minute. LangSmith tracing
 is turned off so evaluation runs do not mix with real traces.
 
@@ -39,7 +45,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from config.settings import DATABASE_URL, RETRIEVAL_FETCH_K, RETRIEVAL_K, RETRIEVAL_SEARCH_TYPE
-from evals.corpus_search import HybridRetriever
+from evals.corpus_search import HybridRetriever, load_corpus
 from evals.rate_limit import wait_for_next_call
 from evals.scoring import GOLDEN_SET, score_question
 from src.db.connection import create_db_engine
@@ -57,13 +63,13 @@ RATE_LIMIT_WAIT = 60
 ATTEMPTS = 3
 
 
-def record(question: dict, retriever: PostgresRetriever, model) -> dict:
+def record(question: dict, retriever: PostgresRetriever, model, corpus: str) -> dict:
     """Answer one question through the live path and return its record (``error`` set if it failed)."""
     relevant = set(question["relevant_record_ids"])
     entry = {
         key: question.get(key)
         for key in ["id", "type", "document", "question", "expected_answer", "key_facts", "answer_parts"]
-    }
+    } | {"corpus": corpus}
     chunks, figures, tokens, usage = [], [], [], None
     started = time.monotonic()
     for kind, value in answer_query_stream(retriever, question["question"], model):
@@ -109,8 +115,29 @@ def record(question: dict, retriever: PostgresRetriever, model) -> dict:
     return entry
 
 
+def still_current(line: dict, question: dict, corpus: str) -> bool:
+    """Whether a saved line still answers ``question`` as the golden set and the corpus are now."""
+    return not line.get("error") and line.get("question") == question["question"] and line.get("corpus") == corpus
+
+
+def keep_current(out: Path, questions: list[dict], corpus: str) -> set[str]:
+    """Rewrite ``out`` with only its current lines (``still_current``), in golden-set order; return their ids.
+
+    When a question has several lines, the last one counts.
+    """
+    if not out.exists():
+        return set()
+    lines = {line["id"]: line for line in map(json.loads, filter(None, out.read_text().splitlines()))}
+    kept = [lines[q["id"]] for q in questions if q["id"] in lines and still_current(lines[q["id"]], q, corpus)]
+    out.write_text("".join(json.dumps(line, ensure_ascii=False) + "\n" for line in kept))
+    dropped = len(lines) - len(kept)
+    if dropped:
+        print(f"Dropped {dropped} saved answers that errored, answer older wording, or were made on another corpus.")
+    return {line["id"] for line in kept}
+
+
 def main() -> None:
-    """Answer every golden-set question not yet recorded, appending one JSON line each."""
+    """Answer every golden-set question without a current answer, appending one JSON line each."""
     parser = argparse.ArgumentParser(description="Record the live system's answers to the golden set.")
     parser.add_argument("--limit", type=int, help="stop after this many new questions")
     parser.add_argument(
@@ -124,23 +151,26 @@ def main() -> None:
     search = RETRIEVAL_SEARCH_TYPE if args.search == "live" else args.search
     out = RESULTS_DIR / f"answers-{model.model_id}-{search}.jsonl"
     RESULTS_DIR.mkdir(exist_ok=True)
-    done = {json.loads(line)["id"] for line in out.read_text().splitlines() if line} if out.exists() else set()
     if args.search == "live":
         retriever = PostgresRetriever(create_db_engine(DATABASE_URL), load_embedding_model())
+        corpus = load_corpus().fingerprint()
     else:
         retriever = HybridRetriever(named_only=args.search == "hybrid-named")
-    questions = [q for q in json.loads(GOLDEN_SET.read_text())["questions"] if q["id"] not in done]
+        corpus = retriever.corpus.fingerprint()
+    golden = json.loads(GOLDEN_SET.read_text())["questions"]
+    done = keep_current(out, golden, corpus)
+    questions = [q for q in golden if q["id"] not in done]
     if args.limit:
         questions = questions[: args.limit]
     settings = f"{RETRIEVAL_K} of {RETRIEVAL_FETCH_K}" if args.search == "live" else "top 5"
-    print(f"Search: {search}, {settings}. Model: {model.model_id}.")
+    print(f"Search: {search}, {settings}. Model: {model.model_id}. Corpus: {corpus}.")
     print(f"{len(done)} already recorded; {len(questions)} to go. Writing {out}.")
 
     for number, question in enumerate(questions, start=1):
         for attempt in range(1, ATTEMPTS + 1):
             started = time.monotonic()
             try:
-                entry = record(question, retriever, model)
+                entry = record(question, retriever, model, corpus)
                 break
             except LLMProviderError as exc:
                 limited = "429" in str(exc) or "RESOURCE_EXHAUSTED" in str(exc)

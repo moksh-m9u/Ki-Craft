@@ -6,7 +6,8 @@ read once from the ``dev`` database with its embedding (``load_corpus``),
 an embedding ranking (``Corpus.dense``), a BM25 keyword ranking
 (``Corpus.keyword``), Reciprocal Rank Fusion to merge rankings (``rrf``),
 and part-number detection (``mentioned_documents``) to keep to the
-datasheets a question names. ``hybrid_ranking`` combines them, and
+datasheets a question names. ``Corpus.fingerprint`` names the corpus a
+result was made on. ``hybrid_ranking`` combines them, and
 ``HybridRetriever`` offers that as a retriever the real answer path can use.
 
 ``compare_retrieval.py`` measures these methods and ``record_answers.py``
@@ -16,6 +17,7 @@ answers with ``HybridRetriever``. Question embeddings are cached in
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import re
@@ -99,11 +101,32 @@ class Corpus:
             holders = [i for i, counts in enumerate(self.terms) if word in counts]
             if not holders:
                 continue
-            idf = math.log(1 + (len(self.ids) - len(holders) + .5) / (len(holders) + .5))
+            idf = self.idf(word)
             for i in holders:
                 count = self.terms[i][word]
                 scores[i] += idf * count * (k1 + 1) / (count + k1 * (1 - b + b * lengths[i] / average))
         return [int(i) for i in np.argsort(-scores, kind="stable") if scores[i] > 0]
+
+    def idf(self, word: str) -> float:
+        """How rare ``word`` is across the chunks (BM25's inverse document frequency); 0 for a word no chunk has."""
+        holders = sum(1 for counts in self.terms if word in counts)
+        if not holders:
+            return 0.0
+        return math.log(1 + (len(self.ids) - holders + .5) / (holders + .5))
+
+    def fingerprint(self) -> str:
+        """A short hash of every stored chunk (text, tables, summary, figure paths and embedding).
+
+        It changes whenever any chunk is corrected, re-embedded, added or
+        removed, so a saved result can say which corpus it was made on.
+        """
+        digest = hashlib.sha256()
+        for i in sorted(range(len(self.ids)), key=self.ids.__getitem__):
+            chunk = self.chunks[i]
+            fields = [self.ids[i], chunk.source, chunk.chunk_id, chunk.summary, chunk.raw_text, chunk.tables_html, chunk.image_paths]
+            digest.update(json.dumps(fields, ensure_ascii=False).encode())
+            digest.update(self.vectors[i].tobytes())
+        return digest.hexdigest()[:16]
 
 
 def load_corpus() -> Corpus:

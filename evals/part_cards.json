@@ -543,14 +543,15 @@
       "source_sha256": "704e492d60960be63b3a9fcbfacc72cd9b31293fd1462546352c4cf885987595"
     }
   ],
-  "need_prompt": "Turn this component question into JSON. Use null for anything the question does not ask.\n{{\"kind\": \"regulator\" | \"timer\" | null, \"vin_v\": num|null, \"vout_v\": num|null, \"iout_a\": num|null,\n  \"temp_min_c\": num|null, \"temp_max_c\": num|null, \"prefer\": \"least heat\" | null}}\nReply with the JSON only.\n\nQuestion: {question}",
+  "need_prompt": "Turn this component question into JSON. Use null for anything the question does not ask.\n{{\"kind\": \"regulator\" | \"timer\" | null, \"vin_v\": num|null, \"vout_min_v\": num|null, \"vout_max_v\": num|null,\n  \"iout_a\": num|null, \"temp_min_c\": num|null, \"temp_max_c\": num|null, \"prefer\": \"least heat\" | null}}\nvout_min_v and vout_max_v are the output range the part must cover; for one output voltage give it as both.\nReply with the JSON only.\n\nQuestion: {question}",
   "needs": {
     "selection-01": {
       "question": "I need 5 V at 2.5 A from a 24 V supply. Which of the LM317, TLV1117 and LM2596 can do it?",
       "need": {
-        "kind": null,
-        "vin_v": 24.0,
-        "vout_v": 5.0,
+        "kind": "regulator",
+        "vin_v": 24,
+        "vout_min_v": 5,
+        "vout_max_v": 5,
         "iout_a": 2.5,
         "temp_min_c": null,
         "temp_max_c": null,
@@ -562,7 +563,8 @@
       "need": {
         "kind": "regulator",
         "vin_v": 5,
-        "vout_v": 3.3,
+        "vout_min_v": 3.3,
+        "vout_max_v": 3.3,
         "iout_a": 0.5,
         "temp_min_c": null,
         "temp_max_c": null,
@@ -574,8 +576,9 @@
       "need": {
         "kind": "regulator",
         "vin_v": null,
-        "vout_v": 30,
-        "iout_a": 1,
+        "vout_min_v": 1.25,
+        "vout_max_v": 30.0,
+        "iout_a": 1.0,
         "temp_min_c": null,
         "temp_max_c": null,
         "prefer": null
@@ -586,7 +589,8 @@
       "need": {
         "kind": "regulator",
         "vin_v": 12,
-        "vout_v": 5,
+        "vout_min_v": 5,
+        "vout_max_v": 5,
         "iout_a": 1,
         "temp_min_c": null,
         "temp_max_c": null,
@@ -598,7 +602,8 @@
       "need": {
         "kind": "timer",
         "vin_v": 18,
-        "vout_v": null,
+        "vout_min_v": null,
+        "vout_max_v": null,
         "iout_a": null,
         "temp_min_c": null,
         "temp_max_c": null,
@@ -610,7 +615,8 @@
       "need": {
         "kind": "timer",
         "vin_v": null,
-        "vout_v": null,
+        "vout_min_v": null,
+        "vout_max_v": null,
         "iout_a": null,
         "temp_min_c": -55,
         "temp_max_c": 125,

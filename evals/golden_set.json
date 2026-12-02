@@ -132,7 +132,7 @@
       "relevant_chunk_ids": [
         25
       ],
-      "notes": "Ingestion trap: chunk 25's stored text reads the resistor as '240' (OCR error). An answer with 240 ohm or about 5 mA shows the error reached the answer.",
+      "notes": "Chunk 25's stored text read the resistor as '240' (OCR error) until the data fix of 2026-12-02. An answer with 240 ohm or about 5 mA would show a misread value reached the answer.",
       "reviewed": true
     },
     {
@@ -477,7 +477,7 @@
       "relevant_chunk_ids": [
         29
       ],
-      "notes": "Ingestion trap: chunk 29 stores '>= 1000 uF' as '21000uUF' (OCR).",
+      "notes": "Chunk 29 stored '>= 1000 uF' as '21000uUF' (OCR) until the data fix of 2026-12-02.",
       "reviewed": true
     },
     {

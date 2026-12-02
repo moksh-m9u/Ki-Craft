@@ -10,7 +10,8 @@ each part's ratings, so this prototype works in three steps:
    from. Cards are saved in ``part_cards.json`` with the prompt that made them
    and reused until the prompt or model changes.
 2. **Needs.** Per question, Gemini turns the requirement into numbers (Vin,
-   Vout, current, temperatures, whether least heat matters).
+   the output voltage or range asked for, current, temperatures, whether
+   least heat matters).
 3. **Checks.** Plain code (``check``) compares every variant with the need,
    says why each one fails, estimates its heat, and ranks what passes. A value
    a card lacks is reported as unverified, never passed.
@@ -67,8 +68,9 @@ Chunks:
 {chunks}"""
 
 NEED_PROMPT = """Turn this component question into JSON. Use null for anything the question does not ask.
-{{"kind": "regulator" | "timer" | null, "vin_v": num|null, "vout_v": num|null, "iout_a": num|null,
-  "temp_min_c": num|null, "temp_max_c": num|null, "prefer": "least heat" | null}}
+{{"kind": "regulator" | "timer" | null, "vin_v": num|null, "vout_min_v": num|null, "vout_max_v": num|null,
+  "iout_a": num|null, "temp_min_c": num|null, "temp_max_c": num|null, "prefer": "least heat" | null}}
+vout_min_v and vout_max_v are the output range the part must cover; for one output voltage give it as both.
 Reply with the JSON only.
 
 Question: {question}"""
@@ -223,21 +225,27 @@ class Verdict:
         passes: True when every asked value is known and within its rating.
         reasons: Why it fails, or which values the card lacks ("unverified").
         heat_w: Estimated power lost as heat in watts, when the need gives
-            Vin, Vout and current: (Vin - Vout) x I for a linear regulator,
-            output power x (1 / efficiency - 1) for a switching one.
+            Vin, one output voltage and current: (Vin - Vout) x I for a
+            linear regulator, output power x (1 / efficiency - 1) for a
+            switching one.
+        heat_basis: For a switching regulator, the conditions its efficiency
+            was measured at, which may differ from the need's (the LM2596's
+            efficiencies are all at 3 A); None otherwise.
     """
 
     name: str
     passes: bool
     reasons: list[str]
     heat_w: float | None
+    heat_basis: str | None = None
 
 
 def check(variant: dict, kind: str, need: dict) -> Verdict | None:
     """Compare one variant with a need; None when it is the wrong kind of part altogether."""
     if need.get("kind") == "timer" and kind != "timer" or need.get("kind") == "regulator" and "regulator" not in kind:
         return None
-    vin, vout, iout = need.get("vin_v"), need.get("vout_v"), need.get("iout_a")
+    vin, iout = need.get("vin_v"), need.get("iout_a")
+    vout_low, vout_high = need.get("vout_min_v"), need.get("vout_max_v")
     above = lambda asked, rated: asked > rated  # noqa: E731
     below = lambda asked, rated: asked < rated  # noqa: E731
     # (asked value, card field, failing comparison, reason, whether the card must state it).
@@ -245,8 +253,8 @@ def check(variant: dict, kind: str, need: dict) -> Verdict | None:
     limits = [
         (vin, "vin_max_v", above, "Vin {asked} V above its {rated} V maximum", True),
         (vin, "vin_min_v", below, "Vin {asked} V below its {rated} V minimum", False),
-        (vout, "vout_max_v", above, "Vout {asked} V above its {rated} V maximum", True),
-        (vout, "vout_min_v", below, "Vout {asked} V below its {rated} V minimum", False),
+        (vout_high, "vout_max_v", above, "Vout {asked} V above its {rated} V maximum", True),
+        (vout_low, "vout_min_v", below, "Vout {asked} V below its {rated} V minimum", False),
         (iout, "iout_max_a", above, "{asked} A above its {rated} A maximum", True),
         (need.get("temp_min_c"), "temp_min_c", below, "rated only down to {rated} °C", True),
         (need.get("temp_max_c"), "temp_max_c", above, "rated only up to {rated} °C", True),
@@ -261,7 +269,7 @@ def check(variant: dict, kind: str, need: dict) -> Verdict | None:
                 unknown.append(field)
         elif fails(asked, rated):
             reasons.append(reason.format(asked=asked, rated=rated))
-    if vin is not None and vout is not None and kind == "linear regulator":
+    if vin is not None and vout_high is not None and kind == "linear regulator":
         headroom = variant["headroom_v"]
         fixed = variant["vout_min_v"] is not None and variant["vout_min_v"] == variant["vout_max_v"]
         if headroom is None and fixed and variant["vin_min_v"] is not None:
@@ -269,17 +277,20 @@ def check(variant: dict, kind: str, need: dict) -> Verdict | None:
             headroom = round(variant["vin_min_v"] - variant["vout_max_v"], 3)
         if headroom is None:
             unknown.append("headroom_v")
-        elif vin - vout < headroom:
-            reasons.append(f"only {vin - vout:.2f} V of headroom, needs {headroom} V")
+        # The highest output asked for leaves the least headroom.
+        elif vin - vout_high < headroom:
+            reasons.append(f"only {vin - vout_high:.2f} V of headroom, needs {headroom} V")
     if not reasons and unknown:
         reasons.append("unverified: the card lacks " + ", ".join(unknown))
-    heat = None
-    if vin is not None and vout is not None and iout is not None:
+    heat, basis = None, None
+    # Heat needs one output voltage; across a range it depends on where the output is set.
+    if vin is not None and vout_low is not None and vout_low == vout_high and iout is not None:
         if kind == "linear regulator":
-            heat = (vin - vout) * iout
+            heat = (vin - vout_low) * iout
         elif variant.get("efficiency_pct"):
-            heat = vout * iout * (100 / variant["efficiency_pct"] - 1)
-    return Verdict(variant["name"], not reasons, reasons, heat)
+            heat = vout_low * iout * (100 / variant["efficiency_pct"] - 1)
+            basis = variant.get("efficiency_conditions") or "conditions not stated"
+    return Verdict(variant["name"], not reasons, reasons, heat, basis)
 
 
 def full_name(card: dict, variant: dict) -> str:
@@ -343,6 +354,7 @@ def main() -> None:
         print(f"\n{question['id']}: {question['question']}\n  need: {need}")
         for verdict in verdicts:
             heat = f"  ~{verdict.heat_w:.1f} W" if verdict.heat_w is not None else ""
+            heat += f" (efficiency measured at {verdict.heat_basis})" if verdict.heat_basis else ""
             print(f"  {'pass' if verdict.passes else 'fail'}  {verdict.name:<22} {'; '.join(verdict.reasons)}{heat}")
         print(f"  chose {chosen}, expected {question['answer_parts']}: {'right' if correct else 'WRONG'}")
     print(f"\nRight on {right} of {len(questions)} selection questions.")
