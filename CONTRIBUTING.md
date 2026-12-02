@@ -11,6 +11,7 @@ This guide sets up the project for development: installing it, running each part
 - [Running the API](#running-the-api)
 - [Running KiCraft](#running-kicraft)
 - [Tests](#tests)
+- [Evaluation](#evaluation)
 - [Database](#database)
 - [Ingesting a new PDF](#ingesting-a-new-pdf)
 - [Running with Docker](#running-with-docker)
@@ -207,6 +208,41 @@ Run one file or one test:
 ```bash
 python -m pytest -q -p no:cacheprovider tests/test_embed.py
 ```
+
+## Evaluation
+
+The golden set (`evals/golden_set.json`, 82 questions the owner approved) measures retrieval and answers. Each script reads the Neon `dev` database and `.env`; results and findings are in `docs/TRADEOFFS.md`, section 14.
+
+| Script | What it does | Calls | Saved so reruns repeat |
+|---|---|---|---|
+| `evals/review.py` | Streamlit page to review and approve questions (needs the API running) | none | - |
+| `evals/score_retrieval.py` | Scores the live search: right chunk in the final 5 and the nearest 20, per type and document | watsonx, one per question | nothing to save; the search is deterministic |
+| `evals/compare_retrieval.py` | Compares search methods and query variants (rewrite, HyDE) with paired bootstrap intervals | Gemini only for missing variants | `evals/query_variants.json`; embeddings in `evals/cache/` (not committed) |
+| `evals/record_answers.py` | Records live answers: chunks, figures, citations, tokens | Gemini, one per question, 15 a minute | `evals/results/answers-<model>-<search>.jsonl`; delete it to record a new run |
+| `evals/judge_answers.py` | Key-fact check, and scores from a local judge model on the Mac's GPU | none (downloads the 4.6 GB model once) | `evals/results/judged-...jsonl` |
+| `evals/select_parts.py` | Chooses parts from spec cards for the selection questions | Gemini only for missing cards or needs | `evals/part_cards.json` |
+
+```bash
+python -m evals.score_retrieval --reviewed-only
+```
+
+```bash
+python -m evals.compare_retrieval --held-out
+```
+
+```bash
+python -m evals.record_answers
+```
+
+```bash
+python -m evals.judge_answers evals/results/answers-gemini-3.5-flash-lite-mmr.jsonl
+```
+
+```bash
+python -m evals.select_parts
+```
+
+Gemini at temperature 0 can still vary between runs, which is why its outputs are saved rather than regenerated. The judge loads `torch`, `transformers` and `safetensors`, which `unstructured[pdf]` already installs; it is pinned to the model revision it was measured with.
 
 ## Database
 
@@ -462,7 +498,7 @@ scripts/                 ingestion (ingest.py) and the dev-to-production copy (c
 dbv2/images/             the figure files whose paths the database stores
 json/                    per-document chunk exports; Postgres can be rebuilt from them
 data/                    source PDFs
-evals/                   golden set (golden_set.json), score_retrieval.py, and review.py (Streamlit page to review the set)
+evals/                   golden set, its review page (review.py), retrieval scoring and strategy comparison, answer recording and judging, part selection
 tests/                   pytest suite (no network)
 docs/                    API reference, trade-offs, product research, glossary
 Dockerfile               backend image

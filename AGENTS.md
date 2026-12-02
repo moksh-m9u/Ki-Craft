@@ -129,7 +129,7 @@ scripts/                CLI ingestion: PDFs or json/ exports into Postgres (scri
                         copy_document.py copies documents from dev to production unchanged
 dbv2/images/            the figure files whose paths the database stores
 json/                   per-document chunk exports (summaries included); Postgres can be rebuilt from them
-evals/                  golden set (golden_set.json), score_retrieval.py, and review.py (Streamlit page to review the set)
+evals/                  golden set, its review page (review.py), retrieval scoring and strategy comparison, answer recording and judging, part selection
 tests/                  pytest suite (no network)
 ```
 
@@ -237,9 +237,9 @@ Each checkpoint is a set of small commits. Finish one, let the owner test and pu
 
 **Checkpoint 5. Evaluation baseline.** Runs after Checkpoint 6, on Postgres.
 - Turn the old `evals/testing.json` (deleted 2026-11-24 with `app/rag_eval_dashboard.py`, its viewer) into a small golden set covering text, table, figure, and "not stated" questions per document. The agent drafts each question with its expected answer and page; the owner reviews every one.
-  Drafted 2026-11-21 as `evals/golden_set.json` (76 questions); 6 `selection` questions added 2026-12-02, which compare parts across datasheets and list each candidate document under `sources`. The owner reviews them in `evals/review.py` (`streamlit run evals/review.py` with the API running), restored on 2026-12-02 from `feat/golden-set-review` with `streamlit` back in the `dev` group; that branch can be deleted once this lands.
+  Drafted 2026-11-21 as `evals/golden_set.json` (76 questions); 6 `selection` questions added 2026-12-02, which compare parts across datasheets and list each candidate document under `sources`. The owner approved all 82 on 2026-12-02. The owner reviews them in `evals/review.py` (`streamlit run evals/review.py` with the API running), restored on 2026-12-02 from `feat/golden-set-review` with `streamlit` back in the `dev` group; that branch can be deleted once this lands.
 - One script reports retrieval hit rate and answer correctness.
-  Retrieval half done 2026-12-01: `evals/score_retrieval.py` (hit rate in the final 5 and in the pool of 20, mean reciprocal rank, own-document rate, each miss). The answer half waits; the owner is weighing a friend's fine-tuned judge, `kaushik-harsh-99/Qwen3.5-2B-RAG-Decision` on Hugging Face.
+  Retrieval half done 2026-12-01: `evals/score_retrieval.py` (hit rate in the final 5 and in the pool of 20, mean reciprocal rank, own-document rate, each miss). Answer half started 2026-12-02: `evals/record_answers.py` records the live answers (chunks, figures, citations, tokens) and `evals/judge_answers.py` scores them with a key-fact check and the local judge `kaushik-harsh-99/Qwen3.5-2B-RAG-Decision`, which tracks retrieval quality but not answer correctness (`docs/TRADEOFFS.md`, section 14). `evals/compare_retrieval.py` compares retrieval strategies and `evals/select_parts.py` prototypes spec-card component selection.
 - Record the baseline in `docs/TRADEOFFS.md` so later changes (chunking, embeddings, hybrid search, cache) are measured, not guessed.
 
 **Checkpoint 7. Upload and ingest through the API.** This is the product goal of the phase.

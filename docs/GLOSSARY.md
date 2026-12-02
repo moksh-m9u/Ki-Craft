@@ -34,6 +34,20 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **RRF (Reciprocal Rank Fusion).** A simple way to merge two ranked lists: each result scores `1 / (k + rank)` in every list it appears in, and the scores are added. It needs no tuning of score scales, which is why hybrid search usually uses it.
 
+**AUC (area under the ROC curve).** How well a score ranks two groups apart: the chance that a randomly chosen good item scores higher than a randomly chosen bad one. 0.5 is a coin toss, 1 is perfect. Used to test whether the judge's scores follow what is known about each answer. `docs/TRADEOFFS.md`, section 14.
+
+**Bootstrap interval.** A range for a measured difference built by redrawing the questions at random, with replacement, thousands of times and recomputing the difference each time; the middle 95% of the results is the 95% interval. When it stays above zero, the lead is unlikely to come from which questions happen to be in the set. `evals/compare_retrieval.py:paired_difference`.
+
+**LLM judge.** A model that scores another model's answer, here `kaushik-harsh-99/Qwen3.5-2B-RAG-Decision`, which reads the question, the evidence and the answer and returns a 0 to 1 score per criterion. `evals/judge_answers.py`.
+
+**Spec card.** A part's ratings per variant (input and output voltage, current, headroom, efficiency, temperature range), extracted once from its datasheet with the chunk each value came from, so choosing a part is arithmetic over numbers rather than a text search. `evals/select_parts.py`.
+
+**HyDE (Hypothetical Document Embeddings).** Asking an LLM to write a passage that would answer the question, then searching with that passage's embedding instead of the question's, because a passage looks more like the stored chunks than a question does. The passage may be wrong; it is only used to search. `evals/compare_retrieval.py`.
+
+**Query rewriting and Query2doc.** Rewriting asks an LLM to turn the question into a better search query; it can drift away from what was asked. Query2doc keeps the original question and appends the generated text, which keeps the question's own words in the search. `evals/compare_retrieval.py`.
+
+**BM25.** The standard keyword ranking: a chunk scores for each query word it contains, more for rare words, with repeats and long chunks damped. Good at exact part numbers and terms that embeddings blur. `evals/compare_retrieval.py`.
+
 **Multi-vector embeddings.** Storing more than one vector per chunk (for example one for the raw text and one for the summary) and matching a question against any of them. Better recall, more storage.
 
 **Vision (multimodal) model.** A model that accepts images in the prompt as well as text. `supports_vision` in `config/providers.py` records it per model; a text-only model is sent no figures (`src/llm.py:accepts_images`).

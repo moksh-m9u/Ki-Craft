@@ -522,7 +522,7 @@ Metrics:
 
 The Postgres migration does not need it: the migration copies the same embeddings under the same record ids, so it is checked by comparing the record ids pgvector and Chroma return for the same questions, which is stricter than a hit rate (decided 2026-11-21).
 
-**Retrieval baseline (2026-12-02, draft questions).** Recorded on the owner's request before any question was reviewed, so later strategies have a fixed point to compare with; re-run with `--reviewed-only` once the review is done and record that beside it. `python -m evals.score_retrieval` on the Neon `dev` branch, all 82 questions (27 text, 22 table, 14 figure, 13 not stated, 6 selection). "Final" is a correct chunk among the 5 the model sees; "pool" among the nearest 20 by plain similarity, before MMR; a selection question needs one from every candidate datasheet.
+**Retrieval baseline (2026-12-02).** Recorded first on the draft questions; the owner approved all 82 the same day and `--reviewed-only` gives the same numbers, since no question changed. `python -m evals.score_retrieval` on the Neon `dev` branch, all 82 questions (27 text, 22 table, 14 figure, 13 not stated, 6 selection). "Final" is a correct chunk among the 5 the model sees; "pool" among the nearest 20 by plain similarity, before MMR; a selection question needs one from every candidate datasheet.
 
 | Type | n | Final, MMR 0.5 (live setting) | Final, similarity | Pool (nearest 20) | MRR |
 |---|---|---|---|---|---|
@@ -535,9 +535,56 @@ The Postgres migration does not need it: the migration copies the same embedding
 
 All 5 final chunks came from the question's own datasheet(s) for 38% of questions with MMR and 70% with similarity. Reading: the embedding search finds the right chunk for nearly every single-document question, MMR then drops it for about one in ten, and a top 5 taken over the whole corpus rarely covers every datasheet a comparison needs.
 
+**Strategy comparison (2026-12-02, all 82 questions reviewed).** `python -m evals.compare_retrieval` runs every method with every query variant in memory over the 310 chunks, scored with the baseline's rules. The selection labels were widened first to every chunk that states the deciding spec (the first labels named 1 or 2 chunks per datasheet, so correct picks counted as misses); with them, the live setting scores 68%. Query variants come from Gemini 3.5 Flash-Lite at temperature 0, made once and saved in `evals/query_variants.json` with their prompts. "q + X" keeps the question and adds X (Query2doc, Wang et al. 2023); keyword search repeats the question three times beside X. Each question is about 1.2 points, so gaps of 2 or 3 points are one or two questions.
+
+| Method | Question | Rewrite | q + rewrite | HyDE | q + HyDE | Summary-style HyDE |
+|---|---|---|---|---|---|---|
+| MMR 0.5 (live) | 68% | 61% | 66% | 70% | 70% | 72% |
+| Similarity | 78% | 78% | 79% | 79% | 80% | 71% |
+| Keyword (BM25) | 79% | 77% | 82% | 79% | 79% | 77% |
+| Hybrid (RRF of the two) | 87% | 83% | 87% | 88% | 88% | 82% |
+| Hybrid, datasheets the question names | 88% | 82% | **90%** | 85% | 87% | 84% |
+| Hybrid, datasheets the user chose | **90%** | 84% | **90%** | 88% | 88% | 87% |
+
+What was wrong before, and what the runs show:
+- **MMR at 0.5 is the weakest method.** Each datasheet has 29 to 77 chunks; pushing for variety swaps the answer chunk for a neighbour. Plain similarity is 10 points better.
+- **A rewrite that replaces the question drifts.** Synonyms spread the query over several topics (tables with MMR fell from 73% to 45%). Keeping the question and adding the rewrite recovers it everywhere, as Query2doc reports. Query drift from rewriting is documented for dense retrieval (Kotte 2026, "Not All Queries Need Rewriting").
+- **HyDE helps embedding search, not hybrid.** It adds 4 to 10 points to similarity and MMR, but 1 to hybrid, and it invents parts the question never named (an MCP3201 for AN699, an LMC555 for "a 555 timer") even when told not to.
+- **Copying the summaries' form does not help.** The index embeds the vision model's summaries, and 212 of 310 start "This chunk details" (173 end with "Questions this chunk answers:"). A HyDE written in that form scored 5 to 8 points lower: the shared template, not the content, dominates its embedding. The same template sits in every stored vector, which may blur all embedding search; stripping it would mean re-embedding, so it is only a hypothesis.
+- **Keyword search carries exact terms.** Part numbers, "soft-start" and other exact words are what "not stated" questions turn on; keyword search with all variants fused reaches 85% there, against 38% for embeddings alone.
+- **Prompts were zero-shot and tuned on the same 82 questions they are scored on.** Query2doc uses a few examples; any further prompt tuning should take its examples from outside the golden set and be checked on questions it was not tuned on.
+
+**Is the lead real?** `compare_retrieval.py` also reports each strategy against the live setting question by question, with a 95% bootstrap interval (the questions redrawn 10,000 times). Hybrid with the plain question beats the live setting by 19.5 points [9.8, 29.3], and with the datasheets the user chose by 22.0 [12.2, 32.9]: both intervals stay well above zero. Against hybrid on the plain question, every LLM variant (rewrite, HyDE, Query2doc, fusion) lands within noise (intervals from about -9 to +6 points). With `--held-out`, which leaves out the 6 questions the prompts were tried on while being written, the result is the same: hybrid +19.7 [9.2, 30.3] over the live setting, and no LLM variant ahead of it. The method holds without the questions it could have been tuned to, and on the reviewed set (`--reviewed-only`, all 82 approved on 2026-12-02) the numbers are unchanged.
+
+**Recommendation.** Hybrid search (pgvector plus Postgres full-text, merged with RRF), restricted to the datasheets the user chose or, failing that, the ones whose part number the question names, and no MMR: about 88 to 90% against 68% today, with no LLM call per question. "q + rewrite" adds 2 points for one Gemini call (about a second, and 15 a minute on the free tier), so it waits until the model is paid or the call is made only when the first search looks weak. HyDE and rewrite-alone are not worth it here.
+
+**Component selection is not a search problem.** No retrieval method gets every candidate datasheet's deciding chunk into 5 picks reliably (50% at best), and even when it does, comparing 1.5 A with 3 A is arithmetic, not text matching. A prototype, `evals/select_parts.py` (2026-12-02), does it in three steps:
+1. at ingestion, Gemini reads each datasheet once and fills a spec card per variant (input and output range, current, headroom, efficiency with its conditions, temperature range), each value tagged with the chunk it came from;
+2. per question, Gemini turns the requirement into constraints (Vin 12 V, Vout 5 V, 1 A, least heat);
+3. plain code checks every card, says why each part fails, estimates heat (linear: (Vin - Vout) x I; switching: from the stated efficiency), ranks what passes, and fetches the cited chunks so the answer can show its evidence.
+
+A value the card lacks is reported as unverified, never passed. Every card value is checked against the chunk it cites (`verify_card`): all 161 stated values are printed in their cited chunk, with no value inferred or invented (the check matches the number, so it is lenient for one-digit values). A fixed-output regulator with no dropout figure gets its headroom from its least recommended input minus its output (TLV1117-33: 4.7 - 3.3 = 1.4 V), because the TLV1117's dropout table was garbled by text extraction. It chose the expected parts (`answer_parts` on each question) on 5 of the 6 selection questions, with a reason for every part it rejected. The miss is the stored data: the summary of the LM317's device comparison table reads "M317, LMS1v", so the card names the variant "M317" and the answer does not name the LM317. That is an ingestion error to fix in the corpus, not in the selector. Building this properly means a spec table in Postgres filled at ingestion, so it belongs with uploads (Checkpoint 7), with its own evaluation: the right part chosen, and every claim traceable to a chunk.
+
+**Answer baseline and the local judge (2026-12-02, reviewed questions).** `python -m evals.record_answers` ran all 82 questions through the live path (MMR search, Gemini 3.5 Flash-Lite, up to 3 figures), paced at 15 requests a minute, and saved each question's chunks, figures, answer, citations and token counts in `evals/results/`. About 6,200 input tokens and 15 seconds per answer.
+- Key facts found in the answer (code check; LaTeX such as `$0.1\mu\text{F}$` and number words such as "six" are normalised first): text 76%, table 73%, figure 52%, selection 60%, 69% overall. Retrieval found the right chunk for 68%, so most misses start in retrieval.
+- Citations: no invented labels in 82 answers. 172 figures were sent and 5 were cited, so figures cost tokens but rarely carry an answer.
+- "Not stated" questions were declined correctly ("The provided documents do not state ...") without invented values.
+- The answers use LaTeX for values; the site should render it or the prompt should ask for plain text.
+
+`python -m evals.judge_answers` then scored every answer with `kaushik-harsh-99/Qwen3.5-2B-RAG-Decision` on this Mac (Apple GPU, about 17 seconds an answer, no API calls). Its scores were checked against what is known for each answer (AUC: 0.5 is chance, 1 is perfect ranking):
+
+| Judge criterion | Separates answers with all key facts | Separates answers whose retrieval hit |
+|---|---|---|
+| answer_correctness | 0.60 | 0.74 |
+| faithfulness | 0.57 | 0.72 |
+| evidence_sufficiency | 0.68 | 0.84 |
+| context_relevance | 0.70 | 0.82 |
+
+It reads the evidence well and the answer poorly: correctness scores sit between 0.51 and 0.88 and barely follow the facts, citation accuracy is almost flat (0.38 to 0.54), and correct "not stated" refusals score lower on abstention (0.42) than other answers (0.50). It was trained on general question answering, not datasheets. Use it, for now, as a retrieval-quality signal; correctness stays with the key-fact check, and a judge for prose and refusals is still to choose.
+
 **How to defend it:** "Every retrieval change (chunk size, embedding model, hybrid search, cache threshold) is a trade-off I can only claim with numbers, so I built the evaluation set before optimising. A database swap that should change nothing is checked by comparing results directly."
 
-**Status:** Checkpoint 5. Retrieval scoring and its draft baseline done (2026-12-02); owner review of the 82 questions and answer scoring still to do. Strategies (similarity, MMR settings, keyword, hybrid, document filter) are compared against this baseline next.
+**Status:** Checkpoint 5. Retrieval scoring, its baseline and the owner's review of all 82 questions done (2026-12-02); answer scoring has a key-fact check and a local judge that tracks retrieval but not correctness, so a judge for prose and refusals is still to choose. Strategies compared on 2026-12-02 (`evals/compare_retrieval.py`, above); hybrid search with a document filter is the recommended next change, and component selection gets spec cards with Checkpoint 7.
 
 ## 15. Agent frameworks (LangGraph and others)
 
