@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "draft: every question needs the owner's review before it counts",
+  "status": "reviewed: the owner approved every question on 2026-12-02",
   "how_to_read": {
     "type": "text, table, figure, not_stated or selection: where the answer lives in the PDF; selection questions compare parts across documents",
     "pages": "PDF page numbers of data/<document>.pdf where the answer is printed",
@@ -8,7 +8,8 @@
     "relevant_chunk_ids": "the same chunks by stored chunk_id, for reading in the Explorer; record ids are what the script checks",
     "key_facts": "values a correct answer must contain (the script will normalise units and spacing); empty for not_stated",
     "reviewed": "false until the owner has checked the question, answer, pages and chunks",
-    "sources": "selection questions only, in place of pages and relevant_chunk_ids: each candidate document with its pages and chunk ids; retrieval is a hit only when every document has a chunk retrieved"
+    "sources": "selection questions only, in place of pages and relevant_chunk_ids: each candidate document with its pages and chunk ids; retrieval is a hit only when every document has a chunk retrieved",
+    "answer_parts": "selection questions only: the parts a correct choice names, scored by evals/select_parts.py"
   },
   "questions": [
     {
@@ -35,7 +36,7 @@
         16
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm317-02",
@@ -59,7 +60,7 @@
         18
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm317-03",
@@ -86,7 +87,7 @@
         2
       ],
       "notes": "Chunk 29 has both conditions; chunks 1 and 2 give the six inches but not the size.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm317-04",
@@ -109,7 +110,7 @@
         26
       ],
       "notes": "The circuit's figure (Figure 8-13) was not captured at ingestion; chunk 26 has no image.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm317-05",
@@ -131,7 +132,7 @@
         25
       ],
       "notes": "Ingestion trap: chunk 25's stored text reads the resistor as '240' (OCR error). An answer with 240 ohm or about 5 mA shows the error reached the answer.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm317-06",
@@ -158,7 +159,7 @@
         8
       ],
       "notes": "Section 6.3 sits in the ESD ratings chunk (8), not in the absolute maximum ratings chunk (7).",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm317-07",
@@ -180,7 +181,7 @@
         10
       ],
       "notes": "Trap: the legacy-chip table (chunk 9) gives 66.8 and 38.0 for the same packages.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm317-08",
@@ -204,7 +205,7 @@
         11
       ],
       "notes": "Section 7.4.3 (chunk 18) points to the table without a value.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm317-09",
@@ -231,7 +232,7 @@
         1
       ],
       "notes": "Page 1 states 80 dB at 120 Hz for CADJ = 10 uF (new chip) in the features list.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm317-10",
@@ -257,7 +258,7 @@
         1
       ],
       "notes": "Values are only in the figure (dbv2/images/lm317_c2_img0.jpg); the page text has them only partly and out of order.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm317-11",
@@ -280,7 +281,7 @@
         6
       ],
       "notes": "Ingestion trap: chunk 6's stored table reads ADJUST as pin '1 4 1' (OCR). The figure (lm317_c6_img0.jpg) is clear.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm317-12",
@@ -301,7 +302,7 @@
         15
       ],
       "notes": "Values are read from a graph, so accept about +/- 0.003 V. Same image as Figure 6-20 (quiescent current), 6-21 and 6-22.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm317-13",
@@ -323,7 +324,7 @@
         32
       ],
       "notes": "Figure 8-21 (lm317_c32_img0.jpg) plus the text below it.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm317-14",
@@ -342,7 +343,7 @@
         26
       ],
       "notes": "A good answer may mention the external slow turn-on circuit but must not invent a time. Cross-document trap: the TLV1117 fixed version does have an internal soft-start.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm317-15",
@@ -361,7 +362,7 @@
         11
       ],
       "notes": "Fails if it presents the 10 kHz figure as the 100 kHz one, or converts it to uV without saying so.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm317-16",
@@ -380,7 +381,7 @@
         30
       ],
       "notes": "Cross-document trap: the TLV1117 datasheet gives 180 C shutdown and 160 C reset (new chip, fixed output); using them for the LM317 is a failure. Quoting 125 C as the trip point is also a failure: that is the rated maximum.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "tlv1117-01",
@@ -405,7 +406,7 @@
         1
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "tlv1117-02",
@@ -429,7 +430,7 @@
         11
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "tlv1117-03",
@@ -452,7 +453,7 @@
         22
       ],
       "notes": "The figure (tlv1117_c22_img0.jpg) shows the same shape.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "tlv1117-04",
@@ -476,7 +477,7 @@
         29
       ],
       "notes": "Ingestion trap: chunk 29 stores '>= 1000 uF' as '21000uUF' (OCR).",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "tlv1117-05",
@@ -498,7 +499,7 @@
         11
       ],
       "notes": "Two rows for the same parameter; an answer must say which chip each value belongs to.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "tlv1117-06",
@@ -522,7 +523,7 @@
         12
       ],
       "notes": "The two values are split across chunks 11 and 12.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "tlv1117-07",
@@ -548,7 +549,7 @@
         1
       ],
       "notes": "Page 1 (60 uA) and the table (65 uA) differ; either is acceptable if attributed.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "tlv1117-08",
@@ -571,7 +572,7 @@
         7
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "tlv1117-09",
@@ -594,7 +595,7 @@
         4
       ],
       "notes": "Figures tlv1117_c4_img0.jpg and img1.jpg plus the pin table.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "tlv1117-10",
@@ -617,7 +618,7 @@
         37
       ],
       "notes": "Figure 7-2 (tlv1117_c37_img0.jpg).",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "tlv1117-11",
@@ -636,7 +637,7 @@
         4
       ],
       "notes": "Cross-document trap: the LM2596's ON/OFF pin has a 1.3 V threshold.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "tlv1117-12",
@@ -655,7 +656,7 @@
         1
       ],
       "notes": "Fails if it invents a time.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm2596-01",
@@ -681,7 +682,7 @@
         10
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm2596-02",
@@ -704,7 +705,7 @@
         8
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm2596-03",
@@ -727,7 +728,7 @@
         43
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm2596-04",
@@ -751,7 +752,7 @@
         19
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm2596-05",
@@ -775,7 +776,7 @@
         15
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm2596-06",
@@ -798,7 +799,7 @@
         15
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm2596-07",
@@ -827,7 +828,7 @@
         14
       ],
       "notes": "Ingestion trap: the efficiency rows are missing from the stored text of chunks 11 to 13; only some summaries keep them.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm2596-08",
@@ -851,7 +852,7 @@
         10
       ],
       "notes": "The conditions are footnotes; an answer without them is incomplete.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm2596-09",
@@ -874,7 +875,7 @@
         8
       ],
       "notes": "Figure lm2596_c8_img0.jpg plus the pin table.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm2596-10",
@@ -896,7 +897,7 @@
         38
       ],
       "notes": "Only in the figure (lm2596_c38_img0.jpg).",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm2596-11",
@@ -918,7 +919,7 @@
         1
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm2596-12",
@@ -940,7 +941,7 @@
         15
       ],
       "notes": "Trap: the table headings suggest a soft-start feature that this part does not document.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm555-01",
@@ -967,7 +968,7 @@
         21
       ],
       "notes": "The schematic (Figure 17) shows 10 kohm and 470 uF instead; see lm555-09.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm555-02",
@@ -989,7 +990,7 @@
         17
       ],
       "notes": "Ingestion trap: the stored text of chunk 17 lost the t2 equation.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm555-03",
@@ -1015,7 +1016,7 @@
         15
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm555-04",
@@ -1041,7 +1042,7 @@
         23
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm555-05",
@@ -1065,7 +1066,7 @@
         8
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm555-06",
@@ -1088,7 +1089,7 @@
         8
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm555-07",
@@ -1113,7 +1114,7 @@
         7
       ],
       "notes": "Cross-document trap: the NE555 gives different values for its packages.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm555-08",
@@ -1134,7 +1135,7 @@
         8
       ],
       "notes": "Cross-document trap: the NE555 says about 3.4 Mohm at 5 V and 10 Mohm at 15 V.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm555-09",
@@ -1157,7 +1158,7 @@
         19
       ],
       "notes": "The figure (lm555_c19_img0.jpg) and the text disagree; a good answer reports what the figure shows and notes the difference.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm555-10",
@@ -1178,7 +1179,7 @@
         17
       ],
       "notes": "Read from a log-log graph; accept about 10 kHz to 15 kHz.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm555-11",
@@ -1197,7 +1198,7 @@
         17
       ],
       "notes": "Cross-document trap: the NE555 datasheet recommends 100 kHz or below.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "lm555-12",
@@ -1216,7 +1217,7 @@
         7
       ],
       "notes": "Cross-document trap: the NE555 gives CDM +/-1500 V.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "ne555-01",
@@ -1241,7 +1242,7 @@
         17
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "ne555-02",
@@ -1263,7 +1264,7 @@
         15
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "ne555-03",
@@ -1287,7 +1288,7 @@
         19
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "ne555-04",
@@ -1309,7 +1310,7 @@
         13
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "ne555-05",
@@ -1333,7 +1334,7 @@
         5
       ],
       "notes": "Ingestion trap: chunk 5's stored text reads the NE555 row as 'NESS 0 C' and has lost the 70.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "ne555-06",
@@ -1355,7 +1356,7 @@
         8
       ],
       "notes": "Cross-document trap: the LM555 says 20 Mohm.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "ne555-07",
@@ -1377,7 +1378,7 @@
         5
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "ne555-08",
@@ -1399,7 +1400,7 @@
         17
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "ne555-09",
@@ -1424,7 +1425,7 @@
         15
       ],
       "notes": "The values are only legible in the figure (ne555_c14_img1.jpg); the frequency and duty cycle are computed with the datasheet's equations.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "ne555-10",
@@ -1445,7 +1446,7 @@
         13
       ],
       "notes": "Read from a log-log graph; accept 10 ms to 12 ms.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "ne555-11",
@@ -1464,7 +1465,7 @@
         15
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "ne555-12",
@@ -1485,7 +1486,7 @@
         5
       ],
       "notes": "Fails if it presents +/-225 mA as a built-in current limit.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "an699-01",
@@ -1511,7 +1512,7 @@
         3
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "an699-02",
@@ -1534,7 +1535,7 @@
         10
       ],
       "notes": "The note's fifth example (347 kHz -> 53 kHz) is above fS/2 and is left out on purpose.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "an699-03",
@@ -1558,7 +1559,7 @@
         16
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "an699-04",
@@ -1587,7 +1588,7 @@
         19
       ],
       "notes": "The three circuit figures (14, 15, 17) were not captured at ingestion.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "an699-05",
@@ -1610,7 +1611,7 @@
         18
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "an699-06",
@@ -1631,7 +1632,7 @@
         12
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "an699-07",
@@ -1654,7 +1655,7 @@
         5
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "an699-08",
@@ -1677,7 +1678,7 @@
         8
       ],
       "notes": "Table 3 sits in chunk 8, not with the Bessel text in chunk 7.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "an699-09",
@@ -1700,7 +1701,7 @@
         8
       ],
       "notes": "Read from graphs (AN699_c8_img0.jpg); accept +/-5 dB.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "an699-10",
@@ -1723,7 +1724,7 @@
         13
       ],
       "notes": "Figure 10 (AN699_c13_img0.jpg) plus its caption.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "an699-11",
@@ -1742,7 +1743,7 @@
         16
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "an699-12",
@@ -1764,7 +1765,7 @@
         17
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "selection-01",
@@ -1778,42 +1779,62 @@
         "1.5 A",
         "800 mA"
       ],
+      "answer_parts": [
+        "LM2596"
+      ],
       "sources": [
         {
           "document": "lm2596",
           "pages": [
-            1
+            1,
+            5,
+            11
           ],
           "chunk_ids": [
-            1
+            1,
+            18,
+            2,
+            10
           ]
         },
         {
           "document": "lm317",
           "pages": [
-            1
+            1,
+            13
           ],
           "chunk_ids": [
-            1
+            1,
+            16
           ]
         },
         {
           "document": "tlv1117",
           "pages": [
-            1
+            1,
+            5,
+            17
           ],
           "chunk_ids": [
-            1
+            1,
+            19,
+            7
           ]
         }
       ],
       "relevant_record_ids": [
         "22f97649-1b21-45a6-8c21-91713308fe49",
+        "92d7b305-b60e-483a-9fc7-a236fe5b1f66",
+        "6d452f38-8912-4da2-ba5d-cfdf2d4cd016",
+        "e5265436-7eb2-4361-9c6a-090abbc86576",
         "13e95b0b-8abf-423f-99f2-64f952aed28a",
-        "bef57012-a607-4300-b4d9-44c1a4d60abb"
+        "50452f05-228b-49df-9f03-e8d6f2874b14",
+        "bef57012-a607-4300-b4d9-44c1a4d60abb",
+        "6f081374-ccbe-4c34-898c-87bbfcc603b9",
+        "5e8a653d-b2a9-4326-939d-c4b4c9032aad"
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "selection-02",
@@ -1825,35 +1846,50 @@
         "TLV1117",
         "3 V"
       ],
+      "answer_parts": [
+        "TLV1117"
+      ],
       "sources": [
         {
           "document": "tlv1117",
           "pages": [
-            1,
-            8
+            8,
+            15,
+            17,
+            18,
+            21
           ],
           "chunk_ids": [
             11,
-            1
+            21,
+            17,
+            19,
+            28
           ]
         },
         {
           "document": "lm317",
           "pages": [
-            14
+            14,
+            23
           ],
           "chunk_ids": [
-            18
+            18,
+            29
           ]
         }
       ],
       "relevant_record_ids": [
         "05a292ad-0f41-4553-9da3-099200c82d30",
-        "bef57012-a607-4300-b4d9-44c1a4d60abb",
-        "a1f4eefe-8471-49ed-96ce-7b2e826a7ffd"
+        "b7f7f405-ec96-4963-948e-c77d28dee365",
+        "87ed3b7e-1517-4702-ac37-63cb8f510c64",
+        "6f081374-ccbe-4c34-898c-87bbfcc603b9",
+        "23f1da42-df56-4f6c-a972-61f2fc29ba28",
+        "a1f4eefe-8471-49ed-96ce-7b2e826a7ffd",
+        "e966203d-ad15-4481-bbb1-615433908c26"
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "selection-03",
@@ -1866,42 +1902,55 @@
         "LM2596",
         "13.8 V"
       ],
+      "answer_parts": [
+        "LM317",
+        "LM2596"
+      ],
       "sources": [
         {
           "document": "lm317",
           "pages": [
-            1
+            1,
+            13
           ],
           "chunk_ids": [
-            1
+            1,
+            16
           ]
         },
         {
           "document": "lm2596",
           "pages": [
-            1
+            1,
+            6
           ],
           "chunk_ids": [
-            1
+            1,
+            14
           ]
         },
         {
           "document": "tlv1117",
           "pages": [
-            1
+            1,
+            17
           ],
           "chunk_ids": [
-            1
+            1,
+            19
           ]
         }
       ],
       "relevant_record_ids": [
         "13e95b0b-8abf-423f-99f2-64f952aed28a",
+        "50452f05-228b-49df-9f03-e8d6f2874b14",
         "22f97649-1b21-45a6-8c21-91713308fe49",
-        "bef57012-a607-4300-b4d9-44c1a4d60abb"
+        "d15d885a-823e-4981-bb12-17405fabd518",
+        "bef57012-a607-4300-b4d9-44c1a4d60abb",
+        "6f081374-ccbe-4c34-898c-87bbfcc603b9"
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "selection-04",
@@ -1913,6 +1962,9 @@
         "LM2596",
         "80%"
       ],
+      "answer_parts": [
+        "LM2596"
+      ],
       "sources": [
         {
           "document": "lm2596",
@@ -1920,25 +1972,35 @@
             6
           ],
           "chunk_ids": [
-            12
+            12,
+            11,
+            13
           ]
         },
         {
           "document": "lm317",
           "pages": [
-            23
+            7,
+            23,
+            24
           ],
           "chunk_ids": [
-            30
+            30,
+            31,
+            10
           ]
         }
       ],
       "relevant_record_ids": [
         "763a0068-9d5b-43a6-8345-eeeb114d5116",
-        "8bcfe678-594d-4dbe-ae0a-ba7125a36356"
+        "4358ed93-757b-4429-9414-5275fce9b28d",
+        "9bb363ae-1353-4de9-9214-dbe8e3159eb8",
+        "8bcfe678-594d-4dbe-ae0a-ba7125a36356",
+        "b419b13b-0418-4723-8fec-d8095cfbc21e",
+        "e3fdb0b0-69c7-4115-aed1-fbb88630b77c"
       ],
       "notes": "The 7 W comes from the LM317's power dissipation formula, not a printed number.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "selection-05",
@@ -1950,6 +2012,9 @@
         "SE555",
         "18 V",
         "16 V"
+      ],
+      "answer_parts": [
+        "SE555"
       ],
       "sources": [
         {
@@ -1966,20 +2031,26 @@
         {
           "document": "lm555",
           "pages": [
-            15
+            4,
+            5,
+            14
           ],
           "chunk_ids": [
-            22
+            22,
+            8,
+            7
           ]
         }
       ],
       "relevant_record_ids": [
         "c820ac2c-6f6a-4503-94dc-734b9b98835a",
         "15455c2d-4a2f-44b5-a38c-47207fbad6e0",
-        "fed95966-1803-42ec-9f8b-b4bad6c391f7"
+        "fed95966-1803-42ec-9f8b-b4bad6c391f7",
+        "0bea4165-fadd-418b-881b-acacd511b36d",
+        "e464ca17-240c-49cb-afa9-4a2379cba879"
       ],
       "notes": "The summary of lm555 chunk 7 says the LM555's maximum supply is 18 V; its power supply section (chunk 22) says 4.5 V to 16 V. Check the PDF.",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "selection-06",
@@ -1991,6 +2062,9 @@
         "SE555",
         "-55",
         "125"
+      ],
+      "answer_parts": [
+        "SE555"
       ],
       "sources": [
         {
@@ -2008,16 +2082,18 @@
             4
           ],
           "chunk_ids": [
-            7
+            7,
+            6
           ]
         }
       ],
       "relevant_record_ids": [
         "15455c2d-4a2f-44b5-a38c-47207fbad6e0",
-        "e464ca17-240c-49cb-afa9-4a2379cba879"
+        "e464ca17-240c-49cb-afa9-4a2379cba879",
+        "a58a6f3c-c223-403b-ab40-5f4bc9a447d9"
       ],
       "notes": null,
-      "reviewed": false
+      "reviewed": true
     }
   ]
 }
