@@ -3,7 +3,10 @@
 For each golden-set question this runs the same path the API runs
 (``src/retrieval/generate.py:answer_query_stream``: the live search, then the
 default Gemini model with up to ``GENERATION_MAX_IMAGES`` figures) and writes
-one JSON line holding:
+one JSON line holding the items below. ``--search hybrid`` or
+``--search hybrid-named`` swaps the live search for the evaluation-only
+hybrid search (``corpus_search.py:HybridRetriever``), everything else
+unchanged, so answers from the two searches can be compared. Each line holds:
 
 * the question, its type, expected answer and key facts;
 * every retrieved chunk as the prompt labelled it (``C1``...), with its text,
@@ -14,7 +17,7 @@ one JSON line holding:
   valid chunks, valid figures and invented labels;
 * token counts, latency and any error.
 
-The file is what ``evals/judge_answers.py`` scores. Lines are appended one
+The file is what ``evals/grade_answers.py`` grades. Lines are appended one
 question at a time and finished questions are skipped on the next run, so a
 stopped run resumes. Calls are paced for Gemini's free tier (15 requests a
 minute) and a rate-limited call is retried after a minute. LangSmith tracing
@@ -23,6 +26,7 @@ is turned off so evaluation runs do not mix with real traces.
 Usage:
     python -m evals.record_answers
     python -m evals.record_answers --limit 3
+    python -m evals.record_answers --search hybrid-named
 """
 
 from __future__ import annotations
@@ -35,8 +39,9 @@ from dataclasses import asdict
 from pathlib import Path
 
 from config.settings import DATABASE_URL, RETRIEVAL_FETCH_K, RETRIEVAL_K, RETRIEVAL_SEARCH_TYPE
-from evals.compare_retrieval import SECONDS_PER_CALL
-from evals.score_retrieval import GOLDEN_SET, score_question
+from evals.corpus_search import HybridRetriever
+from evals.rate_limit import wait_for_next_call
+from evals.scoring import GOLDEN_SET, score_question
 from src.db.connection import create_db_engine
 from src.embed import load_embedding_model
 from src.llm import LLMProviderError, default_llm
@@ -108,18 +113,27 @@ def main() -> None:
     """Answer every golden-set question not yet recorded, appending one JSON line each."""
     parser = argparse.ArgumentParser(description="Record the live system's answers to the golden set.")
     parser.add_argument("--limit", type=int, help="stop after this many new questions")
+    parser.add_argument(
+        "--search", choices=["live", "hybrid", "hybrid-named"], default="live",
+        help="the live search (RETRIEVAL_SEARCH_TYPE), or hybrid search over all or the named datasheets",
+    )
     args = parser.parse_args()
     os.environ["LANGSMITH_TRACING"] = "false"
 
     model = default_llm()
-    out = RESULTS_DIR / f"answers-{model.model_id}-{RETRIEVAL_SEARCH_TYPE}.jsonl"
+    search = RETRIEVAL_SEARCH_TYPE if args.search == "live" else args.search
+    out = RESULTS_DIR / f"answers-{model.model_id}-{search}.jsonl"
     RESULTS_DIR.mkdir(exist_ok=True)
     done = {json.loads(line)["id"] for line in out.read_text().splitlines() if line} if out.exists() else set()
-    retriever = PostgresRetriever(create_db_engine(DATABASE_URL), load_embedding_model())
+    if args.search == "live":
+        retriever = PostgresRetriever(create_db_engine(DATABASE_URL), load_embedding_model())
+    else:
+        retriever = HybridRetriever(named_only=args.search == "hybrid-named")
     questions = [q for q in json.loads(GOLDEN_SET.read_text())["questions"] if q["id"] not in done]
     if args.limit:
         questions = questions[: args.limit]
-    print(f"Search: {RETRIEVAL_SEARCH_TYPE}, {RETRIEVAL_K} of {RETRIEVAL_FETCH_K}. Model: {model.model_id}.")
+    settings = f"{RETRIEVAL_K} of {RETRIEVAL_FETCH_K}" if args.search == "live" else "top 5"
+    print(f"Search: {search}, {settings}. Model: {model.model_id}.")
     print(f"{len(done)} already recorded; {len(questions)} to go. Writing {out}.")
 
     for number, question in enumerate(questions, start=1):
@@ -140,7 +154,7 @@ def main() -> None:
             file.write(json.dumps(entry, ensure_ascii=False) + "\n")
         status = "ERROR" if entry.get("error") else f"{len(entry['answer'])} chars, cites {entry['citations']['chunks'] + entry['citations']['figures']}"
         print(f"[{number}/{len(questions)}] {question['id']}: {status}")
-        time.sleep(max(0.0, SECONDS_PER_CALL - (time.monotonic() - started)))
+        wait_for_next_call(started)
 
 
 if __name__ == "__main__":

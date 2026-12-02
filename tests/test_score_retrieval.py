@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from evals.score_retrieval import QuestionScore, grouped, score_question, summarise
+from evals.scoring import QuestionScore, grouped, score_question, summarise
 
 QUESTION = {"id": "lm317-01", "document": "lm317", "type": "text", "relevant_record_ids": ["b", "x"]}
 SELECTION = {
@@ -68,3 +68,10 @@ def test_grouped_splits_by_type_in_sorted_order() -> None:
     groups = grouped([_score("text", True, 1), _score("figure", False, None)], "type")
     assert list(groups) == ["figure", "text"]
     assert groups["text"]["final_hit"] == 1.0
+
+
+def test_needs_all_requires_every_relevant_chunk() -> None:
+    question = QUESTION | {"needs_all": True}
+    assert not score_question(question, _found("b"), _found("b")).final_hit
+    both = score_question(question, _found("b", "x"), _found("a", "b", "x"))
+    assert both.final_hit and both.rank == 3

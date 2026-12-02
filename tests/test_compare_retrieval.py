@@ -6,7 +6,8 @@ from collections import Counter
 
 import numpy as np
 
-from evals.compare_retrieval import Corpus, Search, _per_document, mentioned_documents, rrf, tokens
+from evals.compare_retrieval import _per_document
+from evals.corpus_search import Corpus, Search, mentioned_documents, rrf, tokens
 
 SOURCES = {"lm317", "tlv1117", "lm555", "ne555", "AN699"}
 

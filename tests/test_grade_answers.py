@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from evals.grade_answers import agrees, build_prompt, parse_grade
+from evals.grade_answers import agrees, build_prompt, comparison, parse_grade
 
 FACT = {
     "type": "text", "question": "What is the LM317's output range?", "expected_answer": "1.25 V to 37 V.",
@@ -35,3 +35,13 @@ def test_agreement_only_where_the_fact_check_is_decisive() -> None:
     assert agrees("incorrect", 0.0) is True
     assert agrees("correct", 0.5) is None
     assert agrees("correct", None) is None
+
+
+def test_comparison_reports_each_run_against_the_first_on_shared_questions() -> None:
+    def rows(grades: list[str]) -> list[dict]:
+        return [{"id": f"q{n}", "type": "text", "grade": g, "retrieval_hit": g == "correct"} for n, g in enumerate(grades)]
+
+    report = comparison({"mmr": rows(["correct", "incorrect", "incorrect"]), "hybrid": rows(["correct", "correct", "correct"])})
+    assert "On the 3 questions every run answered" in report
+    assert "mmr" in report and "33%" in report
+    assert "hybrid" in report and "+66.7%" in report

@@ -39,8 +39,9 @@ from pathlib import Path
 from langchain_core.messages import HumanMessage
 
 from config.settings import GEMINI_API_KEY, GENERATION_MODEL, GENERATION_PROVIDER
-from evals.compare_retrieval import SECONDS_PER_CALL, mentioned_documents
-from evals.score_retrieval import GOLDEN_SET
+from evals.corpus_search import mentioned_documents
+from evals.rate_limit import wait_for_next_call
+from evals.scoring import GOLDEN_SET
 from src.llm import ChosenModel, create_llm
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -77,7 +78,7 @@ def _ask(model: ChosenModel, prompt: str) -> dict:
     """Send one prompt and parse the JSON reply, paced for the free tier."""
     started = time.monotonic()
     text = model.client.invoke([HumanMessage(prompt)]).text
-    time.sleep(max(0.0, SECONDS_PER_CALL - (time.monotonic() - started)))
+    wait_for_next_call(started)
     return json.loads(re.sub(r"^```(?:json)?|```$", "", text.strip(), flags=re.MULTILINE))
 
 

@@ -9,7 +9,8 @@
     "key_facts": "values a correct answer must contain (the script will normalise units and spacing); empty for not_stated",
     "reviewed": "false until the owner has checked the question, answer, pages and chunks",
     "sources": "selection questions only, in place of pages and relevant_chunk_ids: each candidate document with its pages and chunk ids; retrieval is a hit only when every document has a chunk retrieved",
-    "answer_parts": "selection questions only: the parts a correct choice names, scored by evals/select_parts.py"
+    "answer_parts": "selection questions only: the parts a correct choice names, scored by evals/select_parts.py",
+    "needs_all": "true when the answer is split across chunks, so retrieval is a hit only when every relevant chunk is found"
   },
   "questions": [
     {
@@ -522,7 +523,8 @@
         11,
         12
       ],
-      "notes": "The two values are split across chunks 11 and 12.",
+      "needs_all": true,
+      "notes": "The two values are split across chunks 11 and 12. Needs every relevant chunk: the 180 C trip is in chunk 11 and the 160 C reset in chunk 12 (golden-set audit, 2026-12-02).",
       "reviewed": true
     },
     {
@@ -827,7 +829,8 @@
         13,
         14
       ],
-      "notes": "Ingestion trap: the efficiency rows are missing from the stored text of chunks 11 to 13; only some summaries keep them.",
+      "needs_all": true,
+      "notes": "Ingestion trap: the efficiency rows are missing from the stored text of chunks 11 to 13; only some summaries keep them. Needs every relevant chunk: each version's efficiency is in its own chunk (11, 12, 13, 14) (golden-set audit, 2026-12-02).",
       "reviewed": true
     },
     {
@@ -1023,7 +1026,7 @@
       "document": "lm555",
       "type": "text",
       "question": "What supply and bypassing does the LM555 need?",
-      "expected_answer": "A supply of 4.5 V to 16 V, bypassed with at least 0.1 uF in parallel with a 1 uF electrolytic capacitor, placed as close to the LM555 as possible.",
+      "expected_answer": "A supply of 4.5 V to 16 V (pages 5 and 15), bypassed with at least 0.1 uF in parallel with a 1 uF electrolytic capacitor, placed as close to the LM555 as possible. The datasheet conflicts on the maximum: its recommended operating conditions table (page 4) lists 18 V.",
       "key_facts": [
         "4.5 V",
         "16 V",
@@ -1041,7 +1044,7 @@
         22,
         23
       ],
-      "notes": null,
+      "notes": "An answer that reports 16 V, or notes the 18 V row as a conflict, is correct (golden-set audit, 2026-12-02).",
       "reviewed": true
     },
     {
@@ -1587,7 +1590,8 @@
         18,
         19
       ],
-      "notes": "The three circuit figures (14, 15, 17) were not captured at ingestion.",
+      "needs_all": true,
+      "notes": "The three circuit figures (14, 15, 17) were not captured at ingestion. Needs every relevant chunk: each filter type is described in its own chunk (17, 18, 19) (golden-set audit, 2026-12-02).",
       "reviewed": true
     },
     {
@@ -1957,7 +1961,7 @@
       "document": "several",
       "type": "selection",
       "question": "Going from 12 V to 5 V at 1 A, which wastes less power as heat: the LM317 or the LM2596?",
-      "expected_answer": "The LM2596. As a switching regulator its 5 V version is about 80% efficient at 12 V in and 3 A out. The LM317 is linear, so it dissipates (Vin - Vout) x Iout, about 7 W here, and needs a heat sink.",
+      "expected_answer": "The LM2596. As a switching regulator its 5 V version is specified at 80% efficiency (12 V in, 3 A out); the datasheet gives no figure at 1 A, but its loss stays far below a linear regulator's. The LM317 is linear, so it dissipates (Vin - Vout) x Iout, about 7 W here, and needs a heat sink.",
       "key_facts": [
         "LM2596",
         "80%"
@@ -1972,9 +1976,7 @@
             6
           ],
           "chunk_ids": [
-            12,
-            11,
-            13
+            12
           ]
         },
         {
@@ -1993,21 +1995,19 @@
       ],
       "relevant_record_ids": [
         "763a0068-9d5b-43a6-8345-eeeb114d5116",
-        "4358ed93-757b-4429-9414-5275fce9b28d",
-        "9bb363ae-1353-4de9-9214-dbe8e3159eb8",
         "8bcfe678-594d-4dbe-ae0a-ba7125a36356",
         "b419b13b-0418-4723-8fec-d8095cfbc21e",
         "e3fdb0b0-69c7-4115-aed1-fbb88630b77c"
       ],
-      "notes": "The 7 W comes from the LM317's power dissipation formula, not a printed number.",
+      "notes": "The 7 W comes from the LM317's power dissipation formula. The 80% is measured at 3 A, not 1 A; chunks 11 and 13 (3.3 V and 12 V versions) are not evidence for a 5 V output (golden-set audit, 2026-12-02).",
       "reviewed": true
     },
     {
       "id": "selection-05",
       "document": "several",
       "type": "selection",
-      "question": "My circuit runs from an 18 V supply. Which 555 timer in the library can run from it directly?",
-      "expected_answer": "The SE555, rated for 4.5 V to 18 V. The NA555, NE555 and SA555 are rated 4.5 V to 16 V, and so is the LM555.",
+      "question": "My circuit runs from an 18 V supply. Which 555 timer in the library is consistently specified to run from it directly?",
+      "expected_answer": "The SE555, rated 4.5 V to 18 V. The NA555, NE555 and SA555 are rated 4.5 V to 16 V. The LM555 datasheet conflicts with itself: 18 V in its recommended operating conditions (page 4) but 4.5 V to 16 V on pages 5 and 15, so it is not consistently specified for 18 V.",
       "key_facts": [
         "SE555",
         "18 V",
@@ -2049,7 +2049,7 @@
         "0bea4165-fadd-418b-881b-acacd511b36d",
         "e464ca17-240c-49cb-afa9-4a2379cba879"
       ],
-      "notes": "The summary of lm555 chunk 7 says the LM555's maximum supply is 18 V; its power supply section (chunk 22) says 4.5 V to 16 V. Check the PDF.",
+      "notes": "The LM555 conflict is in the PDF itself, not only in the summaries (golden-set audit, 2026-12-02).",
       "reviewed": true
     },
     {

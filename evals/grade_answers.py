@@ -1,7 +1,8 @@
 """Grade recorded answers against the golden set's expected answers with a local model.
 
-``evals/judge_answers.py`` asks a judge to score an answer with nothing to
-compare it to, which a small model does poorly. The golden set already holds
+A judge asked to score an answer with nothing to compare it to does poorly
+when small (a fine-tuned 2B judge tried on 2026-12-02 could not tell right
+answers from wrong ones; ``docs/TRADEOFFS.md``, section 14). The golden set holds
 each question's expected answer and key facts, so grading only has to answer
 "does this answer agree with the reference?", which small models do much
 better. This script asks Qwen3.5-4B (4-bit, run on this Mac with MLX, the
@@ -10,13 +11,19 @@ written by ``evals/record_answers.py`` as correct, partial or incorrect, with
 a one-sentence reason. A "not stated" question is correct only when the
 answer says the datasheet does not give it and invents no value.
 
-Grades are compared with the code's key-fact check (``judge_answers.py:
+Grades are compared with the code's key-fact check (``key_facts.py:
 key_facts_found``): where the two disagree, one of them is wrong, and the
 list of disagreements is what a person reads to tell which. Greedy decoding
 (temperature 0) gives the same grade on every run. No API is called.
 
+Given several answer files, it grades each and compares them with the first
+question by question (``comparison``), with a paired bootstrap interval on the
+share graded correct, so a change of search can be judged by its answers.
+
 Usage:
     python -m evals.grade_answers evals/results/answers-gemini-3.5-flash-lite-mmr.jsonl
+    python -m evals.grade_answers evals/results/answers-gemini-3.5-flash-lite-mmr.jsonl \\
+        evals/results/answers-gemini-3.5-flash-lite-hybrid.jsonl
 """
 
 from __future__ import annotations
@@ -27,7 +34,9 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from evals.judge_answers import key_facts_found
+from evals.key_facts import key_facts_found
+from evals.scoring import GOLDEN_SET, score_question
+from evals.stats import paired_difference
 
 GRADER = "mlx-community/Qwen3.5-4B-MLX-4bit"
 GRADES = ("correct", "partial", "incorrect")
@@ -104,31 +113,89 @@ def summary(rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def main() -> None:
-    """Grade every recorded answer not yet graded, then print the summary."""
-    parser = argparse.ArgumentParser(description="Grade recorded answers against the expected answers, locally.")
-    parser.add_argument("answers", type=Path, help="a file written by evals/record_answers.py")
-    args = parser.parse_args()
-    out = args.answers.with_name(args.answers.name.replace("answers-", "graded-"))
-    graded = {json.loads(line)["id"]: json.loads(line) for line in out.read_text().splitlines()} if out.exists() else {}
-    entries = [json.loads(line) for line in args.answers.read_text().splitlines() if line]
-    todo = [entry for entry in entries if entry["id"] not in graded and not entry.get("error")]
+def grade_file(answers: Path, grader: list) -> list[dict]:
+    """Grade every answer in ``answers`` against the current golden set, and return all grades in question order.
+
+    Each answer is graded against the golden set as it is now, not as it was
+    when the answer was recorded, so a corrected reference applies to every
+    run. A saved grade is reused while its reference (``graded_against``) is
+    unchanged and redone when it changed; the key-fact check and its
+    agreement are recomputed every time, since they cost nothing. Retrieval is
+    re-scored the same way. ``grader`` holds the loaded model and processor
+    once loaded, so several files share one load.
+    """
+    golden = {question["id"]: question for question in json.loads(GOLDEN_SET.read_text())["questions"]}
+    out = answers.with_name(answers.name.replace("answers-", "graded-"))
+    saved = {json.loads(line)["id"]: json.loads(line) for line in out.read_text().splitlines()} if out.exists() else {}
+    entries = []
+    for line in answers.read_text().splitlines():
+        entry = json.loads(line)
+        if line and not entry.get("error") and entry["id"] in golden:
+            question = golden[entry["id"]]
+            reference = {key: question.get(key) for key in ("type", "expected_answer", "key_facts")}
+            found = [(chunk["record_id"], chunk["source"]) for chunk in entry["chunks"]]
+            entries.append(entry | reference | {"retrieval_hit": score_question(question, found, []).final_hit})
+    todo = [e for e in entries if saved.get(e["id"], {}).get("graded_against") != e["expected_answer"]]
     if todo:
+        # Imported here so the summary and tests run without MLX installed.
         from mlx_vlm import generate, load
         from mlx_vlm.prompt_utils import apply_chat_template
 
-        model, processor = load(GRADER)
-        for number, entry in enumerate(todo, start=1):
-            prompt = apply_chat_template(processor, model.config, build_prompt(entry), num_images=0, enable_thinking=False)
-            reply = generate(model, processor, prompt, max_tokens=120, temperature=0.0, verbose=False).text
-            facts = key_facts_found(entry["answer"], entry["key_facts"] or [])
-            row = {"id": entry["id"], "type": entry["type"], "key_facts_found": facts} | parse_grade(reply)
-            row["agrees"] = agrees(row["grade"], facts)
-            graded[entry["id"]] = row
-            with out.open("a") as file:
-                file.write(json.dumps(row, ensure_ascii=False) + "\n")
-            print(f"[{number}/{len(todo)}] {entry['id']}: {row['grade']}")
-    print(summary([graded[entry["id"]] for entry in entries if entry["id"] in graded]))
+        if not grader:
+            grader.extend(load(GRADER))
+        model, processor = grader
+    for number, entry in enumerate(todo, start=1):
+        prompt = apply_chat_template(processor, model.config, build_prompt(entry), num_images=0, enable_thinking=False)
+        reply = generate(model, processor, prompt, max_tokens=120, temperature=0.0, verbose=False).text
+        saved[entry["id"]] = {"id": entry["id"], "graded_against": entry["expected_answer"]} | parse_grade(reply)
+        print(f"[{number}/{len(todo)}] {answers.name} {entry['id']}: {saved[entry['id']]['grade']}")
+    rows = []
+    for entry in entries:
+        facts = key_facts_found(entry["answer"], entry["key_facts"] or [])
+        grade = saved[entry["id"]]
+        rows.append(grade | {
+            "type": entry["type"], "key_facts_found": facts, "agrees": agrees(grade["grade"], facts),
+            "retrieval_hit": entry["retrieval_hit"],
+        })
+    out.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
+    return rows
+
+
+def comparison(runs: dict[str, list[dict]]) -> str:
+    """Each run against the first on the questions both answered: retrieval hits, correct answers, and the paired gain."""
+    names = list(runs)
+    common = set.intersection(*({row["id"] for row in rows} for rows in runs.values()))
+    by_id = {name: {row["id"]: row for row in rows} for name, rows in runs.items()}
+    ids = sorted(common)
+    correct = {name: [by_id[name][i]["grade"] == "correct" for i in ids] for name in names}
+    lines = [f"On the {len(ids)} questions every run answered (correct = graded correct by {GRADER}):",
+             f"{'run':<46} {'retrieval':>9} {'correct':>8}  gain over {names[0]} [95% interval]"]
+    for name in names:
+        hit = sum(by_id[name][i]["retrieval_hit"] for i in ids) / len(ids)
+        rate = sum(correct[name]) / len(ids)
+        gain = ""
+        if name != names[0]:
+            difference, low, high = paired_difference(correct[names[0]], correct[name])
+            gain = f"  {difference:+.1%} [{low:+.1%}, {high:+.1%}]"
+        lines.append(f"{name:<46} {hit:>9.0%} {rate:>8.0%}{gain}")
+    for kind in sorted({by_id[names[0]][i]["type"] for i in ids}):
+        subset = [n for n, i in enumerate(ids) if by_id[names[0]][i]["type"] == kind]
+        cells = " ".join(f"{sum(correct[name][n] for n in subset) / len(subset):>6.0%}" for name in names)
+        lines.append(f"  {kind:<11} n={len(subset):<3} correct: {cells}")
+    return "\n".join(lines)
+
+
+def main() -> None:
+    """Grade each answer file, print its summary, and compare the runs when there are several."""
+    parser = argparse.ArgumentParser(description="Grade recorded answers against the expected answers, locally.")
+    parser.add_argument("answers", type=Path, nargs="+", help="files written by evals/record_answers.py; the first is the baseline")
+    args = parser.parse_args()
+    grader: list = []
+    runs = {path.stem.replace("answers-", ""): grade_file(path, grader) for path in args.answers}
+    for name, rows in runs.items():
+        print(f"\n{name}\n{summary(rows)}")
+    if len(runs) > 1:
+        print("\n" + comparison(runs))
 
 
 if __name__ == "__main__":
