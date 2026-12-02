@@ -6,8 +6,10 @@ import { InlineEquation } from "./inline-equation";
 type Citation = (label: string) => ReactNode;
 type FigureReference = (label: string) => { url: string; element: ReactNode } | undefined;
 
+// Inline math is $...$ or \(...\); display math, set on its own line, is $$...$$ or \[...\].
 const math = /^(?:\$(?!\s)([^$\n]+)\$|\\\(([^\n]+?)\\\))$/;
-const inlineMarkup = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*|(?<!\\)\$(?![\s$])[^$\n]+?(?<!\s)\$(?![\d$])|\\\([^\n]+?\\\)|\[[^\[\]\n]{1,80}\])/g;
+const displayMath = /^(?:\$\$([^$\n]+?)\$\$|\\\[([^\n]+?)\\\])$/;
+const inlineMarkup = /(`[^`\n]+`|\$\$[^$\n]+?\$\$|\\\[[^\n]+?\\\]|\*\*[^*\n]+\*\*|\*[^*\n]+\*|(?<!\\)\$(?![\s$])[^$\n]+?(?<!\s)\$(?![\d$])|\\\([^\n]+?\\\)|\[[^\[\]\n]{1,80}\])/g;
 const heading = /^#{1,6}\s+/;
 const bullet = /^\s*[-*+]\s+/;
 const numbered = /^\s*\d+[.)]\s+/;
@@ -17,9 +19,16 @@ function inline(text: string, cite?: Citation): ReactNode {
   return text.split(inlineMarkup).map((part, index) => {
     // The capturing group puts recognized markup in every odd entry.
     if (index % 2 === 0) return part;
-    if (part.startsWith("`")) return <code key={index}>{part.slice(1, -1)}</code>;
+    if (part.startsWith("`")) {
+      // Models sometimes put a formula in backticks (`$\frac{R_B}{R_A}$`); a span that is exactly one formula is math, not code.
+      const wrapped = math.exec(part.slice(1, -1).trim());
+      if (wrapped) return <InlineEquation key={index} source={wrapped[1] ?? wrapped[2]} original={part.slice(1, -1)} />;
+      return <code key={index}>{part.slice(1, -1)}</code>;
+    }
     if (part.startsWith("**")) return <strong key={index}>{inline(part.slice(2, -2), cite)}</strong>;
     if (part.startsWith("*")) return <em key={index}>{inline(part.slice(1, -1), cite)}</em>;
+    const shown = displayMath.exec(part);
+    if (shown) return <InlineEquation key={index} source={(shown[1] ?? shown[2]).trim()} original={part} display />;
     const equation = math.exec(part);
     if (equation) return <InlineEquation key={index} source={equation[1] ?? equation[2]} original={part} />;
     if (!cite) return part;

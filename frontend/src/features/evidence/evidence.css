@@ -47,3 +47,8 @@
 
 .inline-equation { font: 1.12em/1.1 Georgia, serif; }
 .inline-equation sub, .inline-equation sup { font-size: .73em; line-height: 0; }
+.inline-equation[data-display] { display: block; margin: .5em 0; text-align: center; }
+/* A stacked fraction: numerator over a rule over denominator, centred on the text's middle. */
+.equation-fraction { display: inline-flex; flex-direction: column; margin: 0 .15em; text-align: center; vertical-align: middle; }
+.equation-fraction > span { padding: 0 .2em; line-height: 1.25; }
+.equation-fraction > span:first-child { border-bottom: 1px solid currentColor; }
