@@ -32,7 +32,7 @@ export const storySpeed = 1;
 export type BoardTurn = [number, number];
 
 /** Radians a drag turns the board per pixel of pointer travel. */
-export const turnPerPixel = .009;
+const turnPerPixel = .009;
 
 /** Keep a value in the 0 to 1 range the renderer works in. */
 export function clampUnit(value: number): number {

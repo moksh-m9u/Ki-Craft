@@ -6,8 +6,9 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Body, Request
+from fastapi import APIRouter, Body, Depends, Request
 
+from api.limits import retrieval_allowed
 from api.openapi_examples import RETRIEVE_BODY_EXAMPLES, error_responses
 from api.responses import retrieve_response
 from api.schemas import RetrieveRequest, RetrieveResponse
@@ -22,10 +23,12 @@ router = APIRouter(tags=["retrieval"])
     description=(
         "Returns the `top_k` chunks most relevant to the question, with their "
         "text, tables and figure URLs. No answer is generated and no model "
-        "provider is called."
+        "provider is called. Each visitor has a burst limit: a few at once, then "
+        "one at a time (429 with `Retry-After` beyond it)."
     ),
     response_description="The retrieved chunks, most relevant first.",
-    responses=error_responses(503),
+    responses=error_responses(429, 503),
+    dependencies=[Depends(retrieval_allowed)],
 )
 async def retrieve(
     request: Request,

@@ -17,8 +17,9 @@ One chunk of a document is spread over three tables:
 
 Page numbers and bounding boxes arrive with Checkpoint 7.
 
-One more table counts questions, not corpus: ``query_usage`` holds how many
-questions each signed-in user asked on each UTC day (``src/quota.py``).
+One more table counts usage, not corpus: ``query_usage`` holds how many
+questions each signed-in user asked on each UTC day and how many model tokens
+they spent (``src/quota.py``).
 
 SQLAlchemy Core is used, not its ORM: each ``Table`` is a plain description
 of columns that queries are written against, with no classes or sessions.
@@ -29,6 +30,7 @@ from __future__ import annotations
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     ARRAY,
+    BigInteger,
     CheckConstraint,
     Column,
     Computed,
@@ -108,6 +110,10 @@ query_usage = Table(
     # The UTC day the questions were asked on; a new day starts a new row, so
     # the limit resets without any job clearing old counts.
     Column("day", Date, primary_key=True),
+    # Questions asked that day, kept for the record; nothing limits it.
     Column("used", Integer, nullable=False),
+    # Model tokens spent that day, the number the daily budget limits.
+    Column("tokens", BigInteger, nullable=False, server_default="0"),
     CheckConstraint("used >= 0", name="query_usage_used_not_negative"),
+    CheckConstraint("tokens >= 0", name="query_usage_tokens_not_negative"),
 )

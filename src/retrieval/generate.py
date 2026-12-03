@@ -10,6 +10,7 @@ as one run.
 
 from __future__ import annotations
 
+import re
 import time
 from collections.abc import Generator, Iterator, Sequence
 from dataclasses import asdict
@@ -42,6 +43,38 @@ def _extract_text(content: Any) -> str:
             for part in content
         )
     return str(content)
+
+
+# Words that identify a provider failure, checked against the exception's
+# class names, its message and its HTTP status, through its chain of causes.
+# The message itself never reaches the client: it can carry account details,
+# request ids or URLs. Each kind keeps a word the site recognises (429,
+# quota, 503, unavailable).
+_FAILURE_KINDS: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"\b(429|quota|rate.?limit|resourceexhausted|too many requests)\b"),
+     "The model provider refused the request: rate limit or quota exceeded (429)."),
+    (re.compile(r"\b(401|403|api.?key|unauthenticated|permissiondenied|authenticationerror|permission denied)\b"),
+     "The model provider rejected the API key."),
+    (re.compile(r"\b(500|502|503|overloaded|unavailable|serviceunavailable|internalservererror|high demand)\b"),
+     "The model provider is unavailable or overloaded (503); try again shortly."),
+    (re.compile(r"\b(timeout|timed out|deadlineexceeded|apitimeouterror)\b"),
+     "The model provider timed out; try again shortly."),
+]
+
+
+def _failure_message(exc: BaseException) -> str:
+    """A safe description of a provider failure: its kind, never its own message."""
+    clues: list[str] = []
+    current: BaseException | None = exc
+    while current is not None:
+        status = getattr(current, "status_code", None) or getattr(current, "code", None)
+        clues += [type(current).__name__, str(current), str(status) if isinstance(status, int) else ""]
+        current = current.__cause__ or current.__context__
+    text = " ".join(clues).lower()
+    for pattern, message in _FAILURE_KINDS:
+        if pattern.search(text):
+            return message
+    return "The model provider failed."
 
 
 # What providers report when a reply stopped at max_tokens: OpenAI-style
@@ -221,8 +254,9 @@ def generate_answer_stream(
             capture_usage(chunk, usage)
             finish_reason = (chunk.response_metadata or {}).get("finish_reason") or finish_reason
     except Exception as exc:
-        logger.warning("Model provider failed: %s", type(exc).__name__)
-        raise LLMProviderError(f"The model provider failed: {exc}") from exc
+        message = _failure_message(exc)
+        logger.warning("Model provider failed (%s): %s", type(exc).__name__, message)
+        raise LLMProviderError(message) from exc
     usage.latency_ms = round((time.perf_counter() - start) * 1000, 1)
     usage.estimated_cost_usd = estimate_cost(model.provider_id, model.model_id, usage)
 

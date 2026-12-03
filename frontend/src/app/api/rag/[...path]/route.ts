@@ -3,8 +3,13 @@
  *
  * A question is sent with the signed-in user's Clerk session token as
  * ``Authorization: Bearer``; FastAPI checks it (``api/auth.py``) and counts
- * the question against the daily limit. The token stays on the server side:
+ * the answer's tokens against the daily budget. The token stays on the server side:
  * the browser sends only its Clerk cookie to this site.
+ *
+ * Every request reaches the API from Vercel's servers, so the API cannot see
+ * who sent it. The relay names the visitor's IP address in ``X-Visitor-IP``,
+ * with ``RAG_PROXY_SECRET`` in ``X-Proxy-Secret`` so the API can believe it;
+ * the API limits retrievals per visitor by it (``api/limits.py``).
  */
 
 import { auth } from "@clerk/nextjs/server";
@@ -33,6 +38,13 @@ async function relay(request: Request, context: Context): Promise<Response> {
     const token = await (await auth()).getToken();
     if (!token) return Response.json({ detail: "Sign in to ask a question." }, { status: 401 });
     headers.set("authorization", `Bearer ${token}`);
+  }
+  const secret = process.env.RAG_PROXY_SECRET;
+  // Vercel sets X-Forwarded-For to the visitor's address itself, so the first entry is theirs.
+  const visitor = request.headers.get("x-forwarded-for")?.split(",")[0].trim();
+  if (secret && visitor && isPost) {
+    headers.set("x-visitor-ip", visitor);
+    headers.set("x-proxy-secret", secret);
   }
   headers.set("accept", isFigure ? "image/*" : isStream ? "text/event-stream" : "application/json");
   if (isPost) headers.set("content-type", "application/json");
@@ -69,8 +81,8 @@ async function relay(request: Request, context: Context): Promise<Response> {
       "X-Robots-Tag": "noindex",
     });
     if (type) output.set("Content-Type", type);
-    // Questions left today, and when the limit resets once they are spent.
-    for (const key of ["x-queries-remaining", "retry-after"]) {
+    // Tokens left of today's budget, and how long to wait after a 429.
+    for (const key of ["x-tokens-remaining", "retry-after"]) {
       const value = upstream.headers.get(key);
       if (value) output.set(key, value);
     }

@@ -7,16 +7,30 @@ type FriendlyError = {
   retry: boolean;
 };
 
+/** A moment as the viewer's own clock shows it, with their time zone: "5:30 AM GMT+5:30". */
+function localTime(epochMs: number): string {
+  return new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(epochMs);
+}
+
 /**
  * Explain a failed request. ``status`` is the HTTP status (0 when the browser never got
- * one) and ``detail`` the API's own message, which stays available behind "Details".
+ * one), ``detail`` the API's own message, which stays available behind "Details", and
+ * ``retryAt`` when a refused request may be sent again (from ``Retry-After``).
  */
-export function friendlyError(status: number, detail: string): FriendlyError {
+export function friendlyError(status: number, detail: string, retryAt: number | null = null): FriendlyError {
   if (status === 401) {
     return { message: "Your session ended. Sign in again to ask.", retry: false };
   }
-  if (status === 429 && /questions for today/i.test(detail)) {
-    return { message: detail, retry: false };
+  if (status === 429 && /today's .*tokens/i.test(detail)) {
+    const reset = retryAt ? ` It resets at ${localTime(retryAt)}` : " It resets at midnight UTC";
+    return { message: `You have used today's answer budget.${reset}, or ask with your own API key in Settings.`, retry: false };
+  }
+  if (status === 429 && /too many/i.test(detail)) {
+    const seconds = retryAt ? Math.max(1, Math.ceil((retryAt - Date.now()) / 1000)) : null;
+    return { message: `You are asking too quickly. Wait ${seconds ? `${seconds} seconds` : "a moment"}, then try again.`, retry: true };
+  }
+  if (/rejected the API key/i.test(detail)) {
+    return { message: "The model provider rejected your API key. Check it in Settings.", retry: false };
   }
   if (/database/i.test(detail)) {
     return { message: "KiCraft's database is not answering. Try again in a minute.", retry: true };

@@ -69,12 +69,22 @@ function ModelFields({ saved }: { saved?: ModelSettings }) {
 
 type Props = { value: Settings; onSave: (value: Settings) => void; onClose: () => void };
 
+/**
+ * The most the server's own model answers with: the API's SERVER_KEY_MAX_TOP_K and
+ * SERVER_KEY_MAX_IMAGES (config/settings.py), which refuses larger requests with 422.
+ * Your own key, and retrieval alone, may use the request limits instead.
+ */
+const serverKeyLimits = { chunks: 10, images: 5 };
+const requestLimits = { chunks: 30, images: 50 };
+
 /** Open native dialog controls for one workspace's question settings. */
 export function SettingsDialog({ value, onSave, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [mode, setMode] = useState(value.mode);
   const [custom, setCustom] = useState(Boolean(value.llm));
   const [message, setMessage] = useState("");
+  const ownKey = custom && mode === "answer";
+  const maxChunks = ownKey || mode === "retrieve" ? requestLimits.chunks : serverKeyLimits.chunks;
 
   useEffect(() => {
     const current = dialog.current;
@@ -123,11 +133,12 @@ export function SettingsDialog({ value, onSave, onClose }: Props) {
           </label>
           <div className="settings-grid">
             <label>Retrieved chunks
-              <input name="top_k" type="number" min={1} max={30} required defaultValue={value.topK} />
+              <input name="top_k" type="number" min={1} max={maxChunks} required defaultValue={value.topK} />
+              <small>Up to {maxChunks}.</small>
             </label>
             <label>Max images
-              <input name="max_images" type="number" min={0} max={50} required defaultValue={value.maxImages} disabled={mode === "retrieve"} />
-              <small>0 sends all available figures.</small>
+              <input name="max_images" type="number" min={ownKey ? 0 : 1} max={ownKey ? requestLimits.images : serverKeyLimits.images} required defaultValue={value.maxImages} disabled={mode === "retrieve"} />
+              <small>{ownKey ? "0 sends all available figures." : `1 to ${serverKeyLimits.images} with KiCraft's model; more with your own.`}</small>
             </label>
           </div>
           <label className="settings-check">

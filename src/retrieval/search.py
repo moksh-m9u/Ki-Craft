@@ -15,6 +15,7 @@ trace.
 
 from __future__ import annotations
 
+from collections.abc import Hashable
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -127,8 +128,14 @@ def keyword_chunks(engine: Engine, question: str, n: int) -> list[Row]:
         return list(connection.execute(query))
 
 
-def reciprocal_rank_fusion(rankings: list[list[str]], k: int = RETRIEVAL_RRF_K, depth: int = RETRIEVAL_MERGE_DEPTH) -> list[str]:
+def reciprocal_rank_fusion[T: Hashable](
+    rankings: list[list[T]], k: int = RETRIEVAL_RRF_K, depth: int = RETRIEVAL_MERGE_DEPTH
+) -> list[T]:
     """Merge rankings of record ids into one by Reciprocal Rank Fusion.
+
+    The evaluation (``evals/corpus_search.py``) merges rankings of row
+    numbers with this same function, so the measured and the live merge
+    cannot drift apart.
 
     Each id scores ``1 / (k + rank)`` for every ranking it appears in within
     the first ``depth`` places, and the scores add up. Only positions count,
@@ -137,18 +144,18 @@ def reciprocal_rank_fusion(rankings: list[list[str]], k: int = RETRIEVAL_RRF_K, 
     one that tops only one.
 
     Args:
-        rankings: Record ids, best first, one list per search.
+        rankings: Record ids (or any hashable items), best first, one list per search.
         k: RRF's constant; larger values flatten the gap between ranks.
         depth: How many places of each ranking count.
 
     Returns:
         Every id that appears, best first; ties keep the order they were first seen.
     """
-    scores: dict[str, float] = {}
+    scores: dict[T, float] = {}
     for ranking in rankings:
-        for rank, record_id in enumerate(ranking[:depth], start=1):
-            scores[record_id] = scores.get(record_id, 0.0) + 1 / (k + rank)
-    return sorted(scores, key=lambda record_id: -scores[record_id])
+        for rank, item in enumerate(ranking[:depth], start=1):
+            scores[item] = scores.get(item, 0.0) + 1 / (k + rank)
+    return sorted(scores, key=lambda item: -scores[item])
 
 
 def search_postgres(engine: Engine, question: str, vector: list[float], search_type: str, k: int) -> list[Chunk]:

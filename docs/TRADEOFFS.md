@@ -296,7 +296,7 @@ The default and custom-provider paths are one function that receives an LLM obje
 - Synchronous LangChain calls run in `asyncio.to_thread`.
 - Figures are served from disk at stable URLs, `/v1/images/{record_id}/{position}` (since 2026-11-16; before that an in-memory `ImageRegistry` kept them for 30 minutes under a per-response id). Responses still carry every figure as base64 until 6d-2.
 - Errors are real HTTP statuses (since 2026-11-15): 502 for a failing or silent model provider, 503 when the store cannot load, 422 for an unknown model, and a generic 500 otherwise. Before that a provider failure was a 200 with a "Sorry..." answer.
-- The two query routes need a signed-in user (401 without a valid Clerk session token) and count questions against a daily limit (429 once spent), since 2026-12-03; see section 16.
+- The two query routes need a signed-in user (401 without a valid Clerk session token) and spend a daily budget of model tokens; questions and retrievals have burst limits (429 with `Retry-After`), since 2026-12-03; see section 16.
 
 **Decided (2026-11-12):**
 
@@ -595,7 +595,7 @@ Out of scope for this phase. The current flow is a straight line (retrieve, then
 - it is streamed with `graph.astream(...)` over SSE;
 - its state is checkpointed in Postgres.
 
-## 16. Sign-in and the daily question limit
+## 16. Sign-in and request limits
 
 **Why now (2026-12-03).** Every question costs a model call on the server's Gemini key, and the API on Render is public: anyone who finds its URL can call `POST /v1/query` directly. A limit enforced only in the website would be decorative, so the API has to know who is asking.
 
@@ -618,6 +618,31 @@ Sign-in is Google only: no passwords to store or reset, and one Google account i
 | Trusted proxy: the site checks the session and forwards the user id with a shared secret (not pursued) | No JWT code in the API | Anyone holding the secret can claim to be any user; only the site can be a client |
 
 **The limit.** 5 questions per user per UTC day with the server's key, counted in Postgres (`query_usage`, one row per user and day, so the count resets without a job). One upsert checks and counts together, so two questions sent at the same moment cannot both take the last place. A failed answer (provider error, empty answer, database lost) gives the question back. Questions with the user's own key in `llm` cost the project nothing and are not counted, though they still need sign-in. A global daily cap across all users was considered and not added. A lifetime limit of 3 was considered and replaced by 5 a day, because a first question is often a test and datasheet questions need follow-ups.
+
+**From questions to tokens (same day).** Counting questions treats a 4,000-token answer and a 16,000-token one alike, and the median answer (7,200 tokens, almost all input: chunks and three figures) varies more by question than by user. So the daily limit became a token budget: 50,000 per user per UTC day, about seven median answers or three of the longest, at most about $0.02 a day per user at the default model's prices. The question cap was dropped.
+
+| How to charge tokens | For | Against |
+|---|---|---|
+| Check, then charge after the answer (not pursued) | Simplest; exact | Questions sent together all pass the check before any is charged; a visitor who leaves mid-answer is never charged, though the model has read the prompt |
+| Reserve, then settle (chosen) | The reservation is taken in the same upsert as the check, so concurrent questions count one after another; leaving mid-answer still costs the reservation | One more number to tune (`QUERY_TOKEN_RESERVE`, 8,000, near the median); the last answer of a day may go over the budget |
+| Count tokens before calling the model (not pursued) | The input cost is known up front | Needs each provider's tokenizer; output is still unknown |
+
+**Burst limits.** A daily budget does not stop someone sending thirty requests in ten seconds. Each kind of request gets a token bucket: it holds a few requests and refills at a steady rate, so a short burst passes but the long-run rate is capped. A leaky bucket was considered: it queues requests and lets them out at a fixed rate, which smooths traffic to a backend but makes a waiting user wait longer, when here a quick 429 with `Retry-After` is clearer. Fixed windows (N per minute) were not used because a burst at the end of one minute and the start of the next passes twice the limit.
+
+| Where | Key | Limit | Why |
+|---|---|---|---|
+| `POST /v1/query`, `/v1/query/stream` | Clerk user id | 3 at once, one more every 20 s | A model call per request; signed in, so the user is the fair key. Own-key questions are included: retrieval still runs on the server |
+| `POST /v1/retrieve` | Visitor IP address | 10 at once, one a second | Needs no sign-in, but calls watsonx to embed every question |
+| Documents, chunks, figures, providers | none | none | Cheap database reads; a global per-IP limit was considered and not added |
+| `/`, `/health` | none | none | Uptime probes and Render's health check |
+
+The buckets live in the API's memory: one Render instance serves everything (`--workers 1`), and losing them on a restart only gives everyone a fresh burst. With more instances they would move to Postgres or Redis.
+
+**Which IP address.** Every request reaches Render from Vercel's servers, so the address Render sees is Vercel's, shared by many visitors. The site's proxy names the visitor in `X-Visitor-IP`, which the API believes only alongside `RAG_PROXY_SECRET` (compared in constant time), because anyone calling Render directly could write that header. Other callers are known by the last `X-Forwarded-For` entry, the one Render's proxy adds.
+
+**Request size on the server's key.** The budget learns an answer's cost only at its end, so a single question asking for 30 chunks and every figure could cost about 100,000 tokens, two days of budget, before anything stops it, and three such questions can start at once. Questions without `llm` are therefore capped at 10 chunks and 1 to 5 figures (`SERVER_KEY_MAX_TOP_K`, `SERVER_KEY_MAX_IMAGES`), with 422 above that; the defaults (5 and 3) are well inside. Sizing the reservation from the request was considered: fairer for large requests, but it needs a cost model per figure and still lets one question take a day's budget. Own-key questions keep the full request limits.
+
+**The reset time.** The day still turns at 00:00 UTC (05:30 in India). The API sends `Retry-After` in seconds and the site shows the reset in the viewer's own time zone, so no server setting depends on where the users are. Moving the day boundary to Indian midnight was considered and left for later.
 
 **Later.** Once users upload their own PDFs (Checkpoint 7), authorization also means keeping each user's documents to themselves: the user id becomes an owner column on `documents`, and every search filters by it.
 

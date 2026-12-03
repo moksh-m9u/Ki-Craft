@@ -23,6 +23,8 @@ export type Turn = {
   error: string | null;
   /** HTTP status of a failed request, or 0 when no response arrived. */
   errorStatus: number | null;
+  /** When a refused question may be asked again, in epoch milliseconds, from ``Retry-After``. */
+  errorRetryAt: number | null;
   seconds: number | null;
 };
 
@@ -47,7 +49,7 @@ export function useConversation() {
     const controller = new AbortController();
     current.current = controller;
     setTurns((previous) => [...previous, {
-      id, question, mode: settings.mode, stage: "searching", retrieval: null, text: "", answer: null, error: null, errorStatus: null, seconds: null,
+      id, question, mode: settings.mode, stage: "searching", retrieval: null, text: "", answer: null, error: null, errorStatus: null, errorRetryAt: null, seconds: null,
     }]);
     runningId.current = id;
     void run(id, question, settings, controller);
@@ -60,7 +62,7 @@ export function useConversation() {
     const controller = new AbortController();
     current.current = controller;
     runningId.current = id;
-    update(id, { mode: settings.mode, stage: "searching", retrieval: null, text: "", answer: null, error: null, errorStatus: null, seconds: null });
+    update(id, { mode: settings.mode, stage: "searching", retrieval: null, text: "", answer: null, error: null, errorStatus: null, errorRetryAt: null, seconds: null });
     void run(id, question, settings, controller);
   }
 
@@ -100,6 +102,7 @@ export function useConversation() {
         stage: "error",
         error: error instanceof RagError ? error.message : "The request was interrupted. Try asking again.",
         errorStatus: error instanceof RagError ? error.status : 0,
+        errorRetryAt: error instanceof RagError ? error.retryAt : null,
         seconds: elapsed(),
       });
     } finally {

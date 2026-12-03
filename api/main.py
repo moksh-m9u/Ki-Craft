@@ -14,7 +14,6 @@ Interactive docs live at ``http://localhost:8001/docs``.
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
-from datetime import UTC, datetime, timedelta
 
 import uvicorn
 from fastapi import FastAPI, Request
@@ -24,8 +23,8 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import InterfaceError, OperationalError
 
 from api.auth import SignInRequiredError, SignInUnavailableError, build_verifier
+from api.limits import TOKENS_LEFT_HEADER, RateLimitError, build_limits
 from api.routers import documents, images, providers, query, retrieval, system
-from api.routers.query import DailyLimitError
 from api.service import RAGService, StoreUnavailableError
 from src.llm import LLMProviderError, UnknownModelError
 from src.logger import get_logger
@@ -35,9 +34,10 @@ logger = get_logger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Hold one RAG service (loaded lazily on first request) and the session-token verifier."""
+    """Hold one RAG service (loaded lazily on first request), the session-token verifier and the limits."""
     app.state.service = RAGService()
     app.state.verifier = build_verifier()
+    app.state.limits = build_limits()
     yield
 
 
@@ -53,10 +53,14 @@ HTML and the URLs of its figures; figures are served by `GET /v1/images/...`.
 one, the answer comes from the provider and model you name, using your API key.
 
 **Sign-in.** The two query routes need a Clerk session token in
-`Authorization: Bearer <token>`; without a valid one they return 401. Each
-signed-in user may ask a few questions a day with the server's model key
-(429 once spent, `X-Queries-Remaining` says how many are left); questions with
-your own key in `llm` are not counted. Every other route is public.
+`Authorization: Bearer <token>`; without a valid one they return 401. Every
+other route is public.
+
+**Limits.** Each signed-in user may spend a daily budget of model tokens with
+the server's model key (`X-Tokens-Remaining` says what is left; it resets at
+00:00 UTC); questions with your own key in `llm` spend none of it. Questions
+and retrievals also have a burst limit: a few at once, then one every few
+seconds. A refused request gets 429 with `Retry-After` in seconds.
 
 **Errors.** Error responses have the body `{"detail": "..."}`. A failing model
 provider returns 502; an unreachable database returns 503.
@@ -116,16 +120,13 @@ async def sign_in_unavailable(request: Request, exc: SignInUnavailableError) -> 
     return JSONResponse(status_code=503, content={"detail": "Sign-in is unavailable; try again shortly."})
 
 
-@app.exception_handler(DailyLimitError)
-async def daily_limit(request: Request, exc: DailyLimitError) -> JSONResponse:
-    """The user's questions for today are spent: 429, with seconds until the UTC midnight reset."""
-    now = datetime.now(UTC)
-    midnight = datetime.combine(now.date() + timedelta(days=1), datetime.min.time(), UTC)
-    return JSONResponse(
-        status_code=429,
-        content={"detail": str(exc)},
-        headers={"Retry-After": str(int((midnight - now).total_seconds()) + 1), query.REMAINING_HEADER: "0"},
-    )
+@app.exception_handler(RateLimitError)
+async def rate_limited(request: Request, exc: RateLimitError) -> JSONResponse:
+    """A burst limit or the daily token budget refused the request: 429 with ``Retry-After``."""
+    headers = {"Retry-After": str(exc.retry_after)}
+    if exc.daily:
+        headers[TOKENS_LEFT_HEADER] = "0"
+    return JSONResponse(status_code=429, content={"detail": str(exc)}, headers=headers)
 
 
 @app.exception_handler(UnknownModelError)
@@ -142,8 +143,13 @@ async def llm_provider_error(request: Request, exc: LLMProviderError) -> JSONRes
 
 @app.exception_handler(StoreUnavailableError)
 async def store_unavailable(request: Request, exc: StoreUnavailableError) -> JSONResponse:
-    """The database could not be reached: 503 Service Unavailable."""
-    return JSONResponse(status_code=503, content={"detail": str(exc)})
+    """The database could not be reached: 503 Service Unavailable.
+
+    The reason (a connection error naming the database host, or a missing
+    watsonx credential) goes to the log; the response says only what to do.
+    """
+    logger.warning("Store unavailable on %s %s: %s", request.method, request.url.path, exc)
+    return JSONResponse(status_code=503, content={"detail": "Database unavailable; try again shortly."})
 
 
 @app.exception_handler(OperationalError)

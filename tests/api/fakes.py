@@ -24,7 +24,7 @@ from langchain_core.messages import AIMessageChunk
 
 from src.browse import DocumentSummary
 from src.chunk import Chunk
-from src.quota import Allowance, utc_today
+from src.quota import Reservation, utc_today
 
 # Starts with the JPEG magic bytes so it looks like a real figure.
 JPEG_BYTES = b"\xff\xd8\xff\xe0fake-jpeg-for-tests"
@@ -81,24 +81,32 @@ class _FakeRetriever:
 
 
 class FakeQuota:
-    """Stands in for ``src/quota.py``: questions used per user and day, in memory."""
+    """Stands in for ``src/quota.py``: tokens spent per user and day, in memory."""
 
     def __init__(self) -> None:
-        self.used: dict[tuple[str, object], int] = {}
+        self.tokens: dict[tuple[str, object], int] = {}
 
-    def take_query(self, engine, user_id: str, limit: int, day=None) -> Allowance | None:
-        """Mimic ``take_query``: count one question unless ``limit`` is reached."""
+    def reserve_tokens(self, engine, user_id: str, budget: int, reserve: int, day=None) -> Reservation | None:
+        """Mimic ``reserve_tokens``: add ``reserve`` unless ``budget`` is already spent."""
         day = day or utc_today()
-        used = self.used.get((user_id, day), 0)
-        if used >= limit:
+        spent = self.tokens.get((user_id, day), 0)
+        if spent >= budget:
             return None
-        self.used[(user_id, day)] = used + 1
-        return Allowance(user_id, day, limit - used - 1)
+        self.tokens[(user_id, day)] = spent + reserve
+        return Reservation(user_id, day, reserve, max(0, budget - spent - reserve))
 
-    def return_query(self, engine, allowance: Allowance) -> None:
-        """Mimic ``return_query``: give one question back."""
-        key = (allowance.user_id, allowance.day)
-        self.used[key] = max(0, self.used.get(key, 0) - 1)
+    def settle_tokens(self, engine, reservation: Reservation, spent: int) -> None:
+        """Mimic ``settle_tokens``: swap the reservation for the real count."""
+        self._add(reservation, spent - reservation.reserved)
+
+    def release_tokens(self, engine, reservation: Reservation) -> None:
+        """Mimic ``release_tokens``: give the reservation back."""
+        self._add(reservation, -reservation.reserved)
+
+    def _add(self, reservation: Reservation, tokens: int) -> None:
+        """Add ``tokens`` to the reservation's day, never below 0."""
+        key = (reservation.user_id, reservation.day)
+        self.tokens[key] = max(0, self.tokens.get(key, 0) + tokens)
 
 
 class FakeStore:

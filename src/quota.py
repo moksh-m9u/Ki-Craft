@@ -1,15 +1,24 @@
-"""The daily question limit: count each signed-in user's questions in Postgres.
+"""The daily token budget: count the model tokens each signed-in user spends, in Postgres.
 
-Where it sits: the query routes (``api/routers/query.py``) take one question
-from the user's allowance before retrieving, through ``RAGService``, and give
-it back when the answer fails, so a provider outage costs the user nothing.
-Counts live in the ``query_usage`` table (``src/db/schema.py``), one row per
-user and UTC day, so the limit resets at midnight UTC without a cleanup job.
+Where it sits: before a question is answered with the server's model key,
+``api/limits.py`` reserves tokens for it through ``RAGService``; when the
+answer ends, the reservation is replaced by the tokens the model really used
+(``Usage.total_tokens``), and when the answer fails it is given back, so a
+provider outage costs the user nothing. Counts live in the ``query_usage``
+table (``src/db/schema.py``), one row per user and UTC day, so the budget
+resets at midnight UTC without a cleanup job.
 
-The check and the count are one SQL statement: an insert that, when the row
-already exists, adds one only while the count is below the limit. Postgres
-locks the row for that statement, so two questions sent at the same moment
-cannot both take the last place.
+Why reserve first: the real cost is known only at the end of the answer, but
+the check has to happen before the model is called. Reserving a typical
+answer's tokens up front means that several questions sent at once each
+count before any of them ends, and a visitor who leaves mid-answer still pays
+for the tokens the model was already given.
+
+The check and the reservation are one SQL statement: an insert that, when the
+row already exists, adds the reservation only while the day's tokens are
+below the budget. Postgres locks the row for that statement, so two
+questions sent at the same moment are counted one after the other. The last
+answer of a day may go over the budget; the next question is then refused.
 """
 
 from __future__ import annotations
@@ -17,68 +26,84 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 
-from sqlalchemy import Engine, update
+from sqlalchemy import Engine, func, update
 from sqlalchemy.dialects.postgresql import insert
 
 from src.db.schema import query_usage
 
 
 @dataclass(frozen=True)
-class Allowance:
-    """One question taken from a user's daily allowance.
+class Reservation:
+    """Tokens set aside for one question from a user's daily budget.
 
     Attributes:
-        user_id: The Clerk user id the question was counted for.
-        day: The UTC day it was counted on; giving it back uses the same day,
-            even when the answer fails after midnight.
-        remaining: Questions left that day after this one.
+        user_id: The Clerk user id the tokens were reserved for.
+        day: The UTC day they were reserved on; settling uses the same day,
+            even when the answer ends after midnight.
+        reserved: The tokens set aside.
+        remaining: Tokens left that day after this reservation, never below 0.
     """
 
     user_id: str
     day: date
+    reserved: int
     remaining: int
 
 
 def utc_today() -> date:
-    """The current UTC date, the day the limit counts by."""
+    """The current UTC date, the day the budget counts by."""
     return datetime.now(UTC).date()
 
 
-def take_query(engine: Engine, user_id: str, limit: int, day: date | None = None) -> Allowance | None:
-    """Count one question for ``user_id`` if the day's limit allows it.
+def reserve_tokens(engine: Engine, user_id: str, budget: int, reserve: int, day: date | None = None) -> Reservation | None:
+    """Set aside ``reserve`` tokens for one question if the day's budget is not spent.
 
     Args:
         engine: The database engine.
         user_id: The Clerk user id.
-        limit: Questions allowed per day, at least 1.
+        budget: Tokens allowed per day, at least 1.
+        reserve: Tokens to set aside until the real count is known.
         day: The day to count on; today in UTC by default.
 
     Returns:
-        The allowance taken, or None when the user has already asked
-        ``limit`` questions that day (nothing is counted then).
+        The reservation, or None when the user has already spent ``budget``
+        tokens that day (nothing is counted then).
     """
     day = day or utc_today()
     statement = (
         insert(query_usage)
-        .values(user_id=user_id, day=day, used=1)
+        .values(user_id=user_id, day=day, used=1, tokens=reserve)
         .on_conflict_do_update(
             index_elements=[query_usage.c.user_id, query_usage.c.day],
-            set_={"used": query_usage.c.used + 1},
-            where=query_usage.c.used < limit,
+            set_={"used": query_usage.c.used + 1, "tokens": query_usage.c.tokens + reserve},
+            where=query_usage.c.tokens < budget,
         )
-        .returning(query_usage.c.used)
+        .returning(query_usage.c.tokens)
     )
     with engine.begin() as connection:
-        used = connection.execute(statement).scalar_one_or_none()
-    return None if used is None else Allowance(user_id, day, limit - used)
+        tokens = connection.execute(statement).scalar_one_or_none()
+    return None if tokens is None else Reservation(user_id, day, reserve, max(0, budget - tokens))
 
 
-def return_query(engine: Engine, allowance: Allowance) -> None:
-    """Give back a question whose answer failed, so it does not count."""
+def settle_tokens(engine: Engine, reservation: Reservation, spent: int) -> None:
+    """Replace a reservation with the tokens the answer really used."""
+    _adjust(engine, reservation, tokens=spent - reservation.reserved, questions=0)
+
+
+def release_tokens(engine: Engine, reservation: Reservation) -> None:
+    """Give back a reservation whose answer failed, with its question."""
+    _adjust(engine, reservation, tokens=-reservation.reserved, questions=-1)
+
+
+def _adjust(engine: Engine, reservation: Reservation, tokens: int, questions: int) -> None:
+    """Add ``tokens`` and ``questions`` to the reservation's row, neither going below 0."""
     statement = (
         update(query_usage)
-        .where(query_usage.c.user_id == allowance.user_id, query_usage.c.day == allowance.day, query_usage.c.used > 0)
-        .values(used=query_usage.c.used - 1)
+        .where(query_usage.c.user_id == reservation.user_id, query_usage.c.day == reservation.day)
+        .values(
+            tokens=func.greatest(query_usage.c.tokens + tokens, 0),
+            used=func.greatest(query_usage.c.used + questions, 0),
+        )
     )
     with engine.begin() as connection:
         connection.execute(statement)

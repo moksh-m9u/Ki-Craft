@@ -13,6 +13,7 @@ import src.figures
 import src.embed
 import src.llm
 import src.retrieval.search
+from api.limits import Limits, TokenBucket
 from api.main import app
 from tests.api.fakes import JPEG_BYTES, FakeBackend, FakeQuota, FakeStore, forbidden
 
@@ -39,9 +40,12 @@ def backend(monkeypatch, tmp_path) -> FakeBackend:
     monkeypatch.setattr(api.service, "figure_path", store.figure_path)
     # Sign-in is off unless a test turns it on (tests/api/test_auth.py), whatever .env says.
     monkeypatch.setattr(api.main, "build_verifier", lambda: None)
+    # Burst limits high enough never to trip; tests/api/test_limits.py sets its own.
+    monkeypatch.setattr(api.main, "build_limits", lambda: Limits(TokenBucket(1000, 1), TokenBucket(1000, 1)))
     quota = FakeQuota()
-    monkeypatch.setattr(api.service, "take_query", quota.take_query)
-    monkeypatch.setattr(api.service, "return_query", quota.return_query)
+    monkeypatch.setattr(api.service, "reserve_tokens", quota.reserve_tokens)
+    monkeypatch.setattr(api.service, "settle_tokens", quota.settle_tokens)
+    monkeypatch.setattr(api.service, "release_tokens", quota.release_tokens)
     fake.quota = quota
     monkeypatch.setattr(src.db.connection, "create_engine", forbidden("create_engine"))
     monkeypatch.setattr(src.llm, "ChatGoogleGenerativeAI", fake.make_llm)

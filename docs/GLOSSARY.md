@@ -144,7 +144,17 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **Session token claims (`iss`, `azp`, `sub`, `exp`, `nbf`).** `iss` names the issuer (the Clerk instance), `azp` the site the token was issued to, `sub` the user, `exp` and `nbf` when it stops and starts being valid. `api/auth.py` rejects a token if any of them is wrong.
 
-**Upsert.** An insert that updates the existing row instead when the key already exists (`INSERT ... ON CONFLICT ... DO UPDATE`). Here it creates a user's row for the day or adds one to it, and its `WHERE` stops at the limit, so checking and counting are one atomic statement. `src/quota.py:take_query`.
+**Upsert.** An insert that updates the existing row instead when the key already exists (`INSERT ... ON CONFLICT ... DO UPDATE`). Here it creates a user's row for the day or adds a reservation to it, and its `WHERE` stops once the day's budget is spent, so checking and counting are one atomic statement. `src/quota.py:reserve_tokens`.
+
+**Rate limiting.** Refusing requests beyond a set rate, so one caller cannot run up costs or crowd out others. The refusal is HTTP 429 Too Many Requests. `api/limits.py`.
+
+**Token bucket.** A rate-limiting rule: each caller has a bucket holding up to N requests, refilled at a steady rate; a request takes one, and an empty bucket means 429. Short bursts pass, the long-run rate is capped. The tokens here are permits, not model tokens. `api/limits.py:TokenBucket`.
+
+**Leaky bucket.** A related rule that queues requests and lets them out at a fixed rate, smoothing traffic instead of refusing it. Not used here; see `docs/TRADEOFFS.md`, section 16.
+
+**Token budget.** The model tokens (input plus output) a user may spend per day with the server's key. `src/quota.py` reserves a typical answer's tokens when a question starts and swaps them for the real count when it ends.
+
+**Retry-After.** An HTTP response header saying how many seconds to wait before trying again; sent with every 429 here.
 
 **Lifespan.** The FastAPI hook that runs code once when the server starts and once when it stops. Here it builds the embedding client and the database engine a single time instead of per request. `api/main.py`.
 

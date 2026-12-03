@@ -16,7 +16,7 @@ def test_query_with_broken_store_is_503(client, backend):
     backend.store_error = "store missing"
     response = client.post("/v1/query", json={"query": "LM317 pins"})
     assert response.status_code == 503
-    assert response.json() == {"detail": "Database unavailable: store missing"}
+    assert response.json() == {"detail": "Database unavailable; try again shortly."}, "the reason stays in the log"
 
 def test_query_returns_answer_and_usage(client, backend):
     response = client.post("/v1/query", json={"query": "LM317 pins", "top_k": 2})
@@ -55,7 +55,7 @@ def test_answer_without_citations_has_empty_citations(client):
     assert body["citations"] == {"chunks": [], "figures": [], "unknown": []}
 
 def test_max_images_zero_lists_every_sent_figure(client):
-    body = client.post("/v1/query", json={"query": "LM317 pins", "top_k": 2, "max_images": 0}).json()
+    body = client.post("/v1/query", json={"query": "LM317 pins", "top_k": 2, "max_images": 0, "llm": llm_body(provider="gemini", model="gemini-3.5-flash-lite")}).json()
     assert [figure["label"] for figure in body["figures"]] == ["IMG1"]
 
 def test_query_defaults_come_from_settings(client, backend):
@@ -75,7 +75,7 @@ def test_query_llm_failure_is_502(client, backend):
     backend.llm_error = "quota exceeded"
     response = client.post("/v1/query", json={"query": "LM317 pins", "top_k": 2})
     assert response.status_code == 502
-    assert response.json() == {"detail": "The model provider failed: quota exceeded"}
+    assert response.json() == {"detail": "The model provider refused the request: rate limit or quota exceeded (429)."}
 
 @pytest.mark.parametrize("finish_reason", ["length", "MAX_TOKENS"])
 def test_answer_cut_off_before_any_text_is_502(client, backend, finish_reason):
@@ -144,7 +144,7 @@ def test_stream_reports_llm_failure_as_error_event(client, backend):
     assert response.status_code == 200
     events = parse_sse(response.text)
     assert [name for name, _ in events] == ["retrieval", "token", "error"]
-    assert events[-1][1] == {"status": 502, "message": "The model provider failed: quota exceeded"}
+    assert events[-1][1] == {"status": 502, "message": "The model provider refused the request: rate limit or quota exceeded (429)."}
 
 def test_stream_sends_chunks_before_the_model_answers(client, backend):
     """Retrieval goes out first; a model failure before any token is an error event."""
@@ -154,7 +154,7 @@ def test_stream_sends_chunks_before_the_model_answers(client, backend):
     events = parse_sse(response.text)
     assert [name for name, _ in events] == ["retrieval", "error"]
     assert events[0][1]["num_chunks"] == 2
-    assert events[-1][1] == {"status": 502, "message": "The model provider failed: quota exceeded"}
+    assert events[-1][1] == {"status": 502, "message": "The model provider refused the request: rate limit or quota exceeded (429)."}
 
 def test_stream_uses_requested_llm_and_body_options(client, backend):
     response = client.post(
@@ -237,7 +237,7 @@ def test_query_with_llm_provider_failure_is_502(client, backend):
     backend.llm_error = "invalid API key"
     response = client.post("/v1/query", json={"query": "x", "llm": llm_body()})
     assert response.status_code == 502
-    assert response.json() == {"detail": "The model provider failed: invalid API key"}
+    assert response.json() == {"detail": "The model provider rejected the API key."}
 
 @pytest.mark.parametrize("llm_error", [None, "invalid API key"])
 def test_api_key_never_reaches_the_logs(client, backend, caplog, llm_error):
@@ -250,3 +250,28 @@ def test_api_key_never_reaches_the_logs(client, backend, caplog, llm_error):
 def test_custom_route_is_gone(client):
     response = client.post("/v1/query/custom", json={"query": "x", **llm_body()})
     assert response.status_code == 404
+
+
+@pytest.mark.parametrize(
+    ("body", "limit"),
+    [({"top_k": 11}, "top_k can be at most 10"), ({"max_images": 6}, "max_images must be 1 to 5"), ({"max_images": 0}, "max_images must be 1 to 5")],
+    ids=["too many chunks", "too many figures", "every figure"],
+)
+@pytest.mark.parametrize("path", ["/v1/query", "/v1/query/stream"])
+def test_server_key_questions_have_a_size_cap(client, backend, path, body, limit):
+    response = client.post(path, json={"query": "LM317 pins", **body})
+    assert response.status_code == 422
+    assert limit in response.json()["detail"]
+    assert backend.prompts == [], "nothing reaches the model"
+
+
+def test_own_key_questions_may_ask_for_more(client):
+    body = {"query": "LM317 pins", "top_k": 30, "max_images": 0, "llm": llm_body()}
+    assert client.post("/v1/query", json=body).status_code == 200
+
+
+def test_provider_failure_never_echoes_the_providers_own_message(client, backend):
+    backend.llm_error = "acct 8812-secret: quota exceeded for project proj-internal at https://internal.example"
+    detail = client.post("/v1/query", json={"query": "LM317 pins"}).json()["detail"]
+    assert "8812" not in detail and "proj-internal" not in detail and "internal.example" not in detail
+    assert "429" in detail, "the site still recognises the kind of failure"

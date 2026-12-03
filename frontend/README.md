@@ -53,7 +53,7 @@ For the homepage, start in `src/app/(site)/page.tsx`. `features/home/board/board
 
 ## Deployment
 
-The frontend runs on Vercel as the `kicraft` project at [kicraft.vercel.app](https://kicraft.vercel.app). `vercel.json` pins the Next.js framework preset; without it a project created from the CLI builds but serves every route as 404. Two production environment variables are set in Vercel: `API_BASE_URL=https://kicraft.onrender.com` (the FastAPI service on Render, read only on the server, so the browser never calls Render directly and no CORS setting is needed) `SITE_URL=https://kicraft.vercel.app`, and the production Clerk instance's `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`. Deploy from this folder:
+The frontend runs on Vercel as the `kicraft` project at [kicraft.vercel.app](https://kicraft.vercel.app). `vercel.json` pins the Next.js framework preset; without it a project created from the CLI builds but serves every route as 404. Two production environment variables are set in Vercel: `API_BASE_URL=https://kicraft.onrender.com` (the FastAPI service on Render, read only on the server, so the browser never calls Render directly and no CORS setting is needed) `SITE_URL=https://kicraft.vercel.app`, the production Clerk instance's `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`, and `RAG_PROXY_SECRET`, the same value as on Render, so the proxy can name each visitor's IP address for the API's retrieval limit. Deploy from this folder:
 
 ```bash
 vercel deploy --prod

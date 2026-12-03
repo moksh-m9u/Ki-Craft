@@ -1,9 +1,10 @@
-"""Sign-in and the daily question limit on the query routes.
+"""Sign-in on the query routes, and the daily token budget it unlocks.
 
 A throwaway RSA key pair stands in for Clerk's: tokens are signed with its
 private key, and the app's verifier is given its public key instead of
-downloading Clerk's JWKS, so no test touches the network. The daily counts
-live in ``FakeQuota`` (``tests/api/fakes.py``).
+downloading Clerk's JWKS, so no test touches the network. The day's tokens
+live in ``FakeQuota`` (``tests/api/fakes.py``); the fake model reports 12
+tokens per answer. Burst limits are tested in ``tests/api/test_limits.py``.
 """
 
 from __future__ import annotations
@@ -14,14 +15,16 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-import api.routers.query
+import api.limits
 from api.auth import SessionVerifier
 from tests.api.fakes import llm_body, parse_sse
 
 ISSUER = "https://example.clerk.accounts.dev"
 SITE = "https://kicraft.vercel.app"
 USER = "user_alice"
-LIMIT = 2
+BUDGET = 30
+RESERVE = 10
+ANSWER_TOKENS = 12
 
 _KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 _OTHER_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
@@ -39,11 +42,17 @@ def signed_in(value: str | None = None) -> dict[str, str]:
     return {"Authorization": f"Bearer {value or token()}"}
 
 
+def spent(backend) -> list[int]:
+    """The tokens counted per user and day."""
+    return list(backend.quota.tokens.values())
+
+
 @pytest.fixture
 def secure(client, monkeypatch):
-    """The client with sign-in on and a daily limit of ``LIMIT``."""
+    """The client with sign-in on, a budget of ``BUDGET`` tokens and a reserve of ``RESERVE``."""
     client.app.state.verifier = SessionVerifier(ISSUER, frozenset({SITE}), lambda _: _KEY.public_key())
-    monkeypatch.setattr(api.routers.query, "QUERY_DAILY_LIMIT", LIMIT)
+    monkeypatch.setattr(api.limits, "QUERY_DAILY_TOKENS", BUDGET)
+    monkeypatch.setattr(api.limits, "QUERY_TOKEN_RESERVE", RESERVE)
     return client
 
 
@@ -77,33 +86,44 @@ def test_other_routes_stay_public(secure):
     assert secure.post("/v1/retrieve", json={"query": "LM317 pins"}).status_code == 200
 
 
-def test_signed_in_questions_count_down_then_429(secure, backend):
+def test_answers_spend_their_real_tokens_until_the_budget_is_gone(secure, backend):
     first = secure.post("/v1/query", json={"query": "LM317 pins"}, headers=signed_in())
-    assert first.status_code == 200 and first.headers["x-queries-remaining"] == "1"
+    assert first.status_code == 200
+    assert first.headers["x-tokens-remaining"] == str(BUDGET - RESERVE), "reserved before the answer"
+    assert spent(backend) == [ANSWER_TOKENS], "the reservation became the real count"
+
     second = secure.post("/v1/query/stream", json={"query": "LM317 pins"}, headers=signed_in())
-    assert second.status_code == 200 and second.headers["x-queries-remaining"] == "0"
+    assert second.status_code == 200
+    assert second.headers["x-tokens-remaining"] == str(BUDGET - ANSWER_TOKENS - RESERVE)
+    assert spent(backend) == [2 * ANSWER_TOKENS]
 
-    spent = secure.post("/v1/query", json={"query": "LM317 pins"}, headers=signed_in())
-    assert spent.status_code == 429
-    assert spent.headers["x-queries-remaining"] == "0"
-    assert 0 < int(spent.headers["retry-after"]) <= 86_401
-    assert "2 questions for today" in spent.json()["detail"]
-    assert len(backend.prompts) == 2, "a refused question never reaches the model"
+    # 24 of 30 spent: one more answer may start, and goes over the budget.
+    assert secure.post("/v1/query", json={"query": "LM317 pins"}, headers=signed_in()).status_code == 200
+    assert spent(backend) == [3 * ANSWER_TOKENS]
+
+    refused = secure.post("/v1/query", json={"query": "LM317 pins"}, headers=signed_in())
+    assert refused.status_code == 429
+    assert refused.headers["x-tokens-remaining"] == "0"
+    assert 0 < int(refused.headers["retry-after"]) <= 86_400
+    assert f"today's {BUDGET:,} tokens" in refused.json()["detail"]
+    assert len(backend.prompts) == 3, "a refused question never reaches the model"
 
 
-def test_limit_is_per_user(secure):
-    for _ in range(LIMIT):
-        secure.post("/v1/query", json={"query": "LM317 pins"}, headers=signed_in())
+def test_budget_is_per_user(secure, backend, monkeypatch):
+    monkeypatch.setattr(api.limits, "QUERY_DAILY_TOKENS", 1)
+    assert secure.post("/v1/query", json={"query": "LM317 pins"}, headers=signed_in()).status_code == 200
+    assert secure.post("/v1/query", json={"query": "LM317 pins"}, headers=signed_in()).status_code == 429
     other = secure.post("/v1/query", json={"query": "LM317 pins"}, headers=signed_in(token(sub="user_bob")))
     assert other.status_code == 200
 
 
-def test_own_key_questions_are_not_counted(secure, backend):
-    for _ in range(LIMIT + 1):
+def test_own_key_questions_spend_nothing(secure, backend, monkeypatch):
+    monkeypatch.setattr(api.limits, "QUERY_DAILY_TOKENS", 1)
+    for _ in range(3):
         response = secure.post("/v1/query", json={"query": "LM317 pins", "llm": llm_body()}, headers=signed_in())
         assert response.status_code == 200
-        assert "x-queries-remaining" not in response.headers
-    assert backend.quota.used == {}
+        assert "x-tokens-remaining" not in response.headers
+    assert backend.quota.tokens == {}
 
 
 def test_own_key_questions_still_need_sign_in(secure):
@@ -111,26 +131,27 @@ def test_own_key_questions_still_need_sign_in(secure):
 
 
 def test_unlimited_users_are_not_counted(secure, backend, monkeypatch):
-    monkeypatch.setattr(api.routers.query, "QUERY_UNLIMITED_USERS", frozenset({USER}))
-    for _ in range(LIMIT + 1):
+    monkeypatch.setattr(api.limits, "QUERY_UNLIMITED_USERS", frozenset({USER}))
+    monkeypatch.setattr(api.limits, "QUERY_DAILY_TOKENS", 1)
+    for _ in range(3):
         assert secure.post("/v1/query", json={"query": "LM317 pins"}, headers=signed_in()).status_code == 200
-    assert backend.quota.used == {}
+    assert backend.quota.tokens == {}
 
 
-def test_failed_answer_gives_the_question_back(secure, backend):
+def test_failed_answer_gives_the_reservation_back(secure, backend):
     backend.llm_error = "quota exceeded"
     assert secure.post("/v1/query", json={"query": "LM317 pins"}, headers=signed_in()).status_code == 502
-    assert list(backend.quota.used.values()) == [0]
+    assert spent(backend) == [0]
 
 
-def test_failed_stream_gives_the_question_back(secure, backend):
+def test_failed_stream_gives_the_reservation_back(secure, backend):
     backend.llm_error = "quota exceeded"
     response = secure.post("/v1/query/stream", json={"query": "LM317 pins"}, headers=signed_in())
     assert [name for name, _ in parse_sse(response.text)] == ["retrieval", "error"]
-    assert list(backend.quota.used.values()) == [0]
+    assert spent(backend) == [0]
 
 
 def test_sign_in_off_asks_nothing_and_counts_nothing(client, backend):
     response = client.post("/v1/query", json={"query": "LM317 pins"})
-    assert response.status_code == 200 and "x-queries-remaining" not in response.headers
-    assert backend.quota.used == {}
+    assert response.status_code == 200 and "x-tokens-remaining" not in response.headers
+    assert backend.quota.tokens == {}

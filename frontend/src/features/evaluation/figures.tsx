@@ -17,10 +17,10 @@ function shade(value: number): CSSProperties {
 }
 
 /** A bar's colour: hybrid search blue, the old live search (MMR) red, other methods grey. */
-export type Tone = "hybrid" | "baseline" | "other";
+type Tone = "hybrid" | "baseline" | "other";
 
 /** The colour of a search method or answer run, so the same method has the same colour in every chart. */
-export function methodTone(method: string): Tone {
+function methodTone(method: string): Tone {
   if (method.startsWith("hybrid")) return "hybrid";
   return method.startsWith("mmr 0.5") || method === "mmr" ? "baseline" : "other";
 }

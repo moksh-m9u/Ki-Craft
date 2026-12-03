@@ -33,6 +33,7 @@ from src.db.chunks import chunk_from_row, stored_chunks_query
 from src.db.connection import create_db_engine
 from src.db.schema import chunks
 from src.embed import load_embedding_model
+from src.retrieval.search import reciprocal_rank_fusion
 
 VECTOR_CACHE = Path(__file__).parent / "cache" / "vectors.json"
 # How many chunks the model is given, as in the live search.
@@ -145,13 +146,13 @@ def load_corpus() -> Corpus:
     )
 
 
-def rrf(*rankings: list[int], k: int = 60) -> list[int]:
-    """Merge rankings by Reciprocal Rank Fusion: each item scores ``1 / (k + rank)`` per ranking it is in."""
-    score: dict[int, float] = {}
-    for ranking in rankings:
-        for rank, item in enumerate(ranking[:MERGE_DEPTH], start=1):
-            score[item] = score.get(item, 0) + 1 / (k + rank)
-    return sorted(score, key=lambda item: -score[item])
+def rrf(*rankings: list[int]) -> list[int]:
+    """Merge rankings of row numbers with the live search's RRF, at the measured k=60 and depth.
+
+    The constants are fixed here rather than read from the environment, so a
+    rerun of the evaluation measures the same merge.
+    """
+    return reciprocal_rank_fusion(list(rankings), k=60, depth=MERGE_DEPTH)
 
 
 def mentioned_documents(question: str, sources: set[str]) -> set[str]:

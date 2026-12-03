@@ -22,7 +22,7 @@ Besides the signature, a token must:
 * have been issued to one of this project's sites (``azp`` in
   ``CLERK_AUTHORIZED_PARTIES``), so a token from another Clerk site is
   refused;
-* name a user (``sub``), the id the daily limit counts by.
+* name a user (``sub``), the id the limits count by (``api/limits.py``).
 
 With ``CLERK_ISSUER`` unset, sign-in is off and ``signed_in_user`` returns
 None: for local development and the tests, never for the deployed API.

@@ -29,7 +29,7 @@ from src.embed import load_embedding_model
 from src.figures import figure_file
 from src.llm import ChosenModel, create_llm, default_llm
 from src.logger import get_logger
-from src.quota import Allowance, return_query, take_query
+from src.quota import Reservation, release_tokens, reserve_tokens, settle_tokens
 from src.retrieval.generate import StreamEvent, answer_query_stream
 from src.retrieval.prompt import PromptFigure
 from src.retrieval.search import PostgresRetriever, retrieve_chunks
@@ -245,26 +245,29 @@ class RAGService:
         await self.ensure_ready()
         return await asyncio.to_thread(document_chunks, self._engine, document_id, offset, limit)
 
-    async def take_query(self, user_id: str, limit: int) -> Allowance | None:
-        """Count one question against the user's daily limit (``src/quota.py``).
+    async def reserve_tokens(self, user_id: str, budget: int, reserve: int) -> Reservation | None:
+        """Set aside tokens for one question from the user's daily budget (``src/quota.py``).
 
         Returns:
-            The allowance taken, or None when the day's limit is spent.
+            The reservation, or None when the day's budget is spent.
 
         Raises:
             StoreUnavailableError: If the store cannot be loaded.
         """
         await self.ensure_ready()
-        return await asyncio.to_thread(take_query, self._engine, user_id, limit)
+        return await asyncio.to_thread(reserve_tokens, self._engine, user_id, budget, reserve)
 
-    def give_back(self, allowance: Allowance) -> None:
-        """Give back a question whose answer failed; blocking, for the streaming worker thread."""
+    def settle_tokens(self, reservation: Reservation, spent: int | None) -> None:
+        """Count an answer's real tokens (``spent``), or give the reservation back when it is None.
+
+        Blocking, for worker threads. A failure is logged, not raised: the
+        answer has already been sent or has already failed, and a lost
+        update only moves one user's count by one answer.
+        """
         try:
-            return_query(self._engine, allowance)
+            if spent is None:
+                release_tokens(self._engine, reservation)
+            else:
+                settle_tokens(self._engine, reservation, spent)
         except Exception:
-            # The answer has already failed; a failed refund only costs the user one question.
-            logger.exception("Could not give back a question to %s", allowance.user_id)
-
-    async def return_query(self, allowance: Allowance) -> None:
-        """Give back a question whose answer failed, off the event loop."""
-        await asyncio.to_thread(self.give_back, allowance)
+            logger.exception("Could not update the token count of %s", reservation.user_id)

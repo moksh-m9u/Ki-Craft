@@ -119,7 +119,7 @@ def error_responses(*codes: int) -> dict[int, dict]:
         401: "Sign-in required: no valid Clerk session token in the Authorization header.",
         404: "Not found: no figure at that record and position, or no document with that id.",
         500: "Unexpected server error. Details are in the server log.",
-        429: "Today's questions are spent; Retry-After gives the seconds until the reset at 00:00 UTC.",
+        429: "A limit refused the request: too many in a short time, or today's token budget is spent. Retry-After gives the seconds to wait.",
         502: "The model provider failed, or returned no answer text.",
         503: "The database could not be reached.",
     }

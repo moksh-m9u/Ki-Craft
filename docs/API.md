@@ -47,10 +47,10 @@ answer. Every error body has the same shape: `{"detail": "..."}`.
 
 | Status | Meaning | Example `detail` |
 |---|---|---|
-| `422` | The body is invalid (FastAPI's own check, `detail` is a list of `{type, loc, msg}`; the rejected value is never echoed, so an `llm.api_key` cannot come back in it), or `llm` named a provider or model that is not in the catalogue | `"Model gpt-9 not found for provider openai"` |
+| `422` | The body is invalid (FastAPI's own check, `detail` is a list of `{type, loc, msg}`; the rejected value is never echoed, so an `llm.api_key` cannot come back in it), or `llm` named a provider or model that is not in the catalogue, or a question without `llm` asked for more than the server's model answers with (`top_k` above 10, `max_images` 0 or above 5) | `"Model gpt-9 not found for provider openai"`, `"top_k can be at most 10 with the server's model; use your own API key for more."` |
 | `500` | Unexpected server error; the real message is only in the server log | `"Internal server error"` |
-| `502` | The model provider failed (bad key, quota, timeout), or it returned no answer text | `"The model provider failed: ..."`, or `"The model used its whole output budget (512 tokens, reasoning included) before writing any answer text. Raise max_tokens and try again."` |
-| `503` | The database could not be reached: at startup (`"Database unavailable: ..."` with the reason), or it dropped during the request (the network went away, Neon closed the connection). Safe to retry | `"Database unavailable: ..."`, or `"Database unavailable; try again shortly."` |
+| `502` | The model provider failed, or it returned no answer text. The provider's own message stays in the server log; `detail` names only the kind of failure: rate limit or quota (429), rejected key, unavailable (503), timeout, or other | `"The model provider refused the request: rate limit or quota exceeded (429)."`, `"The model provider rejected the API key."`, or `"The model used its whole output budget (512 tokens, reasoning included) before writing any answer text. Raise max_tokens and try again."` |
+| `503` | The database could not be reached, at startup or during the request (the network went away, Neon closed the connection). The reason, which can name the database host, stays in the server log. Safe to retry | `"Database unavailable; try again shortly."` |
 
 `/health` returns 503 with its usual body (`status: "error"` plus `detail`),
 so an uptime probe can rely on the status code alone.
@@ -73,8 +73,8 @@ Both query endpoints also accept an optional `llm` object.
 | Field | Type | Rules | Meaning |
 |---|---|---|---|
 | `query` | string | 1–2000 chars | The question you want answered |
-| `top_k` | integer | 1–30, default 5 | How many document chunks to fetch. Every fetched chunk's text and tables go to the model, so more chunks = more evidence, but a longer prompt. |
-| `max_images` | integer | 0–50, default 3 | Query endpoints only. Most figures sent to the model, taken in chunk order. 0 sends every image. Images cost far more tokens than text. A text-only model (`supports_vision` false in `config/providers.py`) is sent none, whatever this says. |
+| `top_k` | integer | 1–30, default 5; at most 10 without `llm` | How many document chunks to fetch. Every fetched chunk's text and tables go to the model, so more chunks = more evidence, but a longer prompt. |
+| `max_images` | integer | 0–50, default 3; 1–5 without `llm` | Query endpoints only. Most figures sent to the model, taken in chunk order. 0 sends every image. Images cost far more tokens than text. A text-only model (`supports_vision` false in `config/providers.py`) is sent none, whatever this says. |
 
 Start with the defaults; raise `top_k` if answers miss context, and raise
 `max_images` (or set 0) for questions about graphs and diagrams.

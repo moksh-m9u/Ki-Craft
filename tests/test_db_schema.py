@@ -15,6 +15,7 @@ VERSIONS = Path(__file__).resolve().parent.parent / "migrations" / "versions"
 MIGRATION = VERSIONS / "0001_documents_chunks_images.py"
 SEARCH_WORDS_MIGRATION = VERSIONS / "0002_chunk_search_words.py"
 QUERY_USAGE_MIGRATION = VERSIONS / "0003_query_usage.py"
+QUERY_TOKENS_MIGRATION = VERSIONS / "0004_query_tokens.py"
 
 
 def _words(sql: str) -> str:
@@ -49,7 +50,7 @@ def test_tables_and_columns():
             "search_words", "search_length",
         ],
         "images": ["chunk_id", "position", "path"],
-        "query_usage": ["user_id", "day", "used"],
+        "query_usage": ["user_id", "day", "used", "tokens"],
     }
 
 
@@ -90,24 +91,33 @@ def test_migrations_create_exactly_the_schema():
         assert f"add column {_ddl(CreateColumn(column))}" in second, f"migration 0002 and schema.py disagree on {column.name}"
     assert "create index chunks_search_words on chunks using gin (search_words)" in second
     third = _words(_migration_sql("upgrade", QUERY_USAGE_MIGRATION))
-    assert _ddl(CreateTable(schema.query_usage)) in third, "migration 0003 and schema.py disagree on query_usage"
+    tokens = schema.query_usage.c.tokens
+    tokens_check = "constraint query_usage_tokens_not_negative check (tokens >= 0)"
+    expected = _ddl(CreateTable(schema.query_usage))
+    expected = expected.replace(_ddl(CreateColumn(tokens)) + ", ", "").replace(", " + tokens_check, "")
+    assert expected in third, "migration 0003 and schema.py disagree on query_usage"
+    fourth = _words(_migration_sql("upgrade", QUERY_TOKENS_MIGRATION))
+    assert f"add column {_ddl(CreateColumn(tokens))}" in fourth, "migration 0004 and schema.py disagree on tokens"
+    assert "add constraint query_usage_tokens_not_negative check (tokens >= 0)" in fourth
 
 
 def test_query_usage_migration_downgrade_drops_it():
     assert "drop table query_usage" in _words(_migration_sql("downgrade", QUERY_USAGE_MIGRATION))
 
 
-def test_daily_count_is_checked_and_raised_in_one_statement():
-    """The limit check is the upsert's WHERE, so two questions at once cannot both take the last place."""
-    from sqlalchemy.dialects import postgresql
+def test_query_tokens_migration_downgrade_drops_the_column():
+    assert "alter table query_usage drop column tokens" in _words(_migration_sql("downgrade", QUERY_TOKENS_MIGRATION))
 
-    from src.quota import Allowance, return_query, take_query
+
+def test_daily_tokens_are_checked_and_reserved_in_one_statement():
+    """The budget check is the upsert's WHERE, so questions sent at once are counted one after the other."""
+    from src.quota import Reservation, release_tokens, reserve_tokens, settle_tokens
 
     class Recorder:
-        """An engine that records the SQL it is given and answers with a fixed count."""
+        """An engine that records the SQL it is given and answers with a fixed token count."""
 
-        def __init__(self, used):
-            self.sql, self.used = [], used
+        def __init__(self, tokens):
+            self.sql, self.tokens = [], tokens
 
         def begin(self):
             return self
@@ -119,21 +129,25 @@ def test_daily_count_is_checked_and_raised_in_one_statement():
             return False
 
         def execute(self, statement):
-            self.sql.append(_words(str(statement.compile(dialect=postgresql.dialect()))))
+            self.sql.append(_words(str(statement.compile(dialect=postgresql.dialect()))).replace(" = ", "="))
             return self
 
         def scalar_one_or_none(self):
-            return self.used
+            return self.tokens
 
-    engine = Recorder(used=3)
-    allowance = take_query(engine, "user_a", limit=5)
-    assert allowance is not None and allowance.remaining == 2
-    assert "on conflict (user_id, day) do update set used = (query_usage.used +" in engine.sql[0]
-    assert "where query_usage.used <" in engine.sql[0] and "returning query_usage.used" in engine.sql[0]
-    assert take_query(Recorder(used=None), "user_a", limit=5) is None
+    engine = Recorder(tokens=48_000)
+    reservation = reserve_tokens(engine, "user_a", budget=50_000, reserve=8_000)
+    assert reservation is not None and (reservation.reserved, reservation.remaining) == (8_000, 2_000)
+    assert "on conflict (user_id, day) do update set used=(query_usage.used +" in engine.sql[0]
+    assert "tokens=(query_usage.tokens +" in engine.sql[0]
+    assert "where query_usage.tokens <" in engine.sql[0] and "returning query_usage.tokens" in engine.sql[0]
+    assert reserve_tokens(Recorder(tokens=None), "user_a", budget=50_000, reserve=8_000) is None
+    assert reserve_tokens(Recorder(tokens=60_000), "user_a", budget=50_000, reserve=8_000).remaining == 0
 
-    return_query(engine, Allowance("user_a", allowance.day, 2))
-    assert "used=(query_usage.used -" in engine.sql[1].replace(" = ", "=") and "query_usage.used >" in engine.sql[1]
+    settle_tokens(engine, Reservation("user_a", reservation.day, 8_000, 2_000), spent=7_000)
+    release_tokens(engine, Reservation("user_a", reservation.day, 8_000, 2_000))
+    for sql in engine.sql[1:]:
+        assert "tokens=greatest(query_usage.tokens +" in sql and "used=greatest(query_usage.used +" in sql
 
 
 def test_search_words_migration_downgrade_undoes_it():

@@ -10,6 +10,9 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
 from api.service import StoreUnavailableError
+from src.logger import get_logger
+
+logger = get_logger(__name__)
 
 router = APIRouter(tags=["system"])
 
@@ -54,8 +57,10 @@ async def health(request: Request):
     try:
         await request.app.state.service.ensure_ready()
     except StoreUnavailableError as exc:
+        # The reason can name the database host, so it goes to the log only.
+        logger.warning("Health check failed: %s", exc)
         return JSONResponse(
             status_code=503,
-            content={"status": "error", "database": "unavailable", "detail": str(exc)},
+            content={"status": "error", "database": "unavailable", "detail": "Database unavailable; try again shortly."},
         )
     return {"status": "ok", "database": "connected"}

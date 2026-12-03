@@ -28,7 +28,7 @@ def _env_choice(name: str, default: str, allowed: tuple[str, ...]) -> str:
         raise ValueError(f"{name}={value!r} is not one of: {', '.join(allowed)}")
     return value
 
-# API credentials
+
 def _https_url(value: str) -> str:
     """An origin as tokens write it: https:// added when missing, no trailing slash; empty stays empty.
 
@@ -39,6 +39,7 @@ def _https_url(value: str) -> str:
     return value if not value or value.startswith(("https://", "http://")) else f"https://{value}"
 
 
+# API credentials
 GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
 HF_TOKEN: str = os.getenv("HF_TOKEN", "")
 WATSONX_API_KEY: str = os.getenv("WATSONX_API_KEY", "")
@@ -129,7 +130,7 @@ GENERATION_MAX_IMAGES: int = int(os.getenv("GENERATION_MAX_IMAGES", "3"))
 # answers stop mid-sentence.
 GENERATION_MAX_TOKENS: int = int(os.getenv("GENERATION_MAX_TOKENS", "512"))
 
-# Sign-in and the daily question limit (api/auth.py, src/quota.py)
+# Sign-in and request limits (api/auth.py, api/limits.py, src/quota.py)
 # The Clerk instance's Frontend API URL, e.g. https://example.clerk.accounts.dev.
 # Set, the two query routes need a valid Clerk session token whose issuer is
 # this URL, and its public keys are read from <URL>/.well-known/jwks.json.
@@ -141,14 +142,40 @@ CLERK_ISSUER: str = _https_url(os.getenv("CLERK_ISSUER", ""))
 CLERK_AUTHORIZED_PARTIES: frozenset[str] = frozenset(
     origin.strip().rstrip("/") for origin in os.getenv("CLERK_AUTHORIZED_PARTIES", "").split(",") if origin.strip()
 )
-# Questions each signed-in user may ask per UTC day with the server's own
-# model key. Questions asked with the user's own key (the llm object) are not
-# counted.
-QUERY_DAILY_LIMIT: int = int(os.getenv("QUERY_DAILY_LIMIT", "5"))
-# Clerk user ids (user_...) with no daily limit, comma-separated: the owner.
+# Model tokens (input plus output) each signed-in user may spend per UTC day
+# with the server's model key. A median answer uses about 7,200 and the
+# longest measured 16,400, so 50,000 is about seven answers. Questions asked
+# with the user's own key (the llm object) are not counted.
+QUERY_DAILY_TOKENS: int = int(os.getenv("QUERY_DAILY_TOKENS", "50000"))
+# Tokens set aside when a question starts, before its real usage is known,
+# and replaced by the real count when the answer ends. It is what an answer
+# costs when the visitor leaves before the end, so it sits near the median.
+QUERY_TOKEN_RESERVE: int = int(os.getenv("QUERY_TOKEN_RESERVE", "8000"))
+# Clerk user ids (user_...) with no limits at all, comma-separated: the owner.
 QUERY_UNLIMITED_USERS: frozenset[str] = frozenset(
     user.strip() for user in os.getenv("QUERY_UNLIMITED_USERS", "").split(",") if user.strip()
 )
+# Burst limits, as token buckets: a bucket holds BURST requests and gets one
+# back every REFILL_SECONDS. Questions are counted per signed-in user, and
+# retrieval (which calls watsonx for every question) per visitor IP address.
+QUERY_BURST: int = int(os.getenv("QUERY_BURST", "3"))
+QUERY_REFILL_SECONDS: float = float(os.getenv("QUERY_REFILL_SECONDS", "20"))
+RETRIEVE_BURST: int = int(os.getenv("RETRIEVE_BURST", "10"))
+RETRIEVE_REFILL_SECONDS: float = float(os.getenv("RETRIEVE_REFILL_SECONDS", "1"))
+# Largest request the server's own model key answers. Each chunk and figure
+# adds prompt tokens (a figure costs far more than a chunk's text), and the
+# daily budget only learns an answer's cost at its end, so a question with
+# 30 chunks and every figure could spend several days of budget at once.
+# Questions with the user's own key may ask for more (up to the request
+# limits in api/schemas.py). max_images=0, which means every figure, is
+# refused on the server key.
+SERVER_KEY_MAX_TOP_K: int = int(os.getenv("SERVER_KEY_MAX_TOP_K", "10"))
+SERVER_KEY_MAX_IMAGES: int = int(os.getenv("SERVER_KEY_MAX_IMAGES", "5"))
+# Shared with the site's /api/rag proxy. Every request reaches this API from
+# Vercel's servers, so the proxy sends the visitor's IP address in
+# X-Visitor-IP with this secret in X-Proxy-Secret; the API believes that
+# header only when the secret matches. Empty, the header is ignored.
+RAG_PROXY_SECRET: str = os.getenv("RAG_PROXY_SECRET", "")
 
 # PDF extraction settings (unstructured partition_pdf)
 PDF_STRATEGY: str = "hi_res"

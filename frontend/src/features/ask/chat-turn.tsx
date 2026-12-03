@@ -97,7 +97,7 @@ export function ChatTurn({ turn, onEvidence, onRetry, onAskAgain, onFollowUp, wa
     (citedSources.length ? citedSources : turn.retrieval?.chunks ?? []).flatMap(({ source }) => source ? [source] : []),
     turn.question,
   ) : [];
-  const failure = turn.error ? friendlyError(turn.errorStatus ?? 0, turn.error) : null;
+  const failure = turn.error ? friendlyError(turn.errorStatus ?? 0, turn.error, turn.errorRetryAt) : null;
   const targets = new Map<string, CitationTarget>([
     ...(turn.retrieval?.chunks ?? []).map(({ chunk_id, source, raw_text, enhanced_content }): [string, CitationTarget] =>
       [`C${chunk_id}`, { kind: "chunk", source, text: raw_text || enhanced_content }]),
