@@ -120,8 +120,8 @@ cp .env.example .env
 | `CLERK_ISSUER` | API: sign-in on the query routes | The Clerk Frontend API URL (Clerk dashboard, API keys). Unset turns sign-in off, for local development only |
 | `CLERK_AUTHORIZED_PARTIES` | Same | The site origins a session token may come from, comma-separated (`https://kicraft.vercel.app`, `http://localhost:3000`) |
 | `QUERY_UNLIMITED_USERS` | API: sign-in | Clerk user ids with no limits, comma-separated |
-| `QUERY_DAILY_TOKENS`, `QUERY_TOKEN_RESERVE`, `QUERY_BURST`, `QUERY_REFILL_SECONDS`, `RETRIEVE_BURST`, `RETRIEVE_REFILL_SECONDS`, `SERVER_KEY_MAX_TOP_K`, `SERVER_KEY_MAX_IMAGES` | API: request limits (`api/limits.py`) | Defaults in the configuration table below |
-| `RAG_PROXY_SECRET` | API and website | The same random value on both (`openssl rand -hex 32`); lets the site's proxy name the visitor's IP address for the retrieval limit. Unset, retrievals are limited per Vercel server address |
+| `QUERY_DAILY_TOKENS`, `QUERY_TOKEN_RESERVE`, `QUERY_BURST`, `QUERY_REFILL_SECONDS`, `RETRIEVE_BURST`, `RETRIEVE_REFILL_SECONDS`, `SERVER_KEY_MAX_TOP_K`, `SERVER_KEY_MAX_IMAGES`, `GUEST_QUESTIONS_PER_BROWSER`, `GUEST_QUESTIONS_PER_IP`, `GUEST_MAX_QUESTION_CHARS`, `GUEST_MAX_TOP_K`, `GUEST_MAX_IMAGES` | API: request limits (`api/limits.py`) | Defaults in the configuration table below |
+| `RAG_PROXY_SECRET` | API and website | The same random value on both (`openssl rand -hex 32`); lets the site's proxy name the visitor's IP address and a guest's browser. Unset, retrievals are limited per Vercel server address and guests cannot ask |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Website (`frontend/.env.local`) | Clerk's two keys for the site; see [frontend/README.md](frontend/README.md) |
 | `LANGSMITH_API_KEY`, `LANGSMITH_TRACING`, `LANGSMITH_PROJECT` | Optional tracing | Leave unset to run without tracing; the langsmith library reads these itself |
 | `UNSTRUCTURED_API_KEY`, `UNSTRUCTURED_URL` | Not used by the code yet | For Unstructured's hosted Parse API, the planned production parser |
@@ -489,6 +489,8 @@ Every tunable lives in `config/settings.py`.
 | `QUERY_TOKEN_RESERVE` | `8000` | Tokens reserved when a question starts, replaced by the real count when it ends (environment variable) |
 | `QUERY_BURST`, `QUERY_REFILL_SECONDS` | `3`, `20` | Questions per user at once, and seconds until one more is allowed (environment variables) |
 | `RETRIEVE_BURST`, `RETRIEVE_REFILL_SECONDS` | `10`, `1` | Retrievals per visitor IP at once, and seconds until one more is allowed (environment variables) |
+| `GUEST_QUESTIONS_PER_BROWSER`, `GUEST_QUESTIONS_PER_IP` | `2`, `10` | Free questions a visitor without an account may ask: per browser (a cookie id) over all days, and per IP address per UTC day; past either, the site asks them to sign in (environment variables) |
+| `GUEST_MAX_QUESTION_CHARS`, `GUEST_MAX_TOP_K`, `GUEST_MAX_IMAGES` | `500`, `5`, `3` | The size of a guest question; above it is a 422 (environment variables) |
 | `SERVER_KEY_MAX_TOP_K`, `SERVER_KEY_MAX_IMAGES` | `10`, `5` | Largest `top_k` and `max_images` a question without `llm` may ask for; above them, or `max_images=0`, is a 422. The site's settings dialog mirrors them (environment variables) |
 | `RETRIEVAL_FETCH_K` | `20` | MMR only: candidates fetched before MMR picks `RETRIEVAL_K` (environment variable) |
 | `RETRIEVAL_LAMBDA_MULT` | `0.5` | MMR only: 1 is pure relevance, 0 is pure diversity (environment variable) |

@@ -17,7 +17,7 @@ path.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -29,7 +29,6 @@ from src.models.embed import load_embedding_model
 from src.figures import figure_file
 from src.models.llm import ChosenModel, create_llm, default_llm
 from src.logger import get_logger
-from src.db.quota import Reservation, release_tokens, reserve_tokens, settle_tokens
 from src.retrieval.generate import StreamEvent, answer_query_stream
 from src.retrieval.prompt import PromptFigure
 from src.retrieval.search import PostgresRetriever, retrieve_chunks
@@ -245,29 +244,32 @@ class RAGService:
         await self.ensure_ready()
         return await asyncio.to_thread(document_chunks, self._engine, document_id, offset, limit)
 
-    async def reserve_tokens(self, user_id: str, budget: int, reserve: int) -> Reservation | None:
-        """Set aside tokens for one question from the user's daily budget (``src/db/quota.py``).
+    async def run_db[T](self, operation: Callable[..., T], *args: object) -> T:
+        """Run one blocking database function on this service's engine, off the event loop.
+
+        ``api/limits.py`` reads and updates the usage counts (``src/db/quota.py``)
+        through this, so the engine stays owned here.
+
+        Args:
+            operation: A function taking the engine first, then ``args``.
 
         Returns:
-            The reservation, or None when the day's budget is spent.
+            What ``operation`` returns.
 
         Raises:
             StoreUnavailableError: If the store cannot be loaded.
         """
         await self.ensure_ready()
-        return await asyncio.to_thread(reserve_tokens, self._engine, user_id, budget, reserve)
+        return await asyncio.to_thread(operation, self._engine, *args)
 
-    def settle_tokens(self, reservation: Reservation, spent: int | None) -> None:
-        """Count an answer's real tokens (``spent``), or give the reservation back when it is None.
+    def run_db_quietly(self, operation: Callable[..., object], *args: object) -> None:
+        """Run one blocking database function in this thread, logging a failure instead of raising.
 
-        Blocking, for worker threads. A failure is logged, not raised: the
-        answer has already been sent or has already failed, and a lost
-        update only moves one user's count by one answer.
+        For the bookkeeping after an answer, from a worker thread: the answer
+        has already been sent or has already failed, and a lost update only
+        moves one asker's count by one question.
         """
         try:
-            if spent is None:
-                release_tokens(self._engine, reservation)
-            else:
-                settle_tokens(self._engine, reservation, spent)
+            operation(self._engine, *args)
         except Exception:
-            logger.exception("Could not update the token count of %s", reservation.user_id)
+            logger.exception("Could not update the usage counts (%s)", getattr(operation, "__name__", operation))

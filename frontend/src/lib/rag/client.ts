@@ -3,7 +3,7 @@
 import { RagError, responseError } from "./http";
 import { ragPaths } from "./paths";
 import { readSse } from "./sse";
-import type { DocumentList, Provider, QueryEvent, QueryRequest, Retrieval, RetrieveRequest } from "./types";
+import type { Allowance, DocumentList, Provider, QueryEvent, QueryRequest, Retrieval, RetrieveRequest } from "./types";
 
 async function request(path: string, init: RequestInit): Promise<Response> {
   const response = await fetch(`/api/rag${path}`, init);
@@ -45,6 +45,12 @@ export async function getProviders(signal: AbortSignal): Promise<Provider[]> {
   const response = await request(ragPaths.providers, { signal });
   const data = await response.json() as { items: Provider[] };
   return data.items;
+}
+
+/** What the visitor has left to ask today. */
+export async function getAllowance(signal: AbortSignal): Promise<Allowance> {
+  const response = await request(ragPaths.allowance, { signal, cache: "no-store" });
+  return response.json() as Promise<Allowance>;
 }
 
 /** Ask the API whether it is up; on a sleeping Render instance this also wakes it. */

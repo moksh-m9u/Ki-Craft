@@ -8,6 +8,7 @@ export const ragPaths = {
   providers: "/v1/providers",
   retrieve: "/v1/retrieve",
   stream: "/v1/query/stream",
+  allowance: "/v1/allowance",
   documentChunks: (id: string) => `/v1/documents/${encodeURIComponent(id)}/chunks`,
 };
 
@@ -25,6 +26,6 @@ export function proxyPath(method: string, parts: string[]): string | null {
   }
   if (method !== "GET") return null;
   if (path === ragPaths.health && parts.length === 1) return path;
-  if ((path === ragPaths.providers || path === ragPaths.documents) && parts.length === 2) return path;
+  if ((path === ragPaths.providers || path === ragPaths.documents || path === ragPaths.allowance) && parts.length === 2) return path;
   return parts.length === 4 && figureSrc(path) ? path : null;
 }

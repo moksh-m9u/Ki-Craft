@@ -26,7 +26,7 @@ Asking a question needs a signed-in user. Put the Clerk application's two keys (
 
 Set `API_BASE_URL` in `frontend/.env.local` to use another FastAPI origin. It defaults to `http://127.0.0.1:8001`. The browser uses the Next.js origin for streams, provider lists, and figures. The backend's own environment continues to supply its database and default model credentials.
 
-The percentage beside the composer measures the 2,000-character question limit. The workspace shows the current chat’s token total and per-response usage from the API. Each question searches the library independently. The conversation and custom model key live in the open workspace.
+The percentage beside the composer measures the question limit (2,000 characters signed in, 500 as a guest). The header shows what is left to ask today (`GET /v1/allowance`): a member's share of the daily budget, or a guest's free questions. Token counts are never shown or sent to the browser. Visitors who are not signed in may ask 2 questions; the proxy names their browser with a random `kc_guest` cookie (`lib/rag/guest.ts`), and after that Clerk's sign-in opens. Each question searches the library independently. The conversation and custom model key live in the open workspace.
 
 ## Follow the code
 

@@ -4,7 +4,6 @@
 
 import { useEffect, useRef } from "react";
 import { unindexedParts } from "@/lib/content/parts";
-import { questionLimit } from "@/lib/content/questions";
 import { datasheetRequestHref } from "@/lib/content/site";
 import type { Mode } from "./use-conversation";
 
@@ -19,6 +18,8 @@ type Props = {
   inputRef: React.RefObject<HTMLTextAreaElement | null>;
   /** Ids of the indexed documents, to flag part numbers the library does not cover. */
   indexed: string[];
+  /** The longest question the API takes from this visitor, in characters. */
+  questionLimit: number;
 };
 
 /** Join part numbers as "A", "A and B" or "A, B and C". */
@@ -27,7 +28,7 @@ function listParts(parts: string[]): string {
 }
 
 /** Send a question or stop its current request from one persistent control. */
-export function Composer({ draft, onChange, onSubmit, onStop, onSettings, mode, running, inputRef, indexed }: Props) {
+export function Composer({ draft, onChange, onSubmit, onStop, onSettings, mode, running, inputRef, indexed, questionLimit }: Props) {
   const form = useRef<HTMLFormElement>(null);
   const missing = unindexedParts(draft, indexed);
   const count = Array.from(draft).length;

@@ -2,9 +2,11 @@
 
 Where it sits: the site signs people in with Clerk. Its ``/api/rag`` proxy
 asks Clerk for the signed-in user's session token and forwards it to this API
-as ``Authorization: Bearer <token>``. The two query routes declare
+as ``Authorization: Bearer <token>``. The query routes declare
 ``signed_in_user`` as a dependency, so FastAPI runs it before the route: it
-returns the user id, or raises ``SignInRequiredError`` (401).
+returns the user id, None when the request carries no token (a guest, whom
+``api/limits.py`` then admits or refuses), or raises ``SignInRequiredError``
+(401) for a token that is not valid.
 
 A session token is a JWT: a header, a set of claims and a signature, each
 base64-encoded. Clerk signs it with its private key (RS256). Only Clerk holds
@@ -47,7 +49,15 @@ _CLOCK_LEEWAY_SECONDS = 5
 
 
 class SignInRequiredError(Exception):
-    """No valid session token: ``api/main.py`` maps it to 401."""
+    """Signing in is needed to go on: ``api/main.py`` maps it to 401.
+
+    The error's own text, which can say why a token failed, goes only to
+    the log; the response shows ``public``.
+    """
+
+    def __init__(self, reason: str, public: str = "Sign in to ask a question.") -> None:
+        super().__init__(reason)
+        self.public = public
 
 
 class SignInUnavailableError(Exception):
@@ -121,17 +131,18 @@ def build_verifier() -> SessionVerifier | None:
 
 
 async def signed_in_user(request: Request) -> str | None:
-    """FastAPI dependency: the signed-in user's id, or None when sign-in is off.
+    """FastAPI dependency: the signed-in user's id, or None when sign-in is off or no token was sent.
 
     Raises:
-        SignInRequiredError: Sign-in is on and the request has no valid
-            ``Authorization: Bearer`` session token.
+        SignInRequiredError: A token was sent and is not valid, or the
+            ``Authorization`` header is not a Bearer token.
     """
     verifier: SessionVerifier | None = request.app.state.verifier
-    if verifier is None:
+    header = request.headers.get("authorization", "")
+    if verifier is None or not header:
         return None
-    scheme, _, token = request.headers.get("authorization", "").partition(" ")
-    if scheme.lower() != "bearer" or not token:
+    scheme, _, token = header.partition(" ")
+    if scheme.lower() != "bearer" or not token.strip():
         raise SignInRequiredError("Sign in to ask a question.")
     # The first call per key downloads the JWKS, a blocking request, so it runs off the event loop.
     return await run_in_threadpool(verifier.user_id, token.strip())

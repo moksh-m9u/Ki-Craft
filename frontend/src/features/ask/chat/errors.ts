@@ -1,5 +1,7 @@
 /** Turn the API's error status and detail into words a visitor can act on. */
 
+import { localTime } from "@/lib/format";
+
 type FriendlyError = {
   /** What happened and what to do, in one or two sentences. */
   message: string;
@@ -7,10 +9,6 @@ type FriendlyError = {
   retry: boolean;
 };
 
-/** A moment as the viewer's own clock shows it, with their time zone: "5:30 AM GMT+5:30". */
-function localTime(epochMs: number): string {
-  return new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(epochMs);
-}
 
 /**
  * Explain a failed request. ``status`` is the HTTP status (0 when the browser never got
@@ -19,11 +17,12 @@ function localTime(epochMs: number): string {
  */
 export function friendlyError(status: number, detail: string, retryAt: number | null = null): FriendlyError {
   if (status === 401) {
-    return { message: "Your session ended. Sign in again to ask.", retry: false };
+    // The API's 401 messages are written for visitors: sign in, or a guest's free questions are used up.
+    return { message: detail || "Sign in to ask a question.", retry: false };
   }
-  if (status === 429 && /today's .*tokens/i.test(detail)) {
-    const reset = retryAt ? ` It resets at ${localTime(retryAt)}` : " It resets at midnight UTC";
-    return { message: `You have used today's answer budget.${reset}, or ask with your own API key in Settings.`, retry: false };
+  if (status === 429 && /today's answers/i.test(detail)) {
+    const reset = retryAt ? ` They come back at ${localTime(retryAt)}` : " They come back at midnight UTC";
+    return { message: `You have used today's answers.${reset}, or ask with your own API key in Settings.`, retry: false };
   }
   if (status === 429 && /too many/i.test(detail)) {
     const seconds = retryAt ? Math.max(1, Math.ceil((retryAt - Date.now()) / 1000)) : null;

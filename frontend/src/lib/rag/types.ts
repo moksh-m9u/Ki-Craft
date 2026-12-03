@@ -40,23 +40,17 @@ export type Citations = {
   unknown: string[];
 };
 
-type Usage = {
-  model: string;
-  input_tokens: number;
-  output_tokens: number;
-  total_tokens: number;
-  latency_ms: number | null;
-  prompt_images: number;
-  chunks_used: number;
-  estimated_cost_usd: number | null;
-};
-
 export type Answer = {
   answer: string;
   figures: Figure[];
   citations: Citations;
-  usage: Usage | null;
 };
+
+/** What the visitor has left to ask today: a member's share of the budget, or a guest's free questions. */
+export type Allowance =
+  | { kind: "member"; percent_left: number; resets_at: string }
+  | { kind: "guest"; questions_left: number }
+  | { kind: "unlimited" };
 
 export type QueryEvent =
   | { kind: "retrieval"; data: Retrieval }

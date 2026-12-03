@@ -133,12 +133,6 @@
 }
 .follow-ups button:hover { background: var(--surface); border-color: var(--control-line); }
 .chat-welcome .waking-note { margin-top: 14px; color: var(--accent); font-size: .9375rem; }
-.usage { color: var(--muted); font-size: .875rem; margin-top: 12px; }
-.usage summary { cursor: pointer; font-weight: 500; }
-.usage summary span { margin-inline-start: 9px; color: var(--quiet); font-family: var(--mono); }
-.usage dl { display: flex; flex-wrap: wrap; gap: 8px 15px; margin: 8px 0 0; }
-.usage dt { color: var(--quiet); }
-.usage dd { margin: 0; color: var(--text); }
 
 .composer-area { padding: 10px 24px max(18px, env(safe-area-inset-bottom)); }
 .chat-area[data-empty] .composer-area { padding-bottom: max(28px, env(safe-area-inset-bottom)); }

@@ -644,6 +644,10 @@ The buckets live in the API's memory: one Render instance serves everything (`--
 
 **The reset time.** The day still turns at 00:00 UTC (05:30 in India). The API sends `Retry-After` in seconds and the site shows the reset in the viewer's own time zone, so no server setting depends on where the users are. Moving the day boundary to Indian midnight was considered and left for later.
 
+**Guests, and what the site shows (same day).** Forcing sign-in before the first question loses visitors who want to see an answer first, so a visitor without an account may ask 2 questions, then the site asks them to sign in. A guest is counted two ways, both in `query_usage`: per browser, by a random id the site's proxy keeps in an `HttpOnly` cookie (over all days), and per IP address per day (10, stored as a hash). The browser count alone is reset by clearing cookies or opening a private window; the IP count alone would make one campus network share 2 questions. The proxy sends both with `RAG_PROXY_SECRET`, so a caller who skips the site cannot pose as a guest. Guest questions are smaller (500 characters, 5 chunks, 3 figures, never their own key), because the guest limit counts questions, not tokens. A failed answer gives the question back. A per-browser limit alone and a lifetime per-IP limit were the alternatives.
+
+What a member has left is shown as a percentage of the day's budget (`GET /v1/allowance`), not tokens, and the answers no longer carry their token counts, model, latency or cost: those numbers show how large the system prompt and the retrieved context are. They stay in the server's LangSmith trace.
+
 **Later.** Once users upload their own PDFs (Checkpoint 7), authorization also means keeping each user's documents to themselves: the user id becomes an owner column on `documents`, and every search filters by it.
 
 ## Open decisions

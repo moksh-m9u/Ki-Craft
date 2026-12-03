@@ -7,8 +7,9 @@ before the app starts (see ``conftest.py:backend``):
   it (patched in ``api.service``, where ``RAGService`` looks them up): the
   retriever, ``list_documents``, ``document_chunks`` and ``figure_path``
   answer from the in-memory records below;
-* the daily question counts (``take_query`` and ``return_query`` from
-  ``src/db/quota.py``), kept in a dictionary by ``FakeQuota``;
+* the usage counts of ``src/db/quota.py`` (patched in ``api.limits``, where
+  the limits look them up): members' tokens and guests' questions, kept in
+  dictionaries by ``FakeQuota``;
 * the two chat client classes inside ``src/models/llm.py``. The real ``create_llm``
   still runs, so its catalogue checks are part of every test.
 
@@ -24,7 +25,7 @@ from langchain_core.messages import AIMessageChunk
 
 from src.db.browse import DocumentSummary
 from src.chunk import Chunk
-from src.db.quota import Reservation, utc_today
+from src.db.quota import GuestPass, Reservation, guest_keys, utc_today
 
 # Starts with the JPEG magic bytes so it looks like a real figure.
 JPEG_BYTES = b"\xff\xd8\xff\xe0fake-jpeg-for-tests"
@@ -81,10 +82,11 @@ class _FakeRetriever:
 
 
 class FakeQuota:
-    """Stands in for ``src/db/quota.py``: tokens spent per user and day, in memory."""
+    """Stands in for ``src/db/quota.py``: members' tokens and guests' questions per key and day, in memory."""
 
     def __init__(self) -> None:
         self.tokens: dict[tuple[str, object], int] = {}
+        self.questions: dict[tuple[str, object], int] = {}
 
     def reserve_tokens(self, engine, user_id: str, budget: int, reserve: int, day=None) -> Reservation | None:
         """Mimic ``reserve_tokens``: add ``reserve`` unless ``budget`` is already spent."""
@@ -97,16 +99,46 @@ class FakeQuota:
 
     def settle_tokens(self, engine, reservation: Reservation, spent: int) -> None:
         """Mimic ``settle_tokens``: swap the reservation for the real count."""
-        self._add(reservation, spent - reservation.reserved)
+        self._add_tokens(reservation, spent - reservation.reserved)
 
     def release_tokens(self, engine, reservation: Reservation) -> None:
         """Mimic ``release_tokens``: give the reservation back."""
-        self._add(reservation, -reservation.reserved)
+        self._add_tokens(reservation, -reservation.reserved)
 
-    def _add(self, reservation: Reservation, tokens: int) -> None:
+    def tokens_spent(self, engine, user_id: str, day=None) -> int:
+        """Mimic ``tokens_spent``."""
+        return self.tokens.get((user_id, day or utc_today()), 0)
+
+    def _add_tokens(self, reservation: Reservation, tokens: int) -> None:
         """Add ``tokens`` to the reservation's day, never below 0."""
         key = (reservation.user_id, reservation.day)
         self.tokens[key] = max(0, self.tokens.get(key, 0) + tokens)
+
+    def _asked(self, key: str, day=None) -> int:
+        """Questions under ``key`` on ``day``, or over all days."""
+        return sum(n for (k, d), n in self.questions.items() if k == key and (day is None or d == day))
+
+    def admit_guest(self, engine, guest_id: str, ip: str, per_browser: int, per_ip: int, day=None):
+        """Mimic ``admit_guest``: count under both keys only when both have room."""
+        day = day or utc_today()
+        browser_key, ip_key = guest_keys(guest_id, ip)
+        if self._asked(ip_key, day) >= per_ip:
+            return "ip"
+        if self._asked(browser_key) >= per_browser:
+            return "browser"
+        for key in (browser_key, ip_key):
+            self.questions[(key, day)] = self.questions.get((key, day), 0) + 1
+        return GuestPass(browser_key, ip_key, day)
+
+    def release_guest(self, engine, guest_pass: GuestPass) -> None:
+        """Mimic ``release_guest``."""
+        for key in (guest_pass.browser_key, guest_pass.ip_key):
+            self.questions[(key, guest_pass.day)] = max(0, self.questions.get((key, guest_pass.day), 0) - 1)
+
+    def guest_questions_left(self, engine, guest_id: str, ip: str, per_browser: int, per_ip: int, day=None) -> int:
+        """Mimic ``guest_questions_left``."""
+        browser_key, ip_key = guest_keys(guest_id, ip)
+        return max(0, min(per_browser - self._asked(browser_key), per_ip - self._asked(ip_key, day or utc_today())))
 
 
 class FakeStore:

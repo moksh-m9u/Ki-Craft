@@ -6,11 +6,11 @@ model, or the provider, model and API key in the body's
 optional ``llm`` object. The paths below are short; ``api/main.py`` adds the
 ``/v1`` prefix.
 
-Both need a signed-in user (``api/auth.py``) when sign-in is on, and pass
-the limits in ``api/limits.py``: a burst limit per user, and for questions
-answered with the server's model key, the daily token budget. The answer's
-real tokens are counted when it ends and given back when it fails. The
-``X-Tokens-Remaining`` response header says what is left of today's budget.
+Both pass ``admit_question`` (``api/limits.py``) before any work: a
+signed-in member spends their daily token budget, a guest one of their free
+questions (only through the site's proxy), and a failed answer gives it
+back. The answer's token counts are not sent to the client; they settle the
+budget and are recorded in the LangSmith trace.
 """
 
 from __future__ import annotations
@@ -21,12 +21,12 @@ from contextlib import closing
 from typing import Annotated
 
 from anyio import CancelScope
-from fastapi import APIRouter, Body, Depends, Request, Response
+from fastapi import APIRouter, Body, Depends, Request
 from fastapi.responses import StreamingResponse
 from starlette.concurrency import iterate_in_threadpool, run_in_threadpool
 
 from api.auth import signed_in_user
-from api.limits import Charge, admit_question, check_server_key_size
+from api.limits import Charge, admit_question
 from api.openapi_examples import QUERY_BODY_EXAMPLES, error_responses
 from api.responses import answer_payload, retrieve_response
 from api.schemas import QueryRequest, QueryResponse
@@ -52,6 +52,9 @@ router = APIRouter(tags=["query"])
         "the prompt: a cited label that matches neither is listed in `unknown`.\n\n"
         "Without `llm` the server's default model answers, and `top_k` and "
         "`max_images` have smaller caps (10 and 1 to 5 by default; 422 above them). "
+        "Signed-in members spend a daily budget; without a session token, a guest "
+        "vouched for by the site's proxy may ask a few smaller questions, and anyone "
+        "else gets 401. "
         "With `llm` the given provider and model answer using your `api_key`. A provider or model "
         "not in the server's catalogue returns 422; a provider failure (bad key, "
         "quota, timeout, empty answer) returns 502."
@@ -61,7 +64,6 @@ router = APIRouter(tags=["query"])
 )
 async def query(
     request: Request,
-    response: Response,
     req: Annotated[QueryRequest, Body(openapi_examples=QUERY_BODY_EXAMPLES)],
     user_id: Annotated[str | None, Depends(signed_in_user)],
 ) -> QueryResponse:
@@ -75,7 +77,6 @@ async def query(
     """
     service = request.app.state.service
     model = service.choose_model(req.llm)
-    check_server_key_size(req)
     charge = await admit_question(request, user_id, req)
     try:
         answer, chunks, figures, usage = await service.answer(req.query, req.top_k, req.max_images, model)
@@ -83,9 +84,8 @@ async def query(
         await run_in_threadpool(charge.finish, None)
         raise
     await run_in_threadpool(charge.finish, usage)
-    response.headers.update(charge.headers)
     retrieval = retrieve_response(req.query, chunks)
-    result = answer_payload(answer, retrieval.num_chunks, figures, usage)
+    result = answer_payload(answer, retrieval.num_chunks, figures)
     return QueryResponse(**retrieval.model_dump(), **result.model_dump())
 
 
@@ -107,8 +107,9 @@ def _stream_frames(
     is still thinking. Retrieval and store failures happen before that first
     frame and so are still HTTP errors; a model failure at any point after
     it, before or after the first token, ends the stream with an ``error``
-    event (the 200 status has already been sent). The ``done`` event counts
-    the answer's real tokens; an ``error`` event gives the reservation back.
+    event (the 200 status has already been sent). The answer's usage settles
+    the asker's count when the ``done`` event goes out; an ``error`` event
+    gives the question back.
     """
     events = service.stream_answer(req.query, req.top_k, req.max_images, model)
     with closing(events):
@@ -124,7 +125,7 @@ def _stream_frames(
                     yield _sse("token", {"delta": value})
                 elif kind == "usage":
                     charge.finish(value)
-                    result = answer_payload("".join(tokens), retrieval.num_chunks, figures, value)
+                    result = answer_payload("".join(tokens), retrieval.num_chunks, figures)
                     yield _sse("done", {"num_chunks": retrieval.num_chunks, **result.model_dump()})
         except LLMProviderError as exc:
             charge.finish(None)
@@ -146,7 +147,7 @@ def _stream_frames(
         "|---|---|\n"
         "| `retrieval` | The retrieved chunks, as `POST /v1/retrieve` returns them |\n"
         "| `token` | `{\"delta\": \"...\"}`, one per answer fragment |\n"
-        "| `done` | `answer`, `num_chunks`, `figures`, `citations`, `usage` |\n"
+        "| `done` | `answer`, `num_chunks`, `figures`, `citations` |\n"
         "| `error` | `{\"status\": 502, \"message\": \"...\"}`, in place of `done` |\n\n"
         "`retrieval` is sent as soon as the chunks are found, before the model is "
         "called. Errors before it (an invalid `llm`, a store that cannot load) are "
@@ -172,7 +173,6 @@ async def query_stream(
     """
     service = request.app.state.service
     model = service.choose_model(req.llm)
-    check_server_key_size(req)
     await service.ensure_ready()
     charge = await admit_question(request, user_id, req)
     frames = _stream_frames(service, req, model, charge)
@@ -194,4 +194,4 @@ async def query_stream(
             with CancelScope(shield=True):
                 await run_in_threadpool(frames.close)
 
-    return StreamingResponse(generate(), media_type="text/event-stream", headers=charge.headers)
+    return StreamingResponse(generate(), media_type="text/event-stream")

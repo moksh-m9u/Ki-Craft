@@ -1,4 +1,4 @@
-/** Present one query and its answer, with evidence navigation and actual usage. */
+/** Present one query and its answer, with evidence navigation. */
 
 import Link from "next/link";
 import { useState } from "react";
@@ -21,7 +21,6 @@ function saysNotStated(answer: string): boolean {
   return notStated.test(answer);
 }
 
-const number = new Intl.NumberFormat("en-US");
 
 type Props = {
   turn: Turn;
@@ -82,7 +81,6 @@ function useCopied(): [string | null, (key: string, text: string) => void] {
 /** Render a turn in place as retrieval and answer events arrive. */
 export function ChatTurn({ turn, onEvidence, onRetry, onAskAgain, onFollowUp, waking }: Props) {
   const [copied, copy] = useCopied();
-  const usage = turn.answer?.usage;
   const validLabels = new Set([
     ...turn.retrieval?.chunks.map(({ chunk_id }) => `C${chunk_id}`) ?? [],
     ...turn.answer?.figures.map(({ label }) => label) ?? [],
@@ -177,18 +175,6 @@ export function ChatTurn({ turn, onEvidence, onRetry, onAskAgain, onFollowUp, wa
             <span>Ask next</span>
             {followUps.map((question) => <button key={question} type="button" onClick={() => onFollowUp(question)}>{question}</button>)}
           </div>
-        )}
-        {usage && (
-          <details className="usage">
-            <summary>Response usage <span>{number.format(usage.total_tokens)} tokens</span></summary>
-            <dl>
-              <div><dt>Model</dt><dd>{usage.model}</dd></div>
-              <div><dt>Tokens in / out</dt><dd>{number.format(usage.input_tokens)} / {number.format(usage.output_tokens)}</dd></div>
-              <div><dt>Figures sent</dt><dd>{usage.prompt_images}</dd></div>
-              <div><dt>Model latency</dt><dd>{usage.latency_ms === null ? "—" : `${(usage.latency_ms / 1000).toFixed(1)} s`}</dd></div>
-              <div><dt>Estimated cost</dt><dd>{usage.estimated_cost_usd === null ? "—" : `$${usage.estimated_cost_usd.toFixed(5)}`}</dd></div>
-            </dl>
-          </details>
         )}
       </div>
     </article>

@@ -18,15 +18,21 @@ def test_query_with_broken_store_is_503(client, backend):
     assert response.status_code == 503
     assert response.json() == {"detail": "Database unavailable; try again shortly."}, "the reason stays in the log"
 
-def test_query_returns_answer_and_usage(client, backend):
+def images_sent(backend) -> int:
+    """Figures in the last prompt the fake model received."""
+    return sum(part["type"] == "image_url" for part in backend.prompts[-1][1].content)
+
+
+def test_query_returns_the_answer_without_usage(client, backend):
+    """Token counts, model and cost stay on the server (traced in LangSmith): they would show the prompt's size."""
     response = client.post("/v1/query", json={"query": "LM317 pins", "top_k": 2})
     assert response.status_code == 200
     body = response.json()
 
     assert body["answer"] == "Hello world"
     assert body["num_chunks"] == 2
-    assert body["usage"]["input_tokens"] == 10
-    assert body["usage"]["prompt_images"] == 1
+    assert "usage" not in body
+    assert images_sent(backend) == 1
 
     system, user = backend.prompts[0]
     assert "using only the context provided" in system.content
@@ -64,8 +70,7 @@ def test_query_defaults_come_from_settings(client, backend):
 
     body = client.post("/v1/query", json={"query": "LM317 pins"}).json()
     assert body["num_chunks"] == min(RETRIEVAL_K, 2)
-    assert body["usage"]["chunks_used"] == body["num_chunks"]
-    assert body["usage"]["prompt_images"] <= GENERATION_MAX_IMAGES
+    assert images_sent(backend) <= GENERATION_MAX_IMAGES
 
     prompt = "\n".join(part["text"] for part in backend.prompts[0][1].content if part["type"] == "text")
     assert "[C2] Document:" in prompt
@@ -124,12 +129,9 @@ def test_stream_done_event_matches_the_query_answer(client):
     body = {"query": "LM317 pins", "top_k": 2}
     whole = client.post("/v1/query", json=body).json()
     done = parse_sse(client.post("/v1/query/stream", json=body).text)[-1][1]
-    assert set(done) == {"num_chunks", "answer", "figures", "citations", "usage"}
+    assert set(done) == {"num_chunks", "answer", "figures", "citations"}
     for key in ("answer", "figures", "citations"):
         assert done[key] == whole[key]
-    for usage in (done["usage"], whole["usage"]):
-        usage.pop("latency_ms")
-    assert done["usage"] == whole["usage"]
 
 
 def test_stream_done_event_checks_citations(client, backend):
@@ -164,7 +166,7 @@ def test_stream_uses_requested_llm_and_body_options(client, backend):
     assert response.status_code == 200
     events = parse_sse(response.text)
     assert events[0][1]["num_chunks"] == 1
-    assert events[-1][1]["usage"]["model"] == "openai/gpt-oss-20b"
+    assert backend.client_kwargs[-1]["model"] == "openai/gpt-oss-20b"
     assert backend.client_kwargs[-1]["api_key"] == "test-key"
     assert backend.client_kwargs[-1]["max_tokens"] == 720
 
@@ -182,7 +184,7 @@ def test_query_with_llm_uses_chosen_model_and_key(client, backend):
     assert response.status_code == 200
     body = response.json()
     assert body["answer"] == "Hello world"
-    assert body["usage"]["model"] == "gemini-3.5-flash-lite"
+    assert backend.client_kwargs[-1]["model"] == "gemini-3.5-flash-lite"
     # The SecretStr is unwrapped once, so the client gets the plain key.
     assert backend.client_kwargs[-1]["google_api_key"] == "test-key"
 
@@ -190,7 +192,7 @@ def test_query_with_text_only_model_gets_no_figures(client, backend):
     """A model the catalogue marks text-only is sent the text and tables only."""
     response = client.post("/v1/query", json={"query": "LM317 pins", "top_k": 2, "llm": llm_body()})
     assert response.status_code == 200
-    assert response.json()["usage"]["prompt_images"] == 0
+    assert images_sent(backend) == 0
     assert {part["type"] for part in backend.prompts[0][1].content} == {"text"}
     assert len(response.json()["chunks"][1]["image_urls"]) == 1, "the response still lists the chunk's figure URL"
     assert response.json()["figures"] == [], "but no figure was sent to the model"

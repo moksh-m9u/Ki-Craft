@@ -30,6 +30,7 @@ supporting evidence: the exact document chunks, their tables, and their figures.
 | `/v1/query/stream` | POST | Same body as `/v1/query`, with a streamed answer | Server-Sent Events |
 | `/v1/images/{record_id}/{position}` | GET | Fetch one figure as an image (stable URL) | raw JPEG bytes |
 | `/v1/providers` | GET | The providers and models the `llm` object accepts | `ProviderList` |
+| `/v1/allowance` | GET | What the caller has left to ask today | `{kind, percent_left, questions_left, resets_at}` |
 | `/v1/documents` | GET | List the indexed documents | `DocumentList` |
 | `/v1/documents/{document_id}/chunks` | GET | One page of a document's chunks, in reading order | `ChunkPage` |
 | `/docs` | GET | Swagger UI (try-it-out docs) | HTML |
@@ -38,7 +39,7 @@ There are only **three shapes** you need to understand:
 
 1. **Request** — `{"query": "...", "top_k": 5}` (`top_k` optional). The two query endpoints also take an optional `max_images` and an optional `llm` object to pick the model.
 2. **`RetrieveResponse`** — the chunks + everything they contain.
-3. **`QueryResponse`** — the same, plus `answer`, `figures`, `citations` and `usage`.
+3. **`QueryResponse`** — the same, plus `answer`, `figures` and `citations`. Token counts, the model and the cost are not returned: they would show how large the prompt is. The server records them in its LangSmith trace.
 
 ### Errors
 
@@ -47,10 +48,21 @@ answer. Every error body has the same shape: `{"detail": "..."}`.
 
 | Status | Meaning | Example `detail` |
 |---|---|---|
+| `401` | The query routes got an invalid session token, or none from a caller the site's proxy did not vouch for, or a guest has used their free questions (2 per browser, 10 per network a day). `detail` is written for the visitor | `"Sign in to ask a question."`, `"You have asked your 2 free questions. Sign in to keep asking."` |
 | `422` | The body is invalid (FastAPI's own check, `detail` is a list of `{type, loc, msg}`; the rejected value is never echoed, so an `llm.api_key` cannot come back in it), or `llm` named a provider or model that is not in the catalogue, or a question without `llm` asked for more than the server's model answers with (`top_k` above 10, `max_images` 0 or above 5) | `"Model gpt-9 not found for provider openai"`, `"top_k can be at most 10 with the server's model; use your own API key for more."` |
+| `429` | A burst limit (a few questions or retrievals at once) or a member's daily answer budget. `Retry-After` gives the seconds to wait; the budget resets at 00:00 UTC | `"Too many questions in a short time. Try again in 7 seconds."`, `"You have used today's answers. They come back at 00:00 UTC, or ask with your own API key in Settings."` |
 | `500` | Unexpected server error; the real message is only in the server log | `"Internal server error"` |
 | `502` | The model provider failed, or it returned no answer text. The provider's own message stays in the server log; `detail` names only the kind of failure: rate limit or quota (429), rejected key, unavailable (503), timeout, or other | `"The model provider refused the request: rate limit or quota exceeded (429)."`, `"The model provider rejected the API key."`, or `"The model used its whole output budget (512 tokens, reasoning included) before writing any answer text. Raise max_tokens and try again."` |
 | `503` | The database could not be reached, at startup or during the request (the network went away, Neon closed the connection). The reason, which can name the database host, stays in the server log. Safe to retry | `"Database unavailable; try again shortly."` |
+
+**Who may ask.** A signed-in member (Clerk session token in `Authorization:
+Bearer`) spends a daily budget of model tokens on the server's model; with their
+own key in `llm` they spend none. Without a token, a guest vouched for by the
+site's `/api/rag` proxy may ask 2 questions per browser and 10 per network a
+day, each at most 500 characters with up to 5 chunks and 3 figures, and never
+with their own key. `GET /v1/allowance` reports what is left: `member` with
+`percent_left` and `resets_at`, `guest` with `questions_left`, or `unlimited`.
+Token counts are never sent.
 
 `/health` returns 503 with its usual body (`status: "error"` plus `detail`),
 so an uptime probe can rely on the status code alone.
@@ -143,7 +155,7 @@ the Hugging Face router on both query endpoints.
 ## 3. The response — what comes back
 
 This is what `POST /v1/query` returns (identical top-level shape for `/v1/retrieve`,
-minus `answer`, `figures`, `citations` and `usage`):
+minus `answer`, `figures` and `citations`):
 
 ```jsonc
 {
@@ -310,7 +322,7 @@ model is still working (that can take tens of seconds).
 |---|---|---|
 | `retrieval` | a full `RetrieveResponse` (the chunks) | first, as soon as retrieval finishes |
 | `token` | `{"delta": "The "}` | many times, one fragment of the answer each |
-| `done` | `{"answer": "...", "num_chunks": 2, "figures": [...], "citations": {...}, "usage": {...}}` | after the last token; `figures` and `citations` as in `/v1/query` |
+| `done` | `{"answer": "...", "num_chunks": 2, "figures": [...], "citations": {...}}` | after the last token; `figures` and `citations` as in `/v1/query` |
 | `error` | `{"status": 502, "message": "..."}` | replaces `done` if the provider fails, before or after the first `token`. Unexpected server errors carry `status: 500` |
 
 ```bash

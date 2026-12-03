@@ -2,8 +2,8 @@
 
 The service (``api/service.py``) runs retrieval, generation and the corpus
 reads and gets back project objects: :class:`src.chunk.Chunk`,
-:class:`src.retrieval.prompt.PromptFigure`, :class:`src.retrieval.usage.Usage`
-and :class:`src.db.browse.DocumentSummary`. The functions here map those onto the
+:class:`src.retrieval.prompt.PromptFigure` and
+:class:`src.db.browse.DocumentSummary`. The functions here map those onto the
 Pydantic models in ``api/schemas.py``, which is the only place figure URLs
 are built. Nothing here touches the database, a model or a file.
 """
@@ -11,13 +11,11 @@ are built. Nothing here touches the database, a model or a file.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import asdict
 
 from src.db.browse import DocumentSummary
 from src.chunk import Chunk
 from src.retrieval.citations import find_citations
 from src.retrieval.prompt import PromptFigure
-from src.retrieval.usage import Usage
 
 from api.schemas import (
     AnswerPayload,
@@ -29,7 +27,6 @@ from api.schemas import (
     FigurePayload,
     RetrieveResponse,
     StoredChunk,
-    UsageMetadata,
 )
 
 
@@ -88,9 +85,7 @@ def figure_payloads(figures: Sequence[PromptFigure]) -> list[FigurePayload]:
     ]
 
 
-def answer_payload(
-    answer: str, chunk_count: int, figures: Sequence[PromptFigure], usage: Usage
-) -> AnswerPayload:
+def answer_payload(answer: str, chunk_count: int, figures: Sequence[PromptFigure]) -> AnswerPayload:
     """Build the answer part of ``/v1/query``, which the stream's ``done`` event also sends.
 
     The answer's ``[C1]`` and ``[IMG1]`` citations are checked here against
@@ -101,10 +96,11 @@ def answer_payload(
         chunk_count: Chunks in the response; ``C1`` to ``C<chunk_count>`` exist.
         figures: The figures sent to the model; only those with a URL are
             listed, and only their labels count as sent.
-        usage: The answer's token counts, timing and prompt size.
 
     Returns:
-        The answer, the figures, the checked citations and the usage.
+        The answer, the figures and the checked citations. The answer's token
+        counts are not sent: they would show how large the prompt is. They are
+        recorded in the LangSmith trace and settle the daily budget instead.
     """
     sent = figure_payloads(figures)
     found = find_citations(answer, chunk_count, [figure.label for figure in sent])
@@ -112,7 +108,6 @@ def answer_payload(
         answer=answer,
         figures=sent,
         citations=CitationsPayload(chunks=found.chunks, figures=found.figures, unknown=found.unknown),
-        usage=UsageMetadata(**asdict(usage)),
     )
 
 

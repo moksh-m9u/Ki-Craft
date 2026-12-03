@@ -162,6 +162,12 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **Retry-After.** An HTTP response header saying how many seconds to wait before trying again; sent with every 429 here.
 
+**Guest question.** A question from a visitor who has not signed in. The site lets them ask a few (2 per browser, 10 per network a day) before asking them to sign in, so they can see an answer first. The site's proxy names the guest's browser by a random id in a cookie and vouches for it with a shared secret, so only the site can let guests in. `api/limits.py`, `src/db/quota.py`.
+
+**HttpOnly cookie.** A cookie the browser sends with every request to the site but never shows to the page's JavaScript, so a script injected into the page cannot read or copy it. The guest id is kept this way.
+
+**Allowance.** What a visitor has left to ask today, as the site shows it: a percentage of the daily budget for a signed-in member, the free questions left for a guest. Token counts are never sent, because they would show how large the prompt is. `GET /v1/allowance`.
+
 **Lifespan.** The FastAPI hook that runs code once when the server starts and once when it stops. Here it builds the embedding client and the database engine a single time instead of per request. `api/main.py`.
 
 **Router (`APIRouter`).** A FastAPI object that collects endpoints in a module that does not have the app. `@router.get(...)` only records a route; `app.include_router(router)` copies the routes into the app, adding the router's `prefix` and `tags`. Here: one router per file in `api/routers/`.

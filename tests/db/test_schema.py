@@ -161,3 +161,31 @@ def test_migration_downgrade_drops_the_tables_children_first():
     sql = _migration_sql("downgrade")
     drops = [line for line in sql.splitlines() if line.startswith("DROP TABLE")]
     assert drops == ["DROP TABLE images;", "DROP TABLE chunks;", "DROP TABLE documents;"]
+
+
+def test_guest_questions_are_checked_on_insert_as_well_as_on_update():
+    """A browser's first question of a new day must still count its questions on earlier days."""
+    from datetime import date
+
+    from src.db.quota import _asked, _count_if_room
+
+    class Recorder:
+        """A connection that records the SQL it is given and reports one row added."""
+
+        sql = ""
+
+        def execute(self, statement):
+            self.sql = _words(str(statement.compile(dialect=postgresql.dialect())))
+            return self
+
+        def scalar_one_or_none(self):
+            return 1
+
+    connection = Recorder()
+    assert _count_if_room(connection, "guest:abc", date(2026, 12, 3), _asked("guest:abc") < 2)
+    insert_part, _, update_part = connection.sql.partition("on conflict")
+    assert "insert into query_usage (user_id, day, used, tokens) select" in insert_part
+    assert "where (select coalesce(sum(query_usage.used)" in insert_part, "the insert is guarded"
+    assert "do update set used=(query_usage.used +" in update_part.replace(" = ", "=")
+    assert "where (select coalesce(sum(query_usage.used)" in update_part, "and so is the update"
+    assert "query_usage.day" not in insert_part.split("where", 1)[1], "a browser's questions are summed over all days"

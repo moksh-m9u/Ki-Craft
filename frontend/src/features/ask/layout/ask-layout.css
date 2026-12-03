@@ -39,10 +39,13 @@
   border-radius: 8px;
 }
 .workspace-identity .brand:hover { background: var(--raised); }
-.session-usage {
-  margin-inline-end: 4px; color: var(--quiet);
+.allowance {
+  display: inline-flex; gap: 6px; align-items: center; margin-inline-end: 4px; color: var(--quiet);
   font-size: .8125rem; white-space: nowrap; font-variant-numeric: tabular-nums;
 }
+.allowance[data-empty] { color: var(--muted); }
+.allowance-bar { width: 44px; height: 4px; overflow: hidden; border-radius: 2px; background: var(--line); }
+.allowance-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
 .workspace-control {
   display: inline-flex; flex: 0 0 auto; gap: 6px; align-items: center; justify-content: center;
   min-width: 40px; min-height: 40px; padding: 5px 8px; border: 1px solid transparent;
@@ -122,7 +125,7 @@
 .workspace-sidebar li button[data-selected="true"] { background: var(--raised); border-color: var(--line); color: var(--text); }
 
 @media (max-width: 1220px) {
-  .workspace-tools .session-usage span { display: none; }
+  .workspace-tools .allowance > span:not(.allowance-bar) { display: none; }
 }
 @media (max-width: 960px) {
   .ask-columns:not([data-narrow]) > .side-pane { display: none; }
@@ -141,8 +144,8 @@
   .workspace-identity .brand { width: 35px; height: 40px; }
   .workspace-identity .brand img { width: 24px; height: 24px; }
   .workspace-tools .workspace-control span { display: none; }
-  /* Four controls are enough on a phone: sidebar, new chat, Evidence, and the brand home link. Each answer still shows its own usage. */
-  .workspace-tools :is(.session-usage, .appearance-control) { display: none; }
+  /* Four controls are enough on a phone: sidebar, new chat, Evidence, and the brand home link. */
+  .workspace-tools :is(.allowance-bar, .appearance-control) { display: none; }
   .workspace-sidebar .sidebar-appearance { display: flex; }
 }
 @media (prefers-reduced-motion: reduce) {

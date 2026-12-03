@@ -171,10 +171,22 @@ RETRIEVE_REFILL_SECONDS: float = float(os.getenv("RETRIEVE_REFILL_SECONDS", "1")
 # refused on the server key.
 SERVER_KEY_MAX_TOP_K: int = int(os.getenv("SERVER_KEY_MAX_TOP_K", "10"))
 SERVER_KEY_MAX_IMAGES: int = int(os.getenv("SERVER_KEY_MAX_IMAGES", "5"))
+# Guests (no account) may try a few questions before signing in. They are
+# counted per browser (a random id the site keeps in a cookie), over all
+# days, and per visitor IP address per UTC day, so clearing cookies only goes
+# so far; past either limit, the site asks them to sign in. Guest questions
+# are smaller than a signed-in user's: a shorter question, fewer chunks and
+# figures, and never the guest's own model key.
+GUEST_QUESTIONS_PER_BROWSER: int = int(os.getenv("GUEST_QUESTIONS_PER_BROWSER", "2"))
+GUEST_QUESTIONS_PER_IP: int = int(os.getenv("GUEST_QUESTIONS_PER_IP", "10"))
+GUEST_MAX_QUESTION_CHARS: int = int(os.getenv("GUEST_MAX_QUESTION_CHARS", "500"))
+GUEST_MAX_TOP_K: int = int(os.getenv("GUEST_MAX_TOP_K", "5"))
+GUEST_MAX_IMAGES: int = int(os.getenv("GUEST_MAX_IMAGES", "3"))
 # Shared with the site's /api/rag proxy. Every request reaches this API from
-# Vercel's servers, so the proxy sends the visitor's IP address in
-# X-Visitor-IP with this secret in X-Proxy-Secret; the API believes that
-# header only when the secret matches. Empty, the header is ignored.
+# Vercel's servers, so the proxy names the visitor (X-Visitor-IP) and the
+# guest's browser (X-Guest-Id) with this secret in X-Proxy-Secret; the API
+# believes those headers only when the secret matches. Empty, they are
+# ignored and guests cannot ask.
 RAG_PROXY_SECRET: str = os.getenv("RAG_PROXY_SECRET", "")
 
 # PDF extraction settings (unstructured partition_pdf)

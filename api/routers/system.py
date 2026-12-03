@@ -29,6 +29,7 @@ def root(request: Request) -> dict:
             "POST /v1/query": "Retrieve chunks and generate a full answer; an optional llm object picks the model",
             "POST /v1/query/stream": "SSE stream of the answer with the same request body as /v1/query",
             "GET /v1/providers": "List the providers and models the llm object accepts",
+            "GET /v1/allowance": "What the caller has left to ask today: a percentage for members, questions for guests",
             "GET /v1/documents": "List the indexed documents with their chunk, figure and table counts",
             "GET /v1/documents/{document_id}/chunks": "One page of a document's chunks, in reading order",
             "GET /v1/images/{record_id}/{position}": "Fetch one figure of a stored chunk (stable URL)",

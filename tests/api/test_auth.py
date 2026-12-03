@@ -1,4 +1,4 @@
-"""Sign-in on the query routes, and the daily token budget it unlocks.
+"""Sign-in on the query routes, the daily token budget it unlocks, and what a member has left.
 
 A throwaway RSA key pair stands in for Clerk's: tokens are signed with its
 private key, and the app's verifier is given its public key instead of
@@ -86,26 +86,33 @@ def test_other_routes_stay_public(secure):
     assert secure.post("/v1/retrieve", json={"query": "LM317 pins"}).status_code == 200
 
 
+def percent_left(client) -> int:
+    """The member's allowance as the site reads it."""
+    body = client.get("/v1/allowance", headers=signed_in()).json()
+    assert body["kind"] == "member" and body["resets_at"] is not None
+    return body["percent_left"]
+
+
 def test_answers_spend_their_real_tokens_until_the_budget_is_gone(secure, backend):
+    assert percent_left(secure) == 100
     first = secure.post("/v1/query", json={"query": "LM317 pins"}, headers=signed_in())
     assert first.status_code == 200
-    assert first.headers["x-tokens-remaining"] == str(BUDGET - RESERVE), "reserved before the answer"
+    assert not any(key.startswith("x-tokens") for key in first.headers), "token counts are never sent"
     assert spent(backend) == [ANSWER_TOKENS], "the reservation became the real count"
+    assert percent_left(secure) == 60  # 12 of 30 spent
 
-    second = secure.post("/v1/query/stream", json={"query": "LM317 pins"}, headers=signed_in())
-    assert second.status_code == 200
-    assert second.headers["x-tokens-remaining"] == str(BUDGET - ANSWER_TOKENS - RESERVE)
+    assert secure.post("/v1/query/stream", json={"query": "LM317 pins"}, headers=signed_in()).status_code == 200
     assert spent(backend) == [2 * ANSWER_TOKENS]
 
     # 24 of 30 spent: one more answer may start, and goes over the budget.
     assert secure.post("/v1/query", json={"query": "LM317 pins"}, headers=signed_in()).status_code == 200
     assert spent(backend) == [3 * ANSWER_TOKENS]
+    assert percent_left(secure) == 0
 
     refused = secure.post("/v1/query", json={"query": "LM317 pins"}, headers=signed_in())
     assert refused.status_code == 429
-    assert refused.headers["x-tokens-remaining"] == "0"
     assert 0 < int(refused.headers["retry-after"]) <= 86_400
-    assert f"today's {BUDGET:,} tokens" in refused.json()["detail"]
+    assert "today's answers" in refused.json()["detail"] and str(BUDGET) not in refused.json()["detail"]
     assert len(backend.prompts) == 3, "a refused question never reaches the model"
 
 
@@ -122,7 +129,6 @@ def test_own_key_questions_spend_nothing(secure, backend, monkeypatch):
     for _ in range(3):
         response = secure.post("/v1/query", json={"query": "LM317 pins", "llm": llm_body()}, headers=signed_in())
         assert response.status_code == 200
-        assert "x-tokens-remaining" not in response.headers
     assert backend.quota.tokens == {}
 
 
@@ -136,6 +142,7 @@ def test_unlimited_users_are_not_counted(secure, backend, monkeypatch):
     for _ in range(3):
         assert secure.post("/v1/query", json={"query": "LM317 pins"}, headers=signed_in()).status_code == 200
     assert backend.quota.tokens == {}
+    assert secure.get("/v1/allowance", headers=signed_in()).json()["kind"] == "unlimited"
 
 
 def test_failed_answer_gives_the_reservation_back(secure, backend):
@@ -152,6 +159,6 @@ def test_failed_stream_gives_the_reservation_back(secure, backend):
 
 
 def test_sign_in_off_asks_nothing_and_counts_nothing(client, backend):
-    response = client.post("/v1/query", json={"query": "LM317 pins"})
-    assert response.status_code == 200 and "x-tokens-remaining" not in response.headers
+    assert client.post("/v1/query", json={"query": "LM317 pins"}).status_code == 200
     assert backend.quota.tokens == {}
+    assert client.get("/v1/allowance").json()["kind"] == "unlimited"

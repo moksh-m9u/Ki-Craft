@@ -15,6 +15,8 @@ import { ChatWelcome } from "./chat/chat-welcome";
 import { Composer } from "./chat/composer";
 import { PaneDivider } from "./layout/pane-divider";
 import { AccountControl } from "./settings/account-control";
+import { AllowanceMeter, useAllowance } from "./settings/allowance";
+import { guestQuestionLimit, questionLimit } from "@/lib/content/questions";
 import { SettingsDialog } from "./settings/settings-dialog";
 import { useAskShortcuts } from "./layout/use-ask-shortcuts";
 import { defaultSettings, useConversation } from "./chat/use-conversation";
@@ -28,7 +30,6 @@ import "./layout/ask-evidence.css";
 import "./settings/ask-dialogs.css";
 
 const firstEvidence: EvidenceSelection = { tab: "chunks" };
-const number = new Intl.NumberFormat("en-US");
 
 /** Provide a viewport-sized workspace with independently scrolling chat and evidence. */
 export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
@@ -60,22 +61,30 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
   const latest = conversation.turns.at(-1);
   const inspected = conversation.turns.find((turn) => turn.id === selectedTurn) ?? latest;
   const running = latest?.stage === "searching" || latest?.stage === "writing";
-  const tokens = conversation.turns.reduce((sum, turn) => sum + (turn.answer?.usage?.total_tokens ?? 0), 0);
+  // A guest may ask a few smaller questions before signing in (api/limits.py).
+  const guest = auth.isLoaded && !auth.isSignedIn;
+  const finished = conversation.turns.filter((turn) => turn.stage === "complete" || turn.stage === "error").length;
+  // Read again after sign-in or sign-out, after each answer, and once a sleeping server has woken.
+  const allowance = useAllowance(`${auth.isSignedIn}:${finished}:${waking}`);
   const newChatKeys = useAskShortcuts({ input, newChat, stop: conversation.stop, running });
 
   useEffect(() => {
     if (followLatest.current && log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [conversation.turns, layout.showChat]);
 
-  // A session can end between loading the page and asking (the server then answers 401): open sign-in once for that turn.
+  // A guest's free questions can run out, or a session can end, between loading the page and asking
+  // (the server then answers 401): open sign-in once for that turn, back to this question.
   const signInShownFor = useRef<number | null>(null);
   useEffect(() => {
     const last = conversation.turns.at(-1);
     if (!last || last.errorStatus !== 401 || signInShownFor.current === last.id) return;
     signInShownFor.current = last.id;
+    // Signed in already, the 401 means the API refused the session (another site origin, or a Clerk outage):
+    // the error message stays in the chat, since Clerk will not open sign-in over an active session.
+    if (auth.isSignedIn) return;
     const back = `/ask?q=${encodeURIComponent(last.question)}`;
     clerk.openSignIn({ forceRedirectUrl: back, signUpForceRedirectUrl: back });
-  }, [conversation.turns, clerk]);
+  }, [conversation.turns, clerk, auth.isSignedIn]);
 
   /** Put a question in the box for the visitor to send or edit. */
   function fillQuestion(question: string): void {
@@ -84,13 +93,6 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
   }
 
   function startQuestion(): void {
-    // Answers need a signed-in user; retrieval alone does not. Clerk's sign-in (with its sign-up link)
-    // opens instead, and brings the visitor back to this page with the question still in the box.
-    if (settings.mode === "answer" && auth.isLoaded && !auth.isSignedIn) {
-      const back = `/ask?q=${encodeURIComponent(draft.trim())}`;
-      clerk.openSignIn({ forceRedirectUrl: back, signUpForceRedirectUrl: back });
-      return;
-    }
     const id = conversation.submit(draft.trim(), settings);
     if (id === null) return;
     setDraft("");
@@ -148,7 +150,7 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
           {!showSidebar && <button type="button" className="workspace-control quick-chat" aria-label="New chat" title={`New chat (${newChatKeys})`} aria-keyshortcuts="Control+Shift+O Meta+Shift+O" onClick={newChat}><WorkspaceIcon name="new" /></button>}
         </div>
         <div className="workspace-tools">
-          <span className="session-usage" title="Total input and output tokens reported for this chat">{number.format(tokens)} tokens <span>this chat</span></span>
+          <AllowanceMeter allowance={allowance} />
           <button type="button" className="workspace-control open-evidence" aria-label="Evidence" title={showInspector ? "Hide Evidence" : "Show Evidence"}
             aria-controls="evidence-panel" aria-expanded={showInspector} ref={evidenceButton}
             onClick={() => showInspector ? closeEvidence() : showEvidence(inspected?.id, evidence)}>
@@ -203,6 +205,7 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
             running={running}
             inputRef={input}
             indexed={indexed}
+            questionLimit={guest ? guestQuestionLimit : questionLimit}
           />
         </section>
 
@@ -230,7 +233,7 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
             width={evidencePane.width} min={evidencePane.min} max={evidencePane.max} onResize={evidencePane.resize} />}
         </div>
       </div>
-      {openSettings && <SettingsDialog value={settings} onClose={() => setOpenSettings(false)} onSave={(value) => { setSettings(value); setOpenSettings(false); }} />}
+      {openSettings && <SettingsDialog value={settings} guest={guest} onClose={() => setOpenSettings(false)} onSave={(value) => { setSettings(value); setOpenSettings(false); }} />}
       {openAppearance && <AppearanceDialog value={appearance} onChange={changeAppearance} onClose={() => setOpenAppearance(false)} />}
     </main>
   );

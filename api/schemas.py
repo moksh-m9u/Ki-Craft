@@ -7,7 +7,8 @@ request-body examples live with the routes, in ``api/openapi_examples.py``.
 
 from __future__ import annotations
 
-from typing import Any
+from datetime import datetime
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
@@ -195,43 +196,6 @@ class RetrieveResponse(BaseModel):
     )
 
 
-class UsageMetadata(BaseModel):
-    """Token counts and timing of the model call.
-
-    Token counts are as the provider reports them. The cost estimate uses
-    the answering model's prices in ``config/providers.py`` and is null when
-    the catalogue has no price for it.
-    """
-
-    model: str = Field(..., description="Model ID that answered.")
-    input_tokens: int = Field(0, description="Input tokens, as reported by the provider.")
-    output_tokens: int = Field(0, description="Output tokens, reasoning included.")
-    total_tokens: int = Field(0, description="Input plus output tokens.")
-    latency_ms: float | None = Field(None, description="Time spent generating, in milliseconds.")
-    prompt_chars: int = Field(0, description="Characters of text in the prompt.")
-    prompt_images: int = Field(0, description="Figures sent in the prompt.")
-    chunks_used: int = Field(0, description="Chunks sent in the prompt.")
-    estimated_cost_usd: float | None = Field(
-        None, description="Estimated cost in USD at the model's catalogue prices; null when they are unknown."
-    )
-
-    model_config = ConfigDict(
-        json_schema_extra={
-            "example": {
-                "model": "gemini-3.5-flash-lite",
-                "input_tokens": 1024,
-                "output_tokens": 256,
-                "total_tokens": 1280,
-                "latency_ms": 1840.5,
-                "prompt_chars": 8200,
-                "prompt_images": 1,
-                "chunks_used": 2,
-                "estimated_cost_usd": 0.0002,
-            }
-        }
-    )
-
-
 class FigurePayload(BaseModel):
     """A figure sent to the model. The answer cites it by label, as `[IMG1]`."""
 
@@ -343,7 +307,6 @@ class AnswerPayload(BaseModel):
         default_factory=CitationsPayload,
         description="The chunks and figures the answer cites, and any cited label that matches neither.",
     )
-    usage: UsageMetadata = Field(..., description="Token counts and timing of the model call.")
 
 
 class QueryResponse(RetrieveResponse, AnswerPayload):
@@ -371,18 +334,24 @@ class QueryResponse(RetrieveResponse, AnswerPayload):
                     }
                 ],
                 "citations": {"chunks": [1, 2], "figures": ["IMG1"], "unknown": []},
-                "usage": {
-                    "model": "gemini-3.5-flash-lite",
-                    "input_tokens": 1024,
-                    "output_tokens": 256,
-                    "total_tokens": 1280,
-                    "latency_ms": 1840.5,
-                    "prompt_chars": 8200,
-                    "prompt_images": 1,
-                    "chunks_used": 2,
-                    "estimated_cost_usd": 0.0002,
-                },
                 "chunks": [],
             }
         }
+    )
+
+
+class AllowanceResponse(BaseModel):
+    """What the caller has left to ask today, without token counts."""
+
+    kind: Literal["member", "guest", "unlimited"] = Field(
+        ..., description="`member` (signed in), `guest` (no account) or `unlimited` (not counted)."
+    )
+    percent_left: int | None = Field(
+        None, ge=0, le=100, description="For a member: the share of today's answer budget left, 0 to 100."
+    )
+    questions_left: int | None = Field(None, ge=0, description="For a guest: the free questions left before signing in.")
+    resets_at: datetime | None = Field(None, description="For a member: when the budget comes back (00:00 UTC).")
+
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"kind": "member", "percent_left": 72, "questions_left": None, "resets_at": "2026-12-04T00:00:00Z"}}
     )

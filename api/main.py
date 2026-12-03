@@ -23,8 +23,8 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import InterfaceError, OperationalError
 
 from api.auth import SignInRequiredError, SignInUnavailableError, build_verifier
-from api.limits import TOKENS_LEFT_HEADER, RateLimitError, build_limits
-from api.routers import documents, images, providers, query, retrieval, system
+from api.limits import RateLimitError, build_limits
+from api.routers import allowance, documents, images, providers, query, retrieval, system
 from api.service import RAGService, StoreUnavailableError
 from src.models.llm import LLMProviderError, UnknownModelError
 from src.logger import get_logger
@@ -52,14 +52,16 @@ HTML and the URLs of its figures; figures are served by `GET /v1/images/...`.
 **Models.** Without an `llm` object the server's default model answers. With
 one, the answer comes from the provider and model you name, using your API key.
 
-**Sign-in.** The two query routes need a Clerk session token in
-`Authorization: Bearer <token>`; without a valid one they return 401. Every
-other route is public.
+**Sign-in.** The query routes take a Clerk session token in
+`Authorization: Bearer <token>`. Without one, only a guest vouched for by the
+site's proxy may ask, a few small questions; anyone else, and a guest who has
+used their questions, gets 401. Every other route is public.
 
-**Limits.** Each signed-in user may spend a daily budget of model tokens with
-the server's model key (`X-Tokens-Remaining` says what is left; it resets at
-00:00 UTC); questions with your own key in `llm` spend none of it. Questions
-and retrievals also have a burst limit: a few at once, then one every few
+**Limits.** Each signed-in member may spend a daily budget of model tokens
+with the server's model key, reset at 00:00 UTC; questions with your own key
+in `llm` spend none of it. `GET /v1/allowance` says what is left, as a
+percentage for members and as questions for guests. Questions and
+retrievals also have a burst limit: a few at once, then one every few
 seconds. A refused request gets 429 with `Retry-After` in seconds.
 
 **Errors.** Error responses have the body `{"detail": "..."}`. A failing model
@@ -71,6 +73,7 @@ _TAGS = [
     {"name": "query", "description": "Retrieve chunks and generate an answer."},
     {"name": "retrieval", "description": "Retrieve chunks without generating an answer."},
     {"name": "providers", "description": "The providers and models a query can use."},
+    {"name": "allowance", "description": "What the caller has left to ask today."},
     {"name": "documents", "description": "Browse the indexed documents and their chunks."},
     {"name": "images", "description": "Figures of stored chunks."},
     {"name": "system", "description": "Index and health check."},
@@ -100,15 +103,15 @@ async def invalid_request(request: Request, exc: RequestValidationError) -> JSON
 
 @app.exception_handler(SignInRequiredError)
 async def sign_in_required(request: Request, exc: SignInRequiredError) -> JSONResponse:
-    """No valid session token: 401, naming the Bearer scheme as HTTP asks.
+    """Signing in is needed: 401, naming the Bearer scheme as HTTP asks.
 
-    The reason (expired, wrong site, bad signature) goes to the log; the
-    response only says to sign in.
+    The reason (expired, wrong site, bad signature, a guest limit) goes to
+    the log; the response shows only the error's public message.
     """
     logger.info("Refused %s %s: %s", request.method, request.url.path, exc)
     return JSONResponse(
         status_code=401,
-        content={"detail": "Sign in to ask a question."},
+        content={"detail": exc.public},
         headers={"WWW-Authenticate": "Bearer"},
     )
 
@@ -123,10 +126,7 @@ async def sign_in_unavailable(request: Request, exc: SignInUnavailableError) -> 
 @app.exception_handler(RateLimitError)
 async def rate_limited(request: Request, exc: RateLimitError) -> JSONResponse:
     """A burst limit or the daily token budget refused the request: 429 with ``Retry-After``."""
-    headers = {"Retry-After": str(exc.retry_after)}
-    if exc.daily:
-        headers[TOKENS_LEFT_HEADER] = "0"
-    return JSONResponse(status_code=429, content={"detail": str(exc)}, headers=headers)
+    return JSONResponse(status_code=429, content={"detail": str(exc)}, headers={"Retry-After": str(exc.retry_after)})
 
 
 @app.exception_handler(UnknownModelError)
@@ -184,6 +184,7 @@ app.include_router(query.router, prefix="/v1")
 app.include_router(providers.router, prefix="/v1")
 app.include_router(documents.router, prefix="/v1")
 app.include_router(images.router, prefix="/v1")
+app.include_router(allowance.router, prefix="/v1")
 
 
 if __name__ == "__main__":

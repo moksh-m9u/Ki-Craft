@@ -1,4 +1,4 @@
-"""Burst limits (``api/limits.py``): token buckets per user and per visitor.
+"""Burst limits (``api/limits.py``) and who the caller is (``api/visitor.py``).
 
 The buckets get a clock the tests move by hand, so nothing sleeps.
 """
@@ -10,7 +10,8 @@ from datetime import UTC, datetime
 import pytest
 from starlette.requests import Request
 
-from api.limits import Limits, TokenBucket, seconds_until_utc_midnight, visitor_ip
+from api.limits import Limits, TokenBucket, seconds_until_utc_midnight
+from api.visitor import identify
 from tests.api.fakes import llm_body
 from tests.api.test_auth import secure, signed_in  # noqa: F401  (the fixture is used by name)
 
@@ -101,11 +102,29 @@ def test_retrieval_has_a_burst_limit_per_visitor(client):
     ids=["proxy with the secret", "wrong secret", "no secret", "forwarded", "direct"],
 )
 def test_visitor_ip_trusts_the_proxy_only_with_its_secret(headers, expected):
-    assert visitor_ip(request(headers), "s3cret") == expected
+    assert identify(request(headers), "s3cret").ip == expected
 
 
 def test_visitor_header_is_ignored_when_no_secret_is_configured():
-    assert visitor_ip(request({"X-Visitor-IP": "203.0.113.5", "X-Proxy-Secret": ""}), "") == "10.0.0.9"
+    assert identify(request({"X-Visitor-IP": "203.0.113.5", "X-Proxy-Secret": ""}), "").ip == "10.0.0.9"
+
+
+GUEST = "6f1c2d3e-4a5b-4c6d-8e9f-0a1b2c3d4e5f"
+
+
+@pytest.mark.parametrize(
+    ("headers", "expected"),
+    [
+        ({"X-Guest-Id": GUEST, "X-Proxy-Secret": "s3cret"}, GUEST),
+        ({"X-Guest-Id": GUEST.upper(), "X-Proxy-Secret": "s3cret"}, GUEST),
+        ({"X-Guest-Id": GUEST, "X-Proxy-Secret": "guess"}, None),
+        ({"X-Guest-Id": GUEST}, None),
+        ({"X-Guest-Id": "guest:anything; drop table", "X-Proxy-Secret": "s3cret"}, None),
+    ],
+    ids=["proxy with the secret", "upper case", "wrong secret", "no secret", "not a uuid"],
+)
+def test_guest_id_is_believed_only_from_the_proxy_and_only_as_a_uuid(headers, expected):
+    assert identify(request(headers), "s3cret").guest_id == expected
 
 
 def test_daily_reset_is_the_next_utc_midnight():

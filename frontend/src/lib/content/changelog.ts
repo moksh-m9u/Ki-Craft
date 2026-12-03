@@ -9,6 +9,14 @@ type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-12-03", title: "Try it before you sign in",
+    changes: [
+      "Ask two questions without an account; after that, sign in with Google to keep asking.",
+      "Signed in, a small meter beside the question box shows how much of today's answers you have left and when they come back.",
+      "Search now combines meaning and exact words for every question.",
+    ],
+  },
+  {
     date: "2026-12-02", title: "How we test search",
     changes: [
       "A new Evaluation page explains every search and answering approach we tried on 82 datasheet questions, with a worked example and its score.",

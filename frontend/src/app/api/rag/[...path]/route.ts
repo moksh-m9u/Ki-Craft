@@ -1,20 +1,24 @@
 /**
  * Same-origin relay for query streams and original datasheet figures.
  *
- * A question is sent with the signed-in user's Clerk session token as
- * ``Authorization: Bearer``; FastAPI checks it (``api/auth.py``) and counts
- * the answer's tokens against the daily budget. The token stays on the server side:
- * the browser sends only its Clerk cookie to this site.
+ * A question, and the allowance check beside the question box, carry who is
+ * asking. A signed-in member's Clerk session token goes as
+ * ``Authorization: Bearer``; FastAPI checks it (``api/auth.py``) and counts the
+ * answer against the daily budget. The token stays on the server side: the
+ * browser sends only its Clerk cookie to this site. A visitor who is not
+ * signed in is a guest, named by a random id in a cookie (``lib/rag/guest.ts``),
+ * and may ask a few questions before signing in.
  *
  * Every request reaches the API from Vercel's servers, so the API cannot see
- * who sent it. The relay names the visitor's IP address in ``X-Visitor-IP``,
- * with ``RAG_PROXY_SECRET`` in ``X-Proxy-Secret`` so the API can believe it;
- * the API limits retrievals per visitor by it (``api/limits.py``).
+ * who sent it. The relay names the visitor's IP address in ``X-Visitor-IP``
+ * and a guest's id in ``X-Guest-Id``, with ``RAG_PROXY_SECRET`` in
+ * ``X-Proxy-Secret`` so the API can believe them (``api/visitor.py``).
  */
 
 import { auth } from "@clerk/nextjs/server";
+import { guestCookie, guestId } from "@/lib/rag/guest";
 import { RagError } from "@/lib/rag/http";
-import { proxyPath } from "@/lib/rag/paths";
+import { proxyPath, ragPaths } from "@/lib/rag/paths";
 import { fetchRag } from "@/lib/rag/server";
 
 type Context = { params: Promise<{ path: string[] }> };
@@ -25,7 +29,8 @@ async function relay(request: Request, context: Context): Promise<Response> {
   if (!path) return Response.json({ detail: "Unknown API route." }, { status: 404 });
 
   const isFigure = path.startsWith("/v1/images/");
-  const isStream = path === "/v1/query/stream";
+  const isStream = path === ragPaths.stream;
+  const asks = isStream || path === ragPaths.allowance;
   const isPost = request.method === "POST";
   const contentType = request.headers.get("content-type")?.split(";")[0].trim();
   if (isPost && contentType !== "application/json") {
@@ -33,16 +38,22 @@ async function relay(request: Request, context: Context): Promise<Response> {
   }
 
   const headers = new Headers();
-  if (isStream) {
-    // A short-lived token (about a minute), fetched for this request only.
+  let newGuest: string | null = null;
+  if (asks) {
+    // A short-lived token (about a minute), fetched for this request only; without one the visitor is a guest.
     const token = await (await auth()).getToken();
-    if (!token) return Response.json({ detail: "Sign in to ask a question." }, { status: 401 });
-    headers.set("authorization", `Bearer ${token}`);
+    if (token) {
+      headers.set("authorization", `Bearer ${token}`);
+    } else {
+      const guest = guestId(request);
+      headers.set("x-guest-id", guest.id);
+      if (guest.isNew) newGuest = guest.id;
+    }
   }
   const secret = process.env.RAG_PROXY_SECRET;
   // Vercel sets X-Forwarded-For to the visitor's address itself, so the first entry is theirs.
   const visitor = request.headers.get("x-forwarded-for")?.split(",")[0].trim();
-  if (secret && visitor && isPost) {
+  if (secret && visitor && (isPost || asks)) {
     headers.set("x-visitor-ip", visitor);
     headers.set("x-proxy-secret", secret);
   }
@@ -81,11 +92,10 @@ async function relay(request: Request, context: Context): Promise<Response> {
       "X-Robots-Tag": "noindex",
     });
     if (type) output.set("Content-Type", type);
-    // Tokens left of today's budget, and how long to wait after a 429.
-    for (const key of ["x-tokens-remaining", "retry-after"]) {
-      const value = upstream.headers.get(key);
-      if (value) output.set(key, value);
-    }
+    // How long to wait after a 429.
+    const retryAfter = upstream.headers.get("retry-after");
+    if (retryAfter) output.set("retry-after", retryAfter);
+    if (newGuest) output.append("set-cookie", guestCookie(newGuest));
     if (isStream) output.set("X-Accel-Buffering", "no");
     if (isFigure && (upstream.ok || upstream.status === 304)) {
       for (const key of ["cache-control", "etag", "last-modified"]) {

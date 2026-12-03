@@ -6,6 +6,7 @@ import langsmith
 import pytest
 from fastapi.testclient import TestClient
 
+import api.limits
 import api.main
 import api.service
 import src.db.connection
@@ -43,9 +44,9 @@ def backend(monkeypatch, tmp_path) -> FakeBackend:
     # Burst limits high enough never to trip; tests/api/test_limits.py sets its own.
     monkeypatch.setattr(api.main, "build_limits", lambda: Limits(TokenBucket(1000, 1), TokenBucket(1000, 1)))
     quota = FakeQuota()
-    monkeypatch.setattr(api.service, "reserve_tokens", quota.reserve_tokens)
-    monkeypatch.setattr(api.service, "settle_tokens", quota.settle_tokens)
-    monkeypatch.setattr(api.service, "release_tokens", quota.release_tokens)
+    for name in ("reserve_tokens", "settle_tokens", "release_tokens", "tokens_spent",
+                 "admit_guest", "release_guest", "guest_questions_left"):
+        monkeypatch.setattr(api.limits, name, getattr(quota, name))
     fake.quota = quota
     monkeypatch.setattr(src.db.connection, "create_engine", forbidden("create_engine"))
     monkeypatch.setattr(src.models.llm, "ChatGoogleGenerativeAI", fake.make_llm)

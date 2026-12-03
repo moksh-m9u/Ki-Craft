@@ -67,23 +67,32 @@ function ModelFields({ saved }: { saved?: ModelSettings }) {
   );
 }
 
-type Props = { value: Settings; onSave: (value: Settings) => void; onClose: () => void };
+type Props = {
+  value: Settings;
+  onSave: (value: Settings) => void;
+  onClose: () => void;
+  /** A visitor who is not signed in: smaller questions, and never their own key. */
+  guest: boolean;
+};
 
 /**
  * The most the server's own model answers with: the API's SERVER_KEY_MAX_TOP_K and
- * SERVER_KEY_MAX_IMAGES (config/settings.py), which refuses larger requests with 422.
- * Your own key, and retrieval alone, may use the request limits instead.
+ * SERVER_KEY_MAX_IMAGES for members, GUEST_MAX_TOP_K and GUEST_MAX_IMAGES for guests
+ * (config/settings.py); it refuses larger requests with 422. A member's own key, and
+ * retrieval alone, may use the request limits instead.
  */
-const serverKeyLimits = { chunks: 10, images: 5 };
+const memberLimits = { chunks: 10, images: 5 };
+const guestLimits = { chunks: 5, images: 3 };
 const requestLimits = { chunks: 30, images: 50 };
 
 /** Open native dialog controls for one workspace's question settings. */
-export function SettingsDialog({ value, onSave, onClose }: Props) {
+export function SettingsDialog({ value, onSave, onClose, guest }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [mode, setMode] = useState(value.mode);
-  const [custom, setCustom] = useState(Boolean(value.llm));
+  const [custom, setCustom] = useState(Boolean(value.llm) && !guest);
   const [message, setMessage] = useState("");
   const ownKey = custom && mode === "answer";
+  const serverKeyLimits = guest ? guestLimits : memberLimits;
   const maxChunks = ownKey || mode === "retrieve" ? requestLimits.chunks : serverKeyLimits.chunks;
 
   useEffect(() => {
@@ -138,12 +147,12 @@ export function SettingsDialog({ value, onSave, onClose }: Props) {
             </label>
             <label>Max images
               <input name="max_images" type="number" min={ownKey ? 0 : 1} max={ownKey ? requestLimits.images : serverKeyLimits.images} required defaultValue={value.maxImages} disabled={mode === "retrieve"} />
-              <small>{ownKey ? "0 sends all available figures." : `1 to ${serverKeyLimits.images} with KiCraft's model; more with your own.`}</small>
+              <small>{ownKey ? "0 sends all available figures." : `1 to ${serverKeyLimits.images} with KiCraft's model${guest ? "; sign in for more." : "; more with your own."}`}</small>
             </label>
           </div>
           <label className="settings-check">
-            <input type="checkbox" checked={custom} onChange={(event) => { setCustom(event.target.checked); setMessage(""); }} disabled={mode === "retrieve"} />
-            Use my own model
+            <input type="checkbox" checked={custom} onChange={(event) => { setCustom(event.target.checked); setMessage(""); }} disabled={mode === "retrieve" || guest} />
+            {guest ? "Use my own model (sign in first)" : "Use my own model"}
           </label>
           {custom && mode === "answer" && <ModelFields saved={value.llm} />}
           {message && <p className="inline-error" role="alert">{message}</p>}
