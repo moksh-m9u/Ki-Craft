@@ -1220,7 +1220,7 @@
   "runs": [
    {
     "run": "mmr",
-    "label": "MMR (live)",
+    "label": "MMR (old live search)",
     "retrieval": 63,
     "correct": 62,
     "by_type": {
@@ -1311,7 +1311,7 @@
    "runs": [
     {
      "run": "mmr",
-     "label": "MMR (live)",
+     "label": "MMR (old live search)",
      "answer": "The provided documents do not state the largest total timing resistance allowed by the LM555. However, Figure 16 [IMG2] shows resistance lines up to $10\\text{ M}\\Omega$ for $(R_A + 2R_B)$ [C5].",
      "chunks": [
       "lm555 #21",

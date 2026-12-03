@@ -13,6 +13,21 @@
   --accent: light-dark(#303039, #e5e5e8);
   --good: light-dark(#1f7a4d, #7fd8a6);
   --bad: light-dark(#a3362b, #ffb3a6);
+  /* Chart colours, the same whatever accent the reader picks: hybrid search blue, the old live search (MMR) red, other methods grey. */
+  --chart-hybrid: light-dark(#2a78d6, #3987e5);
+  --chart-baseline: light-dark(#e34948, #e66767);
+  --chart-other: light-dark(#a8a7a0, #6b6a66);
+  /* The strategy grid's five-step blue scale, low to high, with a readable ink for each step. */
+  --heat-1: light-dark(#e6f1fb, #1a2433);
+  --heat-2: light-dark(#b5d4f4, #16365e);
+  --heat-3: light-dark(#85b7eb, #185fa5);
+  --heat-4: light-dark(#378add, #2a78d6);
+  --heat-5: light-dark(#185fa5, #5b9be6);
+  --heat-ink-1: light-dark(#0c447c, #c3c2b7);
+  --heat-ink-2: light-dark(#0c447c, #e6f1fb);
+  --heat-ink-3: light-dark(#042c53, #ffffff);
+  --heat-ink-4: light-dark(#ffffff, #ffffff);
+  --heat-ink-5: light-dark(#ffffff, #042c53);
   --reading-size: 1.0625rem;
   --topbar: 56px;
   min-height: 100vh; color: var(--text); background: var(--bg);
@@ -79,7 +94,12 @@ html:has(.evaluation-docs) { scroll-padding-top: calc(56px + 24px); background: 
 .eval-body em { color: var(--text); }
 
 .doc-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 28px 0 8px; }
-.doc-stats > div { display: grid; gap: 4px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.doc-stats > div { display: grid; grid-template-rows: auto 1fr; gap: 6px; }
+.doc-stats dt { font-size: .9375rem; font-weight: 600; line-height: 1.4; }
+.doc-stats dd {
+  display: grid; align-content: start; gap: 4px; margin: 0; padding: 12px 16px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+}
 .doc-stats strong { font-size: 1.5rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .doc-stats span { color: var(--muted); font-size: .875rem; line-height: 1.45; }
 .doc-terms { display: grid; margin: 0 0 16px; border-top: 1px solid var(--line); }
@@ -146,13 +166,36 @@ html:has(.evaluation-docs) { scroll-padding-top: calc(56px + 24px); background: 
 .eval-grid td { text-align: center; padding: 7px 2px; border-radius: 5px; }
 .eval-grid td[data-marked] { outline: 2px solid var(--text); outline-offset: -2px; }
 
+.evaluation-docs [data-tone="hybrid"] { --bar-fill: var(--chart-hybrid); }
+.evaluation-docs [data-tone="baseline"] { --bar-fill: var(--chart-baseline); }
+.evaluation-docs [data-tone="other"] { --bar-fill: var(--chart-other); }
 .eval-bars { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 7px; }
 .eval-bars li { display: grid; grid-template-columns: minmax(0, 9.5rem) 1fr 3.2rem; align-items: center; gap: 10px; font-size: .8125rem; color: var(--muted); }
 .eval-bars li[data-strong] { color: var(--text); font-weight: 600; }
 .eval-bar-track { display: block; height: 8px; border-radius: 4px; background: var(--raised); overflow: hidden; }
-.eval-bar-track > span { display: block; height: 100%; border-radius: 4px; background: color-mix(in srgb, var(--accent) 55%, var(--raised)); }
-.eval-bars li[data-strong] .eval-bar-track > span { background: var(--accent); }
+/* Bars without a method colour are blue: the strong row (usually "All questions") full, the rest lighter. */
+.eval-bar-track > span { display: block; height: 100%; border-radius: 4px; background: var(--bar-fill, color-mix(in srgb, var(--chart-hybrid) 60%, var(--raised))); }
+.eval-bars li[data-strong]:not([data-tone]) .eval-bar-track > span { background: var(--chart-hybrid); }
 .eval-bar-value { text-align: right; font-variant-numeric: tabular-nums; }
+
+.eval-overview { margin: 18px 0; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; }
+.doc-article .eval-overview h3 { margin: 0 0 6px; font-size: 1rem; }
+.eval-overview .eval-bars li { grid-template-columns: minmax(0, 11rem) 1fr 3.2rem; }
+.eval-overview .eval-bar-track { height: 10px; }
+.eval-chart-legend {
+  list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 10px; padding: 0;
+  color: var(--muted); font-size: .8125rem;
+}
+.eval-chart-legend li { display: flex; align-items: center; gap: 6px; }
+.eval-chart-legend li::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--bar-fill); }
+.eval-overview-group {
+  display: grid; grid-template-columns: minmax(7rem, 24%) minmax(0, 1fr); align-items: center; gap: 10px;
+  padding: 6px 0; border-top: 1px solid var(--line);
+}
+.eval-overview-group h4 { margin: 0; font-size: .875rem; font-weight: 600; }
+.eval-overview-group h4 span { color: var(--muted); font-size: .8125rem; font-weight: 400; }
+.eval-overview-group .eval-bars { margin: 0; gap: 4px; }
+.eval-overview .eval-overview-group .eval-bars li { grid-template-columns: 4rem minmax(0, 1fr) 2.75rem; gap: 8px; }
 
 .eval-numbers h3 { margin: 18px 0 6px; font-size: .9375rem; font-weight: 600; }
 .eval-numbers h3:first-child { margin-top: 6px; }
@@ -217,7 +260,6 @@ html:has(.evaluation-docs) { scroll-padding-top: calc(56px + 24px); background: 
   .doc-sidebar { display: none; }
   .doc-mobile-contents { display: block; }
   .doc-main { padding: 28px 16px 80px; }
-  .doc-stats { grid-template-columns: 1fr; }
   .doc-terms > div, .doc-legend li, .doc-measure dl > div { grid-template-columns: 1fr; gap: 4px; }
   .doc-section + .doc-section { margin-top: 48px; padding-top: 40px; }
   .doc-numbers { padding: 4px 14px 12px; }
@@ -225,3 +267,22 @@ html:has(.evaluation-docs) { scroll-padding-top: calc(56px + 24px); background: 
   .eval-words li { grid-template-columns: 5.5rem 1fr; }
   .eval-words li small { grid-column: 2; }
 }
+
+@media (max-width: 620px) {
+  .doc-stats { grid-template-columns: 1fr; }
+  .eval-overview { padding-inline: 12px; }
+  .eval-overview-group { grid-template-columns: 1fr; gap: 5px; }
+}
+
+.eval-roc { display: block; width: 100%; max-width: 420px; height: auto; margin: 4px auto 0; }
+.eval-roc-grid { stroke: var(--line); stroke-width: 1; }
+.eval-roc-tick, .eval-roc-axis { fill: var(--quiet); font-size: 10px; font-variant-numeric: tabular-nums; }
+.eval-roc-axis { fill: var(--muted); font-size: 11px; }
+.eval-roc-area { fill: color-mix(in srgb, var(--chart-hybrid) 12%, transparent); }
+.eval-roc-chance { stroke: var(--chart-other); stroke-width: 1.5; stroke-dasharray: 2 4; }
+.eval-roc polyline { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.eval-roc-relevance { stroke: var(--chart-hybrid); }
+.eval-roc-correctness { stroke: var(--chart-baseline); stroke-dasharray: 7 5; }
+.eval-roc-legend li::before { width: 18px; height: 0; border-radius: 0; background: none; border-top: 3px solid var(--chart-hybrid); }
+.eval-roc-legend li[data-line="correctness"]::before { border-top: 3px dashed var(--chart-baseline); }
+.eval-roc-legend li[data-line="chance"]::before { border-top: 2px dotted var(--chart-other); }

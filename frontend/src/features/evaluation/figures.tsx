@@ -9,13 +9,29 @@ import {
   type QuestionType,
 } from "./data";
 
-/** Shade a percentage cell: stronger accent for higher values, so the best strategies stand out at a glance. */
+/** Shade a percentage cell on a five-step blue scale (evaluation.css, --heat-1 to --heat-5), so the best strategies stand out. */
 function shade(value: number): CSSProperties {
-  const strength = Math.max(6, Math.min(100, ((value - 30) / 70) * 100));
-  return {
-    background: `color-mix(in srgb, var(--accent) ${Math.round(strength * 0.8)}%, var(--bg))`,
-    color: strength > 62 ? "var(--accent-ink)" : "var(--text)",
-  };
+  // Steps of 10 points from 55%, where almost every strategy lies, so 63% (MMR) and 76% (similarity) look different.
+  const step = value < 55 ? 1 : value < 65 ? 2 : value < 75 ? 3 : value < 85 ? 4 : 5;
+  return { background: `var(--heat-${step})`, color: `var(--heat-ink-${step})` };
+}
+
+/** A bar's colour: hybrid search blue, the old live search (MMR) red, other methods grey. */
+export type Tone = "hybrid" | "baseline" | "other";
+
+/** The colour of a search method or answer run, so the same method has the same colour in every chart. */
+export function methodTone(method: string): Tone {
+  if (method.startsWith("hybrid")) return "hybrid";
+  return method.startsWith("mmr 0.5") || method === "mmr" ? "baseline" : "other";
+}
+
+/** The legend for charts coloured by ``methodTone``. */
+function ToneLegend({ tones }: { tones: [Tone, string][] }) {
+  return (
+    <ul className="eval-chart-legend">
+      {tones.map(([tone, label]) => <li key={tone} data-tone={tone}>{label}</li>)}
+    </ul>
+  );
 }
 
 /** Every search method against every query variant, for all questions or one question type. */
@@ -27,7 +43,7 @@ export function StrategyGrid() {
     return type === "all" ? row.all : row.by_type[type];
   };
   return (
-    <figure className="eval-figure">
+    <figure className="eval-figure" id="retrieval-matrix">
       <div className="eval-segments" role="group" aria-label="Question type">
         <button type="button" aria-pressed={type === "all"} onClick={() => setType("all")}>All {data.golden_set.questions}</button>
         {questionTypes.map(({ key, label }) => (
@@ -66,25 +82,68 @@ export function StrategyGrid() {
   );
 }
 
-/** Horizontal bars, one per row, with the value printed beside each. */
-export function Bars({ rows, max = 100, unit = "%" }: { rows: { label: string; value: number; strong?: boolean }[]; max?: number; unit?: string }) {
+/** Horizontal bars, one per row, with the value printed beside each; ``tone`` colours a bar by search method (blue by default). */
+export function Bars({ rows, max = 100, unit = "%" }: {
+  rows: { label: string; value: number | undefined; strong?: boolean; tone?: Tone }[];
+  max?: number;
+  unit?: string;
+}) {
   return (
     <ul className="eval-bars">
-      {rows.map(({ label, value, strong }) => (
-        <li key={label} data-strong={strong || undefined}>
+      {rows.map(({ label, value, strong, tone }) => (
+        <li key={label} data-strong={strong || undefined} data-tone={tone}>
           <span className="eval-bar-label">{label}</span>
-          <span className="eval-bar-track"><span style={{ width: `${(value / max) * 100}%` }} /></span>
-          <span className="eval-bar-value">{value}{unit}</span>
+          <span className="eval-bar-track" aria-hidden="true"><span style={{ width: `${((value ?? 0) / max) * 100}%` }} /></span>
+          <span className="eval-bar-value">{value === undefined ? "-" : `${value}${unit}`}</span>
         </li>
       ))}
     </ul>
   );
 }
 
+/** Retrieval hit rate at 5 for every search method, searching with the question as typed, lowest first. */
+export function MethodOverview() {
+  const rows = methods
+    .map((m) => ({ label: m.label, value: strategy(m.key, "question").all, tone: methodTone(m.key) }))
+    .sort((a, b) => a.value - b.value);
+  return (
+    <figure className="eval-figure eval-overview">
+      <h3>Retrieval hit rate at 5, by search method</h3>
+      <ToneLegend tones={[["hybrid", "Hybrid search"], ["baseline", "MMR, the old live search"], ["other", "Other methods"]]} />
+      <Bars rows={rows} />
+      <figcaption>Share of the {data.golden_set.questions} questions whose answer chunk is among the {data.retrieval.final_k} chunks the model receives, searching with the question as typed.</figcaption>
+    </figure>
+  );
+}
+
+/** Answer correctness by question type for MMR and hybrid search, the two runs over the whole library. */
+export function AnswerOverview() {
+  const runs = data.answers.runs.filter(({ run }) => run === "mmr" || run === "hybrid");
+  const groups: { key: QuestionType | "all"; label: string; count: number }[] = [
+    { key: "all", label: "All questions", count: data.answers.questions },
+    ...questionTypes.map(({ key, label }) => ({ key, label, count: data.golden_set.by_type[key] })),
+  ];
+  return (
+    <figure className="eval-figure eval-overview">
+      <h3>Answer correctness, by question type</h3>
+      <ToneLegend tones={[["baseline", "MMR, the old live search"], ["hybrid", "Hybrid search"]]} />
+      {groups.map(({ key, label, count }) => (
+        <div key={key} className="eval-overview-group">
+          <h4>{label} <span>({count})</span></h4>
+          <Bars rows={runs.map((r) => ({
+            label: r.run === "mmr" ? "MMR" : "Hybrid", value: key === "all" ? r.correct : r.by_type[key], tone: methodTone(r.run),
+          }))} />
+        </div>
+      ))}
+      <figcaption>Real answers graded correct against the expected answer by {data.answers.grader}, with each search over the whole library.</figcaption>
+    </figure>
+  );
+}
+
 /** One method's hit rate per question type, searched with the question as typed. */
 export function MethodNumbers({ method }: { method: string }) {
   const row = strategy(method, "question");
-  const live = strategy("mmr 0.5 (live)", "question");
+  const baseline = strategy("mmr 0.5 (live)", "question");
   return (
     <div className="eval-numbers">
       <h3>Answer chunk reaches the model</h3>
@@ -92,9 +151,7 @@ export function MethodNumbers({ method }: { method: string }) {
         { label: "All questions", value: row.all, strong: true },
         ...questionTypes.map(({ key, label }) => ({ label, value: row.by_type[key] ?? 0 })),
       ]} />
-      {method !== "mmr 0.5 (live)" && <p className="eval-note">Live search today: {live.all}% on all questions.</p>}
-      <h3>With each query variant</h3>
-      <Bars rows={variants.map((v) => ({ label: v.label, value: strategy(method, v.key).all, strong: v.key === "question" }))} />
+      {method !== "mmr 0.5 (live)" && <p className="eval-note">MMR baseline hit rate is {baseline.all}% on all questions.</p>}
     </div>
   );
 }
@@ -244,19 +301,11 @@ export function AnswerComparison() {
 export function AnswerNumbers() {
   const runs = data.answers.runs;
   return (
-    <div className="eval-numbers">
-      <h3>Graded correct</h3>
-      <Bars rows={runs.map((r) => ({ label: r.label, value: r.correct, strong: r.run !== "mmr" }))} />
+    <div className="eval-numbers" id="answer-results">
+      <h3>Answer correctness</h3>
+      <Bars rows={runs.map((r) => ({ label: r.label, value: r.correct, tone: methodTone(r.run) }))} />
       {runs.filter((r) => r.gain).map((r) => <p key={r.run} className="eval-note">{r.label} against MMR: {formatInterval(r.gain!)}</p>)}
-      <h3>By question type</h3>
-      <table className="eval-table">
-        <thead><tr><th scope="col">Type</th>{runs.map((r) => <th key={r.run} scope="col">{r.label}</th>)}</tr></thead>
-        <tbody>
-          {questionTypes.map(({ key, label }) => (
-            <tr key={key}><th scope="row">{label}</th>{runs.map((r) => <td key={r.run}>{r.by_type[key]}%</td>)}</tr>
-          ))}
-        </tbody>
-      </table>
+      <p className="eval-note">By question type: see <a href="#results">results at a glance</a> at the top of the page.</p>
       <h3>Every run</h3>
       <table className="eval-table">
         <thead><tr><th scope="col"></th>{runs.map((r) => <th key={r.run} scope="col">{r.label}</th>)}</tr></thead>
@@ -345,5 +394,54 @@ export function SelectionNumbers() {
       </ul>
       <p className="eval-note">Hybrid search on the chosen datasheets gets every candidate&rsquo;s deciding chunk into the top 5 on only {strategy("hybrid, chosen docs", "question").by_type.selection}% of these.</p>
     </div>
+  );
+}
+
+/**
+ * ROC points of the reference-free judge (kaushik-harsh-99/Qwen3.5-2B-RAG-Decision, revision bd32c68), as [false positive rate, true positive rate].
+ *
+ * Its scores of the 81 recorded MMR answers (results file removed in commit 1357b31, still in 009f313) against labels made
+ * on 3 December 2026: each answer re-graded by the current reference-based grader, and each retrieval hit recomputed with today's rules.
+ */
+const judgeRoc = {
+  relevance: [[0, 0], [0, 0.098], [0.133, 0.471], [0.167, 0.569], [0.2, 0.667], [0.3, 0.765], [0.3, 0.863], [0.333, 0.902], [0.367, 0.922], [0.467, 0.941], [0.9, 0.98], [0.967, 1], [1, 1]],
+  correctness: [[0, 0], [0, 0.08], [0.032, 0.1], [0.065, 0.14], [0.065, 0.24], [0.097, 0.3], [0.097, 0.32], [0.129, 0.34], [0.226, 0.36], [0.226, 0.4], [0.258, 0.42], [0.258, 0.5], [0.29, 0.5], [0.29, 0.52], [0.355, 0.66], [0.419, 0.72], [0.452, 0.74], [0.516, 0.76], [0.548, 0.8], [0.742, 0.86], [0.774, 0.88], [0.806, 0.88], [0.968, 0.96], [1, 0.96], [1, 1]],
+};
+
+/** The judge's two ROC curves: how well its context-relevance and answer-correctness scores separate what they should. */
+export function JudgeRoc() {
+  const size = 240, left = 54, top = 12;
+  const point = ([x, y]: number[]) => `${left + x * size},${top + (1 - y) * size}`;
+  const line = (points: number[][]) => points.map(point).join(" ");
+  const ticks = [0, 0.25, 0.5, 0.75, 1];
+  return (
+    <figure className="eval-figure eval-overview">
+      <h3>ROC curves of the reference-free judge</h3>
+      <ul className="eval-chart-legend eval-roc-legend">
+        <li data-line="relevance">Context relevance score, against &ldquo;search found the evidence&rdquo;: AUC 0.82</li>
+        <li data-line="correctness">Answer correctness score, against &ldquo;the answer was right&rdquo;: AUC 0.67</li>
+        <li data-line="chance">Chance: AUC 0.50</li>
+      </ul>
+      <svg className="eval-roc" viewBox={`0 0 ${left + size + 16} ${top + size + 44}`} role="img"
+        aria-label="ROC curves: the context relevance score separates retrieval hits from misses with AUC 0.82; the answer correctness score separates right from wrong answers with AUC 0.67; chance is 0.50.">
+        {ticks.map((t) => <g key={t}>
+          <line className="eval-roc-grid" x1={left} x2={left + size} y1={top + (1 - t) * size} y2={top + (1 - t) * size} />
+          <line className="eval-roc-grid" x1={left + t * size} x2={left + t * size} y1={top} y2={top + size} />
+          <text className="eval-roc-tick" x={left - 6} y={top + (1 - t) * size + 4} textAnchor="end">{t * 100}%</text>
+          <text className="eval-roc-tick" x={left + t * size} y={top + size + 16} textAnchor="middle">{t * 100}%</text>
+        </g>)}
+        <polygon className="eval-roc-area" points={`${line(judgeRoc.relevance)} ${point([1, 0])}`} />
+        <line className="eval-roc-chance" x1={left} y1={top + size} x2={left + size} y2={top} />
+        <polyline className="eval-roc-correctness" points={line(judgeRoc.correctness)} />
+        <polyline className="eval-roc-relevance" points={line(judgeRoc.relevance)} />
+        <text className="eval-roc-axis" x={left + size / 2} y={top + size + 36} textAnchor="middle">False positive rate: bad cases it passes</text>
+        <text className="eval-roc-axis" transform={`translate(12 ${top + size / 2}) rotate(-90)`} textAnchor="middle">True positive rate: good cases it passes</text>
+      </svg>
+      <figcaption>
+        Each curve moves the judge&rsquo;s cutoff from strict (bottom left) to lenient (top right). The shaded area under the blue curve is its
+        AUC: the chance that a random good case scores above a random bad one. 81 answers from the old MMR search; labels from the current
+        grader and today&rsquo;s hit rule.
+      </figcaption>
+    </figure>
   );
 }

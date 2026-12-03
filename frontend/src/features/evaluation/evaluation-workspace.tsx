@@ -7,6 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Brand } from "@/components/brand";
 import { useAppearance } from "@/features/ask/appearance";
 import { data, strategy } from "./data";
+import { AnswerOverview, MethodOverview } from "./figures";
 import { groups, sections, type Section } from "./sections";
 import "@/features/evidence/evidence.css";
 import "./evaluation.css";
@@ -88,10 +89,10 @@ function entries(group: string, selected: string) {
 
 /** The page title and the background a reader needs before any approach makes sense. */
 function Introduction() {
-  const live = data.answers.runs[0];
-  const hybrid = data.answers.runs[1];
+  const [mmr, hybrid] = data.answers.runs;
   const search = (method: string) => strategy(method, "question").all;
   const selection = data.selection.outcomes;
+  const correctSelections = selection.filter((outcome) => outcome.right).length;
   const counts = data.golden_set.by_type;
   const example = data.retrieval.example;
   const mmrRun = data.answers.example.runs[0];
@@ -104,11 +105,28 @@ function Introduction() {
         the same {data.golden_set.questions} questions.
       </p>
 
-      <div className="doc-stats">
-        <div><strong>{live.correct}% → {hybrid.correct}%</strong><span>answers graded correct, MMR → hybrid search</span></div>
-        <div><strong>{search("mmr 0.5 (live)")}% → {search("hybrid, chosen docs")}%</strong><span>questions whose evidence reaches the model</span></div>
-        <div><strong>{selection.filter((o) => o.right).length} of {selection.length}</strong><span>part-selection questions answered right by spec cards</span></div>
-      </div>
+      <dl className="doc-stats">
+        <div>
+          <dt>Answer correctness</dt>
+          <dd><strong>{mmr.correct}% → {hybrid.correct}%</strong><span>MMR → hybrid search</span></dd>
+        </div>
+        <div>
+          <dt>Retrieval hit rate at 5</dt>
+          <dd><strong>{search("mmr 0.5 (live)")}% → {search("hybrid")}%</strong><span>MMR → hybrid search</span></dd>
+        </div>
+        <div>
+          <dt>Part-selection accuracy</dt>
+          <dd><strong>{correctSelections} of {selection.length}</strong><span>Spec-card prototype</span></dd>
+        </div>
+      </dl>
+
+      <h2 id="results">Results at a glance</h2>
+      <p>
+        Hybrid search, which combines meaning and exact words, puts the answer in front of the model far more often than MMR did, and the
+        answers improve most where exact values live: text and tables. Each measure is explained below.
+      </p>
+      <MethodOverview />
+      <AnswerOverview />
 
       <h2>Why search decides the answer</h2>
       <p>
@@ -140,7 +158,7 @@ function Introduction() {
       <h3 className="doc-stage"><span>1</span>Search: does the evidence reach the model?</h3>
       <p>These need no language model at all: they only check which chunks search returned, so they are exact and free to rerun.</p>
       <div className="doc-measures">
-        <Measure name="Hit rate" headline
+        <Measure name="Retrieval hit rate at 5" headline
           asks="Were the 5 chunks the model receives enough to answer the question?"
           scored={<>Each question scores 1 or 0, then the scores are averaged. Usually one chunk holding the answer is enough. When the
             answer is split across chunks, all of them must be there; for a part-selection question, one from every candidate datasheet.</>}
@@ -168,14 +186,14 @@ function Introduction() {
         independent checks then score it.
       </p>
       <div className="doc-measures">
-        <Measure name="Graded correct" headline
+        <Measure name="Answer correctness" headline
           asks="Does the answer agree with the expected answer?"
           scored={<>A small model on a laptop ({data.answers.grader}) reads the question, the expected answer and the key values, and grades
             the answer correct, partial or incorrect with a one-sentence reason. Only &ldquo;correct&rdquo; counts. For a not-stated question,
             correct means saying so and inventing no value.</>}
           example={<>MMR&rsquo;s answer said the value is not stated and quoted 10&nbsp;M&Omega; from a graph: incorrect. Hybrid&rsquo;s answer
             said 20&nbsp;M&Omega; for 15&nbsp;V operation: correct.</>}
-          result={`${live.correct}% for MMR, ${hybrid.correct}% for hybrid search`}
+          result={`${mmr.correct}% for MMR, ${hybrid.correct}% for hybrid search`}
           why="It is what a user experiences: was the answer right?" />
         <Measure name="Key facts found"
           asks="Does the answer contain the values it must?"
@@ -197,10 +215,10 @@ function Introduction() {
 
       <h3 className="doc-stage"><span>3</span>Choosing parts: is the recommended part right?</h3>
       <div className="doc-measures">
-        <Measure name="Right part chosen" headline
+        <Measure name="Part-selection accuracy" headline
           asks="For a question like “which of these regulators can do 5 V at 2.5 A?”, is the chosen part one the golden set accepts?"
           scored="Yes or no per selection question, counted over the six."
-          result={`${selection.filter((o) => o.right).length} of ${selection.length} with spec cards`}
+          result={`${correctSelections} of ${selection.length} with spec cards`}
           why="Choosing a part is arithmetic over ratings, so it is checked as a decision, not as text." />
       </div>
 
@@ -214,7 +232,7 @@ function Introduction() {
       </p>
 
       <h2>How to read this page</h2>
-      <p>Each section explains one approach, shows it on a real question, gives its result in one line, and ends with its numbers. The label beside each title says where it stands:</p>
+      <p>Each section explains an approach and its result. The label beside the title shows its status.</p>
       <ul className="doc-legend">
         <li><span className="eval-status" data-status="live">Live today</span> the search KiCraft runs now: hybrid search, since 3 December 2026.</li>
         <li><span className="eval-status" data-status="baseline">Old live search</span> MMR, the search KiCraft ran before, which everything is measured against.</li>
@@ -267,8 +285,12 @@ function DocSection({ section }: { section: Section }) {
       <p className="doc-lede">{section.ask}</p>
       <div className="eval-body">{section.body}</div>
       <aside className="doc-callout" aria-label="Result"><strong>Result</strong><p>{section.verdict}</p></aside>
-      <h3 className="doc-numbers-title">Numbers</h3>
-      <div className="doc-numbers">{section.numbers}</div>
+      {section.numbers && (
+        <>
+          <h3 className="doc-numbers-title">Numbers</h3>
+          <div className="doc-numbers">{section.numbers}</div>
+        </>
+      )}
     </section>
   );
 }

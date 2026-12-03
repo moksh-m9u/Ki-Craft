@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { data, formatInterval, strategy } from "./data";
 import {
   AnswerComparison, AnswerNumbers, Bars, IntervalList, MethodNumbers, RankedLists, RrfArithmetic, SearchText, SelectionNumbers,
-  SelectionWalkthrough, SpecCard, StrategyGrid, VariantNumbers, WordWeights,
+  JudgeRoc, SelectionWalkthrough, SpecCard, StrategyGrid, VariantNumbers, WordWeights,
 } from "./figures";
 
 export type Section = {
@@ -20,8 +20,8 @@ export type Section = {
   /** Whether the approach is live, kept, dropped, the old live search everything is measured against, or a method of measuring. */
   status: "live" | "kept" | "dropped" | "baseline" | "method";
   body: ReactNode;
-  /** The numbers shown at the end of the section. */
-  numbers: ReactNode;
+  /** The results shown at the end of the section, when it has its own figures or tables. */
+  numbers?: ReactNode;
 };
 
 const example = data.retrieval.example;
@@ -34,7 +34,7 @@ export const sections: Section[] = [
   {
     id: "overview", group: "Start here", title: "What we measured", status: "method",
     ask: "How do you know which search works best?",
-    verdict: `Hybrid search raised the share of answers graded correct from ${live.correct}% to ${hybridRun.correct}%, and the share of questions whose evidence reaches the model from ${pct("mmr 0.5 (live)")} to ${pct("hybrid, chosen docs")}.`,
+    verdict: `Across the full library, hybrid search raised answer correctness from ${live.correct}% to ${hybridRun.correct}% and retrieval hit rate at 5 from ${pct("mmr 0.5 (live)")} to ${pct("hybrid")}.`,
     body: <>
       <p>
         Every idea on this page was measured on the same <strong>golden set</strong>: {data.golden_set.questions} questions about the six
@@ -51,7 +51,7 @@ export const sections: Section[] = [
       <p>The grid shows every search method (rows) with every way of phrasing the search (columns). Pick a question type to see where each one wins.</p>
       <StrategyGrid />
     </>,
-    numbers: <div className="eval-numbers">
+    numbers: <div className="eval-numbers" id="retrieval-gains">
       <h3>Which gains are real</h3>
       <p className="eval-note">Each gain is paired: the same questions, before and after. The interval is the range of gains a
         different but similar set of questions would likely show; when it stays above zero, the gain is not luck. Held out: the
@@ -171,10 +171,10 @@ export const sections: Section[] = [
     numbers: <div className="eval-numbers">
       <h3>Hybrid, all questions</h3>
       <Bars rows={[
-        { label: "All datasheets", value: strategy("hybrid", "question").all },
-        { label: "Per named datasheet", value: strategy("hybrid, per named doc", "question").all },
-        { label: "Named datasheets", value: strategy("hybrid, named docs", "question").all },
-        { label: "Chosen datasheets", value: strategy("hybrid, chosen docs", "question").all, strong: true },
+        { label: "All datasheets", value: strategy("hybrid", "question").all, tone: "hybrid" },
+        { label: "Per named datasheet", value: strategy("hybrid, per named doc", "question").all, tone: "hybrid" },
+        { label: "Named datasheets", value: strategy("hybrid, named docs", "question").all, tone: "hybrid" },
+        { label: "Chosen datasheets", value: strategy("hybrid, chosen docs", "question").all, tone: "hybrid", strong: true },
       ]} />
       <MethodNumbers method="hybrid, chosen docs" />
     </div>,
@@ -191,8 +191,8 @@ export const sections: Section[] = [
       </p>
       <p>Every variant below is shown on the same question. As typed, it is:</p>
       <SearchText label="Question" text={example.question} />
+      <p>Compare search methods in the <a href="#retrieval-matrix">Question column of the retrieval matrix</a>.</p>
     </>,
-    numbers: <MethodNumbers method="hybrid" />,
   },
   {
     id: "rewrite", group: "Query variants", title: "Rewrite and Q + rewrite", status: "dropped",
@@ -324,8 +324,8 @@ export const sections: Section[] = [
         grader changes, and every recorded answer carries a fingerprint of the whole library, so a corrected datasheet means the answers
         are recorded again.
       </p>
+      <p>See the <a href="#answer-results">answer results</a> for correctness, key facts and grader agreement across runs.</p>
     </>,
-    numbers: <AnswerNumbers />,
   },
   {
     id: "selection", group: "Choosing parts", title: "Spec cards", status: "kept",
@@ -353,24 +353,35 @@ export const sections: Section[] = [
   {
     id: "dropped-judge", group: "Tried and dropped", title: "A judge with no reference", status: "dropped",
     ask: "Why not let a fine-tuned model judge answers on its own?",
-    verdict: "Its correctness scores told right from wrong answers barely better than chance (AUC 0.60, where 0.5 is chance).",
+    verdict: "Its correctness score told right answers from wrong ones only a little better than chance (AUC 0.67), though it did tell when search had missed the evidence (AUC 0.82).",
     body: <>
       <p>
-        Before the reference-based grader, a 2-billion-parameter judge fine-tuned to score answers without an expected answer was tried. It
-        is cheaper to run on new questions, since nobody has to write the reference.
+        <strong>The model.</strong> <code>kaushik-harsh-99/Qwen3.5-2B-RAG-Decision</code>, built by Harsh Kaushik, is Qwen3.5-2B fine-tuned to
+        grade multimodal RAG answers. It reads the question, the retrieved evidence (text and figures) and the answer, and in one pass returns
+        a score from 0 to 1 for up to 26 criteria, among them context relevance, faithfulness, answer correctness, citation accuracy and visual
+        grounding. It needs no expected answer and runs on a laptop.
       </p>
       <p>
-        Its scores separated correct from incorrect answers at an AUC of 0.60. AUC is the chance that a random correct answer scores higher
-        than a random incorrect one, so 0.5 is a coin toss and 1.0 is perfect. Its scores did track whether the evidence had been found
-        (0.84), so it learned to notice missing context, not wrong values. A small model is far better at comparing an answer with a
-        reference than at judging it from nothing.
+        <strong>Why it looked promising.</strong> A judge that needs no reference can score any answer, including questions from real users
+        that nobody has written an expected answer for, at no API cost, and it reads figures as well as text. If it worked, every live answer
+        could be checked, not only the {data.golden_set.questions} in the golden set.
+      </p>
+      <p>
+        <strong>How it was tested.</strong> It scored the answers recorded with the old MMR search, using its own prompt layout and
+        calibration. Each score was then compared with a label already trusted: whether the reference-based grader marked the answer correct,
+        and whether search had found a chunk holding the answer. The ROC curve below shows how well a score separates the two sides of a
+        label at every cutoff, and the AUC sums it up: the chance a random good case scores above a random bad one, where 0.5 is a coin toss.
+      </p>
+      <p>
+        <strong>Why it was dropped.</strong> Its correctness score reached an AUC of only 0.67 (95% interval 0.54 to 0.78), while its context
+        relevance score reached 0.82 against the evidence being found. Without a reference it cannot know the true value, so it reads the
+        signs it can see: an answer that hedges or says the datasheet does not state the value looks unsupported, and those are mostly
+        the answers whose evidence search missed. A confident answer with the wrong value or the wrong part looks fine. It learned to judge the
+        evidence, not the answer. The golden set already holds a reference for every question, so a small model comparing the answer with it
+        grades correctness far better, and replaced the judge.
       </p>
     </>,
-    numbers: <div className="eval-numbers">
-      <h3>How well each score separates good from bad (AUC)</h3>
-      <Bars rows={[{ label: "Answer is correct", value: 0.6 }, { label: "Evidence was found", value: 0.84 }]} max={1} unit="" />
-      <p className="eval-note">0.5 is chance; 1.0 is perfect.</p>
-    </div>,
+    numbers: <JudgeRoc />,
   },
   {
     id: "dropped-weights", group: "Tried and dropped", title: "Learned weights", status: "dropped",
@@ -378,20 +389,26 @@ export const sections: Section[] = [
     verdict: "No. Weights tuned on these questions looked 2 to 5 points better, but on questions they had not seen they matched or trailed plain hybrid.",
     body: <>
       <p>
-        Every phrasing (the question, rewrite, HyDE, summary HyDE, and the three &ldquo;Q + &rdquo; texts) was searched both ways, giving 14 rankings
-        per question. Instead of merging two of them equally, each ranking got its own weight in the RRF sum, found two ways: a search over
-        weights from 0 to 3, and logistic regression, which learns weights from labelled examples.
+        <strong>The idea.</strong> Every phrasing (the question, rewrite, HyDE, summary HyDE, and the three &ldquo;Q + &rdquo; texts) was searched
+        both ways, by embedding and by BM25, giving 14 rankings per question. Hybrid search merges two of them with equal weight in the RRF sum.
+        Here each of the 14 got its own weight, found two ways: a search over weights from 0 to 3, and logistic regression, which learns
+        weights from labelled examples (chunks that hold the answer against chunks that do not).
       </p>
       <p>
-        Weights fitted on all {data.golden_set.questions} questions and scored on the same ones always look good, because they learn these
-        particular questions. So each was fitted on four fifths of the questions and scored on the fifth it never saw, rotating until every
-        question had been held out (cross-validation, repeated four times).
+        <strong>Why it looked promising.</strong> No single phrasing wins everywhere: in the grid above, different query variants lead on
+        different question types. A learned blend could take each ranking where it is strong and ignore it where it is weak, and weighted
+        fusion of this kind is a standard step in production search.
       </p>
       <p>
-        Tuned and scored on the same questions, the weights reached 90 to 92%. On unseen questions they matched or fell below plain hybrid,
-        logistic regression clearly so, and the &ldquo;best&rdquo; weights changed completely from one setting to the next, which is what fitting
-        noise looks like. With about 100 labelled answer chunks, 14 weights cannot be learned reliably. The idea is worth trying again
-        once the question set is far larger.
+        <strong>How it was tested.</strong> Weights fitted on all {data.golden_set.questions} questions and scored on the same ones always look
+        good, because they learn these particular questions. So each was fitted on four fifths of the questions and scored on the fifth it never
+        saw, rotating until every question had been held out (cross-validation, repeated four times).
+      </p>
+      <p>
+        <strong>Why it was dropped.</strong> Tuned and scored on the same questions, the weights reached 90 to 92%. On unseen questions they
+        matched or fell below plain hybrid, logistic regression clearly so, and the &ldquo;best&rdquo; weights changed completely from one
+        setting to the next, which is what fitting noise looks like. With about 100 labelled answer chunks, 14 weights cannot be learned
+        reliably. The idea is worth trying again once the question set is far larger.
       </p>
     </>,
     numbers: <div className="eval-numbers">
@@ -428,8 +445,8 @@ export const sections: Section[] = [
         Query rewriting and HyDE are not worth a model call per question here. Figures are the next limit: the figure cap cuts some
         found figures, and figure questions stay near half even when search succeeds.
       </p>
+      <p>See the <a href="#retrieval-gains">retrieval gains over MMR</a> and their confidence intervals.</p>
     </>,
-    numbers: <IntervalList />,
   },
 ];
 

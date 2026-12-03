@@ -59,12 +59,12 @@ export const questionTypes: { key: QuestionType; label: string }[] = [
 
 /** Search methods in the order the page shows them, weakest idea first. */
 export const methods: { key: string; label: string }[] = [
-  { key: "mmr 0.5 (live)", label: "MMR 0.5 (live)" },
+  { key: "mmr 0.5 (live)", label: "MMR 0.5 (old live search)" },
   { key: "mmr 0.9", label: "MMR 0.9" },
   { key: "similarity", label: "Similarity" },
   { key: "similarity, 8 chunks", label: "Similarity, 8 chunks" },
   { key: "keyword", label: "Keyword (BM25)" },
-  { key: "hybrid", label: "Hybrid" },
+  { key: "hybrid", label: "Hybrid (live today)" },
   { key: "hybrid, per named doc", label: "Hybrid, per named doc" },
   { key: "hybrid, named docs", label: "Hybrid, named docs" },
   { key: "hybrid, chosen docs", label: "Hybrid, chosen docs" },

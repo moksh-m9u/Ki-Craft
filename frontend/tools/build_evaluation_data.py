@@ -33,7 +33,7 @@ RESULTS = ROOT / "evals" / "results"
 OUT = ROOT / "frontend" / "src" / "features" / "evaluation" / "evaluation-data.json"
 MODEL = "gemini-3.5-flash-lite"
 # The recorded answer runs, baseline first, with the names the page shows.
-RUNS = {"mmr": "MMR (live)", "hybrid": "Hybrid", "hybrid-named": "Hybrid, named datasheets"}
+RUNS = {"mmr": "MMR (old live search)", "hybrid": "Hybrid", "hybrid-named": "Hybrid, named datasheets"}
 # Strategies the page compares with the live search, with paired intervals.
 HIGHLIGHTS = [
     ("hybrid", "question"), ("hybrid, named docs", "question"), ("hybrid, chosen docs", "question"),
