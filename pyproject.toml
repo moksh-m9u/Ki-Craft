@@ -18,6 +18,8 @@ dependencies = [
     "psycopg[binary]>=3.2",
     "alembic>=1.14",
     "pgvector>=0.3",
+    # Checks the Clerk session token on the query routes (api/auth.py); crypto adds RS256.
+    "pyjwt[crypto]>=2.10",
 ]
 
 # Installed by `uv sync` along with the dependencies above.

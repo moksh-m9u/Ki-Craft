@@ -29,6 +29,16 @@ def _env_choice(name: str, default: str, allowed: tuple[str, ...]) -> str:
     return value
 
 # API credentials
+def _https_url(value: str) -> str:
+    """An origin as tokens write it: https:// added when missing, no trailing slash; empty stays empty.
+
+    Clerk's dashboard shows its Frontend API URL both with and without the
+    scheme, and a session token's ``iss`` always carries it.
+    """
+    value = value.strip().rstrip("/")
+    return value if not value or value.startswith(("https://", "http://")) else f"https://{value}"
+
+
 GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
 HF_TOKEN: str = os.getenv("HF_TOKEN", "")
 WATSONX_API_KEY: str = os.getenv("WATSONX_API_KEY", "")
@@ -118,6 +128,27 @@ GENERATION_MAX_IMAGES: int = int(os.getenv("GENERATION_MAX_IMAGES", "3"))
 # Output token limit per answer, to cap cost and runaway replies. Raise it if
 # answers stop mid-sentence.
 GENERATION_MAX_TOKENS: int = int(os.getenv("GENERATION_MAX_TOKENS", "512"))
+
+# Sign-in and the daily question limit (api/auth.py, src/quota.py)
+# The Clerk instance's Frontend API URL, e.g. https://example.clerk.accounts.dev.
+# Set, the two query routes need a valid Clerk session token whose issuer is
+# this URL, and its public keys are read from <URL>/.well-known/jwks.json.
+# Empty, sign-in is off: for local development and tests only.
+CLERK_ISSUER: str = _https_url(os.getenv("CLERK_ISSUER", ""))
+# The site origins a token may be issued for (its azp claim), comma-separated,
+# e.g. https://kicraft.vercel.app,http://localhost:3000. A token minted for
+# another site is refused.
+CLERK_AUTHORIZED_PARTIES: frozenset[str] = frozenset(
+    origin.strip().rstrip("/") for origin in os.getenv("CLERK_AUTHORIZED_PARTIES", "").split(",") if origin.strip()
+)
+# Questions each signed-in user may ask per UTC day with the server's own
+# model key. Questions asked with the user's own key (the llm object) are not
+# counted.
+QUERY_DAILY_LIMIT: int = int(os.getenv("QUERY_DAILY_LIMIT", "5"))
+# Clerk user ids (user_...) with no daily limit, comma-separated: the owner.
+QUERY_UNLIMITED_USERS: frozenset[str] = frozenset(
+    user.strip() for user in os.getenv("QUERY_UNLIMITED_USERS", "").split(",") if user.strip()
+)
 
 # PDF extraction settings (unstructured partition_pdf)
 PDF_STRATEGY: str = "hi_res"

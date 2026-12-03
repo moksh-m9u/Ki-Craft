@@ -1,5 +1,6 @@
 /** Root document structure, shared font and brand metadata. */
 
+import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { publicOrigin, siteDescription, siteName } from "@/lib/site";
@@ -18,13 +19,15 @@ export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
 };
 
-/** Give each route the same accessible document shell. */
+/** Give each route the same accessible document shell, inside Clerk's sign-in context. */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <a className="skip-link" href="#main">Skip to content</a>
-        {children}
+        <ClerkProvider>
+          <a className="skip-link" href="#main">Skip to content</a>
+          {children}
+        </ClerkProvider>
       </body>
     </html>
   );

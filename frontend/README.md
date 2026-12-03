@@ -22,6 +22,8 @@ npm --prefix frontend run dev -- --hostname 127.0.0.1 --port 3000
 
 Open [KiCraft](http://127.0.0.1:3000). In **Library**, open a datasheet and expand a chunk with figures or tables. In **Ask**, select a suggested question and send it. The Evidence pane populates when retrieval finishes. Citation buttons open the matching chunk or figure. On a narrow screen, the Evidence button switches between the two panes.
 
+Asking a question needs a signed-in user. Put the Clerk application's two keys (Clerk dashboard, API keys) in `frontend/.env.local`: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`. `src/proxy.ts` runs Clerk on every request, and the `/api/rag` proxy forwards the session token to FastAPI, which checks it (`api/auth.py`); for local development the API can run with sign-in off by leaving `CLERK_ISSUER` unset.
+
 Set `API_BASE_URL` in `frontend/.env.local` to use another FastAPI origin. It defaults to `http://127.0.0.1:8001`. The browser uses the Next.js origin for streams, provider lists, and figures. The backend's own environment continues to supply its database and default model credentials.
 
 The percentage beside the composer measures the 2,000-character question limit. The workspace shows the current chat’s token total and per-response usage from the API. Each question searches the library independently. The conversation and custom model key live in the open workspace.
@@ -51,7 +53,7 @@ For the homepage, start in `src/app/(site)/page.tsx`. `features/home/board/board
 
 ## Deployment
 
-The frontend runs on Vercel as the `kicraft` project at [kicraft.vercel.app](https://kicraft.vercel.app). `vercel.json` pins the Next.js framework preset; without it a project created from the CLI builds but serves every route as 404. Two production environment variables are set in Vercel: `API_BASE_URL=https://kicraft.onrender.com` (the FastAPI service on Render, read only on the server, so the browser never calls Render directly and no CORS setting is needed) and `SITE_URL=https://kicraft.vercel.app`. Deploy from this folder:
+The frontend runs on Vercel as the `kicraft` project at [kicraft.vercel.app](https://kicraft.vercel.app). `vercel.json` pins the Next.js framework preset; without it a project created from the CLI builds but serves every route as 404. Two production environment variables are set in Vercel: `API_BASE_URL=https://kicraft.onrender.com` (the FastAPI service on Render, read only on the server, so the browser never calls Render directly and no CORS setting is needed) `SITE_URL=https://kicraft.vercel.app`, and the production Clerk instance's `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`. Deploy from this folder:
 
 ```bash
 vercel deploy --prod

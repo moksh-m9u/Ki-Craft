@@ -117,6 +117,10 @@ cp .env.example .env
 | `HF_TOKEN` | Ingestion only (chunk summaries) | Create one at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens) |
 | `API_BASE_URL` | Website (`frontend/`) | Where the site's `/api/rag` proxy finds the API |
 | `GENERATION_MAX_TOKENS` | API | Output token limit per answer; defaults to 512 |
+| `CLERK_ISSUER` | API: sign-in on the query routes | The Clerk Frontend API URL (Clerk dashboard, API keys). Unset turns sign-in off, for local development only |
+| `CLERK_AUTHORIZED_PARTIES` | Same | The site origins a session token may come from, comma-separated (`https://kicraft.vercel.app`, `http://localhost:3000`) |
+| `QUERY_DAILY_LIMIT`, `QUERY_UNLIMITED_USERS` | API: the daily question limit | Questions per user per UTC day (default 5), and Clerk user ids with no limit |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Website (`frontend/.env.local`) | Clerk's two keys for the site; see [frontend/README.md](frontend/README.md) |
 | `LANGSMITH_API_KEY`, `LANGSMITH_TRACING`, `LANGSMITH_PROJECT` | Optional tracing | Leave unset to run without tracing; the langsmith library reads these itself |
 | `UNSTRUCTURED_API_KEY`, `UNSTRUCTURED_URL` | Not used by the code yet | For Unstructured's hosted Parse API, the planned production parser |
 
@@ -432,14 +436,14 @@ docker buildx build --platform linux/amd64 -t <user>/multimodal-rag-api:latest -
 The API runs on Render from the image above and reads the Neon `production` branch; the website runs on Vercel and reaches the API only through its `/api/rag` proxy. Deploy the API first, so the site never calls an older API than the one it was built against.
 
 1. Build and push the amd64 image (the two commands at the end of [Running with Docker](#running-with-docker)).
-2. On the Render service, choose Manual Deploy, Deploy latest reference. Render pulls the new `:latest` image and keeps the old container serving until the new one passes its health check, which takes a few minutes. The service's environment holds `DATABASE_URL` (the production pooled string), `GEMINI_API_KEY`, `WATSONX_API_KEY`, `WATSONX_PROJECT_ID` and `WATSONX_URL`.
+2. On the Render service, choose Manual Deploy, Deploy latest reference. Render pulls the new `:latest` image and keeps the old container serving until the new one passes its health check, which takes a few minutes. The service's environment holds `DATABASE_URL` (the production pooled string), `GEMINI_API_KEY`, `WATSONX_API_KEY`, `WATSONX_PROJECT_ID`, `WATSONX_URL`, and for sign-in `CLERK_ISSUER` (the production Clerk instance), `CLERK_AUTHORIZED_PARTIES=https://kicraft.vercel.app` and optionally `QUERY_UNLIMITED_USERS`.
 3. Check the API (the free service sleeps when idle, so the first request can take a minute):
 
 ```bash
 curl https://kicraft.onrender.com/health
 ```
 
-4. Deploy the website from `frontend/`, with any uncommitted frontend changes stashed first, because the Vercel CLI uploads the working files, not the last commit. The project and its two variables (`API_BASE_URL`, `SITE_URL`) are described in [frontend/README.md](frontend/README.md#deployment).
+4. Deploy the website from `frontend/`, with any uncommitted frontend changes stashed first, because the Vercel CLI uploads the working files, not the last commit. The project and its variables (`API_BASE_URL`, `SITE_URL` and the two Clerk keys) are described in [frontend/README.md](frontend/README.md#deployment).
 
 ```bash
 cd frontend && vercel deploy --prod
@@ -466,6 +470,7 @@ Every tunable lives in `config/settings.py`.
 | `RETRIEVAL_K` | `5` | Chunks returned; all of them go to the model (environment variable) |
 | `RETRIEVAL_MERGE_DEPTH` | `50` | Hybrid only: how many results of the embedding and the BM25 rankings the merge looks at (environment variable) |
 | `RETRIEVAL_RRF_K` | `60` | Hybrid only: RRF's constant; each chunk scores `1 / (k + rank)` per ranking (environment variable) |
+| `QUERY_DAILY_LIMIT` | `5` | Questions each signed-in user may ask per UTC day with the server's model key; own-key questions are not counted (environment variable) |
 | `RETRIEVAL_FETCH_K` | `20` | MMR only: candidates fetched before MMR picks `RETRIEVAL_K` (environment variable) |
 | `RETRIEVAL_LAMBDA_MULT` | `0.5` | MMR only: 1 is pure relevance, 0 is pure diversity (environment variable) |
 | `RETRIEVAL_SCORE_THRESHOLD` | `0.5` | `similarity_score_threshold` only: minimum relevance score (environment variable) |

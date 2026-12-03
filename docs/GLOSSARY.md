@@ -134,6 +134,18 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 ## API and serving
 
+**Authentication and authorization.** Authentication answers "who is this?" (here: a valid Clerk session token names the user); authorization answers "may they do this?" (here: a user may ask while today's questions are not spent). A failed authentication is 401, a refused but authenticated request 403, or 429 when the refusal is a rate limit.
+
+**JWT (JSON Web Token).** A compact signed message: a header, a set of claims (who, issued by whom, for which site, valid until when) and a signature, each base64-encoded and joined by dots. Anyone can read the claims; only the holder of the private key can produce a signature that verifies, so the claims cannot be forged or edited. Clerk's session tokens are JWTs signed with RS256 (RSA). `api/auth.py`.
+
+**JWKS (JSON Web Key Set).** The list of public keys an issuer publishes at a fixed URL (`<issuer>/.well-known/jwks.json`) so anyone can verify its tokens. A token's header names its key with `kid`. PyJWT's `PyJWKClient` downloads and caches the set. `api/auth.py:build_verifier`.
+
+**Bearer token.** A token sent as `Authorization: Bearer <token>`: whoever bears it is treated as its owner, so it must travel only over HTTPS and expire soon (Clerk's last about a minute). The site's `/api/rag` proxy adds it on the server side.
+
+**Session token claims (`iss`, `azp`, `sub`, `exp`, `nbf`).** `iss` names the issuer (the Clerk instance), `azp` the site the token was issued to, `sub` the user, `exp` and `nbf` when it stops and starts being valid. `api/auth.py` rejects a token if any of them is wrong.
+
+**Upsert.** An insert that updates the existing row instead when the key already exists (`INSERT ... ON CONFLICT ... DO UPDATE`). Here it creates a user's row for the day or adds one to it, and its `WHERE` stops at the limit, so checking and counting are one atomic statement. `src/quota.py:take_query`.
+
 **Lifespan.** The FastAPI hook that runs code once when the server starts and once when it stops. Here it builds the embedding client and the database engine a single time instead of per request. `api/main.py`.
 
 **Router (`APIRouter`).** A FastAPI object that collects endpoints in a module that does not have the app. `@router.get(...)` only records a route; `app.include_router(router)` copies the routes into the app, adding the router's `prefix` and `tags`. Here: one router per file in `api/routers/`.

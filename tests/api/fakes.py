@@ -7,6 +7,8 @@ before the app starts (see ``conftest.py:backend``):
   it (patched in ``api.service``, where ``RAGService`` looks them up): the
   retriever, ``list_documents``, ``document_chunks`` and ``figure_path``
   answer from the in-memory records below;
+* the daily question counts (``take_query`` and ``return_query`` from
+  ``src/quota.py``), kept in a dictionary by ``FakeQuota``;
 * the two chat client classes inside ``src/llm.py``. The real ``create_llm``
   still runs, so its catalogue checks are part of every test.
 
@@ -22,6 +24,7 @@ from langchain_core.messages import AIMessageChunk
 
 from src.browse import DocumentSummary
 from src.chunk import Chunk
+from src.quota import Allowance, utc_today
 
 # Starts with the JPEG magic bytes so it looks like a real figure.
 JPEG_BYTES = b"\xff\xd8\xff\xe0fake-jpeg-for-tests"
@@ -77,6 +80,27 @@ class _FakeRetriever:
         return _fake_chunks()[: self.k]
 
 
+class FakeQuota:
+    """Stands in for ``src/quota.py``: questions used per user and day, in memory."""
+
+    def __init__(self) -> None:
+        self.used: dict[tuple[str, object], int] = {}
+
+    def take_query(self, engine, user_id: str, limit: int, day=None) -> Allowance | None:
+        """Mimic ``take_query``: count one question unless ``limit`` is reached."""
+        day = day or utc_today()
+        used = self.used.get((user_id, day), 0)
+        if used >= limit:
+            return None
+        self.used[(user_id, day)] = used + 1
+        return Allowance(user_id, day, limit - used - 1)
+
+    def return_query(self, engine, allowance: Allowance) -> None:
+        """Mimic ``return_query``: give one question back."""
+        key = (allowance.user_id, allowance.day)
+        self.used[key] = max(0, self.used.get(key, 0) - 1)
+
+
 class FakeStore:
     """Stands in for the Postgres reads in ``src/browse.py`` over the records above."""
 
@@ -124,6 +148,8 @@ class FakeBackend:
     """
 
     def __init__(self):
+        # Set by conftest.py:backend to the FakeQuota the app counts questions in.
+        self.quota: FakeQuota | None = None
         self.store_error: str | None = None
         self.llm_error: str | None = None
         self.llm_error_after_first_token: str | None = None

@@ -12,6 +12,12 @@ type FriendlyError = {
  * one) and ``detail`` the API's own message, which stays available behind "Details".
  */
 export function friendlyError(status: number, detail: string): FriendlyError {
+  if (status === 401) {
+    return { message: "Your session ended. Sign in again to ask.", retry: false };
+  }
+  if (status === 429 && /questions for today/i.test(detail)) {
+    return { message: detail, retry: false };
+  }
   if (/database/i.test(detail)) {
     return { message: "KiCraft's database is not answering. Try again in a minute.", retry: true };
   }

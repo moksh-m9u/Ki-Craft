@@ -1,5 +1,13 @@
-/** Same-origin relay for query streams and original datasheet figures. */
+/**
+ * Same-origin relay for query streams and original datasheet figures.
+ *
+ * A question is sent with the signed-in user's Clerk session token as
+ * ``Authorization: Bearer``; FastAPI checks it (``api/auth.py``) and counts
+ * the question against the daily limit. The token stays on the server side:
+ * the browser sends only its Clerk cookie to this site.
+ */
 
+import { auth } from "@clerk/nextjs/server";
 import { RagError } from "@/lib/rag/http";
 import { proxyPath } from "@/lib/rag/paths";
 import { fetchRag } from "@/lib/rag/server";
@@ -20,6 +28,12 @@ async function relay(request: Request, context: Context): Promise<Response> {
   }
 
   const headers = new Headers();
+  if (isStream) {
+    // A short-lived token (about a minute), fetched for this request only.
+    const token = await (await auth()).getToken();
+    if (!token) return Response.json({ detail: "Sign in to ask a question." }, { status: 401 });
+    headers.set("authorization", `Bearer ${token}`);
+  }
   headers.set("accept", isFigure ? "image/*" : isStream ? "text/event-stream" : "application/json");
   if (isPost) headers.set("content-type", "application/json");
   if (isFigure) {
@@ -55,6 +69,11 @@ async function relay(request: Request, context: Context): Promise<Response> {
       "X-Robots-Tag": "noindex",
     });
     if (type) output.set("Content-Type", type);
+    // Questions left today, and when the limit resets once they are spent.
+    for (const key of ["x-queries-remaining", "retry-after"]) {
+      const value = upstream.headers.get(key);
+      if (value) output.set(key, value);
+    }
     if (isStream) output.set("X-Accel-Buffering", "no");
     if (isFigure && (upstream.ok || upstream.status === 304)) {
       for (const key of ["cache-control", "etag", "last-modified"]) {

@@ -26,3 +26,6 @@ langchain-ibm>=1.1
 fastapi>=0.110
 uvicorn[standard]>=0.29
 python-dotenv>=1.0
+
+# Verifies the Clerk session token sent with each question (api/auth.py).
+pyjwt[crypto]>=2.10

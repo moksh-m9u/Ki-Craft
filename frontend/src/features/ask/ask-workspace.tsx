@@ -2,6 +2,7 @@
 
 "use client";
 
+import { useAuth, useClerk } from "@clerk/nextjs";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Brand } from "@/components/brand";
 import { EvidencePanel, type EvidenceSelection } from "./evidence-panel";
@@ -13,6 +14,7 @@ import { ChatTurn } from "./chat-turn";
 import { ChatWelcome } from "./chat-welcome";
 import { Composer } from "./composer";
 import { PaneDivider } from "./pane-divider";
+import { AccountControl } from "./account-control";
 import { SettingsDialog } from "./settings-dialog";
 import { useAskShortcuts } from "./use-ask-shortcuts";
 import { defaultSettings, useConversation } from "./use-conversation";
@@ -39,6 +41,8 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
 
   const [draft, setDraft] = useState(initialQuestion);
   const [settings, setSettings] = useState(defaultSettings);
+  const auth = useAuth();
+  const clerk = useClerk();
   const [openSettings, setOpenSettings] = useState(false);
   const [openAppearance, setOpenAppearance] = useState(false);
   const [selectedTurn, setSelectedTurn] = useState<number>();
@@ -63,6 +67,16 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
     if (followLatest.current && log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [conversation.turns, layout.showChat]);
 
+  // A session can end between loading the page and asking (the server then answers 401): open sign-in once for that turn.
+  const signInShownFor = useRef<number | null>(null);
+  useEffect(() => {
+    const last = conversation.turns.at(-1);
+    if (!last || last.errorStatus !== 401 || signInShownFor.current === last.id) return;
+    signInShownFor.current = last.id;
+    const back = `/ask?q=${encodeURIComponent(last.question)}`;
+    clerk.openSignIn({ forceRedirectUrl: back, signUpForceRedirectUrl: back });
+  }, [conversation.turns, clerk]);
+
   /** Put a question in the box for the visitor to send or edit. */
   function fillQuestion(question: string): void {
     setDraft(question);
@@ -70,6 +84,13 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
   }
 
   function startQuestion(): void {
+    // Answers need a signed-in user; retrieval alone does not. Clerk's sign-in (with its sign-up link)
+    // opens instead, and brings the visitor back to this page with the question still in the box.
+    if (settings.mode === "answer" && auth.isLoaded && !auth.isSignedIn) {
+      const back = `/ask?q=${encodeURIComponent(draft.trim())}`;
+      clerk.openSignIn({ forceRedirectUrl: back, signUpForceRedirectUrl: back });
+      return;
+    }
     const id = conversation.submit(draft.trim(), settings);
     if (id === null) return;
     setDraft("");
@@ -135,6 +156,7 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
           </button>
           <button type="button" className="workspace-control appearance-control" aria-label="Appearance" title="Appearance"
             aria-haspopup="dialog" onClick={() => setOpenAppearance(true)}><WorkspaceIcon name="appearance" /><span>Appearance</span></button>
+          <AccountControl />
         </div>
       </header>
 

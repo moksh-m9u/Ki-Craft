@@ -296,6 +296,7 @@ The default and custom-provider paths are one function that receives an LLM obje
 - Synchronous LangChain calls run in `asyncio.to_thread`.
 - Figures are served from disk at stable URLs, `/v1/images/{record_id}/{position}` (since 2026-11-16; before that an in-memory `ImageRegistry` kept them for 30 minutes under a per-response id). Responses still carry every figure as base64 until 6d-2.
 - Errors are real HTTP statuses (since 2026-11-15): 502 for a failing or silent model provider, 503 when the store cannot load, 422 for an unknown model, and a generic 500 otherwise. Before that a provider failure was a 200 with a "Sorry..." answer.
+- The two query routes need a signed-in user (401 without a valid Clerk session token) and count questions against a daily limit (429 once spent), since 2026-12-03; see section 16.
 
 **Decided (2026-11-12):**
 
@@ -593,6 +594,32 @@ Out of scope for this phase. The current flow is a straight line (retrieve, then
 - it is invoked with `await graph.ainvoke(...)`;
 - it is streamed with `graph.astream(...)` over SSE;
 - its state is checkpointed in Postgres.
+
+## 16. Sign-in and the daily question limit
+
+**Why now (2026-12-03).** Every question costs a model call on the server's Gemini key, and the API on Render is public: anyone who finds its URL can call `POST /v1/query` directly. A limit enforced only in the website would be decorative, so the API has to know who is asking.
+
+**How people prove who they are.**
+
+| Option | For | Against |
+|---|---|---|
+| No accounts, limit by IP address or cookie (not pursued) | Nothing to sign up for | Bypassed with a private window, a VPN or a phone; shared networks (a college Wi-Fi) block real users |
+| Managed service: Clerk (chosen), Auth0, Firebase Auth, Supabase Auth, Neon Auth | Fastest to ship; specialists run sessions and Google sign-in; Clerk issues standard JWTs the API can verify with public keys | A vendor holds the user accounts; free-tier limits; less of the flow is code we can read |
+| Library in the Next.js app: Auth.js, Better Auth (future option) | Free; users and sessions in our own Neon database; every step readable | More setup; we own session security and upgrades |
+| Written by hand in FastAPI: passwords, hashing, tokens (not pursued) | Full control | The easiest way to get security wrong; password resets need an email service |
+
+Sign-in is Google only: no passwords to store or reset, and one Google account is harder to farm than throwaway email addresses.
+
+**How the API trusts the user.**
+
+| Option | For | Against |
+|---|---|---|
+| The API verifies the Clerk session token (chosen) | Trusts no one: a token is valid only if Clerk's private key signed it, it has not expired, and it names this Clerk instance (`iss`) and this site (`azp`); no secret is shared with Render | One dependency (`pyjwt[crypto]`); the first request downloads Clerk's public keys |
+| Trusted proxy: the site checks the session and forwards the user id with a shared secret (not pursued) | No JWT code in the API | Anyone holding the secret can claim to be any user; only the site can be a client |
+
+**The limit.** 5 questions per user per UTC day with the server's key, counted in Postgres (`query_usage`, one row per user and day, so the count resets without a job). One upsert checks and counts together, so two questions sent at the same moment cannot both take the last place. A failed answer (provider error, empty answer, database lost) gives the question back. Questions with the user's own key in `llm` cost the project nothing and are not counted, though they still need sign-in. A global daily cap across all users was considered and not added. A lifetime limit of 3 was considered and replaced by 5 a day, because a first question is often a test and datasheet questions need follow-ups.
+
+**Later.** Once users upload their own PDFs (Checkpoint 7), authorization also means keeping each user's documents to themselves: the user id becomes an owner column on `documents`, and every search filters by it.
 
 ## Open decisions
 

@@ -6,6 +6,7 @@ import langsmith
 import pytest
 from fastapi.testclient import TestClient
 
+import api.main
 import api.service
 import src.db.connection
 import src.figures
@@ -13,7 +14,7 @@ import src.embed
 import src.llm
 import src.retrieval.search
 from api.main import app
-from tests.api.fakes import JPEG_BYTES, FakeBackend, FakeStore, forbidden
+from tests.api.fakes import JPEG_BYTES, FakeBackend, FakeQuota, FakeStore, forbidden
 
 
 @pytest.fixture
@@ -36,6 +37,12 @@ def backend(monkeypatch, tmp_path) -> FakeBackend:
     monkeypatch.setattr(api.service, "list_documents", store.list_documents)
     monkeypatch.setattr(api.service, "document_chunks", store.document_chunks)
     monkeypatch.setattr(api.service, "figure_path", store.figure_path)
+    # Sign-in is off unless a test turns it on (tests/api/test_auth.py), whatever .env says.
+    monkeypatch.setattr(api.main, "build_verifier", lambda: None)
+    quota = FakeQuota()
+    monkeypatch.setattr(api.service, "take_query", quota.take_query)
+    monkeypatch.setattr(api.service, "return_query", quota.return_query)
+    fake.quota = quota
     monkeypatch.setattr(src.db.connection, "create_engine", forbidden("create_engine"))
     monkeypatch.setattr(src.llm, "ChatGoogleGenerativeAI", fake.make_llm)
     monkeypatch.setattr(src.llm, "ChatOpenAI", fake.make_llm)
