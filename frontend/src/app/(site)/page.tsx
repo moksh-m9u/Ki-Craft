@@ -10,8 +10,8 @@ import { FeatureRail } from "@/features/home/feature-rail";
 import { LibraryList } from "@/features/home/library-list";
 import { Wordmark } from "@/features/home/wordmark";
 import { answerChecks, audiences, featureExamples } from "@/features/home/home-content";
-import { questionHref } from "@/lib/questions";
-import { datasheetRequestHref, publicMetadata, repositoryUrl, siteDescription } from "@/lib/site";
+import { questionHref } from "@/lib/content/questions";
+import { datasheetRequestHref, publicMetadata, repositoryUrl, siteDescription } from "@/lib/content/site";
 import "@/features/home/home.css";
 import "@/features/home/home-ending.css";
 

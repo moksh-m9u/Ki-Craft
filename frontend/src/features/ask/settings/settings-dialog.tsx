@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getProviders } from "@/lib/rag/client";
 import type { ModelSettings, Provider } from "@/lib/rag/types";
-import type { Mode, Settings } from "./use-conversation";
+import type { Mode, Settings } from "../chat/use-conversation";
 
 function ModelFields({ saved }: { saved?: ModelSettings }) {
   const [providers, setProviders] = useState<Provider[]>([]);

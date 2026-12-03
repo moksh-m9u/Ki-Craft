@@ -1,9 +1,9 @@
 /** Link each indexed document to its stored chunks, describe the part, and show the API's actual counts. */
 
 import Link from "next/link";
-import { partInfo, starterQuestion } from "@/lib/parts";
-import { questionHref } from "@/lib/questions";
-import { documentHref } from "@/lib/site";
+import { partInfo, starterQuestion } from "@/lib/content/parts";
+import { questionHref } from "@/lib/content/questions";
+import { documentHref } from "@/lib/content/site";
 import type { IndexedDocument } from "@/lib/rag/types";
 import "./library.css";
 

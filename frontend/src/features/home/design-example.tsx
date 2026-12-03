@@ -6,8 +6,8 @@ import { useState, type CSSProperties } from "react";
 import { preload } from "react-dom";
 import Link from "next/link";
 import { Tabs } from "@/components/tabs";
-import { questionHref } from "@/lib/questions";
-import { documentHref } from "@/lib/site";
+import { questionHref } from "@/lib/content/questions";
+import { documentHref } from "@/lib/content/site";
 import { designExamples } from "./design-examples";
 
 const tabs = designExamples.map(({ id, label }) => ({ id, label }));

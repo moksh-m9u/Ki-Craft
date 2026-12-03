@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { LitBackdrop } from "@/features/backdrop/lit-backdrop";
-import { changelog } from "@/lib/changelog";
-import { publicMetadata } from "@/lib/site";
+import { changelog } from "@/lib/content/changelog";
+import { publicMetadata } from "@/lib/content/site";
 import "./whats-new.css";
 
 export const metadata = publicMetadata("/whats-new", "What's new", "Recent changes to KiCraft, the PCB design copilot that answers from electronics datasheets.");

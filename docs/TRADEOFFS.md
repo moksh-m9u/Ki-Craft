@@ -67,7 +67,7 @@ What this means:
 
 ## 2. Chunking
 
-**Today:** `chunk_by_title` with max 3,000 characters, a new chunk after 2,400, and chunks under 500 combined (`src/ingestion/chunk.py`, `config/settings.py`).
+**Today:** `chunk_by_title` with max 3,000 characters, a new chunk after 2,400, and chunks under 500 combined (`src/ingestion/chunking.py`, `config/settings.py`).
 
 | Option | Strengths | Weaknesses |
 |---|---|---|
@@ -86,7 +86,7 @@ There is an interaction with embeddings: the watsonx model accepts only 512 toke
 
 ### The chunk type: our `Chunk`, not LangChain's `Document`
 
-**Today:** one dataclass, `src/chunk.py:Chunk` (`record_id`, `source`, `chunk_id`, `summary`, `raw_text`, `tables_html`, `image_paths`), is the only chunk shape in the code. Ingestion builds it (without a record id), the exports in `json/` hold it, storing gives it its id, and retrieval, the prompt, the citation check and the API pass it. The query path switched to it during Checkpoint 6; ingestion followed on 2026-12-01, when the exports also stopped carrying figures as base64.
+**Today:** one dataclass, `src/chunk.py:Chunk` (`record_id`, `source`, `chunk_id`, `summary`, `raw_text`, `tables_html`, `image_paths`), is the only chunk shape in the code. Ingestion builds it (without a record id), the exports in `exports/` hold it, storing gives it its id, and retrieval, the prompt, the citation check and the API pass it. The query path switched to it during Checkpoint 6; ingestion followed on 2026-12-01, when the exports also stopped carrying figures as base64.
 
 Before that, ingestion built LangChain `Document` objects: the summary in `page_content`, and the original text, tables and base64 figures as a JSON string inside `metadata["original_content"]`. The exports were never LangChain's format either. A serialised `Document` is `{page_content, metadata, id, type}`, while our files were `{chunk_id, enhanced_content, metadata.original_content{...}}`, so no LangChain loader could read them as they were. Moving to `Chunk` changed one custom format for a clearer one; it gave up no plug-and-play that existed.
 
@@ -149,7 +149,7 @@ The local backend is built for long unattended runs (for example a folder of PDF
 
 Before 2026-11-16 a failed call silently stored the chunk's first 300 characters as its summary. That hid a dead provider: a whole document could be indexed with placeholder summaries and nothing would say so. Failing loudly is safer for a batch job.
 
-The summarizer is needed only for **new** documents. The existing summaries are stored in Postgres and in `json/`, and they move to Postgres as they are (section 5).
+The summarizer is needed only for **new** documents. The existing summaries are stored in Postgres and in `exports/`, and they move to Postgres as they are (section 5).
 
 **How to defend it:** "Summaries are an index, not a source. They translate tables and figures into the language people ask in, which raises recall, and the generator still reads the original so a bad summary costs recall, never correctness. Summaries are produced once and stored, so losing a provider never forces re-summarizing the corpus."
 
@@ -163,7 +163,7 @@ The summarizer is needed only for **new** documents. The existing summaries are 
 
 ## 4. Embeddings
 
-**Today:** `ibm/granite-embedding-278m-multilingual` on watsonx.ai (eu-de), 768 dimensions, 512-token input with truncation (`src/embed.py`). It replaced a local 384-dimension Hugging Face model.
+**Today:** `ibm/granite-embedding-278m-multilingual` on watsonx.ai (eu-de), 768 dimensions, 512-token input with truncation (`src/models/embed.py`). It replaced a local 384-dimension Hugging Face model.
 
 | Option | Strengths | Weaknesses |
 |---|---|---|
@@ -172,7 +172,7 @@ The summarizer is needed only for **new** documents. The existing summaries are 
 | OpenAI text-embedding-3, Gemini embedding | Long context (8k tokens), strong quality | Cost; another vendor |
 | Domain fine-tuned embedder | Best for part numbers and units | Needs training data we do not have yet |
 
-Changing the embedding model always means re-embedding every chunk, because vectors from different models are not comparable (we saw "expecting 384, got 768"). That is why there is exactly one embedding factory in `src/embed.py`, used by both ingestion and retrieval. Re-embedding is cheap (one API call per chunk); re-summarizing is the expensive step, and the two are independent.
+Changing the embedding model always means re-embedding every chunk, because vectors from different models are not comparable (we saw "expecting 384, got 768"). That is why there is exactly one embedding factory in `src/models/embed.py`, used by both ingestion and retrieval. Re-embedding is cheap (one API call per chunk); re-summarizing is the expensive step, and the two are independent.
 
 A known weakness of every dense embedder: part numbers (`LM2596S-5.0`) and exact parameter names are matched poorly. Hybrid search (section 6) addresses this, not a bigger model.
 
@@ -214,7 +214,7 @@ Each Chroma record already holds everything a pgvector row needs:
 
 So the migration is a one-off copy: `collection.get(include=["documents", "embeddings", "metadatas"])` and a bulk insert. It needs **no summarizer and no embedding calls**, because the embedding model stays the same. Figure JPEGs stay on disk under `dbv2/images` and are referenced by path.
 
-`json/` is a second, independent copy of the summaries. If the database were ever lost, Postgres could be rebuilt from `json/` with only embedding calls (cheap), still without a summarizer.
+`exports/` is a second, independent copy of the summaries. If the database were ever lost, Postgres could be rebuilt from `exports/` with only embedding calls (cheap), still without a summarizer.
 
 What would force real re-work:
 
@@ -267,7 +267,7 @@ For datasheets, hybrid search is the most valuable addition, because questions c
 
 ## 7. Generation
 
-**Today:** Gemini 3.5 Flash-Lite through `langchain-google-genai`. It uses fixed sampling, so no temperature is sent and answers can vary slightly between runs. The prompt contains chunk text, tables as HTML, and images as base64 `image_url` blocks (`src/retrieval/generate.py`). An optional `llm` object on `/v1/query` lets the caller pick another provider and model with their own API key (`config/providers.py`). Both paths build their client with `create_llm` in `src/llm.py`.
+**Today:** Gemini 3.5 Flash-Lite through `langchain-google-genai`. It uses fixed sampling, so no temperature is sent and answers can vary slightly between runs. The prompt contains chunk text, tables as HTML, and images as base64 `image_url` blocks (`src/retrieval/generate.py`). An optional `llm` object on `/v1/query` lets the caller pick another provider and model with their own API key (`config/providers.py`). Both paths build their client with `create_llm` in `src/models/llm.py`.
 
 | Option | Strengths | Weaknesses |
 |---|---|---|
@@ -324,8 +324,8 @@ The API key in the `llm` object travels in the request body over HTTPS. It must 
 | `POST /v1/query/stream` | `GET /query/stream` | 2 | Same body as `/v1/query`, answer streamed over SSE |
 | `GET /v1/images/{record_id}/{position}` | `GET /images/{response_id}/{index}` | 2 | One figure as JPEG, read from disk |
 | `GET /v1/providers` | the UI importing `config/providers.py` | 4 | Providers and their models, for the model picker |
-| `GET /v1/documents` | the UI reading `json/` | 4 | Indexed documents with chunk counts |
-| `GET /v1/documents/{document_id}/chunks` | the UI reading `json/` | 4 | Every chunk of one document, for the chunk explorer |
+| `GET /v1/documents` | the UI reading `exports/` | 4 | Indexed documents with chunk counts |
+| `GET /v1/documents/{document_id}/chunks` | the UI reading `exports/` | 4 | Every chunk of one document, for the chunk explorer |
 | `POST /v1/documents` | new | 7 | Upload a PDF; returns 202 with a document id and status `queued` |
 | `GET /v1/documents/{document_id}` | new | 7 | Ingestion status (`queued`, `processing`, `ready`, `failed`), pages, chunk count |
 | `DELETE /v1/documents/{document_id}` | new | 7 | Remove a document with its chunks and images |
@@ -399,7 +399,7 @@ For this phase Streamlit is right: the goal is an explainable backend, and the U
 
 **Owner (2026-11-13):** the product UI will be a React and TypeScript app in a later phase. Next.js or a plain Vite single-page app is decided when that phase starts. Streamlit stays as the internal inspection tool.
 
-**Owner (2026-11-30):** the Streamlit dashboard is removed. The Next.js site covers asking and browsing, and keeping two UIs on one API meant every API change was made twice. Streamlit is kept only for the local golden-set review page (`evals/review.py`).
+**Owner (2026-11-30):** the Streamlit dashboard is removed. The Next.js site covers asking and browsing, and keeping two UIs on one API meant every API change was made twice. Streamlit is kept only for the local golden-set review page (`evals/dataset/review.py`).
 
 **Status:** Next.js is the one UI; the Streamlit dashboard is removed (2026-11-30).
 
@@ -514,28 +514,28 @@ Clients never notice any of these changes.
 
 ## 14. Testing and evaluation
 
-**Today:** pytest tests that mock external services, plus an evaluation suite in `evals/` built on `evals/golden_set.json`: 82 questions (27 text, 22 table, 14 figure, 13 not stated, 6 selection), each with its expected answer, key facts, pages and the chunks that hold the answer. The owner approved every question, and an outside audit then corrected it against the PDFs (2026-12-02, below). How to run each script is in `CONTRIBUTING.md`, "Evaluation".
+**Today:** pytest tests that mock external services, plus an evaluation suite in `evals/` built on `evals/dataset/golden_set.json`: 82 questions (27 text, 22 table, 14 figure, 13 not stated, 6 selection), each with its expected answer, key facts, pages and the chunks that hold the answer. The owner approved every question, and an outside audit then corrected it against the PDFs (2026-12-02, below). One command runs it (`python -m evals.run`: retrieval, answers, grade, report); how to run each part is in `CONTRIBUTING.md`, "Evaluation".
 
 Unit tests prove the code does what it says; they do not prove answers are right. The evaluation set does that, measuring:
-- **retrieval**: whether the chunks that hold the answer reach the model (`score_retrieval.py`, `compare_retrieval.py`);
-- **answers**: whether the answer agrees with the expected one (`grade_answers.py`), checked two ways, by a local model and by a code check of the key facts;
-- **component selection**: whether the right parts are chosen from their ratings (`select_parts.py`).
+- **retrieval**: whether the chunks that hold the answer reach the model (the `retrieval` stage, `experiments/compare_retrieval.py`);
+- **answers**: whether the answer agrees with the expected one (the `grade` stage), checked two ways and kept apart, by a code check of the key facts (`graders/code/`) and by a local model (`graders/model/`);
+- **component selection**: whether the right parts are chosen from their ratings (`experiments/select_parts.py`).
 
 The Postgres migration did not need it: it copied the same embeddings under the same record ids, so it was checked by comparing the record ids pgvector and Chroma return for the same questions, which is stricter than a hit rate (decided 2026-11-21).
 
-**Scoring rules.** A question is a retrieval hit when a chunk holding its answer is among the 5 the model sees. A selection question needs one from every candidate datasheet, and a question whose answer is split across chunks (`needs_all`: trip and reset temperatures, one efficiency per version, one chunk per filter type) needs every one. Key facts match whole values only, after LaTeX, number words, units and spacing are normalised, so `24` does not count inside `240`. Each question is about 1.2 points of an overall rate, so leads are judged with a paired bootstrap interval (`stats.py`): the questions are redrawn 10,000 times and a lead counts as real when the 95% interval stays above zero.
+**Scoring rules.** A question is a retrieval hit when a chunk holding its answer is among the 5 the model sees. A selection question needs one from every candidate datasheet, and a question whose answer is split across chunks (`needs_all`: trip and reset temperatures, one efficiency per version, one chunk per filter type) needs every one. Key facts match whole values only, after LaTeX, number words, units and spacing are normalised, so `24` does not count inside `240`. Each question is about 1.2 points of an overall rate, so leads are judged with a paired bootstrap interval (`evals/shared/stats.py`): the questions are redrawn 10,000 times and a lead counts as real when the 95% interval stays above zero.
 
 **The golden-set audit (2026-12-02).** An outside audit checked all 82 questions and 140 chunk references against the PDFs; its claims were verified against the PDF text layer, the exports and the saved runs before anything changed:
-- two chunks had been misread at extraction: `lm317` chunk 25 had `1.25V + 240` for the PDF's `1.25V ÷ 24Ω` (p. 20), and `tlv1117` chunk 29 had `+25V` and `21000uUF` for `±25V` and `≥1000µF` (p. 21). Both were corrected in `json/` and `dev` and re-embedded, as was `lm317` chunk 5, whose comparison table read "M317" and "LMS1 v" for the LM317's legacy and new chips; `production` keeps the old text until it is copied;
+- two chunks had been misread at extraction: `lm317` chunk 25 had `1.25V + 240` for the PDF's `1.25V ÷ 24Ω` (p. 20), and `tlv1117` chunk 29 had `+25V` and `21000uUF` for `±25V` and `≥1000µF` (p. 21). Both were corrected in `exports/` and `dev` and re-embedded, as was `lm317` chunk 5, whose comparison table read "M317" and "LMS1 v" for the LM317's legacy and new chips; `production` keeps the old text until it is copied;
 - the LM555 datasheet contradicts itself on supply (18 V in its recommended conditions on p. 4, 4.5 V to 16 V on pp. 5 and 15); the references now say so, and `selection-05` asks which 555 is consistently specified for 18 V (the SE555);
 - `selection-04` cited efficiency measured at 3 A for a 1 A question and two chunks for the wrong output versions; it now cites only the 5 V version;
 - the scorer had credited partial evidence and key facts had matched inside other numbers; the rules above fix both.
 
-**Bookkeeping fixes (2026-12-02).** A second review of the scripts found results that could mix versions: the recorder kept any saved answer, even one that had failed or answered an older wording, so all three runs still held the old `selection-05` and answers made before the chunk fixes; a saved grade was reused while only the expected answer matched, even if the answer changed; and query variants were cached by question id alone. Now every answer line records the question it answered and a fingerprint of the stored corpus (`corpus_search.py:Corpus.fingerprint`), and the recorder answers again whatever errored, was reworded or was made on another corpus; every grade carries a hash of its exact prompt and grader model; and variants keep the wording they were made from. Versioning needs no extra tool such as DVC: the files are small enough for git, and the corpus lives in Postgres, which only a fingerprint can name. The same review fixed the key-fact check (a citation label such as `[C1]` counted as the number 1, `5` matched `5.5`, and `0.8 A` did not match `800 mA`) and removed a repetition of the question for keyword search in the Query2doc variants that never had an effect, since BM25 here counts each query word once. Answers cut off at the token limit are still graded as complete (two in the first MMR run, one in the second); flagging them needs the finish reason from `src/retrieval/generate.py`.
+**Bookkeeping fixes (2026-12-02).** A second review of the scripts found results that could mix versions: the recorder kept any saved answer, even one that had failed or answered an older wording, so all three runs still held the old `selection-05` and answers made before the chunk fixes; a saved grade was reused while only the expected answer matched, even if the answer changed; and query variants were cached by question id alone. Now every answer line records the question it answered and a fingerprint of the stored corpus (`experiments/corpus_search.py:Corpus.fingerprint`), and the recorder answers again whatever errored, was reworded or was made on another corpus; every grade carries a hash of its exact prompt and grader model; and variants keep the wording they were made from. Versioning needs no extra tool such as DVC: the files are small enough for git, and the corpus lives in Postgres, which only a fingerprint can name. The same review fixed the key-fact check (a citation label such as `[C1]` counted as the number 1, `5` matched `5.5`, and `0.8 A` did not match `800 mA`) and removed a repetition of the question for keyword search in the Query2doc variants that never had an effect, since BM25 here counts each query word once. Answers cut off at the token limit are still graded as complete (two in the first MMR run, one in the second); flagging them needs the finish reason from `src/retrieval/generate.py`.
 
 Its other suggestions (rewording questions so each answer fits one chunk, value-unit-condition pairs, finer rubrics for some figure and table questions) are worth doing before the set grows.
 
-**Retrieval: which search finds the answer.** `compare_retrieval.py` runs every method with every query variant in memory over the 310 chunks (the methods are in `corpus_search.py`). Query variants come from Gemini 3.5 Flash-Lite at temperature 0, made once and saved in `query_variants.json`: a rewrite into a search query, a HyDE passage (what a datasheet might say), a HyDE written in the form of the stored summaries, and "q + X" variants that keep the question and add X (Query2doc). Share of the 82 questions whose answer chunks reach the model:
+**Retrieval: which search finds the answer.** `experiments/compare_retrieval.py` runs every method with every query variant in memory over the 310 chunks (the methods are in `experiments/corpus_search.py`). Query variants come from Gemini 3.5 Flash-Lite at temperature 0, made once and saved in `query_variants.json`: a rewrite into a search query, a HyDE passage (what a datasheet might say), a HyDE written in the form of the stored summaries, and "q + X" variants that keep the question and add X (Query2doc). Share of the 82 questions whose answer chunks reach the model:
 
 | Method | Question | Rewrite | q + rewrite | HyDE | q + HyDE | Summary-style HyDE |
 |---|---|---|---|---|---|---|
@@ -557,7 +557,7 @@ What went wrong first, and what the runs show:
 - **Copying the summaries' form hurts.** 212 of the 310 summaries start "This chunk details"; a HyDE in that form scores lower, because the shared template, not the content, dominates its embedding. The same template sits in every stored vector, which may blur all embedding search; testing that means re-embedding.
 - **Keyword search carries exact terms**: part numbers and the precise words "not stated" questions turn on (77% there against 38% for embeddings).
 
-**Answers: does better retrieval give better answers?** `record_answers.py` ran all 82 questions through the real answer path (Gemini 3.5 Flash-Lite, up to 3 figures) with the live search and, through the evaluation-only `HybridRetriever`, with hybrid search; `grade_answers.py` graded every answer against the current expected answers:
+**Answers: does better retrieval give better answers?** The answers stage (then `record_answers.py`) ran all 82 questions through the real answer path (Gemini 3.5 Flash-Lite, up to 3 figures) with the live search and, through the evaluation-only `HybridRetriever`, with hybrid search; `grade_answers.py` graded every answer against the current expected answers:
 
 | Search | Answer chunks reach the model | Graded correct | Gain over MMR [95% interval] | Key facts found |
 |---|---|---|---|---|
@@ -571,7 +571,7 @@ These runs were recorded twice on 2026-12-02, before and after the bookkeeping f
 
 **How answers are graded.** The golden set holds an expected answer for every question, so the grader only has to say whether an answer agrees with it, which a small model does well. Qwen3.5-4B (4-bit, run on the Mac with MLX, the model local ingestion already uses) grades each answer correct, partial or incorrect with a reason, with no API calls and the same grade every run. Where the key-fact check is decisive (all facts or none), the two agree on 45 of 51 MMR answers, 55 of 59 hybrid and 52 of 57 hybrid named. Read one by one, each catches mistakes the other misses (string matching cannot see a value attached to the wrong part or a non-answer; the small model is sometimes too strict), so both run and their disagreements are read by a person. A fine-tuned reference-free judge, `kaushik-harsh-99/Qwen3.5-2B-RAG-Decision`, was tried first and dropped: its correctness scores separated right from wrong answers at an AUC of only 0.67 (95% interval 0.54 to 0.78; 0.5 is chance), while its context-relevance score tracked whether retrieval found the evidence (0.82). These are its scores of the 81 MMR answers it judged, set against labels redone on 2026-12-03 with the current grader and hit rule; 0.60 and 0.84 were measured against the labels before the golden-set audit.
 
-**Component selection is not a search problem.** No search reliably gets every candidate datasheet's deciding chunk into 5 picks, and comparing 1.5 A with 3 A is arithmetic. `select_parts.py` does it in three steps:
+**Component selection is not a search problem.** No search reliably gets every candidate datasheet's deciding chunk into 5 picks, and comparing 1.5 A with 3 A is arithmetic. `experiments/select_parts.py` does it in three steps:
 1. Gemini reads each datasheet once and fills a spec card per variant (input and output range, current, headroom, efficiency with its conditions, temperature range), each value tagged with the chunk it came from, and every value is checked against that chunk (all printed there; none inferred);
 2. per question, Gemini turns the requirement into numbers (Vin 12 V, Vout 5 V, 1 A, least heat), with the output as a range so "1.25 V up to 30 V" is checked at both ends;
 3. plain code checks every variant, gives the reason each one fails, estimates heat for one output voltage (linear: (Vin - Vout) x I; switching: from the stated efficiency, printed with the conditions it was measured at, since the LM2596's are all at 3 A), and ranks what passes. A value a card lacks is reported as unverified, never passed.

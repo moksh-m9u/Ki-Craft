@@ -1,7 +1,7 @@
 /** The homepage's copy that is data rather than layout: audiences, answer checks and feature cards. */
 
-import { starterQuestion } from "@/lib/parts";
-import { questionHref, questions } from "@/lib/questions";
+import { starterQuestion } from "@/lib/content/parts";
+import { questionHref, questions } from "@/lib/content/questions";
 
 /** Who the homepage speaks to, each with a question to try. */
 export const audiences = [

@@ -3,9 +3,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { unindexedParts } from "@/lib/parts";
-import { questionLimit } from "@/lib/questions";
-import { datasheetRequestHref } from "@/lib/site";
+import { unindexedParts } from "@/lib/content/parts";
+import { questionLimit } from "@/lib/content/questions";
+import { datasheetRequestHref } from "@/lib/content/site";
 import type { Mode } from "./use-conversation";
 
 type Props = {

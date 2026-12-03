@@ -2,7 +2,7 @@
 
 import type { Metadata } from "next";
 import { AskWorkspace } from "@/features/ask/ask-workspace";
-import { questionLimit } from "@/lib/questions";
+import { questionLimit } from "@/lib/content/questions";
 
 export const metadata: Metadata = {
   title: "Ask",

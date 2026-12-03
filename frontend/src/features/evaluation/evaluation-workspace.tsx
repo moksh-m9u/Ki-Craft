@@ -5,9 +5,10 @@
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { Brand } from "@/components/brand";
-import { useAppearance } from "@/features/ask/appearance";
+import { useAppearance } from "@/features/ask/settings/appearance";
 import { data, strategy } from "./data";
-import { AnswerOverview, MethodOverview } from "./figures";
+import { AnswerOverview } from "./figures/answers";
+import { MethodOverview } from "./figures/retrieval";
 import { groups, sections, type Section } from "./sections";
 import "@/features/evidence/evidence.css";
 import "./evaluation.css";

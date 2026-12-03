@@ -3,8 +3,8 @@
 "use client";
 
 import Link from "next/link";
-import { partInfo } from "@/lib/parts";
-import { documentHref } from "@/lib/site";
+import { partInfo } from "@/lib/content/parts";
+import { documentHref } from "@/lib/content/site";
 import { useIndexedParts } from "@/lib/use-indexed-parts";
 
 const words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];

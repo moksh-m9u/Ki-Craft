@@ -77,7 +77,7 @@ The owner wants depth here. At each hop, also explain from first principles what
 
 ## Architecture rules
 
-- **Frontend and backend are strictly separate.** `frontend/` (Next.js) talks to the backend only over HTTP: the browser calls the site's own `/api/rag/...` proxy (`frontend/src/app/api/rag/[...path]/route.ts`, allowlist in `frontend/src/lib/rag/paths.ts`), which forwards to `API_BASE_URL`. The frontend never reads `json/` or `dbv2/` and shares no code with the backend.
+- **Frontend and backend are strictly separate.** `frontend/` (Next.js) talks to the backend only over HTTP: the browser calls the site's own `/api/rag/...` proxy (`frontend/src/app/api/rag/[...path]/route.ts`, allowlist in `frontend/src/lib/rag/paths.ts`), which forwards to `API_BASE_URL`. The frontend never reads `exports/` or `dbv2/` and shares no code with the backend.
 - **One FastAPI app, many routers.** `api/main.py` only creates the app, sets up middleware and the lifespan, and includes routers. Each router file in `api/routers/` groups endpoints by purpose and stays thin: validate input, call a service function, shape the response.
 - **Business logic lives in `src/`**, not in route handlers. `src/` must not import from `api/`.
 - **Heavy objects load once.** The embedding client, the vector store, and LLM clients are created at startup (FastAPI lifespan) or lazily once, never per request.
@@ -89,11 +89,13 @@ The owner wants depth here. At each hop, also explain from first principles what
 ```
 config/settings.py      every tunable and environment variable
 config/providers.py     catalogue of LLM providers and models the query llm object accepts
-src/embed.py            the one embedding factory (IBM watsonx Granite, 768 dims)
-src/llm.py              the one chat model factory: catalogue entry -> LangChain client; default_llm
+src/chunk.py            Chunk: the typed chunk ingestion and every query step pass (no LangChain Document)
+src/models/             the model clients
+  embed.py                the one embedding factory (IBM watsonx Granite, 768 dims)
+  llm.py                  the one chat model factory: catalogue entry -> LangChain client; default_llm
 src/ingestion/          offline pipeline: PDF -> elements -> chunks -> summaries -> Postgres
   extract.py              unstructured partition_pdf (hi_res, tables, images); drops headers, footers, logos
-  chunk.py                chunk_by_title
+  chunking.py             chunk_by_title
   enrich.py               vision LLM summary per chunk (HF router GLM-4.5V, or local mlx_vlm Qwen3.5-4B)
   export.py               Chunk list <-> JSON export (figure paths, no bytes)
   pipeline.py             runs the steps: summaries -> figure files -> export -> Postgres rows
@@ -103,17 +105,17 @@ src/retrieval/
   citations.py            read the finished answer's [C1] and [IMG1] citations and check them
   generate.py             retrieve, stream the answer from the model, trace
   usage.py                add up streamed token counts and price them from the catalogue
-src/chunk.py            Chunk: the typed chunk ingestion and every query step pass (no LangChain Document)
+src/db/                 Postgres, SQLAlchemy Core
+  schema.py               tables (documents, chunks with vector(768) and generated search words, images, query_usage)
+  connection.py           Neon URL -> SQLAlchemy URL for psycopg 3
+  chunks.py               the shared SELECT for stored chunks, row -> Chunk
+  store.py                one document's rows: is_stored, write_document (one transaction), read_document, copy_document
+  browse.py               lists stored documents and a document's chunks in order (no search)
+  quota.py                the daily token budget: reserve tokens per question, then count the real ones or give them back
 src/figures.py          a stored figure path -> its file, only inside IMAGES_DIR
 src/tables.py           an HTML table -> Markdown for prompts (summaries and answers); spans repeated per cell
 src/logger.py           get_logger: one log format, to stdout and logs/pipeline.log
-src/db/chunks.py        the shared SELECT for stored chunks, row -> Chunk
-src/db/connection.py    Neon URL -> SQLAlchemy URL for psycopg 3
-src/db/store.py         one document's rows: is_stored, write_document (one transaction), read_document, copy_document
-src/db/schema.py        Postgres tables (documents, chunks with vector(768) and generated search words, images, query_usage), SQLAlchemy Core
 migrations/             Alembic migrations that create those tables (alembic.ini at the root)
-src/browse.py           lists stored documents and a document's chunks in order (no search)
-src/quota.py            the daily token budget: reserve tokens per question, then count the real ones or give them back (query_usage table)
 api/main.py             FastAPI app: lifespan, error handlers, include_router calls
 api/routers/            endpoints by purpose: system, retrieval, query, providers, documents, images
 api/openapi_examples.py docs text and example payloads shown at /docs
@@ -125,15 +127,24 @@ api/schemas.py          Pydantic request and response models
 api/requirements.txt    the packages the Docker image installs for the API
 frontend/               the product UI: Next.js (App Router), React, TypeScript; deployed on Vercel
   src/app/                pages (home, ask, library, what's new, evaluation), the /api/rag proxy, sitemap, robots
-  src/features/           one folder per area: ask, evidence, evaluation (every evaluated approach explained on one documentation page), home (board/: the WebGL board), library; backdrop is the circuit background several pages share
-  src/lib/                site metadata, the parts catalogue, the RAG client and its types
-  tools/                  build_board_assets.py, which builds the homepage board's mesh data; build_evaluation_data.py, which builds the evaluation page's data from evals/results
-scripts/                CLI ingestion: PDFs or json/ exports into Postgres (scripts/ingest.py);
+  src/features/           one folder per area: ask (chat/, layout/, settings/), evidence, evaluation (one documentation page: sections/ per sidebar group, figures/ per topic), home (board/: the WebGL board), library; backdrop is the circuit background several pages share
+  src/lib/                content/ (site metadata, the parts catalogue, questions, changelog), rag/ (the RAG client and its types), small helpers
+  tools/                  build_board_assets.py, which builds the homepage board's mesh data (the evaluation page's data comes from evals/publish_site_data.py)
+scripts/                CLI ingestion: PDFs or exports/ files into Postgres (scripts/ingest.py);
                         copy_document.py copies documents from dev to production unchanged
 dbv2/images/            the figure files whose paths the database stores
-json/                   per-document chunk exports (summaries included); Postgres can be rebuilt from them
-evals/                  golden set, its review page (review.py), retrieval scoring and strategy comparison, answer recording and grading, part selection
-tests/                  pytest suite (no network)
+exports/                per-document chunk exports (summaries included); Postgres can be rebuilt from them
+evals/                  evaluation of the query path; evals/README.md is the guide
+  pipeline.py             the pipeline: retrieval -> answers -> grade -> report, for one configuration
+  dataset/                golden_set.json (human-reviewed) and review.py, its review page
+  stages/                 the pipeline's stages; results_folder.py names a configuration's folder and keeps its manifest
+  graders/code/           code graders: retrieval hits, key facts
+  graders/model/          the LLM judge (local Qwen, MLX)
+  results/                one folder per configuration: retrieval, answers, grades, report, manifest
+  experiments/            one-off studies: strategy comparison, in-memory search, part selection
+  shared/                 bootstrap statistics, Gemini pacing
+  publish_site_data.py    writes the evaluation page's snapshot into frontend/
+tests/                  pytest suite (no network), one folder per code folder: api, config, db, evals, ingestion, models, retrieval, scripts
 ```
 
 Data flow at a glance:
@@ -176,7 +187,7 @@ python -m scripts.ingest data/ --backend local
 
 Notes:
 
-- Tests must not call the network. Mock external clients (see `tests/test_embed.py`).
+- Tests must not call the network. Mock external clients (see `tests/models/test_embed.py`).
 - `.env` points `DATABASE_URL` and `DATABASE_URL_DIRECT` at the Neon `dev` branch. Live checks and ingestion runs use `dev`; `production` is what the deployed API reads, and new documents reach it only through `python -m scripts.copy_document <source>` (no re-embedding, same record ids).
 - Live checks load credentials from `.env` with `python-dotenv`. Never print, log, or read secret values. Refer to them only by variable name.
 
@@ -216,14 +227,15 @@ Recorded so no agent re-opens them. Dates are when the owner decided.
 - 2026-11-13: **Working style.** Keep the checkpoint order (changed once, on 2026-11-21: Checkpoint 6 before 5). There is no fixed deadline; understanding comes before speed. For the evaluation set, the agent drafts questions with expected answers and pages, and the owner reviews every one.
 - A chosen option is not frozen. When working on an area, give your own opinion and ask if you see a better path, then proceed with the chosen option unless the owner changes it.
 - Auth was deferred to a later phase; reversed on 2026-12-03 for the query routes (see below).
-- 2026-11-30: **The Streamlit dashboard is removed.** The Next.js site in `frontend/` (live at kicraft.vercel.app) is the one UI: it asks questions with figures and citations and browses documents and chunks through the API. Two UIs on one API meant every API change was made twice. `app/`, its screenshots in `assets/` and `.streamlit/` are deleted, and `pandas` and `plotly` with them; git history keeps the dashboard. Streamlit stays only as a dev dependency for the local golden-set review page (`evals/review.py`), which is on `main`.
+- 2026-11-30: **The Streamlit dashboard is removed.** The Next.js site in `frontend/` (live at kicraft.vercel.app) is the one UI: it asks questions with figures and citations and browses documents and chunks through the API. Two UIs on one API meant every API change was made twice. `app/`, its screenshots in `assets/` and `.streamlit/` are deleted, and `pandas` and `plotly` with them; git history keeps the dashboard. Streamlit stays only as a dev dependency for the local golden-set review page (`evals/dataset/review.py`), which is on `main`.
 - 2026-11-30: **Unused dependencies removed.** `langchain`, `langchain-community`, `pillow` and the exact `opencv-python-headless` pin were never imported (`unstructured` brings Pillow and `opencv-python` itself), and `unstructured[all-docs]` became `unstructured[pdf]`, since only PDFs are ingested. The lock lost 30 packages, among them `langgraph`, `openai-whisper` and the Office parsers. One page of `data/lm317.pdf` went through hi_res extraction and chunking unchanged.
-- 2026-12-01: **Query path cleanup (breaking API change).** Removed the response fields only the Streamlit dashboard read: `total_images` and `total_tables` from `RetrieveResponse`, `image_count`, `has_table`, `has_image` and `metadata` from each chunk (retrieved and stored), and `answer_characters` from `/v1/query` and the `done` event. Both query routes build their answer part with one function (`api/responses.py:answer_payload`), so the `done` event's `usage` is now checked against `UsageMetadata` too. Generation takes one `src/llm.py:ChosenModel` (client, provider id, model id, whether it reads images) instead of three separate arguments, and fills a typed `src/retrieval/usage.py:Usage` instead of a dict.
-- 2026-12-01: **Exports name figure files instead of carrying them.** Each `json/<source>.json` entry is now a `Chunk` without its record id (`source`, `chunk_id`, `summary`, `raw_text`, `tables_html`, `image_paths`); the base64 figures, byte-identical to `dbv2/images`, are gone, and `json/` went from 34 MB to 0.9 MB. Ingestion passes `Chunk` end to end instead of LangChain `Document`s with a JSON string in their metadata: `src/ingestion/pipeline.py:save_figures` writes the figure files only after every summary has succeeded, `src/ingestion/export.py` writes and checks exports, and `store_export` no longer writes or deletes files. A PDF the database already holds is refused before summarising. The six exports were converted mechanically (no summarising, no embedding); all 310 chunks and 276 figures match the old exports and the `dev` database. Git history still holds the old 35 MB. The trade-off of `Chunk` over LangChain's `Document`, and the adapter to write when a LangChain component needs Documents, is in `docs/TRADEOFFS.md`, section 2 ("The chunk type").
+- 2026-12-01: **Query path cleanup (breaking API change).** Removed the response fields only the Streamlit dashboard read: `total_images` and `total_tables` from `RetrieveResponse`, `image_count`, `has_table`, `has_image` and `metadata` from each chunk (retrieved and stored), and `answer_characters` from `/v1/query` and the `done` event. Both query routes build their answer part with one function (`api/responses.py:answer_payload`), so the `done` event's `usage` is now checked against `UsageMetadata` too. Generation takes one `src/models/llm.py:ChosenModel` (client, provider id, model id, whether it reads images) instead of three separate arguments, and fills a typed `src/retrieval/usage.py:Usage` instead of a dict.
+- 2026-12-01: **Exports name figure files instead of carrying them.** Each `exports/<source>.json` entry is now a `Chunk` without its record id (`source`, `chunk_id`, `summary`, `raw_text`, `tables_html`, `image_paths`); the base64 figures, byte-identical to `dbv2/images`, are gone, and `exports/` went from 34 MB to 0.9 MB. Ingestion passes `Chunk` end to end instead of LangChain `Document`s with a JSON string in their metadata: `src/ingestion/pipeline.py:save_figures` writes the figure files only after every summary has succeeded, `src/ingestion/export.py` writes and checks exports, and `store_export` no longer writes or deletes files. A PDF the database already holds is refused before summarising. The six exports were converted mechanically (no summarising, no embedding); all 310 chunks and 276 figures match the old exports and the `dev` database. Git history still holds the old 35 MB. The trade-off of `Chunk` over LangChain's `Document`, and the adapter to write when a LangChain component needs Documents, is in `docs/TRADEOFFS.md`, section 2 ("The chunk type").
 
 - 2026-12-03: **Hybrid search is the live search.** `RETRIEVAL_SEARCH_TYPE` defaults to `hybrid`: the 50 nearest chunks (pgvector) and the 50 best by BM25, merged with RRF (`k=60`), 5 returned, over all datasheets. The plain question is searched; Question + HyDE was not shipped (72 of 82 against 70, within noise, for a model call per question). BM25 is the formula in SQL over generated `search_words`/`search_length` columns with a GIN index (migration 0002), because Neon refuses the `pg_search` extension and `ts_rank` has no rarity term; the words follow the evaluation's rule, so Postgres ranks exactly as the measured version. The migration runs on `dev` and, with the owner's approval, on `production`. Restricting search to chosen or named datasheets waits for document scoping (Checkpoint 7).
 - 2026-12-03: **Sign-in with Clerk and a daily question limit.** Asking a question needs a signed-in user; browsing, the library, figures, retrieval and the evaluation page stay public. The site signs people in with Clerk (Google), and its `/api/rag` proxy forwards the Clerk session token as `Authorization: Bearer`. FastAPI checks the token itself (`api/auth.py`: RS256 signature against Clerk's published public keys, expiry, issuer, and `azp` against the site origins), so calling Render directly without a token gets 401. Each user may ask 5 questions per UTC day with the server's model key (`QUERY_DAILY_LIMIT`), counted in Postgres (`query_usage`, migration 0003) by one upsert that checks and counts together, 429 when spent, and given back when the answer fails; questions with the user's own key (`llm`) and users in `QUERY_UNLIMITED_USERS` are not counted. No global daily cap. The question count was replaced the same day by a token budget (next entry). Clerk was chosen over a library in Next.js (Auth.js, Better Auth) for speed and for verifiable JWTs, at the cost of a vendor holding the user accounts; options and trade-offs are in `docs/TRADEOFFS.md`, section 16. With `CLERK_ISSUER` unset, sign-in is off (local development and tests only). New dependencies: `@clerk/nextjs` (site) and `pyjwt[crypto]` (API).
-- 2026-12-03: **Request limits: a daily token budget and burst limits.** The daily limit counts model tokens, not questions: 50,000 per user per UTC day with the server's key (`QUERY_DAILY_TOKENS`, about seven median answers), because one long answer can cost three short ones. `src/quota.py` reserves 8,000 tokens when a question starts (`QUERY_TOKEN_RESERVE`), in the same upsert that checks the budget, then swaps the reservation for `Usage.total_tokens` when the answer ends, or gives it back when it fails; a visitor who leaves mid-answer keeps the reservation counted. The last answer of a day may go over the budget. Migration 0004 adds `query_usage.tokens`; `used` keeps counting questions without limiting them. Burst limits are token buckets in the API's memory (one Render instance; a restart refills them): questions per user (3 at once, one more every 20 s; own-key questions included, unlimited users excluded), and `/v1/retrieve`, which needs no sign-in, per visitor IP (10, one a second). The site's proxy names the visitor in `X-Visitor-IP` with `RAG_PROXY_SECRET`, since every request reaches Render from Vercel's servers. Browsing, figures and `/health` have no limit. Every refusal is 429 with `Retry-After`; the reset stays at 00:00 UTC, and the site shows it in the viewer's own time zone. The policy lives in `api/limits.py`; `X-Tokens-Remaining` replaces `X-Queries-Remaining`. Trade-offs in `docs/TRADEOFFS.md`, section 16. Also from the security scan the same day: a question on the server's key may ask for at most 10 chunks and 1 to 5 figures (`SERVER_KEY_MAX_TOP_K`, `SERVER_KEY_MAX_IMAGES`; 422 above them), because the budget learns an answer's cost only at its end and 30 chunks with every figure could cost several days of budget at once; and error responses no longer carry internal text: 503s and `/health` say only "Database unavailable; try again shortly." (the reason can name the database host), and 502s name only the kind of provider failure (`src/retrieval/generate.py:_failure_message`), never the provider's own message.
+- 2026-12-03: **Request limits: a daily token budget and burst limits.** The daily limit counts model tokens, not questions: 50,000 per user per UTC day with the server's key (`QUERY_DAILY_TOKENS`, about seven median answers), because one long answer can cost three short ones. `src/db/quota.py` reserves 8,000 tokens when a question starts (`QUERY_TOKEN_RESERVE`), in the same upsert that checks the budget, then swaps the reservation for `Usage.total_tokens` when the answer ends, or gives it back when it fails; a visitor who leaves mid-answer keeps the reservation counted. The last answer of a day may go over the budget. Migration 0004 adds `query_usage.tokens`; `used` keeps counting questions without limiting them. Burst limits are token buckets in the API's memory (one Render instance; a restart refills them): questions per user (3 at once, one more every 20 s; own-key questions included, unlimited users excluded), and `/v1/retrieve`, which needs no sign-in, per visitor IP (10, one a second). The site's proxy names the visitor in `X-Visitor-IP` with `RAG_PROXY_SECRET`, since every request reaches Render from Vercel's servers. Browsing, figures and `/health` have no limit. Every refusal is 429 with `Retry-After`; the reset stays at 00:00 UTC, and the site shows it in the viewer's own time zone. The policy lives in `api/limits.py`; `X-Tokens-Remaining` replaces `X-Queries-Remaining`. Trade-offs in `docs/TRADEOFFS.md`, section 16. Also from the security scan the same day: a question on the server's key may ask for at most 10 chunks and 1 to 5 figures (`SERVER_KEY_MAX_TOP_K`, `SERVER_KEY_MAX_IMAGES`; 422 above them), because the budget learns an answer's cost only at its end and 30 chunks with every figure could cost several days of budget at once; and error responses no longer carry internal text: 503s and `/health` say only "Database unavailable; try again shortly." (the reason can name the database host), and 502s name only the kind of provider failure (`src/retrieval/generate.py:_failure_message`), never the provider's own message.
+- 2026-12-03: **Evaluation pipeline and a navigable layout.** `evals/` is one pipeline (`python -m evals.pipeline`: retrieval, answers, grade, report) with folders by role: `dataset/` (human labels), `stages/`, `graders/code/` and `graders/model/` (every score says whether code or the LLM judge gave it), `results/<model>-<search>/` (latest results per configuration, with a manifest of commit, golden-set version and corpus per stage), `experiments/` and `shared/`. No evaluation framework (RAGAS, DeepEval, promptfoo, LangSmith experiments, Inspect AI): every check here is custom, the judge runs locally on MLX, and the site needs local JSON; the pipeline follows Inspect AI's shape (dataset, task, scorers, log) so moving to one later is an adapter. The site's snapshot is written by `evals/publish_site_data.py`, so `frontend/` imports no Python. The same day the code was regrouped without behaviour changes: `src/models/` (llm, embed), `src/db/` gains browse and quota, `src/ingestion/chunking.py`, tests mirror the code folders, `json/` became `exports/`, and the frontend's `features/ask/` (chat, layout, settings), `lib/content/` and the evaluation page (`sections/`, `figures/`) were split. `dbv2/` keeps its name, since production stores figure paths that include it.
 
 ## Checkpoints for the current phase
 
@@ -234,9 +246,9 @@ Each checkpoint is a set of small commits. Finish one, let the owner test and pu
 
 **Checkpoint 1. Repository hygiene.** Status: done (2026-11-14). Stray files and debug writes removed, the API image slimmed to 1.17 GB with an allowlist `.dockerignore`, the LM555 data bug fixed, and every document's `source` renamed to its PDF's file name.
 
-**Checkpoint 2. Backend structure.** Status: done (2026-11-16); tested and merged by the owner. Routers split out of `api/main.py`; one generation path that takes a model (`src/llm.py:create_llm`, chosen by provider id); the `/v1` prefix; stable figure URLs `/v1/images/{record_id}/{position}`; the `llm` request object; real HTTP errors; POST streaming; per-model flags for vision, temperature and output budget; one trace per answer; and the `figures` the model saw.
+**Checkpoint 2. Backend structure.** Status: done (2026-11-16); tested and merged by the owner. Routers split out of `api/main.py`; one generation path that takes a model (`src/models/llm.py:create_llm`, chosen by provider id); the `/v1` prefix; stable figure URLs `/v1/images/{record_id}/{position}`; the `llm` request object; real HTTP errors; POST streaming; per-model flags for vision, temperature and output budget; one trace per answer; and the `figures` the model saw.
 
-**Checkpoint 3. Pipeline readability and known bugs.** Status: done (2026-11-17); tested and merged by the owner (pull requests 3 and 4). Docstrings everywhere and no banners; `generate.py` split into `prompt.py` and `src/llm.py`; streamed token counts and per-model prices fixed; the corpus re-summarized with the local backend; the answer prompt rewritten; tables sent to prompts as Markdown; dependency lists and install docs (README, `CONTRIBUTING.md`, `LICENSE`) sorted out.
+**Checkpoint 3. Pipeline readability and known bugs.** Status: done (2026-11-17); tested and merged by the owner (pull requests 3 and 4). Docstrings everywhere and no banners; `generate.py` split into `prompt.py` and `src/models/llm.py`; streamed token counts and per-model prices fixed; the corpus re-summarized with the local backend; the answer prompt rewritten; tables sent to prompts as Markdown; dependency lists and install docs (README, `CONTRIBUTING.md`, `LICENSE`) sorted out.
 
 **Checkpoint 4. Frontend separation.** Status: done (2026-11-19); tested by the owner. The UI reaches the backend only over HTTP (`GET /v1/providers`, `GET /v1/documents` and a document's chunks); prompt labels `C1` and `IMG1` that cannot collide with a datasheet's figure numbers; citations checked in code (`src/retrieval/citations.py`). The Streamlit dashboard this checkpoint split was removed on 2026-11-30 in favour of the Next.js site.
 
@@ -250,7 +262,7 @@ Each checkpoint is a set of small commits. Finish one, let the owner test and pu
 - `GET /documents/{id}` reports the job's status.
 - Queries can be scoped to one or more documents.
 - Research, then decide: the summarizer for new uploads (the Hugging Face credit is gone). Candidates are a hosted multimodal model taking 5 to 6 images per call, a local vision model, and multi-vector embeddings (`docs/TRADEOFFS.md`, section 3).
-- Merge the two ingestion entry points into one. Done 2026-11-16 (`scripts/ingest.py` takes PDFs or `json/` exports); see `docs/HISTORY.md`.
+- Merge the two ingestion entry points into one. Done 2026-11-16 (`scripts/ingest.py` takes PDFs or `exports/` exports); see `docs/HISTORY.md`.
 - Parser backend switch (`PARSER_BACKEND=local|hosted`), one adapter that turns local and hosted elements into the same shape, and figure cropping from page renders, because the hosted Parse API returns image boxes but no image bytes (`docs/TRADEOFFS.md`, section 1).
 
 **Checkpoint 8. Semantic cache.**

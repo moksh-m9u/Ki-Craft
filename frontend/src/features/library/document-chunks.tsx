@@ -4,7 +4,7 @@ import Link from "next/link";
 import { itemCount } from "@/lib/format";
 import { ChunkContent } from "@/features/evidence/chunk-content";
 import type { ChunkPage, StoredChunk } from "@/lib/rag/types";
-import { documentHref } from "@/lib/site";
+import { documentHref } from "@/lib/content/site";
 import "./library.css";
 
 /** The start of a chunk's original text (or its summary when it has none), for the closed row. */

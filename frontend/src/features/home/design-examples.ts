@@ -1,6 +1,6 @@
 /** Worked examples transcribed from the datasheets already indexed by KiCraft. */
 
-import { questions } from "@/lib/questions";
+import { questions } from "@/lib/content/questions";
 
 type Evidence =
   | { image: string; alt: string; width: number; height: number }

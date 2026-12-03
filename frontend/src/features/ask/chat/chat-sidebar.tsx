@@ -1,7 +1,7 @@
 /** The Ask page's left pane: a new chat, the document library, appearance on phones, and this chat's questions. */
 
 import Link from "next/link";
-import { WorkspaceIcon } from "./workspace-icons";
+import { WorkspaceIcon } from "../workspace-icons";
 
 type Props = {
   /** This chat's questions in the order they were asked. */

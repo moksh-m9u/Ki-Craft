@@ -5,10 +5,10 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { LitBackdrop } from "@/features/backdrop/lit-backdrop";
 import { DocumentChunks } from "@/features/library/document-chunks";
-import { documentHref, publicMetadata } from "@/lib/site";
+import { documentHref, publicMetadata } from "@/lib/content/site";
 import { RagError } from "@/lib/rag/http";
-import { partInfo, starterQuestion } from "@/lib/parts";
-import { questionHref } from "@/lib/questions";
+import { partInfo, starterQuestion } from "@/lib/content/parts";
+import { questionHref } from "@/lib/content/questions";
 import { getDocumentChunks } from "@/lib/rag/server";
 
 export const dynamic = "force-dynamic";

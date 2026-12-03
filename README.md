@@ -68,13 +68,13 @@ flowchart TB
     subgraph Storage["Storage (Neon, dbv2/images, json)"]
         STORE[("Postgres + pgvector<br/>summary vector + raw_text,<br/>tables_html, figure paths")]
         IMAGES[("dbv2/images<br/>figure JPEGs")]
-        JSON[("json/*.json<br/>chunk exports")]
+        JSON[("exports/*.json<br/>chunk exports")]
     end
 
     subgraph Query["Query, online (api, src/retrieval)"]
         direction TB
         Q["question"]
-        EMBED_Q["src/embed.py<br/>embed the question"]
+        EMBED_Q["src/models/embed.py<br/>embed the question"]
         SEARCH["search.py<br/>pgvector + BM25, merged with RRF, keeps 5"]
         REBUILD["src/db/chunks.py<br/>rows to Chunk: text, tables, figures"]
         GEN["prompt.py, generate.py<br/>multimodal prompt, Gemini 3.5 Flash-Lite"]

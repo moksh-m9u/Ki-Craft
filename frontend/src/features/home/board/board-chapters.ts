@@ -3,7 +3,7 @@
  * routing; each of the others points at a component on the board and links to a question.
  */
 
-import { questionHref, questions } from "@/lib/questions";
+import { questionHref, questions } from "@/lib/content/questions";
 
 export type BoardChapter = {
   /** The component's reference designator on the board, or null for the routing chapter. */

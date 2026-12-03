@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { followUpQuestions, partInfo } from "@/lib/parts";
+import { followUpQuestions, partInfo } from "@/lib/content/parts";
 import { itemCount } from "@/lib/format";
-import { questionHref } from "@/lib/questions";
+import { questionHref } from "@/lib/content/questions";
 import { RichText } from "@/features/evidence/rich-text";
 import { FigureCard } from "@/features/evidence/figure-card";
-import type { EvidenceSelection } from "./evidence-panel";
+import type { EvidenceSelection } from "../layout/evidence-panel";
 import type { Turn } from "./use-conversation";
-import { WorkspaceIcon } from "./workspace-icons";
+import { WorkspaceIcon } from "../workspace-icons";
 import { Citation, type CitationTarget } from "./citation";
 import { friendlyError } from "./errors";
 

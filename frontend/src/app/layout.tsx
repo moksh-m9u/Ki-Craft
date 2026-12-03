@@ -3,7 +3,7 @@
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { publicOrigin, siteDescription, siteName } from "@/lib/site";
+import { publicOrigin, siteDescription, siteName } from "@/lib/content/site";
 import "./globals.css";
 
 export const metadata: Metadata = {

@@ -4,8 +4,8 @@
  * in the sidebar's Document library.
  */
 
-import { partInfo, starterQuestion } from "@/lib/parts";
-import { suggestedQuestions } from "@/lib/questions";
+import { partInfo, starterQuestion } from "@/lib/content/parts";
+import { suggestedQuestions } from "@/lib/content/questions";
 
 type Props = {
   /** Ids of the parts in the library. */

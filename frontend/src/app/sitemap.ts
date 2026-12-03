@@ -1,9 +1,9 @@
 /** Public destinations to advertise to search engines. */
 
 import type { MetadataRoute } from "next";
-import { launchLibrary } from "@/lib/parts";
+import { launchLibrary } from "@/lib/content/parts";
 import { getDocuments } from "@/lib/rag/server";
-import { documentHref, publicOrigin } from "@/lib/site";
+import { documentHref, publicOrigin } from "@/lib/content/site";
 
 // Read the library when a crawler asks, so newly indexed documents are listed without a redeploy.
 export const dynamic = "force-dynamic";

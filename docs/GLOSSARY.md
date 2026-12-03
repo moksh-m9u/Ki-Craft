@@ -4,7 +4,7 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 ## Retrieval and embeddings
 
-**Embedding.** A list of numbers (here 768) that represents the meaning of a piece of text. Texts with similar meaning get vectors that point in similar directions. Here: `src/embed.py`, watsonx Granite.
+**Embedding.** A list of numbers (here 768) that represents the meaning of a piece of text. Texts with similar meaning get vectors that point in similar directions. Here: `src/models/embed.py`, watsonx Granite.
 
 **Cosine similarity.** How close two embeddings are, measured by the angle between them: 1 means the same direction, 0 means unrelated. pgvector ranks chunks by it here (`<=>` is cosine distance, 1 minus the similarity), as Chroma did before.
 
@@ -14,9 +14,9 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **MMR (Maximal Marginal Relevance).** A way to pick results that are relevant to the question but different from each other. Here it fetches the 20 nearest chunks and keeps 5 (`top_k`), so the prompt does not get five copies of the same table. `src/retrieval/search.py`.
 
-**Hit rate.** The share of evaluation questions for which retrieval returned at least one chunk that holds the answer, counted within the first k results ("hit rate at 5"). `evals/score_retrieval.py`.
+**Hit rate.** The share of evaluation questions for which retrieval returned at least one chunk that holds the answer, counted within the first k results ("hit rate at 5"). `evals/graders/code/retrieval.py`.
 
-**MRR (Mean Reciprocal Rank).** The average over questions of 1 divided by the rank of the first correct result: 1 when it is first, 0.5 when second, 0 when it is missing. Unlike the hit rate, it rewards finding the right chunk near the top. `evals/score_retrieval.py`.
+**MRR (Mean Reciprocal Rank).** The average over questions of 1 divided by the rank of the first correct result: 1 when it is first, 0.5 when second, 0 when it is missing. Unlike the hit rate, it rewards finding the right chunk near the top. `evals/graders/code/retrieval.py`.
 
 **top_k.** How many chunks retrieval returns for a question. Here every returned chunk's text and tables go into the prompt, so `top_k` is also the model's context size. Default `RETRIEVAL_K` = 5; a request can override it.
 
@@ -38,19 +38,25 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **Cross-validation.** Testing a tuned setting on questions it was not tuned on: the questions are split into groups (folds), the setting is fitted on all but one group and scored on the one left out, and this rotates until every question has been left out once. A setting that scores well only on the questions it was fitted on has memorised them (overfitting). Used to test learned retrieval weights, `docs/TRADEOFFS.md`, section 14.
 
-**Bootstrap interval.** A range for a measured difference built by redrawing the questions at random, with replacement, thousands of times and recomputing the difference each time; the middle 95% of the results is the 95% interval. When it stays above zero, the lead is unlikely to come from which questions happen to be in the set. `evals/compare_retrieval.py:paired_difference`.
+**Bootstrap interval.** A range for a measured difference built by redrawing the questions at random, with replacement, thousands of times and recomputing the difference each time; the middle 95% of the results is the 95% interval. When it stays above zero, the lead is unlikely to come from which questions happen to be in the set. `evals/shared/stats.py:paired_difference`.
 
-**Corpus fingerprint.** A short hash of every stored chunk (text, tables, summary, figure paths and embedding). It changes when any chunk is corrected, re-embedded, added or removed, so a saved evaluation result can name the corpus it was made on and be redone when that changes. `evals/corpus_search.py:Corpus.fingerprint`.
+**Corpus fingerprint.** A short hash of every stored chunk (text, tables, summary, figure paths and embedding). It changes when any chunk is corrected, re-embedded, added or removed, so a saved evaluation result can name the corpus it was made on and be redone when that changes. `evals/experiments/corpus_search.py:Corpus.fingerprint`.
 
-**LLM judge.** A model that scores another model's answer. Here a local Qwen3.5-4B grades each answer as correct, partial or incorrect against the golden set's expected answer (reference-based grading), which small models do far better than scoring an answer with nothing to compare it to. `evals/grade_answers.py`.
+**LLM judge.** A model that scores another model's answer. Here a local Qwen3.5-4B grades each answer as correct, partial or incorrect against the golden set's expected answer (reference-based grading), which small models do far better than scoring an answer with nothing to compare it to. `evals/graders/model/answer_judge.py`.
 
-**Spec card.** A part's ratings per variant (input and output voltage, current, headroom, efficiency, temperature range), extracted once from its datasheet with the chunk each value came from, so choosing a part is arithmetic over numbers rather than a text search. `evals/select_parts.py`.
+**Code grader and model grader.** Two kinds of evaluation check. A code grader is a rule written as code (was a relevant chunk retrieved, does the answer contain `1.25 V`): free, and the same result on every run. A model grader is an LLM judge, used only where a rule cannot decide (does the answer agree with the reference?); it can be wrong, so it is compared with the code graders and a person reads the disagreements. The owner's review of the golden set is the third, human, judge. `evals/graders/code/` and `evals/graders/model/`.
 
-**HyDE (Hypothetical Document Embeddings).** Asking an LLM to write a passage that would answer the question, then searching with that passage's embedding instead of the question's, because a passage looks more like the stored chunks than a question does. The passage may be wrong; it is only used to search. `evals/compare_retrieval.py`.
+**Evaluation pipeline and configuration.** The evaluation as one command (`python -m evals.pipeline`) running fixed stages in order: retrieval, answers, grade, report. A configuration is the answer model plus a search, with its own folder of latest results in `evals/results/`, so the results of two configurations never mix and a rerun redoes only what changed.
 
-**Query rewriting and Query2doc.** Rewriting asks an LLM to turn the question into a better search query; it can drift away from what was asked. Query2doc keeps the original question and appends the generated text, which keeps the question's own words in the search. `evals/compare_retrieval.py`.
+**Run manifest.** The `manifest.json` in a results folder: for each stage, when it ran, at which commit, and on which version of the golden set and the corpus, so any number in a report can be traced to what produced it.
 
-**BM25.** The standard keyword ranking: a chunk scores for each query word it contains, more for rare words, with repeats and long chunks damped. Good at exact part numbers and terms that embeddings blur. Computed in SQL over each chunk's `search_words` (`src/retrieval/search.py:keyword_chunks`); the evaluation's in-memory copy is `evals/corpus_search.py`.
+**Spec card.** A part's ratings per variant (input and output voltage, current, headroom, efficiency, temperature range), extracted once from its datasheet with the chunk each value came from, so choosing a part is arithmetic over numbers rather than a text search. `evals/experiments/select_parts.py`.
+
+**HyDE (Hypothetical Document Embeddings).** Asking an LLM to write a passage that would answer the question, then searching with that passage's embedding instead of the question's, because a passage looks more like the stored chunks than a question does. The passage may be wrong; it is only used to search. `evals/experiments/compare_retrieval.py`.
+
+**Query rewriting and Query2doc.** Rewriting asks an LLM to turn the question into a better search query; it can drift away from what was asked. Query2doc keeps the original question and appends the generated text, which keeps the question's own words in the search. `evals/experiments/compare_retrieval.py`.
+
+**BM25.** The standard keyword ranking: a chunk scores for each query word it contains, more for rare words, with repeats and long chunks damped. Good at exact part numbers and terms that embeddings blur. Computed in SQL over each chunk's `search_words` (`src/retrieval/search.py:keyword_chunks`); the evaluation's in-memory copy is `evals/experiments/corpus_search.py`.
 
 **tsvector.** Postgres's type for the words of a text: each distinct word with the positions it appears at, so a word's count is its number of positions. `chunks.search_words` holds one per chunk.
 
@@ -60,7 +66,7 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **Multi-vector embeddings.** Storing more than one vector per chunk (for example one for the raw text and one for the summary) and matching a question against any of them. Better recall, more storage.
 
-**Vision (multimodal) model.** A model that accepts images in the prompt as well as text. `supports_vision` in `config/providers.py` records it per model; a text-only model is sent no figures (`src/llm.py:accepts_images`).
+**Vision (multimodal) model.** A model that accepts images in the prompt as well as text. `supports_vision` in `config/providers.py` records it per model; a text-only model is sent no figures (`src/models/llm.py:accepts_images`).
 
 **Temperature.** How random a model's word choice is. At 0 it always picks the most likely next token, so answers repeat; higher values vary more. Some models fix it: Gemini 3.5 Flash-Lite, the default here, ignores it, which is why `accepts_temperature` exists in `config/providers.py`.
 
@@ -78,7 +84,7 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **reduce_fn.** An argument to `@traceable` for generator functions: it receives everything the generator yielded and returns what the run records as its output. Here it joins the tokens into the answer.
 
-**Factory.** A function whose job is to build and configure an object, so callers ask for what they need instead of assembling it. Here `src/embed.py` builds the embedding client and `src/llm.py` builds chat clients.
+**Factory.** A function whose job is to build and configure an object, so callers ask for what they need instead of assembling it. Here `src/models/embed.py` builds the embedding client and `src/models/llm.py` builds chat clients.
 
 ## Ingestion
 
@@ -90,7 +96,7 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **Merged cells (rowspan, colspan).** An HTML table cell can cover several rows (`rowspan`) or columns (`colspan`), as a "MIN/TYP/MAX" header often does in a datasheet. Markdown tables cannot merge cells, so `src/tables.py:table_to_markdown` repeats a merged value in every cell it covers, and stops a `rowspan` at the end of its section (`thead`, `tbody`), as a browser does. Tables are stored as HTML and turned into Markdown only for prompts, where they take about 30 percent fewer tokens.
 
-**Chunking by title.** Grouping elements into chunks that start at each section heading, so a chunk follows the document's own sections. `src/ingestion/chunk.py`.
+**Chunking by title.** Grouping elements into chunks that start at each section heading, so a chunk follows the document's own sections. `src/ingestion/chunking.py`.
 
 **Coordinates (bounding box).** The rectangle an element occupies on its page. `unstructured` reports it as four corner points plus the coordinate system (for example `PixelSpace` with the page rendered at 2125 x 2750). Needed for cropping figures and for highlighted citations.
 
@@ -144,7 +150,7 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **Session token claims (`iss`, `azp`, `sub`, `exp`, `nbf`).** `iss` names the issuer (the Clerk instance), `azp` the site the token was issued to, `sub` the user, `exp` and `nbf` when it stops and starts being valid. `api/auth.py` rejects a token if any of them is wrong.
 
-**Upsert.** An insert that updates the existing row instead when the key already exists (`INSERT ... ON CONFLICT ... DO UPDATE`). Here it creates a user's row for the day or adds a reservation to it, and its `WHERE` stops once the day's budget is spent, so checking and counting are one atomic statement. `src/quota.py:reserve_tokens`.
+**Upsert.** An insert that updates the existing row instead when the key already exists (`INSERT ... ON CONFLICT ... DO UPDATE`). Here it creates a user's row for the day or adds a reservation to it, and its `WHERE` stops once the day's budget is spent, so checking and counting are one atomic statement. `src/db/quota.py:reserve_tokens`.
 
 **Rate limiting.** Refusing requests beyond a set rate, so one caller cannot run up costs or crowd out others. The refusal is HTTP 429 Too Many Requests. `api/limits.py`.
 
@@ -152,7 +158,7 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **Leaky bucket.** A related rule that queues requests and lets them out at a fixed rate, smoothing traffic instead of refusing it. Not used here; see `docs/TRADEOFFS.md`, section 16.
 
-**Token budget.** The model tokens (input plus output) a user may spend per day with the server's key. `src/quota.py` reserves a typical answer's tokens when a question starts and swaps them for the real count when it ends.
+**Token budget.** The model tokens (input plus output) a user may spend per day with the server's key. `src/db/quota.py` reserves a typical answer's tokens when a question starts and swaps them for the real count when it ends.
 
 **Retry-After.** An HTTP response header saying how many seconds to wait before trying again; sent with every 429 here.
 
@@ -258,7 +264,7 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **Protocol.** A Python type (`typing.Protocol`) that names the methods an argument must have, without making callers inherit from anything. `src/retrieval/search.py:Retriever` says a retriever is anything with `invoke(query) -> list[Chunk]`: `PostgresRetriever` matches it, and so do the test fakes, and a type checker can check both.
 
-**Mock transport.** An `httpx` feature that answers HTTP requests from a Python function instead of the network. The OpenAI SDK sends its requests through `httpx`, so `tests/test_trace_structure.py` gives a real `ChatOpenAI` client a mock transport: the client, LangChain's tracing and the SDK's logs are all real, but nothing leaves the machine.
+**Mock transport.** An `httpx` feature that answers HTTP requests from a Python function instead of the network. The OpenAI SDK sends its requests through `httpx`, so `tests/retrieval/test_trace_structure.py` gives a real `ChatOpenAI` client a mock transport: the client, LangChain's tracing and the SDK's logs are all real, but nothing leaves the machine.
 
 **TestClient.** FastAPI's in-process HTTP client, built on `httpx`. It sends real requests to the app without starting a server or opening a port. Used inside `with`, it also runs the app's lifespan.
 

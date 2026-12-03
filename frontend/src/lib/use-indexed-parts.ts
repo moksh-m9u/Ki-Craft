@@ -3,7 +3,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { launchLibrary } from "./parts";
+import { launchLibrary } from "./content/parts";
 import { listDocuments } from "./rag/client";
 
 /** Start from the launch library and switch to the API's list once it answers; asking also wakes a sleeping API. */

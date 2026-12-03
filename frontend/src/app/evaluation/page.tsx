@@ -1,7 +1,7 @@
 /** How KiCraft's search and answers were evaluated, as a documentation page. */
 
 import { EvaluationWorkspace } from "@/features/evaluation/evaluation-workspace";
-import { publicMetadata } from "@/lib/site";
+import { publicMetadata } from "@/lib/content/site";
 
 export const metadata = publicMetadata(
   "/evaluation",

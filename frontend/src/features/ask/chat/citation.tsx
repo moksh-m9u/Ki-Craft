@@ -3,7 +3,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { partInfo } from "@/lib/parts";
+import { partInfo } from "@/lib/content/parts";
 import { figureSrc } from "@/lib/rag/paths";
 
 /** What a citation points at: a retrieved passage, or a figure that was sent to the model. */

@@ -35,7 +35,7 @@ You also need a Gemini API key, a watsonx.ai API key with its project id, and a 
 
 ## Setup
 
-The six documents' summaries ship in `json/` and their figures in `dbv2/images/`, so no PDF parsing tools are needed: you create the tables and store the summaries in your own database (step [Database](#database)), and the API and the website run.
+The six documents' summaries ship in `exports/` and their figures in `dbv2/images/`, so no PDF parsing tools are needed: you create the tables and store the summaries in your own database (step [Database](#database)), and the API and the website run.
 
 Clone the repository:
 
@@ -70,7 +70,7 @@ alembic upgrade head
 ```
 
 ```bash
-python -m scripts.ingest json/*.json
+python -m scripts.ingest exports/*.json
 ```
 
 Check that the code imports and the tests pass:
@@ -212,51 +212,64 @@ python -m pytest -q -p no:cacheprovider
 Run one file or one test:
 
 ```bash
-python -m pytest -q -p no:cacheprovider tests/test_embed.py
+python -m pytest -q -p no:cacheprovider tests/models/test_embed.py
 ```
 
 ## Evaluation
 
-The golden set (`evals/golden_set.json`, 82 questions the owner approved and an audit corrected) measures retrieval and answers. Each script reads the Neon `dev` database and `.env`; results and findings are in `docs/TRADEOFFS.md`, section 14.
+The golden set (`evals/dataset/golden_set.json`, 82 questions the owner approved and an audit corrected) measures retrieval and answers. Everything reads the Neon `dev` database and `.env`; results and findings are in `docs/TRADEOFFS.md`, section 14, and `evals/README.md` is the guide to the folder.
 
-| Script | What it does | Calls | Saved so reruns repeat |
+**The pipeline.** `python -m evals.pipeline` runs four stages for one configuration, the answer model plus a search, whose latest results are kept in `evals/results/<model>-<search>/` (a live configuration names the live search type, such as `gemini-3.5-flash-lite-live-hybrid`):
+
+| Stage | What it does | Calls | Writes |
 |---|---|---|---|
-| `evals/review.py` | Streamlit page to review and approve questions (needs the API running) | none | - |
-| `evals/score_retrieval.py` | Scores the live search: right chunk in the final 5 and the nearest 20, per type and document | watsonx, one per question | nothing to save; the search is deterministic |
-| `evals/compare_retrieval.py` | Compares search methods and query variants (rewrite, HyDE) with paired bootstrap intervals | Gemini only for missing variants | `evals/query_variants.json`, remade when a prompt, the model or a question's wording changes; embeddings in `evals/cache/` (not committed) |
-| `evals/record_answers.py` | Records answers (live search, or `--search hybrid` / `hybrid-named`): chunks, figures, citations, tokens | Gemini, one per question, 15 a minute | `evals/results/answers-<model>-<search>.jsonl`, one current answer per question: a rerun answers again any question that errored, was reworded, or was answered on another corpus (each line records the corpus fingerprint) |
-| `evals/grade_answers.py` | Grades recorded answers against the current expected answers with Qwen3.5-4B on the Mac (MLX), beside the key-fact check; compares runs | none; needs `uv sync --extra local` | `evals/results/graded-...jsonl`; a grade is redone when its prompt (answer, question, reference) or the grader changes |
-| `evals/select_parts.py` | Chooses parts from spec cards for the selection questions | Gemini only for missing or changed cards and needs | `evals/part_cards.json` |
+| `retrieval` | Records the final 5 chunks and the pool of 20 for every question | the `dev` database; watsonx only for a new question wording | `retrieval.jsonl` |
+| `answers` | Records answers through the real answer path: chunks, figures, citations, tokens | Gemini, one per question without a current answer, 15 a minute | `answers.jsonl`; a question that errored, was reworded or was answered on another corpus is answered again |
+| `grade` | Scores both with the code graders and the model judge, kept apart in each row (`code`, `model`) | the local Qwen3.5-4B judge (MLX, `uv sync --extra local`) only for answers not judged yet | `grades.jsonl` |
+| `report` | One table per kind of grader, each number tagged `[code]`, `[model]` or `[human]`, and a paired comparison with `--baseline` | none | `report.md` |
 
-The scripts share small modules rather than importing from each other: `corpus_search.py` (in-memory embedding, BM25 and hybrid search, and the `HybridRetriever`), `key_facts.py` (the whole-value fact check), `stats.py` (the paired bootstrap interval) and `rate_limit.py` (Gemini free-tier pacing).
+Every stage adds its entry to the run's `manifest.json`: when it ran, the commit, the golden set's version and the corpus fingerprint.
 
 ```bash
-python -m evals.score_retrieval --reviewed-only
+python -m evals.pipeline
 ```
 
 ```bash
-python -m evals.compare_retrieval --held-out
+python -m evals.pipeline --search hybrid-named --stages grade,report --baseline gemini-3.5-flash-lite-live-mmr
 ```
 
 ```bash
-python -m evals.record_answers --search hybrid-named
+python -m evals.pipeline --stages retrieval,grade,report
+```
+
+The results recorded with the old MMR search are graded again with `RETRIEVAL_SEARCH_TYPE=mmr python -m evals.pipeline --stages grade,report`.
+
+**The rest of the folder.**
+
+| Path | What it is | Calls |
+|---|---|---|
+| `evals/dataset/review.py` | Streamlit page to review and approve questions (needs the API running): `streamlit run evals/dataset/review.py` | none |
+| `evals/graders/code/` | Code graders: retrieval hits (`retrieval.py`) and the whole-value key-fact check (`key_facts.py`) | none |
+| `evals/graders/model/answer_judge.py` | The model judge's prompt and loader | none until it grades |
+| `evals/experiments/compare_retrieval.py` | Compares search methods and query variants (rewrite, HyDE) with paired bootstrap intervals; saved `query_variants.json` and `results/` | Gemini only for missing variants |
+| `evals/experiments/select_parts.py` | Chooses parts from spec cards for the selection questions; saved `part_cards.json` | Gemini only for missing or changed cards and needs |
+| `evals/shared/` | The paired bootstrap interval (`stats.py`) and Gemini free-tier pacing (`rate_limit.py`) | none |
+
+```bash
+python -m evals.experiments.compare_retrieval --held-out
 ```
 
 ```bash
-python -m evals.grade_answers evals/results/answers-gemini-3.5-flash-lite-mmr.jsonl evals/results/answers-gemini-3.5-flash-lite-hybrid-named.jsonl
+python -m evals.experiments.select_parts
 ```
+
+The website's Evaluation page (`/evaluation`) shows these results from a snapshot, `frontend/src/features/evaluation/evaluation-data.json`, since the site never reads `evals/` itself. After an evaluation run, rebuild and commit the snapshot from the repository root:
 
 ```bash
-python -m evals.select_parts
+python -m evals.publish_site_data
 ```
 
-The website's Evaluation page (`/evaluation`) shows these results from a snapshot, `frontend/src/features/evaluation/evaluation-data.json`, since the site never reads `evals/` itself. After an evaluation run (`compare_retrieval.py` also saves `evals/results/retrieval-comparison.json` and its `-held-out` twin for it), rebuild and commit the snapshot from the repository root:
-
-```bash
-python frontend/tools/build_evaluation_data.py
-```
-
-The page's explanations live in `frontend/src/features/evaluation/sections.tsx`; a new approach gets a section there.
+The page's explanations live in `frontend/src/features/evaluation/sections/`, one file per sidebar group, and its figures in `figures/`; a new approach gets a section in its group's file.
 
 Gemini at temperature 0 can still vary between runs, which is why its outputs are saved rather than regenerated. `uv add` and a plain `uv sync` remove the `local` extra, so run `uv sync --extra local` again afterwards.
 
@@ -268,14 +281,14 @@ Everything the API reads lives in Postgres with the pgvector extension: document
 - **Docker.** `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=postgres pgvector/pgvector:pg17`, then set both variables to `postgresql://postgres:postgres@localhost:5432/postgres`.
 - **Any other host** with pgvector available (Supabase through its session pooler, a managed Postgres, a local install).
 
-Then create the tables and store the six shipped documents. Storing re-embeds each summary with watsonx (310 calls' worth of text, about 100,000 tokens) and writes no summaries, since those are in `json/`:
+Then create the tables and store the six shipped documents. Storing re-embeds each summary with watsonx (310 calls' worth of text, about 100,000 tokens) and writes no summaries, since those are in `exports/`:
 
 ```bash
 alembic upgrade head
 ```
 
 ```bash
-python -m scripts.ingest json/*.json
+python -m scripts.ingest exports/*.json
 ```
 
 Chunks stored this way get new record ids, so figure URLs differ from another database's; they are stable within one database.
@@ -288,7 +301,7 @@ The maintainers keep `.env` pointed at the `dev` branch, so ingestion, tests and
 python -m scripts.copy_document new_datasheet
 ```
 
-The script reads `DATABASE_URL_DIRECT` (dev) and writes `PRODUCTION_DATABASE_URL_DIRECT`. Each document is copied in one transaction. A document production already holds is skipped unless `--replace` is given. The figure files are not in the database: commit the new files in `dbv2/images/` and the export in `json/`, then redeploy.
+The script reads `DATABASE_URL_DIRECT` (dev) and writes `PRODUCTION_DATABASE_URL_DIRECT`. Each document is copied in one transaction. A document production already holds is skipped unless `--replace` is given. The figure files are not in the database: commit the new files in `dbv2/images/` and the export in `exports/`, then redeploy.
 
 ### Migrations
 
@@ -324,12 +337,12 @@ Ingestion of PDFs is not needed to use the six documents that ship with the repo
 - It calls watsonx once per chunk for the embedding.
 - It writes to the database at `DATABASE_URL_DIRECT`, and figure files to `dbv2/images`.
 - One script, `scripts/ingest.py`, takes either input. Both are stored by the same function, `src/ingestion/pipeline.py:store_export`: a PDF is first turned into an export, then stored like any other. Each figure becomes a file in `dbv2/images` once every summary has succeeded; the export lists each chunk's figure paths (`image_paths`), and the `images` table stores them. The `documents` table holds the `source` name.
-- An export (`json/<name>.json`) holds one entry per chunk with the fields of `src/chunk.py:Chunk` except the record id: `source`, `chunk_id`, `summary`, `raw_text`, `tables_html` and `image_paths`. Figures are files, never inside the export.
+- An export (`exports/<name>.json`) holds one entry per chunk with the fields of `src/chunk.py:Chunk` except the record id: `source`, `chunk_id`, `summary`, `raw_text`, `tables_html` and `image_paths`. Figures are files, never inside the export.
 
 | Input | What it does |
 |---|---|
-| a PDF, or a folder of PDFs | Parses, chunks, summarises, writes the figure files and then the export to `json/<pdf name>.json`, and stores it as below. It skips a PDF whose export already exists or that the database already holds, before any summarising. If storing fails, the export stays, so `python -m scripts.ingest json/<pdf name>.json` finishes the job without summarising again |
-| a `json/<name>.json` export | Embeds the existing summaries and stores the chunks, with no summarising. It refuses a document the database already holds unless `--replace` is given; replacing embeds first, then swaps the old chunks for the new ones in one transaction. The figure files the export names must already exist; they are not changed. Replaced chunks get new record ids |
+| a PDF, or a folder of PDFs | Parses, chunks, summarises, writes the figure files and then the export to `exports/<pdf name>.json`, and stores it as below. It skips a PDF whose export already exists or that the database already holds, before any summarising. If storing fails, the export stays, so `python -m scripts.ingest exports/<pdf name>.json` finishes the job without summarising again |
+| a `exports/<name>.json` export | Embeds the existing summaries and stores the chunks, with no summarising. It refuses a document the database already holds unless `--replace` is given; replacing embeds first, then swaps the old chunks for the new ones in one transaction. The figure files the export names must already exist; they are not changed. Replaced chunks get new record ids |
 
 PDF parsing needs programs that no Python dependency file installs: poppler reads PDFs, tesseract does OCR, libmagic detects file types and pandoc converts formats.
 
@@ -369,7 +382,7 @@ Then ingest one PDF, or every PDF in a folder:
 python -m scripts.ingest data/ --backend local
 ```
 
-To check the summaries before they reach the shared database, send the chunks to a scratch database (for example a throwaway Neon branch, by pointing `DATABASE_URL_DIRECT` at it for this one command). The figures still go to `dbv2/images` and the export to `json/`, since the export names the figure files where they were written:
+To check the summaries before they reach the shared database, send the chunks to a scratch database (for example a throwaway Neon branch, by pointing `DATABASE_URL_DIRECT` at it for this one command). The figures still go to `dbv2/images` and the export to `exports/`, since the export names the figure files where they were written:
 
 ```bash
 DATABASE_URL_DIRECT=<scratch database URL> python -m scripts.ingest data/ne555.pdf --backend local
@@ -378,10 +391,10 @@ DATABASE_URL_DIRECT=<scratch database URL> python -m scripts.ingest data/ne555.p
 Once the summaries look right, store that export as it is, with no summary model call (it is refused if the database already holds that document):
 
 ```bash
-python -m scripts.ingest json/ne555.json
+python -m scripts.ingest exports/ne555.json
 ```
 
-Each PDF is done in full or not at all. A PDF whose export (`json/<name>.json`) already exists is skipped, and a PDF that fails is logged while the batch carries on, so an interrupted overnight run resumes with the same command. `--images` and `--exports` write figures and exports somewhere other than the tracked folders, for a throwaway run: an export written that way names figures the API will not serve, since it serves only files inside `dbv2/images`. If you reject a run's summaries, delete its export; the next run of that PDF rewrites its figure files and removes the ones it no longer has.
+Each PDF is done in full or not at all. A PDF whose export (`exports/<name>.json`) already exists is skipped, and a PDF that fails is logged while the batch carries on, so an interrupted overnight run resumes with the same command. `--images` and `--exports` write figures and exports somewhere other than the tracked folders, for a throwaway run: an export written that way names figures the API will not serve, since it serves only files inside `dbv2/images`. If you reject a run's summaries, delete its export; the next run of that PDF rewrites its figure files and removes the ones it no longer has.
 
 The summary settings are environment variables (defaults in `config/settings.py`):
 
@@ -494,19 +507,23 @@ config/
   settings.py            every tunable and environment variable
   providers.py           LLM providers and models the llm object accepts
 src/
-  embed.py               the one embedding factory (watsonx Granite)
-  llm.py                 the one chat model factory: catalogue entry -> LangChain client
-  db/schema.py           Postgres tables: documents, chunks (vector(768), generated search words), images
-  db/connection.py       Neon URL -> SQLAlchemy URL for psycopg 3
   chunk.py               Chunk: the typed chunk ingestion and every query step pass
+  models/                the model clients
+    embed.py               the one embedding factory (watsonx Granite)
+    llm.py                 the one chat model factory: catalogue entry -> LangChain client
+  db/                    Postgres
+    schema.py              tables: documents, chunks (vector(768), generated search words), images, query_usage
+    connection.py          Neon URL -> SQLAlchemy URL for psycopg 3
+    chunks.py              the shared SELECT for stored chunks, row -> Chunk
+    store.py               one document's rows: write, read, copy
+    browse.py              lists the stored documents and a document's chunks in order
+    quota.py               the daily token budget per user
   figures.py             a stored figure path -> its file, only inside the images folder
-  db/chunks.py           the shared SELECT for stored chunks, row -> Chunk
-  browse.py              lists the stored documents and a document's chunks in order
   tables.py              stored HTML tables -> Markdown for prompts
   logger.py              logging setup
   ingestion/             offline: PDF -> elements -> chunks -> summaries -> Postgres
     extract.py             unstructured partition_pdf
-    chunk.py               chunk_by_title
+    chunking.py            chunk_by_title
     enrich.py              vision LLM summary per chunk
     export.py              Chunk list <-> JSON export (figure paths, no bytes)
     pipeline.py            PDF to export (writes figure files), and an export to Postgres rows
@@ -527,10 +544,10 @@ frontend/                the website (Next.js, deployed on Vercel); see frontend
 migrations/              Alembic migrations that create the Postgres tables (alembic.ini at the root)
 scripts/                 ingestion (ingest.py) and the dev-to-production copy (copy_document.py)
 dbv2/images/             the figure files whose paths the database stores
-json/                    per-document chunk exports; Postgres can be rebuilt from them
+exports/                 per-document chunk exports; Postgres can be rebuilt from them
 data/                    source PDFs
-evals/                   golden set, its review page (review.py), retrieval scoring and strategy comparison, answer recording and grading, part selection
-tests/                   pytest suite (no network)
+evals/                   the evaluation pipeline (pipeline.py) over the golden set: dataset/, stages/, graders/ (code and model), results/, experiments/
+tests/                   pytest suite (no network), one folder per code folder
 docs/                    API reference, trade-offs, product research, glossary
 Dockerfile               backend image
 pyproject.toml, uv.lock  every dependency, with exact versions (uv sync)
@@ -542,7 +559,7 @@ pyproject.toml, uv.lock  every dependency, with exact versions (uv sync)
 - Keep one concern per change, and prefer several small commits to one large one.
 - Every module starts with a docstring saying what it is for and where it sits in the data flow; every public function has a docstring and type hints. Comments explain why, not what.
 - Business logic lives in `src/`. `api/` routers stay thin, and `frontend/` talks to the backend only over HTTP, through its `/api/rag` proxy.
-- Run the tests before every commit. Tests never call the network: mock external clients, as `tests/test_embed.py` does.
+- Run the tests before every commit. Tests never call the network: mock external clients, as `tests/models/test_embed.py` does.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary` in the imperative, with a body that explains why. Types: `feat`, `fix`, `refactor`, `docs`, `test`, `perf`, `build`, `ci`, `chore`.
 - Branch names describe the change: `feat/<feature>`, `fix/<bug>`, `refactor/<area>`.
 - A new technical term goes in [docs/GLOSSARY.md](docs/GLOSSARY.md) in the same change.
