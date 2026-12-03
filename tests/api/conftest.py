@@ -10,8 +10,8 @@ import api.main
 import api.service
 import src.db.connection
 import src.figures
-import src.embed
-import src.llm
+import src.models.embed
+import src.models.llm
 import src.retrieval.search
 from api.limits import Limits, TokenBucket
 from api.main import app
@@ -48,9 +48,9 @@ def backend(monkeypatch, tmp_path) -> FakeBackend:
     monkeypatch.setattr(api.service, "release_tokens", quota.release_tokens)
     fake.quota = quota
     monkeypatch.setattr(src.db.connection, "create_engine", forbidden("create_engine"))
-    monkeypatch.setattr(src.llm, "ChatGoogleGenerativeAI", fake.make_llm)
-    monkeypatch.setattr(src.llm, "ChatOpenAI", fake.make_llm)
-    monkeypatch.setattr(src.embed, "WatsonxEmbeddings", forbidden("WatsonxEmbeddings"))
+    monkeypatch.setattr(src.models.llm, "ChatGoogleGenerativeAI", fake.make_llm)
+    monkeypatch.setattr(src.models.llm, "ChatOpenAI", fake.make_llm)
+    monkeypatch.setattr(src.models.embed, "WatsonxEmbeddings", forbidden("WatsonxEmbeddings"))
 
     # A process-wide switch: it also reaches the threads TestClient and
     # asyncio.to_thread run the app in, which a context manager would not.

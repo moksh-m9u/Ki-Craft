@@ -42,8 +42,8 @@ from evals.experiments.corpus_search import HybridRetriever, load_corpus
 from evals.shared.rate_limit import wait_for_next_call
 from evals.stages.results_folder import ROOT, ResultsFolder, record_stage
 from src.db.connection import create_db_engine
-from src.embed import load_embedding_model
-from src.llm import LLMProviderError, default_llm
+from src.models.embed import load_embedding_model
+from src.models.llm import LLMProviderError, default_llm
 from src.retrieval.citations import find_citations
 from src.retrieval.generate import answer_query_stream
 from src.retrieval.prompt import chunk_label

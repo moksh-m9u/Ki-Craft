@@ -20,7 +20,7 @@ from langsmith import traceable
 
 from config.settings import GENERATION_MAX_IMAGES
 from src.chunk import Chunk
-from src.llm import ChosenModel, LLMProviderError
+from src.models.llm import ChosenModel, LLMProviderError
 from src.logger import get_logger
 from src.retrieval.prompt import PromptFigure, build_messages, prompt_stats, select_figures
 from src.retrieval.search import Retriever, retrieve_chunks
@@ -173,7 +173,7 @@ def answer_query_stream(
         retriever: Finds the chunks for the question, usually a ``PostgresRetriever``.
         query: The user's question.
         model: The chat model to answer with and its catalogue ids
-            (``src/llm.py``). A model that does not read images is sent none.
+            (``src/models/llm.py``). A model that does not read images is sent none.
         max_images: Most images to send to the model (0 = all).
 
     Yields:

@@ -2,7 +2,7 @@
 
 Where it sits: ingestion writes these tables (``src/ingestion/pipeline.py``),
 retrieval searches ``chunks.embedding`` with pgvector and
-``chunks.search_words`` with BM25 (``src/retrieval/search.py``), and ``src/browse.py`` lists documents and
+``chunks.search_words`` with BM25 (``src/retrieval/search.py``), and ``src/db/browse.py`` lists documents and
 chunks from them. The migration in ``migrations/versions/`` creates them.
 
 One chunk of a document is spread over three tables:
@@ -19,7 +19,7 @@ Page numbers and bounding boxes arrive with Checkpoint 7.
 
 One more table counts usage, not corpus: ``query_usage`` holds how many
 questions each signed-in user asked on each UTC day and how many model tokens
-they spent (``src/quota.py``).
+they spent (``src/db/quota.py``).
 
 SQLAlchemy Core is used, not its ORM: each ``Table`` is a plain description
 of columns that queries are written against, with no classes or sessions.
@@ -48,7 +48,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import TSVECTOR, UUID
 
-# The watsonx Granite embedding model's output size (src/embed.py). A
+# The watsonx Granite embedding model's output size (src/models/embed.py). A
 # different embedding model means a new column and re-embedding every chunk.
 EMBEDDING_DIMENSIONS = 768
 

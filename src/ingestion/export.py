@@ -1,6 +1,6 @@
 """Write and read chunk exports: one document's summarised chunks as JSON.
 
-An export (``json/<source>.json``) is a list with one entry per chunk, holding
+An export (``exports/<source>.json``) is a list with one entry per chunk, holding
 the fields of :class:`src.chunk.Chunk` except ``record_id``, which a chunk gets
 only when it is stored: ``source``, ``chunk_id``, ``summary``, ``raw_text``,
 ``tables_html`` and ``image_paths``. Figures are not inside the export;
@@ -9,7 +9,7 @@ only when it is stored: ``source``, ``chunk_id``, ``summary``, ``raw_text``,
 Summarising is the slow, paid step, so the export keeps its result: the
 pipeline writes it before storing (``src/ingestion/pipeline.py``), and it can
 rebuild the database without summarising again
-(``python -m scripts.ingest json/<source>.json``).
+(``python -m scripts.ingest exports/<source>.json``).
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ def write_export(chunks: list[Chunk], path: str | Path) -> None:
 
     Args:
         chunks: The document's chunks in reading order, not yet stored.
-        path: The export file, ``json/<source>.json`` in the pipeline.
+        path: The export file, ``exports/<source>.json`` in the pipeline.
     """
     entries = [{key: value for key, value in asdict(chunk).items() if key != "record_id"} for chunk in chunks]
     Path(path).write_text(json.dumps(entries, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

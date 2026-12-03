@@ -3,7 +3,7 @@
 The service (``api/service.py``) runs retrieval, generation and the corpus
 reads and gets back project objects: :class:`src.chunk.Chunk`,
 :class:`src.retrieval.prompt.PromptFigure`, :class:`src.retrieval.usage.Usage`
-and :class:`src.browse.DocumentSummary`. The functions here map those onto the
+and :class:`src.db.browse.DocumentSummary`. The functions here map those onto the
 Pydantic models in ``api/schemas.py``, which is the only place figure URLs
 are built. Nothing here touches the database, a model or a file.
 """
@@ -13,7 +13,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import asdict
 
-from src.browse import DocumentSummary
+from src.db.browse import DocumentSummary
 from src.chunk import Chunk
 from src.retrieval.citations import find_citations
 from src.retrieval.prompt import PromptFigure

@@ -8,7 +8,7 @@ build them (``src/db/chunks.py``), retrieval returns them
 chunk holds without knowing which keys a metadata dict happens to carry.
 
 Ingestion uses the same shape: summarising builds chunks without a
-``record_id``, the chunk exports in ``json/`` hold them, and storing gives
+``record_id``, the chunk exports in ``exports/`` hold them, and storing gives
 each one its id (``src/ingestion/``). LangChain's ``Document`` appears only
 in the LangSmith trace, which records chunks in that layout so its UI can
 show them.

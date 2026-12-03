@@ -3,7 +3,7 @@
 Central place to define available providers, their models, and metadata
 (pricing and capabilities).  Served to clients by ``GET /v1/providers``
 (the website's model settings), and checked by the chat model factory in
-``src/llm.py``, which builds only models listed here for a query's ``llm`` object.
+``src/models/llm.py``, which builds only models listed here for a query's ``llm`` object.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ class ModelInfo:
     output_price_per_1m: float
     supports_vision: bool = False
     # False for models that reject a custom temperature (OpenAI o-series) or
-    # ignore it (Gemini fixed-sampling and GPT-5 models); src/llm.py then
+    # ignore it (Gemini fixed-sampling and GPT-5 models); src/models/llm.py then
     # leaves it out of the request.
     accepts_temperature: bool = True
     # Output token budget when the caller does not set max_tokens. Reasoning
@@ -38,7 +38,7 @@ class ProviderInfo:
     # The key a request's llm.provider names: "gemini", "groq", "huggingface", "openai".
     id: str
     display_name: str
-    # Wire protocol, which picks the LangChain client in src/llm.py: "gemini"
+    # Wire protocol, which picks the LangChain client in src/models/llm.py: "gemini"
     # for Google's API, "openai" for any OpenAI-compatible chat API.
     protocol: Literal["gemini", "openai"]
     # Endpoint of an OpenAI-compatible provider; None means OpenAI itself.

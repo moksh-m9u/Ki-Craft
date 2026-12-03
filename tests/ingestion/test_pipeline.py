@@ -119,10 +119,10 @@ def test_pipeline_writes_figures_and_export_then_stores_it(tmp_path, monkeypatch
     monkeypatch.setattr(pipeline, "load_embedding_model", _Embedder)
 
     run_complete_ingestion_pipeline(
-        "data/ne555.pdf", images_dir=tmp_path / "img", export_dir=tmp_path / "json", engine="fake-engine"
+        "data/ne555.pdf", images_dir=tmp_path / "img", export_dir=tmp_path / "exports", engine="fake-engine"
     )
     assert seen["document"] == "ne555: header"
-    assert [c.summary for c in read_export(tmp_path / "json" / "ne555.json")] == ["summary one", "summary two"]
+    assert [c.summary for c in read_export(tmp_path / "exports" / "ne555.json")] == ["summary one", "summary two"]
     assert [r["summary"] for r in database.documents["ne555"]["chunks"]] == ["summary one", "summary two"]
     assert (tmp_path / "img" / "ne555_c2_img0.jpg").read_bytes() == JPEG
 
@@ -140,9 +140,9 @@ def test_failed_summary_writes_no_figures(tmp_path, monkeypatch, database):
     monkeypatch.setattr(pipeline, "summarise_chunks", failing)
     with pytest.raises(RuntimeError):
         run_complete_ingestion_pipeline(
-            "data/ne555.pdf", images_dir=tmp_path / "img", export_dir=tmp_path / "json", engine="fake-engine"
+            "data/ne555.pdf", images_dir=tmp_path / "img", export_dir=tmp_path / "exports", engine="fake-engine"
         )
-    assert not (tmp_path / "img").exists() and not (tmp_path / "json").exists()
+    assert not (tmp_path / "img").exists() and not (tmp_path / "exports").exists()
 
 
 class _Embedder:

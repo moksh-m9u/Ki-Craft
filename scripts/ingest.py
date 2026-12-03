@@ -12,7 +12,7 @@ its summaries are embedded as they are, with no summary model. It is skipped
 if the database already holds that document, unless ``--replace`` is given:
 then the document's old chunks are replaced, after the new summaries have
 been embedded. Its figure files must already be where the export says. This is also how a new database is filled:
-``alembic upgrade head``, then ``python -m scripts.ingest json/*.json``.
+``alembic upgrade head``, then ``python -m scripts.ingest exports/*.json``.
 
 A file that fails is logged and the batch moves on; nothing of it is stored.
 
@@ -20,8 +20,8 @@ Usage:
     python -m scripts.ingest data/ne555.pdf
     python -m scripts.ingest data/ --backend local
     python -m scripts.ingest data/ne555.pdf --backend local --images /tmp/images --exports /tmp/json
-    python -m scripts.ingest json/ne555.json
-    python -m scripts.ingest json/lm317.json json/AN699.json --replace
+    python -m scripts.ingest exports/ne555.json
+    python -m scripts.ingest exports/lm317.json exports/AN699.json --replace
 
 The summary backend's tunables (timeout, retries, max tokens, image limits)
 are environment variables; see the enhancement settings in config/settings.py.
@@ -38,7 +38,7 @@ from config.settings import (
     ENHANCEMENT_BACKEND,
     ENHANCEMENT_BACKENDS,
     IMAGES_DIR,
-    JSON_EXPORT_DIR,
+    EXPORTS_DIR,
 )
 from src.ingestion.enrich import check_enhancement_backend
 from src.ingestion.pipeline import run_complete_ingestion_pipeline, store_export
@@ -64,7 +64,7 @@ def main() -> int:
                         help="summary model backend (default: ENHANCEMENT_BACKEND, %(default)s)")
     parser.add_argument("--images", default=IMAGES_DIR,
                         help="for PDFs: folder the figure files are written to (default: %(default)s)")
-    parser.add_argument("--exports", default=JSON_EXPORT_DIR, help="chunk exports folder (default: %(default)s)")
+    parser.add_argument("--exports", default=EXPORTS_DIR, help="chunk exports folder (default: %(default)s)")
     parser.add_argument("--replace", action="store_true",
                         help="for .json exports: replace a document the database already holds")
     args = parser.parse_args()

@@ -61,7 +61,7 @@ GENERATION_MODEL: str = "gemini-3.5-flash-lite"
 # Storage locations
 IMAGES_DIR: str = "dbv2/images"
 # One chunk export per ingested document, <source>.json.
-JSON_EXPORT_DIR: str = "json"
+EXPORTS_DIR: str = "exports"
 
 # Postgres (Neon). Both point at the same database. The API uses the pooled
 # string (host ends in -pooler), which shares a few server connections among
@@ -130,7 +130,7 @@ GENERATION_MAX_IMAGES: int = int(os.getenv("GENERATION_MAX_IMAGES", "3"))
 # answers stop mid-sentence.
 GENERATION_MAX_TOKENS: int = int(os.getenv("GENERATION_MAX_TOKENS", "512"))
 
-# Sign-in and request limits (api/auth.py, api/limits.py, src/quota.py)
+# Sign-in and request limits (api/auth.py, api/limits.py, src/db/quota.py)
 # The Clerk instance's Frontend API URL, e.g. https://example.clerk.accounts.dev.
 # Set, the two query routes need a valid Clerk session token whose issuer is
 # this URL, and its public keys are read from <URL>/.well-known/jwks.json.

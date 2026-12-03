@@ -11,7 +11,7 @@ from sqlalchemy.schema import CreateColumn, CreateTable
 
 from src.db import schema
 
-VERSIONS = Path(__file__).resolve().parent.parent / "migrations" / "versions"
+VERSIONS = Path(__file__).resolve().parents[2] / "migrations" / "versions"
 MIGRATION = VERSIONS / "0001_documents_chunks_images.py"
 SEARCH_WORDS_MIGRATION = VERSIONS / "0002_chunk_search_words.py"
 QUERY_USAGE_MIGRATION = VERSIONS / "0003_query_usage.py"
@@ -111,7 +111,7 @@ def test_query_tokens_migration_downgrade_drops_the_column():
 
 def test_daily_tokens_are_checked_and_reserved_in_one_statement():
     """The budget check is the upsert's WHERE, so questions sent at once are counted one after the other."""
-    from src.quota import Reservation, release_tokens, reserve_tokens, settle_tokens
+    from src.db.quota import Reservation, release_tokens, reserve_tokens, settle_tokens
 
     class Recorder:
         """An engine that records the SQL it is given and answers with a fixed token count."""

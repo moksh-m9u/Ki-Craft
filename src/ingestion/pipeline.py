@@ -4,7 +4,7 @@ Ingestion passes chunks in one shape, :class:`src.chunk.Chunk`, from the
 summaries to the database:
 
     PDF -> elements -> unstructured chunks -> each chunk's text, tables, figures
-        -> summaries -> Chunk objects (figure files written) -> json/<source>.json
+        -> summaries -> Chunk objects (figure files written) -> exports/<source>.json
         -> embed the summaries -> chunks and images rows
 
 :func:`run_complete_ingestion_pipeline` turns one PDF into an export (written
@@ -30,13 +30,13 @@ from config.settings import (
     DATABASE_URL_DIRECT,
     ENHANCEMENT_BACKEND,
     IMAGES_DIR,
-    JSON_EXPORT_DIR,
+    EXPORTS_DIR,
 )
 from src.chunk import Chunk
 from src.db.connection import create_db_engine
 from src.db.store import is_stored, write_document
-from src.embed import load_embedding_model
-from src.ingestion.chunk import create_chunks_by_title
+from src.models.embed import load_embedding_model
+from src.ingestion.chunking import create_chunks_by_title
 from src.ingestion.enrich import separate_content_types, summarise_chunks
 from src.ingestion.export import read_export, write_export
 from src.ingestion.extract import document_context, partition_document, remove_page_decoration
@@ -165,7 +165,7 @@ def store_export(export_path: str | Path, replace: bool = False, engine: Engine 
 def run_complete_ingestion_pipeline(
     pdf_path: str | Path,
     images_dir: str | Path = IMAGES_DIR,
-    export_dir: str | Path = JSON_EXPORT_DIR,
+    export_dir: str | Path = EXPORTS_DIR,
     backend: str = ENHANCEMENT_BACKEND,
     engine: Engine | None = None,
 ) -> int:
@@ -176,7 +176,7 @@ def run_complete_ingestion_pipeline(
     once every summary has succeeded, then the export, which
     :func:`store_export` stores. If storing fails, the export stays on disk,
     so the slow summaries are not lost: store it with
-    ``python -m scripts.ingest json/<source>.json``.
+    ``python -m scripts.ingest exports/<source>.json``.
 
     Args:
         pdf_path: The PDF to ingest.

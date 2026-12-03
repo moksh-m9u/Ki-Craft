@@ -21,9 +21,9 @@ from langchain_core.messages import AIMessage
 from langchain_openai import ChatOpenAI
 from langsmith.run_helpers import tracing_context
 
-import src.llm
+import src.models.llm
 from src.chunk import Chunk
-from src.llm import ChosenModel, LLMProviderError, create_llm
+from src.models.llm import ChosenModel, LLMProviderError, create_llm
 
 from src.retrieval import generate
 
@@ -182,7 +182,7 @@ def test_api_key_never_reaches_the_trace_or_logs(monkeypatch, caplog, status):
         return httpx.Response(200, headers={"content-type": "text/event-stream"}, content=_OPENAI_STREAM)
 
     transport = httpx.Client(transport=httpx.MockTransport(provider))
-    monkeypatch.setattr(src.llm, "ChatOpenAI", functools.partial(ChatOpenAI, http_client=transport))
+    monkeypatch.setattr(src.models.llm, "ChatOpenAI", functools.partial(ChatOpenAI, http_client=transport))
     caplog.set_level(logging.DEBUG)
     client = _RecordingClient()
     model = create_llm("groq", "openai/gpt-oss-20b", SECRET_KEY)

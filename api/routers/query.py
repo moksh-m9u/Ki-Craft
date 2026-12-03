@@ -31,7 +31,7 @@ from api.openapi_examples import QUERY_BODY_EXAMPLES, error_responses
 from api.responses import answer_payload, retrieve_response
 from api.schemas import QueryRequest, QueryResponse
 from api.service import RAGService
-from src.llm import ChosenModel, LLMProviderError
+from src.models.llm import ChosenModel, LLMProviderError
 from src.logger import get_logger
 
 logger = get_logger(__name__)

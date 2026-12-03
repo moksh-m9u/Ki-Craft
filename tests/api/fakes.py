@@ -8,8 +8,8 @@ before the app starts (see ``conftest.py:backend``):
   retriever, ``list_documents``, ``document_chunks`` and ``figure_path``
   answer from the in-memory records below;
 * the daily question counts (``take_query`` and ``return_query`` from
-  ``src/quota.py``), kept in a dictionary by ``FakeQuota``;
-* the two chat client classes inside ``src/llm.py``. The real ``create_llm``
+  ``src/db/quota.py``), kept in a dictionary by ``FakeQuota``;
+* the two chat client classes inside ``src/models/llm.py``. The real ``create_llm``
   still runs, so its catalogue checks are part of every test.
 
 Guards make any attempt to create a real database engine or build a real watsonx client fail the test, and LangSmith tracing is switched
@@ -22,9 +22,9 @@ import json
 
 from langchain_core.messages import AIMessageChunk
 
-from src.browse import DocumentSummary
+from src.db.browse import DocumentSummary
 from src.chunk import Chunk
-from src.quota import Reservation, utc_today
+from src.db.quota import Reservation, utc_today
 
 # Starts with the JPEG magic bytes so it looks like a real figure.
 JPEG_BYTES = b"\xff\xd8\xff\xe0fake-jpeg-for-tests"
@@ -81,7 +81,7 @@ class _FakeRetriever:
 
 
 class FakeQuota:
-    """Stands in for ``src/quota.py``: tokens spent per user and day, in memory."""
+    """Stands in for ``src/db/quota.py``: tokens spent per user and day, in memory."""
 
     def __init__(self) -> None:
         self.tokens: dict[tuple[str, object], int] = {}
@@ -110,7 +110,7 @@ class FakeQuota:
 
 
 class FakeStore:
-    """Stands in for the Postgres reads in ``src/browse.py`` over the records above."""
+    """Stands in for the Postgres reads in ``src/db/browse.py`` over the records above."""
 
     @staticmethod
     def _records() -> dict:

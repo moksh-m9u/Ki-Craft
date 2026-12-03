@@ -26,7 +26,7 @@ from api.auth import SignInRequiredError, SignInUnavailableError, build_verifier
 from api.limits import TOKENS_LEFT_HEADER, RateLimitError, build_limits
 from api.routers import documents, images, providers, query, retrieval, system
 from api.service import RAGService, StoreUnavailableError
-from src.llm import LLMProviderError, UnknownModelError
+from src.models.llm import LLMProviderError, UnknownModelError
 from src.logger import get_logger
 
 logger = get_logger(__name__)

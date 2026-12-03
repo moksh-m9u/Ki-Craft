@@ -3,7 +3,7 @@
 ``GET /v1/documents`` lists the documents; ``GET /v1/documents/{document_id}/chunks``
 returns a document's chunks in reading order, one page at a time. The
 website's library pages read these. No embedding or vector search runs: the service reads
-stored records (``src/browse.py``).
+stored records (``src/db/browse.py``).
 """
 
 from __future__ import annotations

@@ -18,7 +18,7 @@ each part's ratings, so this prototype works in three steps:
 
 Each selection question lists the parts a correct answer names
 (``answer_parts``); the script reports how many questions it chose right. It
-reads the chunk exports in ``json/`` and calls Gemini only for cards or needs
+reads the chunk exports in ``exports/`` and calls Gemini only for cards or needs
 that are not saved yet (5 cards, then one call per question); both are saved
 in ``part_cards.json``, so a rerun makes no model calls and gives the same
 choices. Before choosing, every card value is checked against the chunk it
@@ -43,7 +43,7 @@ from config.settings import GEMINI_API_KEY, GENERATION_MODEL, GENERATION_PROVIDE
 from evals.experiments.corpus_search import mentioned_documents
 from evals.shared.rate_limit import wait_for_next_call
 from evals.dataset import load_questions
-from src.llm import ChosenModel, create_llm
+from src.models.llm import ChosenModel, create_llm
 
 ROOT = Path(__file__).resolve().parents[2]
 CARDS_FILE = Path(__file__).with_name("part_cards.json")
@@ -101,7 +101,7 @@ def _save(saved: dict) -> None:
 
 def _card_input(document: str) -> str:
     """The text a document's card is made from: every chunk's summary and original text, labelled by chunk id."""
-    chunks = json.loads((ROOT / "json" / f"{document}.json").read_text())
+    chunks = json.loads((ROOT / "exports" / f"{document}.json").read_text())
     return "\n\n".join(f"[chunk {c['chunk_id']}]\n{c['summary']}\n{c['raw_text']}" for c in chunks)
 
 
@@ -211,8 +211,8 @@ def verify_card(card: dict, chunks: dict[int, str]) -> list[tuple[str, str, obje
 
 
 def document_text(document: str) -> dict[int, str]:
-    """Each chunk's summary, original text and tables, by chunk id, from ``json/<document>.json``."""
-    chunks = json.loads((ROOT / "json" / f"{document}.json").read_text())
+    """Each chunk's summary, original text and tables, by chunk id, from ``exports/<document>.json``."""
+    chunks = json.loads((ROOT / "exports" / f"{document}.json").read_text())
     return {c["chunk_id"]: "\n".join([c["summary"], c["raw_text"], *c["tables_html"]]) for c in chunks}
 
 

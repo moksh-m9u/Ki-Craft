@@ -2,7 +2,7 @@
 
 Adds ``query_usage``: one row per user and UTC day, holding how many
 questions that user asked with the server's model key that day.
-``src/quota.py`` raises the count in the same statement that checks it
+``src/db/quota.py`` raises the count in the same statement that checks it
 against the limit, so two questions sent at once cannot both pass the last
 free place.
 

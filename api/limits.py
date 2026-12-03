@@ -15,7 +15,7 @@ Three kinds of limit, for three different risks:
   Buckets live in this process's memory, which suits the single Render
   instance; a restart refills them.
 * The daily budget caps what one user can spend on the server's model key.
-  It counts model tokens in Postgres (``src/quota.py``), so it survives
+  It counts model tokens in Postgres (``src/db/quota.py``), so it survives
   restarts. ``Charge`` reserves tokens before the answer, then counts the
   real tokens when it ends, or gives them back when it fails.
 
@@ -55,7 +55,7 @@ from config.settings import (
     SERVER_KEY_MAX_IMAGES,
     SERVER_KEY_MAX_TOP_K,
 )
-from src.quota import Reservation
+from src.db.quota import Reservation
 from src.retrieval.usage import Usage
 
 if TYPE_CHECKING:

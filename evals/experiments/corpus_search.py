@@ -34,7 +34,7 @@ from src.chunk import Chunk
 from src.db.chunks import chunk_from_row, stored_chunks_query
 from src.db.connection import create_db_engine
 from src.db.schema import chunks
-from src.embed import load_embedding_model
+from src.models.embed import load_embedding_model
 from src.retrieval.search import reciprocal_rank_fusion
 
 VECTOR_CACHE = Path(__file__).resolve().parents[1] / "cache" / "vectors.json"

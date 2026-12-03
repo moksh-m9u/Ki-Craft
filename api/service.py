@@ -1,7 +1,7 @@
 """Backing service for the FastAPI endpoints.
 
 Wraps the retrieval stack (``src.retrieval``) and the corpus reads
-(``src/browse.py``) behind one service that connects on first use, so
+(``src/db/browse.py``) behind one service that connects on first use, so
 endpoints stay thin. It holds the two heavy objects, created once: the watsonx
 embedding client and the Postgres engine (a connection pool to Neon). It
 returns project objects (``Chunk``, ``PromptFigure``, ``DocumentSummary``);
@@ -22,14 +22,14 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from config.settings import DATABASE_URL
-from src.browse import DocumentSummary, document_chunks, figure_path, list_documents
+from src.db.browse import DocumentSummary, document_chunks, figure_path, list_documents
 from src.chunk import Chunk
 from src.db.connection import create_db_engine, ping
-from src.embed import load_embedding_model
+from src.models.embed import load_embedding_model
 from src.figures import figure_file
-from src.llm import ChosenModel, create_llm, default_llm
+from src.models.llm import ChosenModel, create_llm, default_llm
 from src.logger import get_logger
-from src.quota import Reservation, release_tokens, reserve_tokens, settle_tokens
+from src.db.quota import Reservation, release_tokens, reserve_tokens, settle_tokens
 from src.retrieval.generate import StreamEvent, answer_query_stream
 from src.retrieval.prompt import PromptFigure
 from src.retrieval.search import PostgresRetriever, retrieve_chunks
@@ -114,7 +114,7 @@ class RAGService:
 
         Args:
             llm: The request's ``llm`` object, or None for the server's
-                default model (``src/llm.py:default_llm``).
+                default model (``src/models/llm.py:default_llm``).
 
         Returns:
             The chat client with its catalogue ids.
@@ -246,7 +246,7 @@ class RAGService:
         return await asyncio.to_thread(document_chunks, self._engine, document_id, offset, limit)
 
     async def reserve_tokens(self, user_id: str, budget: int, reserve: int) -> Reservation | None:
-        """Set aside tokens for one question from the user's daily budget (``src/quota.py``).
+        """Set aside tokens for one question from the user's daily budget (``src/db/quota.py``).
 
         Returns:
             The reservation, or None when the day's budget is spent.

@@ -2,7 +2,7 @@
 
 import pytest
 
-import src.embed as embed
+import src.models.embed as embed
 
 
 def test_builds_watsonx_embeddings_from_settings(monkeypatch):

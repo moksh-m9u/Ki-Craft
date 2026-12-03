@@ -53,7 +53,7 @@ from evals.shared.rate_limit import wait_for_next_call
 from evals.dataset import load_questions
 from evals.graders.code.retrieval import QuestionScore, grouped, score_question, summarise
 from evals.shared.stats import paired_difference
-from src.llm import create_llm
+from src.models.llm import create_llm
 
 HERE = Path(__file__).parent
 VARIANTS_FILE = HERE / "query_variants.json"

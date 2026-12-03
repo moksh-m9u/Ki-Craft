@@ -1,4 +1,4 @@
-"""Tests for the chat model factory in ``src/llm.py`` (no network calls).
+"""Tests for the chat model factory in ``src/models/llm.py`` (no network calls).
 
 Both client classes are replaced with recorders, so each test checks the exact
 arguments the factory would construct the real client with.
@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import pytest
 
-import src.llm as llm
+import src.models.llm as llm
 
 
 @pytest.fixture

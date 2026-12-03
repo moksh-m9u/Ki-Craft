@@ -1,7 +1,7 @@
 """Read stored chunks out of Postgres as :class:`src.chunk.Chunk` objects.
 
 The one SELECT every chunk read shares: retrieval (``src/retrieval/search.py``)
-adds a distance and orders by it, browsing (``src/browse.py``) filters by
+adds a distance and orders by it, browsing (``src/db/browse.py``) filters by
 document and orders by ``chunk_id``. Each row joins the chunk with its
 document's name and gathers its figure paths, and :func:`chunk_from_row` turns
 it into a ``Chunk``.
