@@ -1,0 +1,44 @@
+{
+ "results": "gemini-3.5-flash-lite-live-hybrid",
+ "search": "live",
+ "model": "gemini-3.5-flash-lite",
+ "stages": {
+  "retrieval": {
+   "at": "2026-12-03T11:31:20+00:00",
+   "commit": "81e9d5b-dirty",
+   "golden_set": {
+    "version": "3783d29ead1374e4",
+    "questions": 82,
+    "reviewed": 82
+   },
+   "corpus": "885ed9e5f1b06a20",
+   "settings": {
+    "search_type": "hybrid",
+    "k": 5,
+    "pool": 20
+   },
+   "questions": 82
+  },
+  "grade": {
+   "at": "2026-12-03T11:31:20+00:00",
+   "commit": "81e9d5b-dirty",
+   "golden_set": {
+    "version": "3783d29ead1374e4",
+    "questions": 82,
+    "reviewed": 82
+   },
+   "graded": 82,
+   "newly_judged": 0
+  },
+  "report": {
+   "at": "2026-12-03T11:31:39+00:00",
+   "commit": "81e9d5b-dirty",
+   "golden_set": {
+    "version": "3783d29ead1374e4",
+    "questions": 82,
+    "reviewed": 82
+   },
+   "baseline": "gemini-3.5-flash-lite-hybrid"
+  }
+ }
+}

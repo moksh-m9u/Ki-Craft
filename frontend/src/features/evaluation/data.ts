@@ -1,4 +1,4 @@
-/** Typed access to the evaluation snapshot that frontend/tools/build_evaluation_data.py writes from the saved results. */
+/** Typed access to the evaluation snapshot that evals/publish_site_data.py writes from the saved results. */
 
 import snapshot from "./evaluation-data.json";
 

@@ -1,0 +1,28 @@
+{
+ "results": "gemini-3.5-flash-lite-live-mmr",
+ "search": "live",
+ "model": "gemini-3.5-flash-lite",
+ "stages": {
+  "grade": {
+   "at": "2026-12-03T11:15:50+00:00",
+   "commit": "81e9d5b-dirty",
+   "golden_set": {
+    "version": "3783d29ead1374e4",
+    "questions": 82,
+    "reviewed": 82
+   },
+   "graded": 82,
+   "newly_judged": 0
+  },
+  "report": {
+   "at": "2026-12-03T11:15:50+00:00",
+   "commit": "81e9d5b-dirty",
+   "golden_set": {
+    "version": "3783d29ead1374e4",
+    "questions": 82,
+    "reviewed": 82
+   },
+   "baseline": null
+  }
+ }
+}

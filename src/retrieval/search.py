@@ -133,7 +133,7 @@ def reciprocal_rank_fusion[T: Hashable](
 ) -> list[T]:
     """Merge rankings of record ids into one by Reciprocal Rank Fusion.
 
-    The evaluation (``evals/corpus_search.py``) merges rankings of row
+    The evaluation (``evals/experiments/corpus_search.py``) merges rankings of row
     numbers with this same function, so the measured and the live merge
     cannot drift apart.
 
