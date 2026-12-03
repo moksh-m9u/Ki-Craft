@@ -126,6 +126,8 @@ api/limits.py           who may ask how much: members' daily token budget, guest
 api/responses.py        Chunk, PromptFigure, DocumentSummary -> response bodies; builds figure URLs
 api/schemas.py          Pydantic request and response models
 api/requirements.txt    the packages the Docker image installs for the API
+api/constraints.txt     their exact versions, exported from uv.lock (CI checks they match)
+.github/workflows/ci.yml  CI: backend tests, frontend typecheck and build, API image build
 frontend/               the product UI: Next.js (App Router), React, TypeScript; deployed on Vercel
   src/app/                pages (home, ask, library, what's new, evaluation), the /api/rag proxy, sitemap, robots
   src/features/           one folder per area: ask (chat/, layout/, settings/), evidence, evaluation (one documentation page: sections/ per sidebar group, figures/ per topic), home (board/: the WebGL board), library; backdrop is the circuit background several pages share
@@ -160,7 +162,7 @@ Query (online):       question -> embed -> pgvector nearest 50 + BM25 best 50 ->
 
 ## Commands
 
-Use the project virtual environment at `/Users/moksh/Multimodal-Rag/.venv` (Python 3.13). A stale Homebrew `uvicorn` exists on the machine, so always call the venv binaries or activate the venv first. `pyproject.toml` is the one dependency list and `uv.lock` pins it; `uv sync` installs both, and `uv lock` refreshes the lock after `pyproject.toml` changes. `api/requirements.txt` (the Docker image) is a deliberate subset; the Dependencies section of `CONTRIBUTING.md` says which list a new package goes in.
+Use the project virtual environment at `/Users/moksh/Multimodal-Rag/.venv` (Python 3.13). A stale Homebrew `uvicorn` exists on the machine, so always call the venv binaries or activate the venv first. `pyproject.toml` is the one dependency list and `uv.lock` pins it; `uv sync` installs both, and `uv lock` refreshes the lock after `pyproject.toml` changes. `api/requirements.txt` (the Docker image) is a deliberate subset, installed at the versions in `api/constraints.txt`, which is re-exported from `uv.lock` after every `uv lock`; the Dependencies section of `CONTRIBUTING.md` says which list a new package goes in.
 
 ```bash
 source .venv/bin/activate

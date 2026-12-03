@@ -4,6 +4,10 @@
 # the backend needs no local ML framework. Everything else (ingestion with
 # unstructured and OCR, the optional mlx-vlm summariser, the tests) is listed
 # in pyproject.toml and pinned in uv.lock, and stays out of this image.
+#
+# The ranges below say which packages; the Dockerfile installs them with
+# `-c api/constraints.txt`, exported from uv.lock, which fixes each version.
+# After `uv lock`, refresh it with the command at the top of that file.
 
 # Imported directly by our code. langchain-core and fastapi pull them in
 # anyway, but listing them keeps the image working if those stop doing so:

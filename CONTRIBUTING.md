@@ -133,9 +133,9 @@ Each place the code runs installs its own list, so the API image stays small:
 | Where it runs | What runs there | Installed from |
 |---|---|---|
 | Your machine | everything: API, ingestion, tests, the golden-set review page | `pyproject.toml`, pinned by `uv.lock` (`uv sync`) |
-| Docker image (Render) | the API only | `api/requirements.txt` |
+| Docker image (Render) | the API only | `api/requirements.txt`, pinned by `api/constraints.txt` |
 
-Every package goes in `pyproject.toml`. One the API imports also goes in `api/requirements.txt`; ingestion packages stay in `pyproject.toml` only, and test and review-page packages go in its `dev` group. The website's packages are in `frontend/package.json`. Then update the lock file and the environment, and commit `pyproject.toml` with `uv.lock`:
+Every package goes in `pyproject.toml`. One the API imports also goes in `api/requirements.txt`; ingestion packages stay in `pyproject.toml` only, and test and review-page packages go in its `dev` group. The website's packages are in `frontend/package.json`. Then update the lock file and the environment:
 
 ```bash
 uv lock
@@ -143,6 +143,12 @@ uv lock
 
 ```bash
 uv sync --extra local
+```
+
+`api/requirements.txt` only names packages, with version ranges. The image installs them with `-c api/constraints.txt`, a copy of `uv.lock` in pip's format, so production runs the versions the tests ran. Export it again after every `uv lock`, and commit `pyproject.toml`, `uv.lock` and `api/constraints.txt` together; CI fails when the export and the lock disagree:
+
+```bash
+uv export --frozen --no-dev --no-hashes --format requirements-txt -o api/constraints.txt
 ```
 
 ## Running the API
@@ -214,6 +220,8 @@ Run one file or one test:
 ```bash
 python -m pytest -q -p no:cacheprovider tests/models/test_embed.py
 ```
+
+GitHub Actions runs the same suite on every push to `main` and every pull request (`.github/workflows/ci.yml`), on a clean machine with no `.env`, so a test that only passes with your own keys fails there. The same workflow typechecks and builds the frontend, builds the API image, and checks that `api/constraints.txt` matches `uv.lock`.
 
 ## Evaluation
 
@@ -416,7 +424,7 @@ Uploading a PDF through the API, with a hosted parser in production, is the goal
 
 ## Running with Docker
 
-The image contains only the backend code and the figure files (`api/`, `src/`, `config/`, `dbv2/images/`), and installs only `api/requirements.txt`. The chunks live in Postgres, so the container needs `DATABASE_URL` at run time along with the other credentials; the image holds no secrets. Render runs this image and sets `PORT` itself.
+The image contains only the backend code and the figure files (`api/`, `src/`, `config/`, `dbv2/images/`), and installs only `api/requirements.txt`, at the versions in `api/constraints.txt`. The chunks live in Postgres, so the container needs `DATABASE_URL` at run time along with the other credentials; the image holds no secrets. Render runs this image and sets `PORT` itself.
 
 Build:
 
@@ -542,6 +550,7 @@ api/
   schemas.py             request and response models
   openapi_examples.py    docs text and example payloads shown at /docs
   requirements.txt       the backend's packages (used by the Dockerfile)
+  constraints.txt        their exact versions, exported from uv.lock
 frontend/                the website (Next.js, deployed on Vercel); see frontend/README.md
 migrations/              Alembic migrations that create the Postgres tables (alembic.ini at the root)
 scripts/                 ingestion (ingest.py) and the dev-to-production copy (copy_document.py)
@@ -552,6 +561,7 @@ evals/                   the evaluation pipeline (pipeline.py) over the golden s
 tests/                   pytest suite (no network), one folder per code folder
 docs/                    API reference, trade-offs, product research, glossary
 Dockerfile               backend image
+.github/workflows/ci.yml tests, frontend build and image build on every push and pull request
 pyproject.toml, uv.lock  every dependency, with exact versions (uv sync)
 .env.example             every environment variable, without values
 ```

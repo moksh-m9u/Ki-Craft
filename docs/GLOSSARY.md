@@ -116,6 +116,8 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **Lock file (`uv.lock`).** The exact version of every package, direct and indirect, that `uv` resolved from the ranges in `pyproject.toml`. `uv sync` installs exactly those versions, so every machine gets the same environment; `uv lock` updates the file after `pyproject.toml` changes.
 
+**Constraints file (`api/constraints.txt`).** A pip file that fixes the version a package must have *if* it is installed, without asking for it to be installed. The Docker image runs `pip install -r api/requirements.txt -c api/constraints.txt`: the first file says which packages, the second, exported from `uv.lock` with `uv export`, says which versions. Without it pip picks the newest release within each range on the day of the build, so production could run code the tests never saw.
+
 **Repetition penalty.** A sampling setting above 1.0 that makes a token less likely once it has appeared, which stops small models looping on the same line.
 
 ## Database
@@ -278,6 +280,7 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **Marker.** A label on a test (`@pytest.mark.live`) that lets a run select it or leave it out with `-m`. Markers are registered in `pyproject.toml`. Here `live` tests are skipped unless the run uses `-m live`.
 
+**CI (continuous integration).** A service that runs the checks on a fresh machine every time code is pushed, so a broken test shows up on the commit that broke it rather than whenever someone next runs the suite. Here it is GitHub Actions, configured in `.github/workflows/ci.yml`: each job starts an empty Linux machine, checks out the repository, installs the locked dependencies, and runs one set of commands (backend tests, frontend typecheck and build, the API image build). A job that ends in an error marks the commit with a red cross on GitHub.
 
 ## Design prototype
 

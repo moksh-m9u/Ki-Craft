@@ -65,6 +65,8 @@ def test_local_backend_sends_its_model_and_mlx_fields(monkeypatch):
 
 
 def test_huggingface_backend_sends_no_mlx_fields(monkeypatch):
+    # A stand-in token, so the test does not depend on a real HF_TOKEN in .env.
+    monkeypatch.setattr(enrich, "HF_TOKEN", "test-token")
     bodies = _server(monkeypatch, lambda r: _reply("summary"))
     _summary("huggingface", [])
     assert bodies[0]["model"] == "zai-org/GLM-4.5V"
