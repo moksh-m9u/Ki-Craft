@@ -2,6 +2,7 @@
 
 import { Fragment, type ReactNode } from "react";
 import { InlineEquation } from "./inline-equation";
+import "./evidence.css";
 
 type Citation = (label: string) => ReactNode;
 type FigureReference = (label: string) => { url: string; element: ReactNode } | undefined;

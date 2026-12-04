@@ -1,6 +1,7 @@
 /** Format common datasheet equations without inserting generated HTML. */
 
 import type { ReactNode } from "react";
+import "./evidence.css";
 
 const symbols: Record<string, string> = {
   le: "≤", leq: "≤", ge: "≥", geq: "≥", approx: "≈", neq: "≠",

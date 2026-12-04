@@ -3,7 +3,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { accents, defaultAppearance, textSizes, themes, type Appearance } from "./appearance";
+import { accents, defaultAppearance, textSizes, themes, type Appearance } from "@/lib/appearance";
 
 type Props = { value: Appearance; onChange: (value: Appearance) => void; onClose: () => void };
 

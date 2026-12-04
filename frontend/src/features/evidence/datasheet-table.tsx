@@ -3,6 +3,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import "./evidence.css";
 
 type Row = {
   header: boolean;

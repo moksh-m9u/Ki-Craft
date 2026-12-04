@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Brand } from "@/components/brand";
 import { CitationsPanel, type CitationSelection } from "./layout/citations-panel";
 import { useIndexedIds } from "@/lib/documents";
-import { useAppearance } from "./settings/appearance";
+import { useAppearance } from "@/lib/appearance";
 import { AppearanceDialog } from "./settings/appearance-dialog";
 import { ChatSidebar } from "./chat/chat-sidebar";
 import { ChatTurn } from "./chat/chat-turn";
@@ -22,7 +22,8 @@ import { defaultSettings, useConversation, type Settings } from "./chat/use-conv
 import { usePaneLayout } from "./layout/use-pane-layout";
 import { useServerWaking } from "./chat/use-server-waking";
 import { WorkspaceIcon } from "./workspace-icons";
-// Order matters: where two rules are equally specific, the later file wins.
+// Each file styles its own part of the page, and none relies on loading after another: reversing
+// this order changed no computed style (2026-12-04). Keep it so by scoping new rules to their part.
 import "./layout/ask-layout.css";
 import "./chat/ask-chat.css";
 import "./layout/ask-citations.css";

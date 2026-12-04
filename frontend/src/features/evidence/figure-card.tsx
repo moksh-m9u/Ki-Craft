@@ -4,6 +4,7 @@
 
 import { useState } from "react";
 import { figureSrc } from "@/lib/rag/paths";
+import "./evidence.css";
 
 type Props = { path: string; label: string; caption?: string; active?: boolean };
 
