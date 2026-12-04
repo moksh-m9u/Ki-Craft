@@ -5,21 +5,22 @@
 import Link from "next/link";
 import { partInfo } from "@/lib/content/parts";
 import { documentHref } from "@/lib/content/site";
-import { useIndexedParts } from "@/lib/use-indexed-parts";
+import { useDocuments, useIndexedIds } from "@/lib/documents";
 
 const words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
 /** Render the "Ask or browse" copy and one link per indexed document. */
 export function LibraryList() {
-  const ids = useIndexedParts();
+  const ids = useIndexedIds();
+  const documents = useDocuments();
   const count = words[ids.length] ?? String(ids.length);
   return (
     <>
       <p>Try a saved question in <Link href="/ask">Ask</Link>, or open one of the {count} indexed documents.</p>
       <ul className="corpus-list" aria-label="Indexed documents">
         {ids.map((id) => {
-          const info = partInfo(id);
-          return <li key={id}><Link href={documentHref(id)} prefetch={false} title={info ? `${info.kind} · ${info.maker}` : undefined}>{id.toUpperCase()}</Link></li>;
+          const about = [partInfo(id)?.kind, documents?.find((document) => document.id === id)?.maker].filter(Boolean).join(" · ");
+          return <li key={id}><Link href={documentHref(id)} prefetch={false} title={about || undefined}>{id.toUpperCase()}</Link></li>;
         })}
       </ul>
     </>

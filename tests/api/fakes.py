@@ -159,12 +159,13 @@ class FakeStore:
         return records
 
     def list_documents(self, engine) -> list[DocumentSummary]:
-        """Mimic ``list_documents``: counts per source, sorted by name."""
+        """Mimic ``list_documents``: counts per source, sorted by name; only lm317 has a recorded name."""
         counts: dict[str, list[int]] = {}
         for chunk in _stored_chunks():
             n, images, tables = counts.get(chunk.source, [0, 0, 0])
             counts[chunk.source] = [n + 1, images + len(chunk.image_paths), tables + len(chunk.tables_html)]
-        return [DocumentSummary(source, *counts[source]) for source in sorted(counts)]
+        named = {"lm317": ("LM317", "Texas Instruments", "SLVS044Z")}
+        return [DocumentSummary(source, *counts[source], *named.get(source, ())) for source in sorted(counts)]
 
     def document_chunks(self, engine, document_id: str, offset: int, limit: int) -> tuple[list[Chunk], int]:
         """Mimic ``document_chunks``: one document's chunks by ``chunk_id``, paged."""

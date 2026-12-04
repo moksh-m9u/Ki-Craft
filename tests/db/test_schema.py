@@ -17,6 +17,7 @@ SEARCH_WORDS_MIGRATION = VERSIONS / "0002_chunk_search_words.py"
 QUERY_USAGE_MIGRATION = VERSIONS / "0003_query_usage.py"
 QUERY_TOKENS_MIGRATION = VERSIONS / "0004_query_tokens.py"
 CHUNK_REGIONS_MIGRATION = VERSIONS / "0005_chunk_regions.py"
+DOCUMENT_CATALOGUE_MIGRATION = VERSIONS / "0006_document_catalogue.py"
 
 
 def _words(sql: str) -> str:
@@ -45,7 +46,7 @@ def _migration_sql(direction: str, migration: Path = MIGRATION) -> str:
 
 def test_tables_and_columns():
     assert {name: [c.name for c in table.columns] for name, table in schema.metadata.tables.items()} == {
-        "documents": ["id", "source", "created_at"],
+        "documents": ["id", "source", "name", "maker", "literature", "created_at"],
         "chunks": [
             "id", "document_id", "chunk_id", "raw_text", "tables_html", "summary", "embedding",
             "search_words", "search_length", "regions",
@@ -81,9 +82,10 @@ def test_migrations_create_exactly_the_schema():
     first = _words(_migration_sql("upgrade"))
     assert "create extension if not exists vector" in first
     for table in (schema.documents, schema.chunks, schema.images):
-        # Migration 0001 creates every column except the computed ones 0002 adds and regions (0005).
+        # Migration 0001 creates every column except the computed ones 0002 adds, regions (0005)
+        # and the document's name, maker and literature number (0006).
         expected = _ddl(CreateTable(table))
-        for column in [*_computed_columns(), schema.chunks.c.regions]:
+        for column in [*_computed_columns(), schema.chunks.c.regions, *_catalogue_columns()]:
             expected = expected.replace(_ddl(CreateColumn(column)) + ", ", "")
         assert expected in first, f"migration 0001 and schema.py disagree on {table.name}"
     second = _words(_migration_sql("upgrade", SEARCH_WORDS_MIGRATION))
@@ -103,6 +105,20 @@ def test_migrations_create_exactly_the_schema():
     fifth = _words(_migration_sql("upgrade", CHUNK_REGIONS_MIGRATION))
     regions = schema.chunks.c.regions
     assert f"alter table chunks add column {_ddl(CreateColumn(regions))}" in fifth, "migration 0005 and schema.py disagree on regions"
+    sixth = _words(_migration_sql("upgrade", DOCUMENT_CATALOGUE_MIGRATION))
+    for column in _catalogue_columns():
+        assert f"alter table documents add column {_ddl(CreateColumn(column))}" in sixth, f"migration 0006 and schema.py disagree on {column.name}"
+    assert "('lm317', 'lm317', 'texas instruments', 'slvs044z')" in sixth and "where documents.source = known.source" in sixth
+
+
+def _catalogue_columns() -> list:
+    """What people call a document, which migration 0006 adds."""
+    return [schema.documents.c.name, schema.documents.c.maker, schema.documents.c.literature]
+
+
+def test_document_catalogue_migration_downgrade_drops_the_columns():
+    sql = _words(_migration_sql("downgrade", DOCUMENT_CATALOGUE_MIGRATION))
+    assert all(f"alter table documents drop column {name}" in sql for name in ("name", "maker", "literature"))
 
 
 def test_chunk_regions_migration_downgrade_drops_the_column():

@@ -20,13 +20,14 @@ def test_stream_replaces_get_and_documents_the_shared_body(client):
     assert set(stream["responses"]["200"]["content"]) == {"text/event-stream"}
 
 def test_documents_lists_each_source_with_counts(client):
-    """A record with no source names no document, so it is left out."""
+    """A record with no source names no document, so it is left out; an unnamed document has null names."""
     response = client.get("/v1/documents")
     assert response.status_code == 200
     assert response.json() == {
         "items": [
-            {"id": "lm317", "chunk_count": 2, "image_count": 0, "table_count": 1},
-            {"id": "tlv1117", "chunk_count": 1, "image_count": 1, "table_count": 0},
+            {"id": "lm317", "chunk_count": 2, "image_count": 0, "table_count": 1,
+             "name": "LM317", "maker": "Texas Instruments", "literature": "SLVS044Z"},
+            {"id": "tlv1117", "chunk_count": 1, "image_count": 1, "table_count": 0, "name": None, "maker": None, "literature": None},
         ],
         "total": 2,
     }

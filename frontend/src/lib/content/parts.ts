@@ -1,12 +1,11 @@
-/** What each indexed document is, in words a student recognises, and spotting part numbers the library lacks. */
+/**
+ * What each indexed document is, in words a student recognises, the questions to start with, and
+ * spotting part numbers the library lacks. The name, maker and literature number come from the
+ * API (``/v1/documents``, ``lib/documents.ts``); this file holds only the site's own words.
+ */
 
 type PartInfo = {
-  /** The name printed on the document, which may differ from the id's case. */
-  name: string;
   kind: string;
-  maker: string;
-  /** The publisher's literature number of the ingested revision, as listed in data/README.md. */
-  literature: string;
   description: string;
   /** A question the document answers well, used to start a chat about it. */
   starter: string;
@@ -17,7 +16,7 @@ type PartInfo = {
 /** Keyed by the lowercased document id from ``/v1/documents``. */
 const catalogue: Record<string, PartInfo> = {
   lm2596: {
-    name: "LM2596", kind: "Step-down switching regulator", maker: "Texas Instruments", literature: "SNVS124G",
+    kind: "Step-down switching regulator",
     description: "A 3 A, 150 kHz buck converter with fixed 3.3 V, 5 V and 12 V versions and an adjustable one.",
     starter: "What does the 12 V to 5 V LM2596-5.0 reference circuit use for its inductor, diode, and capacitors?",
     followUps: [
@@ -27,7 +26,7 @@ const catalogue: Record<string, PartInfo> = {
     ],
   },
   lm317: {
-    name: "LM317", kind: "Adjustable linear regulator", maker: "Texas Instruments", literature: "SLVS044Z",
+    kind: "Adjustable linear regulator",
     description: "A three-pin positive regulator that sets 1.25 V to 37 V with two resistors and supplies up to 1.5 A.",
     starter: "What are the LM317 pin functions, and how does the adjust pin set the output voltage?",
     followUps: [
@@ -37,7 +36,7 @@ const catalogue: Record<string, PartInfo> = {
     ],
   },
   tlv1117: {
-    name: "TLV1117", kind: "Low-dropout linear regulator", maker: "Texas Instruments", literature: "SLVS561O",
+    kind: "Low-dropout linear regulator",
     description: "An 800 mA regulator for inputs up to 15 V, in fixed 1.5 V to 5 V versions and an adjustable one.",
     starter: "What is the TLV1117 dropout voltage at its maximum output current?",
     followUps: [
@@ -46,7 +45,7 @@ const catalogue: Record<string, PartInfo> = {
     ],
   },
   lm555: {
-    name: "LM555", kind: "Timer", maker: "Texas Instruments", literature: "SNAS548D",
+    kind: "Timer",
     description: "The classic 555 timer for delays and oscillators, timing from microseconds to hours in astable or monostable mode.",
     starter: "How do I set the LM555 frequency and duty cycle in astable mode?",
     followUps: [
@@ -55,7 +54,7 @@ const catalogue: Record<string, PartInfo> = {
     ],
   },
   ne555: {
-    name: "NE555", kind: "Precision timer", maker: "Texas Instruments", literature: "SLFS022K",
+    kind: "Precision timer",
     description: "The NE555 family of precision timers, with a 200 mA output and supplies from 5 V to 15 V.",
     starter: "How do I set the NE555 output pulse width in monostable mode?",
     followUps: [
@@ -64,7 +63,7 @@ const catalogue: Record<string, PartInfo> = {
     ],
   },
   an699: {
-    name: "AN699", kind: "Application note", maker: "Microchip", literature: "DS00699B",
+    kind: "Application note",
     description: "How to design analog anti-aliasing low-pass filters in front of an ADC in a data acquisition system.",
     starter: "Why does AN699 recommend an analog anti-aliasing filter before the ADC?",
     followUps: [

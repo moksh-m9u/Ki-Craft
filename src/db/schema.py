@@ -8,6 +8,7 @@ chunks from them. The migrations in ``migrations/versions/`` create them.
 One chunk of a document is spread over three tables:
 
     documents.source                the document's name (its PDF file name)
+    documents.name, maker, literature  how people know it (LM317, Texas Instruments, SLVS044Z)
     chunks.id (UUID)                the record id in figure URLs /v1/images/{record_id}/{position}
     chunks.chunk_id                 1, 2, ... in reading order within the document
     chunks.summary                  the vision summary, and chunks.embedding its vector(768)
@@ -61,6 +62,12 @@ documents = Table(
     # The PDF's file name without .pdf; the API's document_id in
     # /v1/documents/{document_id}, so it must stay unique and unchanged.
     Column("source", Text, nullable=False, unique=True),
+    # How people know the document, shown by the site: the name printed on it
+    # (LM317), its maker, and the maker's literature number of the ingested
+    # revision (SLVS044Z). Empty when ingestion was not given them.
+    Column("name", Text),
+    Column("maker", Text),
+    Column("literature", Text),
     Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
 )
 

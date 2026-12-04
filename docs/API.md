@@ -273,11 +273,16 @@ Two read-only endpoints show what is indexed, with no search and no model call.
 ```json
 {
   "items": [
-    {"id": "lm317", "chunk_count": 51, "image_count": 49, "table_count": 20}
+    {"id": "lm317", "chunk_count": 51, "image_count": 49, "table_count": 20,
+     "name": "LM317", "maker": "Texas Instruments", "literature": "SLVS044Z"}
   ],
   "total": 6
 }
 ```
+
+`id` is the name to use in URLs; `name`, `maker` and `literature` (the maker's
+literature number of the ingested revision) are what to show people, and are
+`null` for a document ingested without them.
 
 `GET /v1/documents/{document_id}/chunks?offset=0&limit=50` returns a document's
 chunks in reading order, one page at a time:

@@ -16,12 +16,19 @@ been embedded. Its figure files must already be where the export says. This is a
 
 A file that fails is logged and the batch moves on; nothing of it is stored.
 
+For one document, ``--name``, ``--maker`` and ``--literature`` record what
+people call it (``documents.name``, ``maker``, ``literature``), which the site
+shows; without them a new document shows its file name, and a replaced one
+keeps what it had. Exports do not carry these, so a database filled from
+``exports/`` alone needs them given per document.
+
 Usage:
     python -m scripts.ingest data/ne555.pdf
     python -m scripts.ingest data/
     python -m scripts.ingest data/ne555.pdf --images /tmp/images --exports /tmp/json
     python -m scripts.ingest exports/ne555.json
     python -m scripts.ingest exports/lm317.json exports/AN699.json --replace
+    python -m scripts.ingest data/lm7805.pdf --name LM7805 --maker "Texas Instruments" --literature SLVS056Q
 
 PDFs need the local summary server running (``python -m mlx_vlm.server``);
 it is checked before the first PDF. Its tunables (timeout, retries, max
@@ -37,6 +44,7 @@ import time
 from pathlib import Path
 
 from config.settings import EXPORTS_DIR, IMAGES_DIR
+from src.db.store import DocumentInfo
 from src.ingestion.summarise import check_summary_server
 from src.ingestion.pipeline import run_complete_ingestion_pipeline, store_export
 from src.logger import get_logger
@@ -62,9 +70,15 @@ def main() -> int:
     parser.add_argument("--exports", default=EXPORTS_DIR, help="chunk exports folder (default: %(default)s)")
     parser.add_argument("--replace", action="store_true",
                         help="for .json exports: replace a document the database already holds")
+    parser.add_argument("--name", help="for one document: the name printed on it, such as LM317")
+    parser.add_argument("--maker", help="for one document: who publishes it, such as 'Texas Instruments'")
+    parser.add_argument("--literature", help="for one document: the maker's literature number, such as SLVS044Z")
     args = parser.parse_args()
 
     inputs = _inputs(args.paths)
+    info = DocumentInfo(args.name, args.maker, args.literature)
+    if info.given() and len(inputs) != 1:
+        parser.error("--name, --maker and --literature describe one document; give exactly one PDF or export")
     if any(path.suffix.lower() != ".json" for path in inputs):
         check_summary_server()
     logger.info("Ingesting %d files", len(inputs))
@@ -75,9 +89,9 @@ def main() -> int:
         t0 = time.monotonic()
         try:
             if pdf.suffix.lower() == ".json":
-                store_export(pdf, replace=args.replace)
+                store_export(pdf, replace=args.replace, info=info)
             else:
-                run_complete_ingestion_pipeline(pdf, args.images, args.exports)
+                run_complete_ingestion_pipeline(pdf, args.images, args.exports, info=info)
         except FileExistsError as exc:
             logger.info("  Skipped: %s", exc)
             skipped.append(pdf)

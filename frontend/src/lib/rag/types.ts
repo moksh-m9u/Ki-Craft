@@ -96,6 +96,11 @@ export type IndexedDocument = {
   chunk_count: number;
   image_count: number;
   table_count: number;
+  /** The name printed on the document, such as LM317; null when ingestion was not given one. */
+  name: string | null;
+  maker: string | null;
+  /** The maker's literature number of the ingested revision, such as SLVS044Z. */
+  literature: string | null;
 };
 
 export type DocumentList = { items: IndexedDocument[]; total: number };

@@ -6,7 +6,7 @@ import { useAuth, useClerk } from "@clerk/nextjs";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Brand } from "@/components/brand";
 import { CitationsPanel, type CitationSelection } from "./layout/citations-panel";
-import { useIndexedParts } from "@/lib/use-indexed-parts";
+import { useIndexedIds } from "@/lib/documents";
 import { useAppearance } from "./settings/appearance";
 import { AppearanceDialog } from "./settings/appearance-dialog";
 import { ChatSidebar } from "./chat/chat-sidebar";
@@ -33,7 +33,7 @@ const firstCitation: CitationSelection = { view: "pdf" };
 /** Provide a viewport-sized workspace with independently scrolling chat and citations. */
 export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
   const conversation = useConversation();
-  const indexed = useIndexedParts();
+  const indexed = useIndexedIds();
   const waking = useServerWaking();
   const [appearance, changeAppearance] = useAppearance();
   const columns = useRef<HTMLDivElement>(null);

@@ -110,7 +110,7 @@ src/db/                 Postgres, SQLAlchemy Core
   schema.py               tables (documents, chunks with vector(768), generated search words and regions, images, query_usage)
   connection.py           Neon URL -> SQLAlchemy URL for psycopg 3
   chunks.py               the shared SELECT for stored chunks, row -> Chunk
-  store.py                one document's rows: is_stored, write_document (one transaction), read_document, copy_document
+  store.py                one document's rows: is_stored, write_document (one transaction; keeps the document row and its name, maker, literature), read_document, copy_document
   browse.py               lists stored documents and a document's chunks in order (no search)
   quota.py                usage counts: members' daily tokens (reserve, then settle or give back) and guests' questions per browser and IP
 src/figures.py          a stored figure path -> its file, only inside IMAGES_DIR
@@ -133,7 +133,7 @@ api/constraints.txt     their exact versions, exported from uv.lock (CI checks t
 frontend/               the product UI: Next.js (App Router), React, TypeScript; deployed on Vercel
   src/app/                pages (home, ask, library, what's new, evaluation), the /api/rag proxy, sitemap, robots
   src/features/           one folder per area: ask (chat/, layout/, settings/), evidence, evaluation (one documentation page: sections/ per sidebar group, figures/ per topic), home (board/: the WebGL board), library; backdrop is the circuit background several pages share
-  src/lib/                content/ (site metadata, the parts catalogue, questions, changelog), rag/ (the RAG client and its types), small helpers
+  src/lib/                content/ (site metadata, the parts' descriptions and questions, changelog), rag/ (the RAG client and its types), documents.ts (the API's document list, fetched once per page), small helpers
   tools/                  build_board_assets.py, which builds the homepage board's mesh data (the evaluation page's data comes from evals/publish_site_data.py)
 scripts/                CLI ingestion: PDFs or exports/ files into Postgres (scripts/ingest.py);
                         copy_document.py copies documents from dev to production unchanged

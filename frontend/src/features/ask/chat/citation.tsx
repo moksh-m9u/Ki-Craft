@@ -3,7 +3,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { partInfo } from "@/lib/content/parts";
+import { documentName, useDocument } from "@/lib/documents";
 import { figureSrc } from "@/lib/rag/paths";
 
 /** What a citation points at: a retrieved passage, or a figure that was sent to the model. */
@@ -40,7 +40,7 @@ export function Citation({ label, target, onOpen }: Props) {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const pressed = useRef(false);
   const id = `citation-preview-${label}-${useRef(Math.random().toString(36).slice(2)).current}`;
-  const documentName = partInfo(target.source)?.name ?? target.source;
+  const name = documentName(useDocument(target.source), target.source);
 
   // Keep the card inside the chat column: measure it once shown and slide it back from either edge.
   useLayoutEffect(() => {
@@ -90,7 +90,7 @@ export function Citation({ label, target, onOpen }: Props) {
         }}>{label}</button>
       {open && (
         <span className="citation-preview" role="tooltip" id={id} ref={card} data-below={below || undefined} style={{ translate: `${shift}px 0` }}>
-          <span className="citation-preview-head"><strong>{label}</strong>{documentName}{target.kind === "figure" && ` · figure from ${target.chunkLabel}`}</span>
+          <span className="citation-preview-head"><strong>{label}</strong>{name}{target.kind === "figure" && ` · figure from ${target.chunkLabel}`}</span>
           {target.kind === "chunk"
             ? <span className="citation-preview-text">{excerpt(target.text) || "This passage has no text, only tables or figures."}</span>
             : figureSrc(target.url) && <img src={figureSrc(target.url)!} alt="" loading="lazy" decoding="async" />}

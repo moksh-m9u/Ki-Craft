@@ -9,7 +9,7 @@ import { documentHref, publicMetadata } from "@/lib/content/site";
 import { RagError } from "@/lib/rag/http";
 import { partInfo, starterQuestion } from "@/lib/content/parts";
 import { questionHref } from "@/lib/content/questions";
-import { getDocumentChunks } from "@/lib/rag/server";
+import { getDocument, getDocumentChunks } from "@/lib/rag/server";
 
 export const dynamic = "force-dynamic";
 const chunksPerPage = 12;
@@ -26,11 +26,13 @@ type Props = {
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const [{ document }, { page }] = await Promise.all([params, searchParams]);
   const info = partInfo(document);
-  const name = info?.name ?? document;
+  const listed = await getDocument(document);
+  const name = listed?.name ?? document;
   const documentKind = info?.kind === "Application note" ? "application note" : "datasheet";
   const title = !info ? `${name} document` : documentKind === "datasheet" ? `${name} datasheet: ${info.kind.toLowerCase()}` : `${name} application note`;
+  const maker = listed?.maker ? `${listed.maker} ` : "";
   const description = info
-    ? `${info.description} Read the ${info.maker} ${name} ${documentKind}'s original text, figures and tables, and ask KiCraft about it.`
+    ? `${info.description} Read the ${maker}${name} ${documentKind}'s original text, figures and tables, and ask KiCraft about it.`
     : `Read the original text, figures and tables of ${name}, and ask KiCraft about it.`;
   const firstPage = page === undefined || page === "1";
   return {
@@ -50,6 +52,7 @@ export default async function DocumentPage({ params, searchParams }: Props) {
     return null;
   });
   const info = partInfo(document);
+  const listed = await getDocument(document);
   if (result && !result.items.length && page > 1) redirect(documentHref(document, Math.max(1, Math.ceil(result.total / chunksPerPage))));
 
   return (
@@ -57,8 +60,8 @@ export default async function DocumentPage({ params, searchParams }: Props) {
     <section className="content-page document-page page-width">
       <Link className="library-back" href="/library" prefetch={false}>← Datasheet library</Link>
       <header className="page-heading">
-        {info && <p className="document-eyebrow">{info.kind}<span>{info.maker}</span></p>}
-        <h1>{info?.name ?? document}</h1>
+        {info && <p className="document-eyebrow">{info.kind}{listed?.maker && <span>{listed.maker}</span>}</p>}
+        <h1>{listed?.name ?? document}</h1>
         {info && <p>{info.description}</p>}
         <Link className="button" href={questionHref(starterQuestion(document))}>Ask about this part <span aria-hidden="true">↗</span></Link>
       </header>

@@ -294,6 +294,11 @@ class DocumentSummaryPayload(BaseModel):
     chunk_count: int = Field(..., description="Stored chunks.", examples=[51])
     image_count: int = Field(..., description="Figures across its chunks.", examples=[40])
     table_count: int = Field(..., description="Tables across its chunks.", examples=[22])
+    name: str | None = Field(None, description="The name printed on the document; null when not recorded.", examples=["LM317"])
+    maker: str | None = Field(None, description="Who publishes it; null when not recorded.", examples=["Texas Instruments"])
+    literature: str | None = Field(
+        None, description="The maker's literature number of the ingested revision; null when not recorded.", examples=["SLVS044Z"]
+    )
 
 
 class DocumentList(BaseModel):

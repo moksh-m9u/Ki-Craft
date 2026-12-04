@@ -14,6 +14,7 @@ import pytest
 from src.chunk import Chunk, Region
 from src.ingestion import pipeline
 from src.ingestion.export import read_export, write_export
+from src.db.store import DocumentInfo
 from src.ingestion.pipeline import rows_from_chunks, run_complete_ingestion_pipeline, save_figures
 
 JPEG = b"\xff\xd8\xff\xe0fig"
@@ -183,9 +184,9 @@ class _Database:
         monkeypatch.setattr(pipeline, "is_stored", lambda engine, source: source in self.documents)
         monkeypatch.setattr(pipeline, "write_document", self.write)
 
-    def write(self, engine, source, chunk_rows, image_rows):
+    def write(self, engine, source, chunk_rows, image_rows, info=DocumentInfo()):
         """Replace the document, as one transaction would."""
-        self.documents[source] = {"chunks": chunk_rows, "images": image_rows}
+        self.documents[source] = {"chunks": chunk_rows, "images": image_rows, "info": info}
 
     def ids(self, source: str = "ne555") -> list:
         """The stored record ids of one document."""
@@ -198,13 +199,21 @@ def database(monkeypatch) -> _Database:
     return _Database(monkeypatch)
 
 
-def _put(tmp_path, monkeypatch, replace: bool = False, embedder: _Embedder | None = None) -> int:
+def _put(
+    tmp_path, monkeypatch, replace: bool = False, embedder: _Embedder | None = None, info: DocumentInfo = DocumentInfo()
+) -> int:
     """Write the two-chunk export (once) and store it with an offline embedder."""
     monkeypatch.setattr(pipeline, "load_embedding_model", lambda: embedder or _Embedder())
     export = tmp_path / "ne555.json"
     if not export.exists():
         write_export(_chunks(tmp_path / "img"), export)
-    return pipeline.store_export(export, replace=replace, engine="fake-engine")
+    return pipeline.store_export(export, replace=replace, engine="fake-engine", info=info)
+
+
+def test_store_export_stores_what_people_call_the_document(tmp_path, monkeypatch, database):
+    info = DocumentInfo("NE555", "Texas Instruments", "SLFS022K")
+    _put(tmp_path, monkeypatch, info=info)
+    assert database.documents["ne555"]["info"] == info
 
 
 def test_store_export_adds_its_chunks_without_summarising(tmp_path, monkeypatch, database):

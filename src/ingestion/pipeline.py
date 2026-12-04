@@ -33,7 +33,7 @@ from config.settings import (
 )
 from src.chunk import Chunk, Region
 from src.db.connection import create_db_engine
-from src.db.store import is_stored, write_document
+from src.db.store import DocumentInfo, is_stored, write_document
 from src.models.embed import load_embedding_model
 from src.ingestion.chunking import chunk_regions, create_chunks_by_title
 from src.ingestion.summarise import separate_content_types, summarise_chunks
@@ -132,7 +132,9 @@ def rows_from_chunks(chunks: list[Chunk], vectors: list[list[float]]) -> tuple[l
 
 
 @traceable(run_type="chain", name="StoreExport")
-def store_export(export_path: str | Path, replace: bool = False, engine: Engine | None = None) -> int:
+def store_export(
+    export_path: str | Path, replace: bool = False, engine: Engine | None = None, info: DocumentInfo = DocumentInfo()
+) -> int:
     """Add one chunk export to the database: embed its summaries and write its rows.
 
     The document's name (``source``) is the export's file name without
@@ -146,6 +148,8 @@ def store_export(export_path: str | Path, replace: bool = False, engine: Engine 
         replace: Replace the document if the database already holds it. Its
             chunks get new record ids, so its old figure URLs return 404.
         engine: The database to write to; ``DATABASE_URL_DIRECT`` when omitted.
+        info: The document's name, maker and literature number; fields left
+            None keep what the database already holds.
 
     Returns:
         The number of chunks stored.
@@ -164,7 +168,7 @@ def store_export(export_path: str | Path, replace: bool = False, engine: Engine 
 
     vectors = load_embedding_model().embed_documents([chunk.summary for chunk in chunks])
     chunk_rows, image_rows = rows_from_chunks(chunks, vectors)
-    write_document(engine, source, chunk_rows, image_rows)
+    write_document(engine, source, chunk_rows, image_rows, info)
     logger.info("Stored %d chunks and %d figures from %s", len(chunk_rows), len(image_rows), export_path)
     return len(chunk_rows)
 
@@ -175,6 +179,7 @@ def run_complete_ingestion_pipeline(
     images_dir: str | Path = IMAGES_DIR,
     export_dir: str | Path = EXPORTS_DIR,
     engine: Engine | None = None,
+    info: DocumentInfo = DocumentInfo(),
 ) -> int:
     """Ingest one PDF: partition, drop page decoration, chunk, summarise, export, store.
 
@@ -190,6 +195,7 @@ def run_complete_ingestion_pipeline(
         images_dir: Folder the figure files are written to.
         export_dir: Folder the chunk export ``<source>.json`` is written to.
         engine: The database to write to; ``DATABASE_URL_DIRECT`` when omitted.
+        info: The document's name, maker and literature number, stored with it.
 
     Returns:
         The number of chunks stored.
@@ -217,4 +223,4 @@ def run_complete_ingestion_pipeline(
     chunks = save_figures(source, contents, summaries, regions, images_dir)
     export_path.parent.mkdir(parents=True, exist_ok=True)
     write_export(chunks, export_path)
-    return store_export(export_path, engine=engine)
+    return store_export(export_path, engine=engine, info=info)

@@ -5,6 +5,7 @@
  */
 
 import { partInfo, starterQuestion } from "@/lib/content/parts";
+import { documentName, useDocuments } from "@/lib/documents";
 import { suggestedQuestions } from "@/lib/content/questions";
 
 type Props = {
@@ -18,6 +19,7 @@ type Props = {
 
 /** Offer ways to start: a suggested question, or a starter question for any indexed part. */
 export function ChatWelcome({ indexed, waking, onPick }: Props) {
+  const documents = useDocuments();
   return (
     <div className="chat-welcome">
       <div className="chat-mark"><img src="/kicraft/kicraft-mark.svg" alt="" width="34" height="34" /></div>
@@ -37,7 +39,7 @@ export function ChatWelcome({ indexed, waking, onPick }: Props) {
             const info = partInfo(id);
             return <li key={id}>
               <button type="button" title={info?.description} onClick={() => onPick(starterQuestion(id))}>
-                <strong>{info?.name ?? id.toUpperCase()}</strong>
+                <strong>{documentName(documents?.find((document) => document.id === id), id.toUpperCase())}</strong>
                 {info && <span>{info.kind}</span>}
               </button>
             </li>;

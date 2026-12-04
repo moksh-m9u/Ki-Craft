@@ -13,7 +13,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
-import { partInfo } from "@/lib/content/parts";
+import { documentName, useDocuments } from "@/lib/documents";
 import type { Answer, Retrieval } from "@/lib/rag/types";
 import { ChunkContent } from "@/features/evidence/chunk-content";
 import { loadPdf } from "@/features/evidence/pdf-store";
@@ -87,6 +87,9 @@ function snippet(chunk: Chunk): string {
 /** Show each cited passage on its PDF page, or as its original text. */
 export function CitationsPanel({ result, answer, retrieveOnly, waiting, selected, onSelect, actions }: Props) {
   const documents = useMemo(() => documentsByPassages(result), [result]);
+  const indexed = useDocuments();
+  /** The name printed on a document, from the API's list. */
+  const nameOf = (id: string): string => documentName(indexed?.find((document) => document.id === id), id);
   const cited = useMemo(() => citations(result, answer, retrieveOnly), [result, answer, retrieveOnly]);
   // The chat may select any of a passage's labels, such as IMG1 for a figure of C2.
   const index = Math.max(0, cited.findIndex((item) => item.labels.includes(selected.label ?? "")));
@@ -161,7 +164,7 @@ export function CitationsPanel({ result, answer, retrieveOnly, waiting, selected
         ) : current ? (
           <div className="citations-text">
             <div className="citations-text-bar">
-              <span><strong>{current.labels.join(" · ")}</strong> {partInfo(current.chunk.source)?.name ?? current.chunk.source}
+              <span><strong>{current.labels.join(" · ")}</strong> {nameOf(current.chunk.source)}
                 {mainPage(current.chunk) && <> · p. {mainPage(current.chunk)}</>}</span>
             </div>
             {!placeKnown && <p className="citations-note">This passage&apos;s place in the PDF is not known, so it is shown as text.</p>}
@@ -185,7 +188,7 @@ export function CitationsPanel({ result, answer, retrieveOnly, waiting, selected
               <button key={label} type="button" className="citation-card" aria-pressed={label === current?.label} onClick={() => select(label)}>
                 <span className="citation-card-head">
                   {labels.map((name) => <span key={name} className="citation-label">{name}</span>)}
-                  <strong>{partInfo(chunk.source)?.name ?? chunk.source}</strong>
+                  <strong>{nameOf(chunk.source)}</strong>
                   {mainPage(chunk) && <span className="citation-page">p. {mainPage(chunk)}</span>}
                 </span>
                 <span className="citation-snippet">{snippet(chunk)}</span>

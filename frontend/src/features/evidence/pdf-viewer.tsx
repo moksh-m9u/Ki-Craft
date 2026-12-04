@@ -14,7 +14,7 @@
 
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
-import { partInfo } from "@/lib/content/parts";
+import { documentName, useDocument } from "@/lib/documents";
 import { documentPdfSrc } from "@/lib/rag/paths";
 import type { Region } from "@/lib/rag/types";
 import { forgetPdf, usePdfFile } from "./pdf-store";
@@ -70,7 +70,7 @@ export function PdfViewer({ source, target, status }: Props) {
   }, [regions]);
   /** The target and width last panned to. */
   const pannedTo = useRef<{ target: PdfTarget; width: number } | null>(null);
-  const info = partInfo(source);
+  const info = useDocument(source);
 
   // Follow the panel's width in steps, so a scrollbar appearing does not redraw every page.
   useEffect(() => {
@@ -118,8 +118,8 @@ export function PdfViewer({ source, target, status }: Props) {
     <div className="pdf-viewer">
       <div className="pdf-toolbar">
         <p className="pdf-credit">
-          <strong>{info?.name ?? source}</strong>
-          {info && <span>{info.maker} · {info.literature}</span>}
+          <strong>{documentName(info, source)}</strong>
+          {info?.maker && <span>{[info.maker, info.literature].filter(Boolean).join(" · ")}</span>}
         </p>
         {status}
         <div className="pdf-toolbar-end">

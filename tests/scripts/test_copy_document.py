@@ -12,7 +12,7 @@ import uuid
 import pytest
 
 from src.db import store
-from src.db.store import copy_document
+from src.db.store import DocumentInfo, copy_document
 
 
 class _Databases:
@@ -23,10 +23,13 @@ class _Databases:
         monkeypatch.setattr(store, "read_document", lambda engine, source: self.data[engine].get(source))
         monkeypatch.setattr(store, "is_stored", lambda engine, source: source in self.data[engine])
         monkeypatch.setattr(store, "write_document", self.write)
+        self.info: dict[str, dict[str, DocumentInfo]] = {"dev": {}, "production": {}}
+        monkeypatch.setattr(store, "read_document_info", lambda engine, source: self.info[engine].get(source, DocumentInfo()))
 
-    def write(self, engine, source, chunk_rows, image_rows):
+    def write(self, engine, source, chunk_rows, image_rows, info=DocumentInfo()):
         """Replace the document, as the one transaction would."""
         self.data[engine][source] = (chunk_rows, image_rows)
+        self.info[engine][source] = info
 
 
 def _rows(summary: str = "summary") -> tuple[list[dict], list[dict]]:
@@ -48,6 +51,13 @@ def test_copy_keeps_record_ids_vectors_and_figures(databases):
     databases.data["dev"]["lm317"] = _rows()
     assert copy_document("dev", "production", "lm317") == 1
     assert databases.data["production"]["lm317"] == databases.data["dev"]["lm317"]
+
+
+def test_copy_carries_what_people_call_the_document(databases):
+    databases.data["dev"]["lm317"] = _rows()
+    databases.info["dev"]["lm317"] = info = DocumentInfo("LM317", "Texas Instruments", "SLVS044Z")
+    copy_document("dev", "production", "lm317")
+    assert databases.info["production"]["lm317"] == info
 
 
 def test_copy_refuses_a_document_the_target_holds(databases):

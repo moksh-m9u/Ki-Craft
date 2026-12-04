@@ -33,12 +33,18 @@ class DocumentSummary:
         chunk_count: Stored chunks.
         image_count: Figures across those chunks.
         table_count: Tables across those chunks.
+        name: The name printed on it, such as ``LM317``; None when not recorded.
+        maker: Who publishes it; None when not recorded.
+        literature: The maker's literature number; None when not recorded.
     """
 
     id: str
     chunk_count: int
     image_count: int
     table_count: int
+    name: str | None = None
+    maker: str | None = None
+    literature: str | None = None
 
 
 def list_documents(engine: Engine) -> list[DocumentSummary]:
@@ -64,14 +70,20 @@ def list_documents(engine: Engine) -> list[DocumentSummary]:
             func.count(chunks.c.id),
             func.coalesce(func.sum(figures_per_chunk), 0),
             func.coalesce(func.sum(func.cardinality(chunks.c.tables_html)), 0),
+            documents.c.name,
+            documents.c.maker,
+            documents.c.literature,
         )
         .select_from(documents)
         .outerjoin(chunks, chunks.c.document_id == documents.c.id)
-        .group_by(documents.c.source)
+        .group_by(documents.c.id)
         .order_by(documents.c.source)
     )
     with engine.connect() as connection:
-        return [DocumentSummary(source, int(n), int(f), int(t)) for source, n, f, t in connection.execute(query)]
+        return [
+            DocumentSummary(source, int(n), int(f), int(t), name, maker, literature)
+            for source, n, f, t, name, maker, literature in connection.execute(query)
+        ]
 
 
 def document_chunks(engine: Engine, document_id: str, offset: int, limit: int) -> tuple[list[Chunk], int]:

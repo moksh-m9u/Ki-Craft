@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { followUpQuestions, partInfo } from "@/lib/content/parts";
+import { followUpQuestions } from "@/lib/content/parts";
+import { documentName, useDocuments } from "@/lib/documents";
 import { itemCount } from "@/lib/format";
 import { questionHref } from "@/lib/content/questions";
 import { RichText } from "@/features/evidence/rich-text";
@@ -76,6 +77,7 @@ function useCopied(): [string | null, (key: string, text: string) => void] {
 /** Render a turn in place as retrieval and answer events arrive. */
 export function ChatTurn({ turn, onOpenCitation, onRetry, onAskAgain, onFollowUp, waking }: Props) {
   const [copied, copy] = useCopied();
+  const documents = useDocuments();
   const chunkLabels = labelsByChunk(turn);
   const validLabels = new Set([
     ...turn.retrieval?.chunks.map(({ label }) => label) ?? [],
@@ -119,7 +121,7 @@ export function ChatTurn({ turn, onOpenCitation, onRetry, onAskAgain, onFollowUp
             <span>From</span>
             {sources.map(({ id, count, first }) => (
               <button key={id} type="button" className="source-chip" onClick={() => onOpenCitation({ label: first, view: "pdf" })}>
-                {partInfo(id)?.name ?? id}<span>{count} {count === 1 ? "citation" : "citations"}</span>
+                {documentName(documents?.find((document) => document.id === id), id)}<span>{count} {count === 1 ? "citation" : "citations"}</span>
               </button>
             ))}
           </p>

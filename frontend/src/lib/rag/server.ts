@@ -2,9 +2,10 @@
 
 import "server-only";
 
+import { cache } from "react";
 import { RagError, responseError } from "./http";
 import { ragPaths } from "./paths";
-import type { ChunkPage, DocumentList } from "./types";
+import type { ChunkPage, DocumentList, IndexedDocument } from "./types";
 
 const defaultOrigin = "http://127.0.0.1:8001";
 
@@ -38,6 +39,15 @@ async function getJson<T>(path: string, params?: URLSearchParams): Promise<T> {
 export function getDocuments(): Promise<DocumentList> {
   return getJson(ragPaths.documents);
 }
+
+/**
+ * One document as ``/v1/documents`` lists it (its name, maker and literature number), or undefined
+ * when it is not listed or the API cannot answer. Asked once per server render: ``cache`` shares the
+ * answer between a page and its metadata.
+ */
+export const getDocument = cache(async (id: string): Promise<IndexedDocument | undefined> => {
+  return getDocuments().then(({ items }) => items.find((document) => document.id === id), () => undefined);
+});
 
 /** Read one page of stored chunks from a document. */
 export function getDocumentChunks(id: string, offset: number, limit: number): Promise<ChunkPage> {
