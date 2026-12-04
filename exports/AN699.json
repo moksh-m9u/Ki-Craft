@@ -7,6 +7,134 @@
     "tables_html": [],
     "image_paths": [
       "dbv2/images/AN699_c1_img0.jpg"
+    ],
+    "regions": [
+      {
+        "page": 1,
+        "x0": 0.1772,
+        "y0": 0.0443,
+        "x1": 0.265,
+        "y1": 0.1036,
+        "kind": "Image",
+        "text": ""
+      },
+      {
+        "page": 1,
+        "x0": 0.1321,
+        "y0": 0.1079,
+        "x1": 0.3117,
+        "y1": 0.1316,
+        "kind": "Title",
+        "text": "NAICROCHIP"
+      },
+      {
+        "page": 1,
+        "x0": 0.6978,
+        "y0": 0.0878,
+        "x1": 0.8975,
+        "y1": 0.1364,
+        "kind": "Title",
+        "text": "AN699"
+      },
+      {
+        "page": 1,
+        "x0": 0.1486,
+        "y0": 0.1488,
+        "x1": 0.8829,
+        "y1": 0.1715,
+        "kind": "Title",
+        "text": "Anti-Aliasing, Analog Filters for Data Acquisition Systems"
+      },
+      {
+        "page": 1,
+        "x0": 0.1466,
+        "y0": 0.2035,
+        "x1": 0.3262,
+        "y1": 0.2148,
+        "kind": "Text",
+        "text": "Author: Bonnie C. Baker"
+      },
+      {
+        "page": 1,
+        "x0": 0.5424,
+        "y0": 0.1942,
+        "x1": 0.8856,
+        "y1": 0.2124,
+        "kind": "Title",
+        "text": "ANALOG VERSUS DIGITAL FILTERS"
+      },
+      {
+        "page": 1,
+        "x0": 0.2168,
+        "y0": 0.2174,
+        "x1": 0.3882,
+        "y1": 0.2288,
+        "kind": "Text",
+        "text": "Microchip Technology Inc."
+      },
+      {
+        "page": 1,
+        "x0": 0.1313,
+        "y0": 0.2459,
+        "x1": 0.2848,
+        "y1": 0.2611,
+        "kind": "Title",
+        "text": "INTRODUCTION"
+      },
+      {
+        "page": 1,
+        "x0": 0.1321,
+        "y0": 0.2724,
+        "x1": 0.4923,
+        "y1": 0.3676,
+        "kind": "NarrativeText",
+        "text": "Analog filters can be found in almost every electronic circuit. Audio systems use them for preamplification, equalization, and tone control. In communication sys- tems, filters are used for tuning in specific frequencies and eliminating others. Digital signal processing sys- tems use filters to prevent the aliasing of out-of-band noise and interference."
+      },
+      {
+        "page": 1,
+        "x0": 0.1318,
+        "y0": 0.3746,
+        "x1": 0.4911,
+        "y1": 0.5394,
+        "kind": "NarrativeText",
+        "text": "This application note investigates the design of analog filters that reduce the influence of extraneous noise in data acquisition systems. These types of systems pri- marily utilize low-pass filters, digital filters or a combina- tion of both. With the analog low-pass filter, high frequency noise and interference can be removed from the signal path prior to the analog-to-digital (A/D) con- version. In this manner, the digital output code of the conversion does not contain undesirable aliased har- monic information. In contrast, a digital filter can be uti- lized to reduce in-band frequency noise by using averaging techniques."
+      },
+      {
+        "page": 1,
+        "x0": 0.132,
+        "y0": 0.5461,
+        "x1": 0.491,
+        "y1": 0.5861,
+        "kind": "NarrativeText",
+        "text": "Although the application note is about analog filters, the first section will compare the merits of an analog filter- ing strategy versus digital filtering."
+      },
+      {
+        "page": 1,
+        "x0": 0.1312,
+        "y0": 0.5929,
+        "x1": 0.4936,
+        "y1": 0.6606,
+        "kind": "NarrativeText",
+        "text": "Following this comparison, analog filter design param- eters are defined. The frequency characteristics of a low pass filter will also be discussed with some refer- ence to specific filter designs. In the third section, low pass filter designs will be discussed in depth."
+      },
+      {
+        "page": 1,
+        "x0": 0.1315,
+        "y0": 0.6671,
+        "x1": 0.4912,
+        "y1": 0.8601,
+        "kind": "NarrativeText",
+        "text": "The next portion of this application note will discuss techniques on how to determine the appropriate filter design parameters of an anti-aliasing filter. In this sec- tion, aliasing theory will be discussed. This will be fol- lowed by operational amplifier filter circuits. Examples of active and passive low pass filters will also be dis- cussed. Finally, a 12-bit circuit design example will be given. All of the active analog filters discussed in this application note can be designed using Microchip’s Fil- terLab software. FilterLab will calculate capacitor and resistor values, as well as, determine the number of poles that are required for the application. The program will also generate a SPICE macromodel, which can be used for spice simulations."
+      },
+      {
+        "page": 1,
+        "x0": 0.5414,
+        "y0": 0.222,
+        "x1": 0.9026,
+        "y1": 0.3459,
+        "kind": "NarrativeText",
+        "text": "A system that includes an analog filter, a digital filter or both is shown in Figure 1. When an analog filter is implemented, it is done prior to the analog-to-digital conversion. In contrast, when a digital filter is imple- mented, it is done after the conversion from ana- log-to-digital has occurred. It is obvious why the two filters are implemented at these particular points, how- ever, the ramifications of these restrictions are not quite so obvious."
+      }
     ]
   },
   {
@@ -17,6 +145,80 @@
     "tables_html": [],
     "image_paths": [
       "dbv2/images/AN699_c2_img0.jpg"
+    ],
+    "regions": [
+      {
+        "page": 1,
+        "x0": 0.5417,
+        "y0": 0.3567,
+        "x1": 0.9001,
+        "y1": 0.4631,
+        "kind": "Image",
+        "text": "Analog  Analog  A/D  Digital  Input  Signal  Low Pass  Filter  Conversion  Filter "
+      },
+      {
+        "page": 1,
+        "x0": 0.5427,
+        "y0": 0.4681,
+        "x1": 0.9016,
+        "y1": 0.5083,
+        "kind": "FigureCaption",
+        "text": "FIGURE 1: The data acquisition system signal chain can utilize analog or digital filtering techniques or a combination of the two."
+      },
+      {
+        "page": 1,
+        "x0": 0.5435,
+        "y0": 0.5147,
+        "x1": 0.9009,
+        "y1": 0.5688,
+        "kind": "NarrativeText",
+        "text": "There are a number of system differences when the fil- tering function is provided in the digital domain rather than the analog domain and the user should be aware of these."
+      },
+      {
+        "page": 1,
+        "x0": 0.5419,
+        "y0": 0.5758,
+        "x1": 0.9021,
+        "y1": 0.6988,
+        "kind": "NarrativeText",
+        "text": "Analog filtering can remove noise superimposed on the analog signal before it reaches the Analog-to-Digital Converter. In particular, this includes extraneous noise peaks. Digital filtering cannot eliminate these peaks riding on the analog signal. Consequently, noise peaks riding on signals near full scale have the potential to saturate the analog modulator of the A/D Converter. This is true even when the average value of the signal is within limits."
+      },
+      {
+        "page": 1,
+        "x0": 0.5418,
+        "y0": 0.7055,
+        "x1": 0.9019,
+        "y1": 0.8427,
+        "kind": "NarrativeText",
+        "text": "Additionally, analog filtering is more suitable for higher speed systems, i.e., above approximately 5kHz. In these types of systems, an analog filter can reduce noise in the out-of-band frequency region. This, in turn, reduces fold back signals (see the “Anti-Aliasing Filter Theory” section in this application note). The task of obtaining high resolution is placed on the A/D Con- verter. In contrast, a digital filter, by definition uses over- sampling and averaging techniques to reduce in band and out of band noise. These two processes take time."
+      },
+      {
+        "page": 1,
+        "x0": 0.5412,
+        "y0": 0.8503,
+        "x1": 0.9007,
+        "y1": 0.9033,
+        "kind": "NarrativeText",
+        "text": "Since digital filtering occurs after the A/D conversion process, it can remove noise injected during the con- version process. Analog filtering cannot do this. Also, the digital filter can be made programmable far more"
+      },
+      {
+        "page": 1,
+        "x0": 0.1314,
+        "y0": 0.9514,
+        "x1": 0.3316,
+        "y1": 0.9623,
+        "kind": "NarrativeText",
+        "text": "1999 Microchip Technology Inc."
+      },
+      {
+        "page": 1,
+        "x0": 0.7866,
+        "y0": 0.9523,
+        "x1": 0.8989,
+        "y1": 0.9623,
+        "kind": "NarrativeText",
+        "text": "DS00699B-page 1"
+      }
     ]
   },
   {
@@ -27,6 +229,116 @@
     "tables_html": [],
     "image_paths": [
       "dbv2/images/AN699_c3_img0.jpg"
+    ],
+    "regions": [
+      {
+        "page": 2,
+        "x0": 0.1011,
+        "y0": 0.0187,
+        "x1": 0.2137,
+        "y1": 0.0464,
+        "kind": "Title",
+        "text": "AN699"
+      },
+      {
+        "page": 2,
+        "x0": 0.1009,
+        "y0": 0.0773,
+        "x1": 0.4618,
+        "y1": 0.1175,
+        "kind": "NarrativeText",
+        "text": "readily than an analog filter. Depending on the digital fil- ter design, this gives the user the capability of program- ming the cutoff frequency and output data rates."
+      },
+      {
+        "page": 2,
+        "x0": 0.1007,
+        "y0": 0.1275,
+        "x1": 0.4222,
+        "y1": 0.1638,
+        "kind": "Title",
+        "text": "KEY LOW PASS ANALOG FILTER DESIGN PARAMETERS"
+      },
+      {
+        "page": 2,
+        "x0": 0.0997,
+        "y0": 0.174,
+        "x1": 0.4618,
+        "y1": 0.2156,
+        "kind": "NarrativeText",
+        "text": "A low pass analog filter can be specified with four parameters as shown in Figure 2 (fCUT-OFF , fSTOP , AMAX, and M)."
+      },
+      {
+        "page": 2,
+        "x0": 0.1015,
+        "y0": 0.2254,
+        "x1": 0.4593,
+        "y1": 0.4152,
+        "kind": "Image",
+        "text": "M = Filter Order  fCUT–OFF  . . . . . . .  APASS  )  B  d  (     n  AMAX  fSTOP  i  a  G  ASTOP  Pass Band  Transition  Stop Band     Band  Frequency(Hz) "
+      },
+      {
+        "page": 2,
+        "x0": 0.1024,
+        "y0": 0.4227,
+        "x1": 0.4609,
+        "y1": 0.4897,
+        "kind": "NarrativeText",
+        "text": "FIGURE 2: The key analog filter design parameters include the –3dB cut-off frequency of the filter (fcut–off), the frequency at which a minimum gain is acceptable (fstop) and the number of poles (M) implemented with the filter."
+      },
+      {
+        "page": 2,
+        "x0": 0.1031,
+        "y0": 0.4964,
+        "x1": 0.46,
+        "y1": 0.5503,
+        "kind": "NarrativeText",
+        "text": "The cut-off frequency (fCUT-OFF) of a low pass filter is defined as the -3dB point for a Butterworth and Bessel filter or the frequency at which the filter response leaves the error band for the Chebyshev."
+      },
+      {
+        "page": 2,
+        "x0": 0.1021,
+        "y0": 0.5566,
+        "x1": 0.4598,
+        "y1": 0.6665,
+        "kind": "NarrativeText",
+        "text": "The frequency span from DC to the cut-off frequency is defined as the pass band region. The magnitude of the response in the pass band is defined as APASS as shown in Figure 2. The response in the pass band can be flat with no ripple as is when a Butterworth or Bessel filter is designed. Conversely, a Chebyshev filter has a ripple up to the cut-off frequency. The magnitude of the ripple error of a filter is defined as e ."
+      },
+      {
+        "page": 2,
+        "x0": 0.1015,
+        "y0": 0.6732,
+        "x1": 0.4604,
+        "y1": 0.7712,
+        "kind": "NarrativeText",
+        "text": "By definition, a low pass filter passes lower frequencies up to the cut-off frequency and attenuates the higher frequencies that are above the cut-off frequency. An important parameter is the filter system gain, AMAX. This is defined as the difference between the gain in the pass band region and the gain that is achieved in the stop band region or AMAX = APASS - ASTOP."
+      },
+      {
+        "page": 2,
+        "x0": 0.1026,
+        "y0": 0.952,
+        "x1": 0.2125,
+        "y1": 0.9623,
+        "kind": "NarrativeText",
+        "text": "DS00699B-page 2"
+      },
+      {
+        "page": 2,
+        "x0": 0.5145,
+        "y0": 0.0781,
+        "x1": 0.8733,
+        "y1": 0.1729,
+        "kind": "NarrativeText",
+        "text": "In the case where a filter has ripple in the pass band, the gain of the pass band (APASS) is defined as the bot- tom of the ripple. The stop band frequency, fSTOP , is the frequency at which a minimum attenuation is reached. Although it is possible that the stop band has a ripple, the minimum gain (ASTOP) of this ripple is defined at the highest peak."
+      },
+      {
+        "page": 2,
+        "x0": 0.5146,
+        "y0": 0.1803,
+        "x1": 0.8726,
+        "y1": 0.3028,
+        "kind": "NarrativeText",
+        "text": "As the response of the filter goes beyond the cut-off fre- quency, it falls through the transition band to the stop band region. The bandwidth of the transition band is determined by the filter design (Butterworth, Bessel, Chebyshev, etc.) and the order (M) of the filter. The filter order is determined by the number of poles in the trans- fer function. For instance, if a filter has three poles in its transfer function, it can be described as a 3rd order fil- ter."
+      }
     ]
   },
   {
@@ -37,6 +349,53 @@
     "tables_html": [],
     "image_paths": [
       "dbv2/images/AN699_c4_img0.jpg"
+    ],
+    "regions": [
+      {
+        "page": 2,
+        "x0": 0.5135,
+        "y0": 0.3102,
+        "x1": 0.8724,
+        "y1": 0.5024,
+        "kind": "NarrativeText",
+        "text": "Generally, the transition bandwidth will become smaller when more poles are used to implement the filter design. This is illustrated with a Butterworth filter in Figure 3. Ideally, a low-pass, anti-aliasing filter should perform with a “brick wall” style of response, where the transition band is designed to be as small as possible. Practically speaking, this may not be the best approach for an anti-aliasing solution. With active filter design, every two poles require an operational amplifier. For instance, if a 32nd order filter is designed, 16 opera- tional amplifiers, 32 capacitors and up to 64 resistors would be required to implement the circuit. Additionally, each amplifier would contribute offset and noise errors into the pass band region of the response."
+      },
+      {
+        "page": 2,
+        "x0": 0.5118,
+        "y0": 0.5154,
+        "x1": 0.8678,
+        "y1": 0.7207,
+        "kind": "Image",
+        "text": "1.0  N  I  V  /  T  U  n = 1  O  V     e  s  0.1  n = 2  n  o  p  s  e  n = 16  n = 4  R     e  d  u  t  i  l  p  m  A  0.01  n = 32  n = 8  0.001  0.1  1.0  10  Normalized Frequency "
+      },
+      {
+        "page": 2,
+        "x0": 0.5142,
+        "y0": 0.725,
+        "x1": 0.8735,
+        "y1": 0.778,
+        "kind": "FigureCaption",
+        "text": "FIGURE 3: A Butterworth design is used in a low pass filter implementation to obtain various responses with frequency dependent on the number of poles or order (M) of the filter."
+      },
+      {
+        "page": 2,
+        "x0": 0.5149,
+        "y0": 0.7851,
+        "x1": 0.8749,
+        "y1": 0.8247,
+        "kind": "NarrativeText",
+        "text": "Strategies on how to work around these limitations will be discussed in the “Anti-Aliasing Theory” section of this application note."
+      },
+      {
+        "page": 2,
+        "x0": 0.6687,
+        "y0": 0.9515,
+        "x1": 0.868,
+        "y1": 0.9623,
+        "kind": "NarrativeText",
+        "text": "1999 Microchip Technology Inc."
+      }
     ]
   },
   {
@@ -47,7 +406,99 @@
     "tables_html": [
       "<table><thead><tr><th></th><th></th><th></th><th></th><th></th><th></th></tr></thead><tbody><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table>"
     ],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 3,
+        "x0": 0.1325,
+        "y0": 0.0775,
+        "x1": 0.3869,
+        "y1": 0.0934,
+        "kind": "Title",
+        "text": "ANALOG FILTER DESIGNS"
+      },
+      {
+        "page": 3,
+        "x0": 0.1325,
+        "y0": 0.1006,
+        "x1": 0.493,
+        "y1": 0.1819,
+        "kind": "NarrativeText",
+        "text": "The more popular filter designs are the Butterworth, Bessel, and Chebyshev. Each filter design can be iden- tified by the four parameters illustrated in Figure 2. Other filter types not discussed in this application note include Inverse Chebyshev, Elliptic, and Cauer designs."
+      },
+      {
+        "page": 3,
+        "x0": 0.1323,
+        "y0": 0.1869,
+        "x1": 0.2724,
+        "y1": 0.1998,
+        "kind": "Title",
+        "text": "Butterworth Filter"
+      },
+      {
+        "page": 3,
+        "x0": 0.1309,
+        "y0": 0.2036,
+        "x1": 0.4908,
+        "y1": 0.2577,
+        "kind": "NarrativeText",
+        "text": "The Butterworth filter is by far the most popular design used in circuits. The transfer function of a Butterworth filter consists of all poles and no zeros and is equated to:"
+      },
+      {
+        "page": 3,
+        "x0": 0.1351,
+        "y0": 0.2634,
+        "x1": 0.483,
+        "y1": 0.2795,
+        "kind": "NarrativeText",
+        "text": "VOUT /VIN = G/(a0sn + a1sn-1 + a2sn-2... an-1s2 + ans + 1)"
+      },
+      {
+        "page": 3,
+        "x0": 0.1325,
+        "y0": 0.2854,
+        "x1": 0.4099,
+        "y1": 0.2975,
+        "kind": "NarrativeText",
+        "text": "where G is equal to the gain of the system."
+      },
+      {
+        "page": 3,
+        "x0": 0.131,
+        "y0": 0.3043,
+        "x1": 0.4923,
+        "y1": 0.358,
+        "kind": "NarrativeText",
+        "text": "Table 1 lists the denominator coefficients for a Butter- worth design. Although the order of a Butterworth filter design theoretically can be infinite, this table only lists coefficients up to a 5th order filter."
+      },
+      {
+        "page": 3,
+        "x0": 0.1307,
+        "y0": 0.3635,
+        "x1": 0.488,
+        "y1": 0.4455,
+        "kind": "Table",
+        "text": "M a0 a1 a2 a3 a4 2 1.0 1.4142136 3 1.0 2.0 2.0 4 1.0 2.6131259 3.4142136 2.6131259 5 1.0 3.2360680 5.2360680 5.2360680 3.2360680"
+      },
+      {
+        "page": 3,
+        "x0": 0.1315,
+        "y0": 0.4508,
+        "x1": 0.4893,
+        "y1": 0.4763,
+        "kind": "NarrativeText",
+        "text": "TABLE 1: Coefficients versus filter order for Butter- worth designs."
+      },
+      {
+        "page": 3,
+        "x0": 0.1325,
+        "y0": 0.482,
+        "x1": 0.491,
+        "y1": 0.5912,
+        "kind": "NarrativeText",
+        "text": "As shown in Figure 4a., the frequency behavior has a maximally flat magnitude response in pass-band. The rate of attenuation in transition band is better than Bessel, but not as good as the Chebyshev filter. There is no ringing in stop band. The step response of the Butterworth is illustrated in Figure 5a. This filter type has some overshoot and ringing in the time domain, but less than the Chebyshev."
+      }
+    ]
   },
   {
     "source": "AN699",
@@ -57,7 +508,90 @@
     "tables_html": [
       "<table><thead><tr><th></th><th></th><th>| a</th><th>Mia | a</th><th></th><th></th></tr></thead><tbody><tr><td>ra 2</td><td>[rereaos</td><td>[raaseas</td><td>[|</td><td>ee</td><td></td></tr><tr><td></td><td></td><td></td><td></td><td>es</td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td>a</td></tr><tr><td>5</td><td>| 0.178923</td><td>| 0.752518</td><td>| 1.309575</td><td>| 1.937367</td><td>| 1.172491</td></tr></tbody></table>"
     ],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 3,
+        "x0": 0.1325,
+        "y0": 0.5951,
+        "x1": 0.2649,
+        "y1": 0.6092,
+        "kind": "Title",
+        "text": "Chebyshev Filter"
+      },
+      {
+        "page": 3,
+        "x0": 0.1315,
+        "y0": 0.6117,
+        "x1": 0.4911,
+        "y1": 0.653,
+        "kind": "NarrativeText",
+        "text": "The transfer function of the Chebyshev filter is only sim- ilar to the Butterworth filter in that it has all poles and no zeros with a transfer function of:"
+      },
+      {
+        "page": 3,
+        "x0": 0.1637,
+        "y0": 0.6589,
+        "x1": 0.4549,
+        "y1": 0.675,
+        "kind": "Formula",
+        "text": "VOUT/VIN = G/(a0 + a1s + a2s2+... an-1sn-1 + sn)"
+      },
+      {
+        "page": 3,
+        "x0": 0.1325,
+        "y0": 0.6805,
+        "x1": 0.4899,
+        "y1": 0.7485,
+        "kind": "NarrativeText",
+        "text": "Its frequency behavior has a ripple (Figure 4b.) in the pass-band that is determined by the specific placement of the poles in the circuit design. The magnitude of the ripple is defined in Figure 2 as e . In general, an increase in ripple magnitude will lessen the width of the transition band."
+      },
+      {
+        "page": 3,
+        "x0": 0.1315,
+        "y0": 0.7543,
+        "x1": 0.4918,
+        "y1": 0.8091,
+        "kind": "NarrativeText",
+        "text": "The denominator coefficients of a 0.5dB ripple Cheby- shev design are given in Table 2. Although the order of a Chebyshev filter design theoretically can be infinite, this table only lists coefficients up to a 5th order filter."
+      },
+      {
+        "page": 3,
+        "x0": 0.1308,
+        "y0": 0.8149,
+        "x1": 0.4859,
+        "y1": 0.8959,
+        "kind": "Table",
+        "text": "M a0 a1 a2 a3 a4 2 1.516203 1.425625 3 0.715694 1.534895 1.252913 4 0.379051 1.025455 1.716866 1.197386 5 0.178923 0.752518 1.309575 1.937367 1.172491"
+      },
+      {
+        "page": 3,
+        "x0": 0.1319,
+        "y0": 0.9019,
+        "x1": 0.4878,
+        "y1": 0.9272,
+        "kind": "NarrativeText",
+        "text": "TABLE 2: Coefficients versus filter order for 1/2dB ripple Chebyshev designs."
+      },
+      {
+        "page": 3,
+        "x0": 0.1313,
+        "y0": 0.9522,
+        "x1": 0.332,
+        "y1": 0.9624,
+        "kind": "NarrativeText",
+        "text": "1999 Microchip Technology Inc."
+      },
+      {
+        "page": 3,
+        "x0": 0.5419,
+        "y0": 0.0774,
+        "x1": 0.9019,
+        "y1": 0.1869,
+        "kind": "NarrativeText",
+        "text": "The rate of attenuation in the transition band is steeper than Butterworth and Bessel filters. For instance, a 5th order Butterworth response is required if it is to meet the transition band width of a 3rd order Chebyshev. Although there is ringing in the pass band region with this filter, the stop band is void of ringing. The step response (Figure 5b.) has a fair degree of overshoot and ringing."
+      }
+    ]
   },
   {
     "source": "AN699",
@@ -65,7 +599,90 @@
     "summary": "Bessel Filter\n\nOnce again, the transfer function of the Bessel filter has only poles and no zeros. Where the Butterworth design is optimized for a maximally flat pass band response and the Chebyshev can be easily adjusted to minimize the transition bandwidth, the Bessel filter produces a constant time delay with respect to frequency over a large range of frequency. Mathematically, this relation- ship can be expressed as:\n\nC = - * D f\n\nwhere:\n\nC is a constant,\n\nq is the phase in degrees, and\n\nf is frequency in Hz\n\nAlternatively, the relationship can be expressed in degrees per radian as:\n\nC = - / D",
     "raw_text": "Bessel Filter\n\nOnce again, the transfer function of the Bessel filter has only poles and no zeros. Where the Butterworth design is optimized for a maximally flat pass band response and the Chebyshev can be easily adjusted to minimize the transition bandwidth, the Bessel filter produces a constant time delay with respect to frequency over a large range of frequency. Mathematically, this relation- ship can be expressed as:\n\nC = - * D f\n\nwhere:\n\nC is a constant,\n\nq is the phase in degrees, and\n\nf is frequency in Hz\n\nAlternatively, the relationship can be expressed in degrees per radian as:\n\nC = - / D",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 3,
+        "x0": 0.5443,
+        "y0": 0.1933,
+        "x1": 0.6418,
+        "y1": 0.2076,
+        "kind": "Title",
+        "text": "Bessel Filter"
+      },
+      {
+        "page": 3,
+        "x0": 0.5423,
+        "y0": 0.2132,
+        "x1": 0.9043,
+        "y1": 0.3233,
+        "kind": "NarrativeText",
+        "text": "Once again, the transfer function of the Bessel filter has only poles and no zeros. Where the Butterworth design is optimized for a maximally flat pass band response and the Chebyshev can be easily adjusted to minimize the transition bandwidth, the Bessel filter produces a constant time delay with respect to frequency over a large range of frequency. Mathematically, this relation- ship can be expressed as:"
+      },
+      {
+        "page": 3,
+        "x0": 0.5878,
+        "y0": 0.3302,
+        "x1": 0.6645,
+        "y1": 0.3431,
+        "kind": "NarrativeText",
+        "text": "C = - * D f"
+      },
+      {
+        "page": 3,
+        "x0": 0.543,
+        "y0": 0.3514,
+        "x1": 0.5884,
+        "y1": 0.3637,
+        "kind": "Title",
+        "text": "where:"
+      },
+      {
+        "page": 3,
+        "x0": 0.573,
+        "y0": 0.37,
+        "x1": 0.6789,
+        "y1": 0.3821,
+        "kind": "NarrativeText",
+        "text": "C is a constant,"
+      },
+      {
+        "page": 3,
+        "x0": 0.5737,
+        "y0": 0.3873,
+        "x1": 0.7736,
+        "y1": 0.4012,
+        "kind": "NarrativeText",
+        "text": "q is the phase in degrees, and"
+      },
+      {
+        "page": 3,
+        "x0": 0.573,
+        "y0": 0.4069,
+        "x1": 0.6985,
+        "y1": 0.4203,
+        "kind": "NarrativeText",
+        "text": "f is frequency in Hz"
+      },
+      {
+        "page": 3,
+        "x0": 0.5434,
+        "y0": 0.4262,
+        "x1": 0.8992,
+        "y1": 0.4527,
+        "kind": "NarrativeText",
+        "text": "Alternatively, the relationship can be expressed in degrees per radian as:"
+      },
+      {
+        "page": 3,
+        "x0": 0.573,
+        "y0": 0.4605,
+        "x1": 0.6597,
+        "y1": 0.475,
+        "kind": "NarrativeText",
+        "text": "C = - / D"
+      }
+    ]
   },
   {
     "source": "AN699",
@@ -78,6 +695,143 @@
     "image_paths": [
       "dbv2/images/AN699_c8_img0.jpg",
       "dbv2/images/AN699_c8_img1.jpg"
+    ],
+    "regions": [
+      {
+        "page": 3,
+        "x0": 0.544,
+        "y0": 0.484,
+        "x1": 0.5892,
+        "y1": 0.496,
+        "kind": "Title",
+        "text": "where:"
+      },
+      {
+        "page": 3,
+        "x0": 0.573,
+        "y0": 0.5018,
+        "x1": 0.6789,
+        "y1": 0.515,
+        "kind": "NarrativeText",
+        "text": "C is a constant,"
+      },
+      {
+        "page": 3,
+        "x0": 0.5717,
+        "y0": 0.5199,
+        "x1": 0.7779,
+        "y1": 0.5337,
+        "kind": "NarrativeText",
+        "text": "q is the phase in degrees, and"
+      },
+      {
+        "page": 3,
+        "x0": 0.5734,
+        "y0": 0.5399,
+        "x1": 0.6699,
+        "y1": 0.5526,
+        "kind": "NarrativeText",
+        "text": "is in radians."
+      },
+      {
+        "page": 3,
+        "x0": 0.5438,
+        "y0": 0.5591,
+        "x1": 0.8246,
+        "y1": 0.5715,
+        "kind": "NarrativeText",
+        "text": "The transfer function for the Bessel filter is:"
+      },
+      {
+        "page": 3,
+        "x0": 0.5693,
+        "y0": 0.5787,
+        "x1": 0.8834,
+        "y1": 0.5953,
+        "kind": "Formula",
+        "text": "VOUT/VIN = G/(a0 + a1s + a2s2+... an-1sn-1 + sn)"
+      },
+      {
+        "page": 3,
+        "x0": 0.5418,
+        "y0": 0.6014,
+        "x1": 0.9001,
+        "y1": 0.656,
+        "kind": "NarrativeText",
+        "text": "The denominator coefficients for a Bessel filter are given in Table 3. Although the order of a Bessel filter design theoretically can be infinite, this table only lists coefficients up to a 5th order filter."
+      },
+      {
+        "page": 3,
+        "x0": 0.5447,
+        "y0": 0.6654,
+        "x1": 0.8998,
+        "y1": 0.7483,
+        "kind": "Table",
+        "text": "M a0 a1 a2 a3 a4 2 3 3 3 15 15 6 4 105 105 45 10 5 945 945 420 105 15"
+      },
+      {
+        "page": 3,
+        "x0": 0.5436,
+        "y0": 0.7541,
+        "x1": 0.9027,
+        "y1": 0.7794,
+        "kind": "NarrativeText",
+        "text": "TABLE 3: Coefficients versus filter order for Bessel designs."
+      },
+      {
+        "page": 3,
+        "x0": 0.5419,
+        "y0": 0.7895,
+        "x1": 0.9025,
+        "y1": 0.8854,
+        "kind": "NarrativeText",
+        "text": "The Bessel filter has a flat magnitude response in pass-band (Figure 4c). Following the pass band, the rate of attenuation in transition band is slower than the Butterworth or Chebyshev. And finally, there is no ring- ing in stop band. This filter has the best step response of all the filters mentioned above, with very little over- shoot or ringing (Figure 5c.)."
+      },
+      {
+        "page": 3,
+        "x0": 0.7872,
+        "y0": 0.9509,
+        "x1": 0.9002,
+        "y1": 0.9624,
+        "kind": "NarrativeText",
+        "text": "DS00699B-page 3"
+      },
+      {
+        "page": 4,
+        "x0": 0.1002,
+        "y0": 0.0827,
+        "x1": 0.8723,
+        "y1": 0.2731,
+        "kind": "Image",
+        "text": "(a) 5th Order Butterworth Filter  (b) 5th Order Chebyshev with 0.5dB Ripple  (c) 5th Order Bessel Filter  10  10  10  0  0  0  )  B  d  (     e  d  u  t  i  n  g  a  M  -10  -20  -30  -40  -50  )  B  d  (     e  d  u  t  i  n  g  a  M  -10  -20  -30  -40  -50  )  B  d  (     e  d  u  t  i  n  g  a  M  -10  -20  -30  -40  -50  -60  -60  -60  -70  -70  -70  0.1  1  10  0.1  1  10  0.1  1  10  Normalized Frequency (Hz)  Normalized Frequency (Hz)  Normalized Frequency (Hz) "
+      },
+      {
+        "page": 4,
+        "x0": 0.1024,
+        "y0": 0.2769,
+        "x1": 0.8577,
+        "y1": 0.2886,
+        "kind": "FigureCaption",
+        "text": "FIGURE 4: The frequency responses of the more popular filters, Butterworth (a), Chebyshev (b), and Bessel (c).."
+      },
+      {
+        "page": 4,
+        "x0": 0.1029,
+        "y0": 0.2968,
+        "x1": 0.8719,
+        "y1": 0.4791,
+        "kind": "Image",
+        "text": "(a) 5th Order Butterworth Filter  (b) 5th Order Chebyshev with 0.5dB Ripple  (c) 5th Order Bessel Filter   )  V  (     e  d  u  t  i  l  p  m  )  V  (     e  d  u  t  i  l  p  m  )  V  (     e  d  u  t  i  l  p  m  A  A  A  Time (s)  Time (s)  Time (s) "
+      },
+      {
+        "page": 4,
+        "x0": 0.1021,
+        "y0": 0.4815,
+        "x1": 0.7052,
+        "y1": 0.4928,
+        "kind": "FigureCaption",
+        "text": "FIGURE 5: The step response of the 5th order filters shown in Figure4 are ilustrated here."
+      }
     ]
   },
   {
@@ -88,6 +842,116 @@
     "tables_html": [],
     "image_paths": [
       "dbv2/images/AN699_c9_img0.jpg"
+    ],
+    "regions": [
+      {
+        "page": 4,
+        "x0": 0.102,
+        "y0": 0.5035,
+        "x1": 0.4111,
+        "y1": 0.5209,
+        "kind": "Title",
+        "text": "ANTI-ALIASING FILTER THEORY"
+      },
+      {
+        "page": 4,
+        "x0": 0.1029,
+        "y0": 0.5311,
+        "x1": 0.4595,
+        "y1": 0.6846,
+        "kind": "NarrativeText",
+        "text": "A/D Converters are usually operated with a constant sampling frequency when digitizing analog signals. By using a sampling frequency (fS), typically called the Nyquist rate, all input signals with frequencies below fS/2 are reliably digitized. If there is a portion of the input signal that resides in the frequency domain above fS/2, that portion will fold back into the bandwidth of interest with the amplitude preserved. The phenomena makes it impossible to discern the difference between a signal from the lower frequencies (below fS/2) and higher frequencies (above fS/2)."
+      },
+      {
+        "page": 4,
+        "x0": 0.5125,
+        "y0": 0.5051,
+        "x1": 0.8734,
+        "y1": 0.6559,
+        "kind": "NarrativeText",
+        "text": "In both parts of this figure, the x-axis identifies the fre- quency of the sampling system, fS. In the left portion of Figure 6, five segments of the frequency band are iden- tified. Segment N =0 spans from DC to one half of the sampling rate. In this bandwidth, the sampling system will reliably record the frequency content of an analog input signal. In the segments where N > 0, the fre- quency content of the analog signal will be recorded by the digitizing system in the bandwidth of the segment N = 0. Mathematically, these higher frequencies will be folded back with the following equation:"
+      },
+      {
+        "page": 4,
+        "x0": 0.6211,
+        "y0": 0.6614,
+        "x1": 0.7494,
+        "y1": 0.6755,
+        "kind": "Formula",
+        "text": "fALIASED = fIN NfS –"
+      },
+      {
+        "page": 4,
+        "x0": 0.1026,
+        "y0": 0.6893,
+        "x1": 0.4582,
+        "y1": 0.7151,
+        "kind": "NarrativeText",
+        "text": "This aliasing or fold back phenomena is illustrated in the frequency domain in Figure 6."
+      },
+      {
+        "page": 4,
+        "x0": 0.1062,
+        "y0": 0.7193,
+        "x1": 0.8612,
+        "y1": 0.8818,
+        "kind": "Image",
+        "text": "a)  b)  N = 0  N = 1  N = 2  N = 3  N = 4  N = 0     t  u  p  n  I     g  o  l  a  n  A  (1)  (2)  (3)  (4)  (5)  t  u  p  t  u  O     d  e  l  p  m  a  S  n  o  i  t  a  t  n  e  s  e  r  p  e  R  (4)  (2)  (3)  (1)  (5)  0  fs/2  fs  3fs/2  2fs  5fs/2 3fs  6fs/2 4fs  0  fs/2  fs "
+      },
+      {
+        "page": 4,
+        "x0": 0.1024,
+        "y0": 0.8881,
+        "x1": 0.8704,
+        "y1": 0.9272,
+        "kind": "NarrativeText",
+        "text": "FIGURE 6: A system that is sampling an input signal at fs (a) wil identify signals with frequencies below fs/2 as wel as above. Input signals below fs/2 wil be reliably digitized while signals above fs/2 wil be folded back (b) and appear as lower frequencies in the digital output."
+      },
+      {
+        "page": 4,
+        "x0": 0.1031,
+        "y0": 0.9514,
+        "x1": 0.2127,
+        "y1": 0.9623,
+        "kind": "NarrativeText",
+        "text": "DS00699B-page 4"
+      },
+      {
+        "page": 4,
+        "x0": 0.6673,
+        "y0": 0.9523,
+        "x1": 0.868,
+        "y1": 0.9623,
+        "kind": "NarrativeText",
+        "text": "1999 Microchip Technology Inc."
+      },
+      {
+        "page": 5,
+        "x0": 0.1278,
+        "y0": 0.08,
+        "x1": 0.4887,
+        "y1": 0.1066,
+        "kind": "NarrativeText",
+        "text": "For example, let the sampling rate, (fS), of the system be equal to 100kHz and the frequency content of:"
+      },
+      {
+        "page": 5,
+        "x0": 0.1517,
+        "y0": 0.113,
+        "x1": 0.2476,
+        "y1": 0.1918,
+        "kind": "NarrativeText",
+        "text": "fIN(1) = 41kHz fIN(2) = 82kHz fIN(3) = 219kHz fIN(4) = 294kHz fIN(5) = 347kHz"
+      },
+      {
+        "page": 5,
+        "x0": 0.13,
+        "y0": 0.1962,
+        "x1": 0.4866,
+        "y1": 0.2779,
+        "kind": "NarrativeText",
+        "text": "The sampled output will contain accurate amplitude information of all of these input signals, however, four of them will be folded back into the frequency range of DC to fS/2 or DC to 50kHz. By using the equation fOUT = |fIN - NfS|, the frequencies of the input signals are transformed to:"
+      }
     ]
   },
   {
@@ -96,7 +960,99 @@
     "summary": "fOUT(1) = |41kHz - 0 x 100kHz| = 41kHz fOUT(2) = |82kHz - 1 x 100kHz| = 18kHz fOUT(3) = |219kHz - 2 x 100kHz| = 19kHz fOUT(4) = |294kHz - 3 x 100kHz| = 6kHz fOUT(5) = |347kHz - 4 x 100kHz| = 53kHz\n\nNote that all of these signal frequencies are between DC and fS/2 and that the amplitude information has been reliably retained.\n\nThis frequency folding phenomena can be eliminated or significantly reduced by using an analog low pass fil- ter prior to the A/D Converter input. This concept is illustrated in Figure 7. In this diagram, the low pass filter attenuates the second portion of the input signal at fre- quency (2). Consequently, this signal will not be aliased into the final sampled output. There are two regions of the analog low pass filter illustrated in Figure 7. The region to the left is within the bandwidth of DC to fS/2. The second region, which is shaded, illustrates the transition band of the filter. Since this region is greater than fS/2, signals within this frequency band will be aliased into the output of the sampling system. The affects of this error can be minimized by moving the corner frequency of the filter lower than fS/2 or increas- ing the order of the filter. In both cases, the minimum gain of the filter, ASTOP , at fS/2 should less than the sig- nal-to-noise ratio (SNR) of the sampling system.\n\nFor instance, if a 12-bit A/D Converter is used, the ideal SNR is 74dB. The filter should be designed so that its gain at fSTOP is at least 74dB less than the pass band gain. Assuming a 5th order filter is used in this example:\n\nfCUT-OFF = 0.18fS /2 for a Butterworth Filter\n\nfCUT-OFF = 0.11fS /2 for a Bessel Filter\n\nfCUT-OFF = 0.21fS /2 for a Chebyshev Filter with\n\n0.5dB ripple in the pass band\n\nfCUT-OFF = 0.26fS /2 for a Chebyshev Filter with 1dB ripple in the pass band\n\n1999 Microchip Technology Inc.",
     "raw_text": "fOUT(1) = |41kHz - 0 x 100kHz| = 41kHz fOUT(2) = |82kHz - 1 x 100kHz| = 18kHz fOUT(3) = |219kHz - 2 x 100kHz| = 19kHz fOUT(4) = |294kHz - 3 x 100kHz| = 6kHz fOUT(5) = |347kHz - 4 x 100kHz| = 53kHz\n\nNote that all of these signal frequencies are between DC and fS/2 and that the amplitude information has been reliably retained.\n\nThis frequency folding phenomena can be eliminated or significantly reduced by using an analog low pass fil- ter prior to the A/D Converter input. This concept is illustrated in Figure 7. In this diagram, the low pass filter attenuates the second portion of the input signal at fre- quency (2). Consequently, this signal will not be aliased into the final sampled output. There are two regions of the analog low pass filter illustrated in Figure 7. The region to the left is within the bandwidth of DC to fS/2. The second region, which is shaded, illustrates the transition band of the filter. Since this region is greater than fS/2, signals within this frequency band will be aliased into the output of the sampling system. The affects of this error can be minimized by moving the corner frequency of the filter lower than fS/2 or increas- ing the order of the filter. In both cases, the minimum gain of the filter, ASTOP , at fS/2 should less than the sig- nal-to-noise ratio (SNR) of the sampling system.\n\nFor instance, if a 12-bit A/D Converter is used, the ideal SNR is 74dB. The filter should be designed so that its gain at fSTOP is at least 74dB less than the pass band gain. Assuming a 5th order filter is used in this example:\n\nfCUT-OFF = 0.18fS /2 for a Butterworth Filter\n\nfCUT-OFF = 0.11fS /2 for a Bessel Filter\n\nfCUT-OFF = 0.21fS /2 for a Chebyshev Filter with\n\n0.5dB ripple in the pass band\n\nfCUT-OFF = 0.26fS /2 for a Chebyshev Filter with 1dB ripple in the pass band\n\n1999 Microchip Technology Inc.",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 5,
+        "x0": 0.1566,
+        "y0": 0.2857,
+        "x1": 0.3877,
+        "y1": 0.3634,
+        "kind": "NarrativeText",
+        "text": "fOUT(1) = |41kHz - 0 x 100kHz| = 41kHz fOUT(2) = |82kHz - 1 x 100kHz| = 18kHz fOUT(3) = |219kHz - 2 x 100kHz| = 19kHz fOUT(4) = |294kHz - 3 x 100kHz| = 6kHz fOUT(5) = |347kHz - 4 x 100kHz| = 53kHz"
+      },
+      {
+        "page": 5,
+        "x0": 0.1298,
+        "y0": 0.3677,
+        "x1": 0.4893,
+        "y1": 0.4079,
+        "kind": "NarrativeText",
+        "text": "Note that all of these signal frequencies are between DC and fS/2 and that the amplitude information has been reliably retained."
+      },
+      {
+        "page": 5,
+        "x0": 0.128,
+        "y0": 0.4154,
+        "x1": 0.4874,
+        "y1": 0.663,
+        "kind": "NarrativeText",
+        "text": "This frequency folding phenomena can be eliminated or significantly reduced by using an analog low pass fil- ter prior to the A/D Converter input. This concept is illustrated in Figure 7. In this diagram, the low pass filter attenuates the second portion of the input signal at fre- quency (2). Consequently, this signal will not be aliased into the final sampled output. There are two regions of the analog low pass filter illustrated in Figure 7. The region to the left is within the bandwidth of DC to fS/2. The second region, which is shaded, illustrates the transition band of the filter. Since this region is greater than fS/2, signals within this frequency band will be aliased into the output of the sampling system. The affects of this error can be minimized by moving the corner frequency of the filter lower than fS/2 or increas- ing the order of the filter. In both cases, the minimum gain of the filter, ASTOP , at fS/2 should less than the sig- nal-to-noise ratio (SNR) of the sampling system."
+      },
+      {
+        "page": 5,
+        "x0": 0.1283,
+        "y0": 0.669,
+        "x1": 0.485,
+        "y1": 0.7236,
+        "kind": "NarrativeText",
+        "text": "For instance, if a 12-bit A/D Converter is used, the ideal SNR is 74dB. The filter should be designed so that its gain at fSTOP is at least 74dB less than the pass band gain. Assuming a 5th order filter is used in this example:"
+      },
+      {
+        "page": 5,
+        "x0": 0.1594,
+        "y0": 0.7315,
+        "x1": 0.3941,
+        "y1": 0.7436,
+        "kind": "Text",
+        "text": "fCUT-OFF = 0.18fS /2 for a Butterworth Filter"
+      },
+      {
+        "page": 5,
+        "x0": 0.1594,
+        "y0": 0.748,
+        "x1": 0.3633,
+        "y1": 0.76,
+        "kind": "Text",
+        "text": "fCUT-OFF = 0.11fS /2 for a Bessel Filter"
+      },
+      {
+        "page": 5,
+        "x0": 0.1594,
+        "y0": 0.7643,
+        "x1": 0.4166,
+        "y1": 0.7765,
+        "kind": "Text",
+        "text": "fCUT-OFF = 0.21fS /2 for a Chebyshev Filter with"
+      },
+      {
+        "page": 5,
+        "x0": 0.2207,
+        "y0": 0.7769,
+        "x1": 0.3745,
+        "y1": 0.7869,
+        "kind": "Text",
+        "text": "0.5dB ripple in the pass band"
+      },
+      {
+        "page": 5,
+        "x0": 0.1535,
+        "y0": 0.7925,
+        "x1": 0.4177,
+        "y1": 0.816,
+        "kind": "NarrativeText",
+        "text": "fCUT-OFF = 0.26fS /2 for a Chebyshev Filter with 1dB ripple in the pass band"
+      },
+      {
+        "page": 5,
+        "x0": 0.1312,
+        "y0": 0.9523,
+        "x1": 0.3322,
+        "y1": 0.9624,
+        "kind": "NarrativeText",
+        "text": "1999 Microchip Technology Inc."
+      }
+    ]
   },
   {
     "source": "AN699",
@@ -106,6 +1062,53 @@
     "tables_html": [],
     "image_paths": [
       "dbv2/images/AN699_c11_img0.jpg"
+    ],
+    "regions": [
+      {
+        "page": 5,
+        "x0": 0.7847,
+        "y0": 0.0184,
+        "x1": 0.8963,
+        "y1": 0.0464,
+        "kind": "Title",
+        "text": "AN699"
+      },
+      {
+        "page": 5,
+        "x0": 0.5453,
+        "y0": 0.0854,
+        "x1": 0.8957,
+        "y1": 0.2358,
+        "kind": "Image",
+        "text": "Low Pass Filter     t  u  p  (1)  (2)  t  u  O     g  o  l  a  n  A  0  fs/2  fs "
+      },
+      {
+        "page": 5,
+        "x0": 0.5413,
+        "y0": 0.241,
+        "x1": 0.8996,
+        "y1": 0.2807,
+        "kind": "FigureCaption",
+        "text": "FIGURE 7: If the sampling system has a low pass analog filter prior to the sampling mechanism, high frequency signals wil be attenuated and not sampled."
+      },
+      {
+        "page": 5,
+        "x0": 0.5419,
+        "y0": 0.2902,
+        "x1": 0.8392,
+        "y1": 0.3081,
+        "kind": "Title",
+        "text": "ANALOG FILTER REALIZATION"
+      },
+      {
+        "page": 5,
+        "x0": 0.5405,
+        "y0": 0.3143,
+        "x1": 0.9001,
+        "y1": 0.4659,
+        "kind": "NarrativeText",
+        "text": "Traditionally, low pass filters were implemented with passive devices, ie. resistors and capacitors. Inductors were added when high pass or band pass filters were needed. At the time active filter designs were realizable, however, the cost of operational amplifiers was prohibi- tive. Passive filters are still used with filter design when a single pole filter is required or where the bandwidth of the filter operates at higher frequencies than leading edge operational amplifiers. Even with these two excep- tions, filter realization is predominately implemented with operational amplifiers, capacitors and resistors."
+      }
     ]
   },
   {
@@ -117,6 +1120,89 @@
     "image_paths": [
       "dbv2/images/AN699_c12_img0.jpg",
       "dbv2/images/AN699_c12_img1.jpg"
+    ],
+    "regions": [
+      {
+        "page": 5,
+        "x0": 0.5419,
+        "y0": 0.4722,
+        "x1": 0.6562,
+        "y1": 0.4865,
+        "kind": "Title",
+        "text": "Passive Filters"
+      },
+      {
+        "page": 5,
+        "x0": 0.5402,
+        "y0": 0.4926,
+        "x1": 0.9002,
+        "y1": 0.5328,
+        "kind": "NarrativeText",
+        "text": "Passive, low pass filters are realized with resistors and capacitors. The realization of single and double pole low pass filters are shown in Figure 8."
+      },
+      {
+        "page": 5,
+        "x0": 0.5432,
+        "y0": 0.5422,
+        "x1": 0.897,
+        "y1": 0.6949,
+        "kind": "Image",
+        "text": "20  VOUT  VIN  =  R2  1  1+sRC  )  B  d  (     n  i  a  G  0  fc = 1/2p R2C2  20dB/decade  VIN  C2  VOUT  -20  100  1k  10k  100k  1M  Frequency (Hz) "
+      },
+      {
+        "page": 5,
+        "x0": 0.5403,
+        "y0": 0.7016,
+        "x1": 0.9014,
+        "y1": 0.7567,
+        "kind": "NarrativeText",
+        "text": "FIGURE 8: A resistor and capacitor can be used to implement a passive, low pass analog filter. The input and output impedance of this type of filter implementation is equal to R2."
+      },
+      {
+        "page": 5,
+        "x0": 0.5412,
+        "y0": 0.7616,
+        "x1": 0.8992,
+        "y1": 0.9127,
+        "kind": "NarrativeText",
+        "text": "The output impedance of a passive low pass filter is rel- atively high when compared to the active filter realiza- tion. For instance, a 1kHz low pass filter which uses a 0.1m F capacitor in the design would require a 1.59kW resistor to complete the implementation. This value of resistor could create an undesirable voltage drop or make impedance matching difficult. Consequently, passive filters are typically used to implement a single pole. Single pole operational amplifier filters have the added benefit of “isolating” the high impedance of the filter from the following circuitry."
+      },
+      {
+        "page": 5,
+        "x0": 0.7877,
+        "y0": 0.9523,
+        "x1": 0.8989,
+        "y1": 0.9624,
+        "kind": "NarrativeText",
+        "text": "DS00699B-page 5"
+      },
+      {
+        "page": 6,
+        "x0": 0.1026,
+        "y0": 0.0809,
+        "x1": 0.8728,
+        "y1": 0.2583,
+        "kind": "Image",
+        "text": "a. Single pole, non-inverting active filter  b. Single pole, inverting active filter  c. Frequency response of single pole  non-inverting active filter  VOUT  VIN  =  1 + R2 / R1  1+sR2C2  C2  VOUT  VIN  =  –R2 / R1  1+sR2C2  C2  )  B  d  (     n  60  40  1 +  R2 / R1  fc = 1/2p   R2C2  20dB/decade  i  a  R2  VIN  R1  R2  G  20  R1  MCP601  VOUT  MCP601  VOUT  VIN  VREF  100  1k  10k  100k  Frequency (Hz)  1M "
+      },
+      {
+        "page": 6,
+        "x0": 0.1024,
+        "y0": 0.2638,
+        "x1": 0.8726,
+        "y1": 0.2891,
+        "kind": "FigureCaption",
+        "text": "FIGURE 9: An operational amplifier in combination with two resistors and one capacitor can be used to implement a 1st order filter. The frequency response of these active filters is equivalent to a single pole passive low pass filter."
+      },
+      {
+        "page": 6,
+        "x0": 0.1026,
+        "y0": 0.2953,
+        "x1": 0.4604,
+        "y1": 0.3484,
+        "kind": "NarrativeText",
+        "text": "It is very common to use a single pole, low pass, pas- sive filter at the input of a Delta-Sigma A/D Converter. In this case, the high output impedance of the filter does not interfere with the conversion process."
+      }
     ]
   },
   {
@@ -127,6 +1213,62 @@
     "tables_html": [],
     "image_paths": [
       "dbv2/images/AN699_c13_img0.jpg"
+    ],
+    "regions": [
+      {
+        "page": 6,
+        "x0": 0.1031,
+        "y0": 0.3541,
+        "x1": 0.2052,
+        "y1": 0.3688,
+        "kind": "Title",
+        "text": "Active Filters"
+      },
+      {
+        "page": 6,
+        "x0": 0.1028,
+        "y0": 0.3747,
+        "x1": 0.4606,
+        "y1": 0.4847,
+        "kind": "NarrativeText",
+        "text": "An active filter uses a combination of one amplifier, one to three resistors and one to two capacitors to implement one or two poles. The active filter offers the advantage of pro- viding “isolation” between stages. This is possible by tak- ing advantage of the high input impedance and low output impedance of the operational amplifier. In all cases, the order of the filter is determined by the number of capacitors at the input and in the feedback loop of the amplifier."
+      },
+      {
+        "page": 6,
+        "x0": 0.1031,
+        "y0": 0.4908,
+        "x1": 0.2132,
+        "y1": 0.5047,
+        "kind": "NarrativeText",
+        "text": "Single Pole Filter"
+      },
+      {
+        "page": 6,
+        "x0": 0.5138,
+        "y0": 0.2956,
+        "x1": 0.8649,
+        "y1": 0.5226,
+        "kind": "Image",
+        "text": "Sallen-Key  C2  VIN  R1  R2  C1  MCP601  VOUT  R3  R4  VOUT  VIN  =  K/(R1R2C1C2)  s2+s(1/R1C2+1/R2C2+1/R2C1 – K/R2C1+1/R1R2C1C2)  K = 1 + R4/R3 "
+      },
+      {
+        "page": 6,
+        "x0": 0.1023,
+        "y0": 0.5094,
+        "x1": 0.4575,
+        "y1": 0.5642,
+        "kind": "NarrativeText",
+        "text": "The frequency response of the single pole, active filter is identical to a single pole passive filter. Examples of the realization of single pole active filters are shown in Figure 9."
+      },
+      {
+        "page": 6,
+        "x0": 0.5127,
+        "y0": 0.5281,
+        "x1": 0.8755,
+        "y1": 0.5693,
+        "kind": "NarrativeText",
+        "text": "FIGURE 10: The double pole or Salen-Key filter implementation has a gain G = 1 + R4/R3. If R3 is open and R4 is shorted the DC gain is equal to 1 V/V."
+      }
     ]
   },
   {
@@ -137,6 +1279,62 @@
     "tables_html": [],
     "image_paths": [
       "dbv2/images/AN699_c14_img0.jpg"
+    ],
+    "regions": [
+      {
+        "page": 6,
+        "x0": 0.1029,
+        "y0": 0.5698,
+        "x1": 0.4122,
+        "y1": 0.5842,
+        "kind": "Title",
+        "text": "Double Pole, Voltage Controlled Voltage Source"
+      },
+      {
+        "page": 6,
+        "x0": 0.1025,
+        "y0": 0.5898,
+        "x1": 0.4603,
+        "y1": 0.7156,
+        "kind": "NarrativeText",
+        "text": "The Double Pole, Voltage Controlled Voltage Source is better know as the Sallen-Key filter realization. This fil- ter is configured so the DC gain is positive. In the Sallen-Key Filter realization shown in Figure 10, the DC gain is greater than one. In the realization shown in Figure 11, the DC gain is equal to one. In both cases, the order of the filters are equal to two. The poles of these filters are determined by the resistive and capac- itive values of R1, R2, C1 and C2."
+      },
+      {
+        "page": 6,
+        "x0": 0.5148,
+        "y0": 0.581,
+        "x1": 0.8709,
+        "y1": 0.7156,
+        "kind": "Image",
+        "text": "Sallen and Key  C1  VIN  R2  R1  C2  MCP601  VOUT "
+      },
+      {
+        "page": 6,
+        "x0": 0.5142,
+        "y0": 0.7221,
+        "x1": 0.8744,
+        "y1": 0.7474,
+        "kind": "FigureCaption",
+        "text": "FIGURE 11: The double pole or Salen-Key filter implementation with a DC gain is equal to 1V/V."
+      },
+      {
+        "page": 6,
+        "x0": 0.1024,
+        "y0": 0.9521,
+        "x1": 0.2125,
+        "y1": 0.9623,
+        "kind": "NarrativeText",
+        "text": "DS00699B-page 6"
+      },
+      {
+        "page": 6,
+        "x0": 0.6678,
+        "y0": 0.9519,
+        "x1": 0.868,
+        "y1": 0.9623,
+        "kind": "NarrativeText",
+        "text": "1999 Microchip Technology Inc."
+      }
     ]
   },
   {
@@ -145,7 +1343,36 @@
     "summary": "Double Pole Multiple Feedback\n\nThe double pole, multiple feedback realization of a 2nd order low pass filter is shown in Figure 12. This filter can also be identified as simply a Multiple Feedback Filter. The DC gain of this filter inverts the signal and is equal to the ratio of R1 and R2. The poles are deter- mined by the values of R1, R3, C1, and C2.\n\nFIGURE 12: A double pole, multiple feedback circuit implementation uses three resistors and two capacitors to implement a 2nd order analog filter. DC gain is equal to –R2 / R1.",
     "raw_text": "Double Pole Multiple Feedback\n\nThe double pole, multiple feedback realization of a 2nd order low pass filter is shown in Figure 12. This filter can also be identified as simply a Multiple Feedback Filter. The DC gain of this filter inverts the signal and is equal to the ratio of R1 and R2. The poles are deter- mined by the values of R1, R3, C1, and C2.\n\nFIGURE 12: A double pole, multiple feedback circuit implementation uses three resistors and two capacitors to implement a 2nd order analog filter. DC gain is equal to –R2 / R1.",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 7,
+        "x0": 0.1336,
+        "y0": 0.0708,
+        "x1": 0.336,
+        "y1": 0.085,
+        "kind": "Title",
+        "text": "Double Pole Multiple Feedback"
+      },
+      {
+        "page": 7,
+        "x0": 0.1336,
+        "y0": 0.0903,
+        "x1": 0.4927,
+        "y1": 0.1743,
+        "kind": "NarrativeText",
+        "text": "The double pole, multiple feedback realization of a 2nd order low pass filter is shown in Figure 12. This filter can also be identified as simply a Multiple Feedback Filter. The DC gain of this filter inverts the signal and is equal to the ratio of R1 and R2. The poles are deter- mined by the values of R1, R3, C1, and C2."
+      },
+      {
+        "page": 7,
+        "x0": 0.1338,
+        "y0": 0.3427,
+        "x1": 0.4921,
+        "y1": 0.3979,
+        "kind": "NarrativeText",
+        "text": "FIGURE 12: A double pole, multiple feedback circuit implementation uses three resistors and two capacitors to implement a 2nd order analog filter. DC gain is equal to –R2 / R1."
+      }
+    ]
   },
   {
     "source": "AN699",
@@ -153,7 +1380,72 @@
     "summary": "ANTI-ALIASING FILTER DESIGN EXAMPLE\n\nIn the following examples, the data acquisition system signal chain shown in Figure 1 will be modified as fol- lows. The analog signal will go directly into an active low pass filter. In this example, the bandwidth of interest of the analog signal is DC to 1kHz. The low pass filter will be designed so that high frequency signals from the analog input do not pass through to the A/D Converter in an attempt to eliminate aliasing errors. The imple- mentation and order of this filter will be modified accord- ing to the design parameters. Excluding the filtering function, the anti-aliasing filter will not modify the signal further, i.e., implement a gain or invert the signal. The low pass filter segment will be followed by a 12-bit SAR A/D Converter. The sampling rate of the A/D Converter will be 20kHz, making 1/2 of Nyquist equal to 10kHz. The ideal signal-to-noise ratio of a 12-bit A/D Converter of 74dB. This design parameter will be used when determining the order of the anti-aliasing filter. The filter examples discussed in this section were generated using Microchip’s FilterLab software.\n\n1999 Microchip Technology Inc.\n\nThree design parameters will be used to implement appropriate anti-aliasing filters:\n\n1. Cut-off frequency for filter must be 1kHz or higher.\n\n2. Filter attenuates the signal to -74dB at 10kHz.\n\n3. The analog signal will only be filtered and not gained or inverted.",
     "raw_text": "ANTI-ALIASING FILTER DESIGN EXAMPLE\n\nIn the following examples, the data acquisition system signal chain shown in Figure 1 will be modified as fol- lows. The analog signal will go directly into an active low pass filter. In this example, the bandwidth of interest of the analog signal is DC to 1kHz. The low pass filter will be designed so that high frequency signals from the analog input do not pass through to the A/D Converter in an attempt to eliminate aliasing errors. The imple- mentation and order of this filter will be modified accord- ing to the design parameters. Excluding the filtering function, the anti-aliasing filter will not modify the signal further, i.e., implement a gain or invert the signal. The low pass filter segment will be followed by a 12-bit SAR A/D Converter. The sampling rate of the A/D Converter will be 20kHz, making 1/2 of Nyquist equal to 10kHz. The ideal signal-to-noise ratio of a 12-bit A/D Converter of 74dB. This design parameter will be used when determining the order of the anti-aliasing filter. The filter examples discussed in this section were generated using Microchip’s FilterLab software.\n\n1999 Microchip Technology Inc.\n\nThree design parameters will be used to implement appropriate anti-aliasing filters:\n\n1. Cut-off frequency for filter must be 1kHz or higher.\n\n2. Filter attenuates the signal to -74dB at 10kHz.\n\n3. The analog signal will only be filtered and not gained or inverted.",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 7,
+        "x0": 0.1315,
+        "y0": 0.4063,
+        "x1": 0.4404,
+        "y1": 0.4411,
+        "kind": "Title",
+        "text": "ANTI-ALIASING FILTER DESIGN EXAMPLE"
+      },
+      {
+        "page": 7,
+        "x0": 0.1345,
+        "y0": 0.4516,
+        "x1": 0.4918,
+        "y1": 0.7282,
+        "kind": "NarrativeText",
+        "text": "In the following examples, the data acquisition system signal chain shown in Figure 1 will be modified as fol- lows. The analog signal will go directly into an active low pass filter. In this example, the bandwidth of interest of the analog signal is DC to 1kHz. The low pass filter will be designed so that high frequency signals from the analog input do not pass through to the A/D Converter in an attempt to eliminate aliasing errors. The imple- mentation and order of this filter will be modified accord- ing to the design parameters. Excluding the filtering function, the anti-aliasing filter will not modify the signal further, i.e., implement a gain or invert the signal. The low pass filter segment will be followed by a 12-bit SAR A/D Converter. The sampling rate of the A/D Converter will be 20kHz, making 1/2 of Nyquist equal to 10kHz. The ideal signal-to-noise ratio of a 12-bit A/D Converter of 74dB. This design parameter will be used when determining the order of the anti-aliasing filter. The filter examples discussed in this section were generated using Microchip’s FilterLab software."
+      },
+      {
+        "page": 7,
+        "x0": 0.1312,
+        "y0": 0.9521,
+        "x1": 0.3326,
+        "y1": 0.9624,
+        "kind": "NarrativeText",
+        "text": "1999 Microchip Technology Inc."
+      },
+      {
+        "page": 7,
+        "x0": 0.5462,
+        "y0": 0.0715,
+        "x1": 0.9038,
+        "y1": 0.0977,
+        "kind": "NarrativeText",
+        "text": "Three design parameters will be used to implement appropriate anti-aliasing filters:"
+      },
+      {
+        "page": 7,
+        "x0": 0.5462,
+        "y0": 0.1042,
+        "x1": 0.8882,
+        "y1": 0.1303,
+        "kind": "ListItem",
+        "text": "1. Cut-off frequency for filter must be 1kHz or higher."
+      },
+      {
+        "page": 7,
+        "x0": 0.5462,
+        "y0": 0.1342,
+        "x1": 0.8737,
+        "y1": 0.147,
+        "kind": "ListItem",
+        "text": "2. Filter attenuates the signal to -74dB at 10kHz."
+      },
+      {
+        "page": 7,
+        "x0": 0.545,
+        "y0": 0.151,
+        "x1": 0.8901,
+        "y1": 0.1769,
+        "kind": "ListItem",
+        "text": "3. The analog signal will only be filtered and not gained or inverted."
+      }
+    ]
   },
   {
     "source": "AN699",
@@ -161,7 +1453,54 @@
     "summary": "Implementation with Bessel Filter Design\n\nA Bessel Filter design is used in Figure 13 to imple- ment the anti-aliasing filter in the system described above. A 5th order filter that has a cut-off frequency of 1kHz is required for this implementation. A combination of two Sallen-Key filters plus a passive low pass filter are designed into the circuit as shown in Figure 14. This filter attenuates the analog input signal 79dB from the pass band region to 10kHz. The frequency response of this Bessel, 5th order filter is shown in Figure 13.\n\nFIGURE 13: Frequency response of 5th order Bessel design implemented in Figure 14.\n\nDS00699B-page 7\n\nFIGURE 14: 5th order Bessel design implemented two Salen-Key filters and on passive filter. This filter is designed to be an anti-aliasing filter that has a cut-off frequency of 1kHz and a stop band frequency of ~5kHz.",
     "raw_text": "Implementation with Bessel Filter Design\n\nA Bessel Filter design is used in Figure 13 to imple- ment the anti-aliasing filter in the system described above. A 5th order filter that has a cut-off frequency of 1kHz is required for this implementation. A combination of two Sallen-Key filters plus a passive low pass filter are designed into the circuit as shown in Figure 14. This filter attenuates the analog input signal 79dB from the pass band region to 10kHz. The frequency response of this Bessel, 5th order filter is shown in Figure 13.\n\nFIGURE 13: Frequency response of 5th order Bessel design implemented in Figure 14.\n\nDS00699B-page 7\n\nFIGURE 14: 5th order Bessel design implemented two Salen-Key filters and on passive filter. This filter is designed to be an anti-aliasing filter that has a cut-off frequency of 1kHz and a stop band frequency of ~5kHz.",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 7,
+        "x0": 0.5437,
+        "y0": 0.1835,
+        "x1": 0.8648,
+        "y1": 0.1976,
+        "kind": "Title",
+        "text": "Implementation with Bessel Filter Design"
+      },
+      {
+        "page": 7,
+        "x0": 0.5454,
+        "y0": 0.2041,
+        "x1": 0.9039,
+        "y1": 0.3412,
+        "kind": "NarrativeText",
+        "text": "A Bessel Filter design is used in Figure 13 to imple- ment the anti-aliasing filter in the system described above. A 5th order filter that has a cut-off frequency of 1kHz is required for this implementation. A combination of two Sallen-Key filters plus a passive low pass filter are designed into the circuit as shown in Figure 14. This filter attenuates the analog input signal 79dB from the pass band region to 10kHz. The frequency response of this Bessel, 5th order filter is shown in Figure 13."
+      },
+      {
+        "page": 7,
+        "x0": 0.5444,
+        "y0": 0.5777,
+        "x1": 0.9034,
+        "y1": 0.603,
+        "kind": "FigureCaption",
+        "text": "FIGURE 13: Frequency response of 5th order Bessel design implemented in Figure 14."
+      },
+      {
+        "page": 7,
+        "x0": 0.7872,
+        "y0": 0.9522,
+        "x1": 0.8995,
+        "y1": 0.9624,
+        "kind": "NarrativeText",
+        "text": "DS00699B-page 7"
+      },
+      {
+        "page": 8,
+        "x0": 0.1024,
+        "y0": 0.2763,
+        "x1": 0.8761,
+        "y1": 0.3016,
+        "kind": "FigureCaption",
+        "text": "FIGURE 14: 5th order Bessel design implemented two Salen-Key filters and on passive filter. This filter is designed to be an anti-aliasing filter that has a cut-off frequency of 1kHz and a stop band frequency of ~5kHz."
+      }
+    ]
   },
   {
     "source": "AN699",
@@ -169,7 +1508,99 @@
     "summary": "Implementation with Chebyshev Design\n\nWhen a Chebyshev filter design is used to implement the anti-aliasing filter in the system described above, a 3rd order filter is required, as shown Figure 15.\n\nFIGURE 15: 3rd order Chebyshev design implemen- ted using one Salen-Key filter and one passive filter. This filter is designed to be an anti-aliasing filter that has a cut-off frequency of 1kHz -4db ripple and a stop band frequency of ~5kHz.\n\nAlthough the order of this filter is less than the Bessel, it has a 4dB ripple in the pass band portion of the fre- quency response. The combination of one Sallen-Key filter plus a passive low pass filter is used. This filter is attenuated to -70dB at 10kHz. The frequency response of this Chebyshev 3rd order filter is shown in Figure 16.\n\nFIGURE 16: Frequency response of 3rd order Chebyshev design implemented in Figure 15.\n\nThis filter provides less than the ideal 74dB of dynamic range (AMAX), which should be taken into consider- ation.\n\nThe difference between -70dB and -74dB attenuation in a 12-bit system will introduce little less than 1/2 LSB error. This occurs as a result of aliased signals from 10kHz to 11.8KHz. Additionally, a 4dB gain error will occur in the pass band. This is a consequence of the ripple response in the pass band, as shown in Figure 16.\n\nDS00699B-page 8\n\n1999 Microchip Technology Inc.\n\nFIGURE 17: 4th order Butterworth design implemented two Salen-Key filters. This filter is designed to be an anti-aliasing filter that has a cut-off frequency of 1kHz and a stop band frequency of ~5kHz.",
     "raw_text": "Implementation with Chebyshev Design\n\nWhen a Chebyshev filter design is used to implement the anti-aliasing filter in the system described above, a 3rd order filter is required, as shown Figure 15.\n\nFIGURE 15: 3rd order Chebyshev design implemen- ted using one Salen-Key filter and one passive filter. This filter is designed to be an anti-aliasing filter that has a cut-off frequency of 1kHz -4db ripple and a stop band frequency of ~5kHz.\n\nAlthough the order of this filter is less than the Bessel, it has a 4dB ripple in the pass band portion of the fre- quency response. The combination of one Sallen-Key filter plus a passive low pass filter is used. This filter is attenuated to -70dB at 10kHz. The frequency response of this Chebyshev 3rd order filter is shown in Figure 16.\n\nFIGURE 16: Frequency response of 3rd order Chebyshev design implemented in Figure 15.\n\nThis filter provides less than the ideal 74dB of dynamic range (AMAX), which should be taken into consider- ation.\n\nThe difference between -70dB and -74dB attenuation in a 12-bit system will introduce little less than 1/2 LSB error. This occurs as a result of aliased signals from 10kHz to 11.8KHz. Additionally, a 4dB gain error will occur in the pass band. This is a consequence of the ripple response in the pass band, as shown in Figure 16.\n\nDS00699B-page 8\n\n1999 Microchip Technology Inc.\n\nFIGURE 17: 4th order Butterworth design implemented two Salen-Key filters. This filter is designed to be an anti-aliasing filter that has a cut-off frequency of 1kHz and a stop band frequency of ~5kHz.",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 8,
+        "x0": 0.1031,
+        "y0": 0.3086,
+        "x1": 0.4114,
+        "y1": 0.3218,
+        "kind": "Title",
+        "text": "Implementation with Chebyshev Design"
+      },
+      {
+        "page": 8,
+        "x0": 0.1022,
+        "y0": 0.3284,
+        "x1": 0.4617,
+        "y1": 0.3692,
+        "kind": "NarrativeText",
+        "text": "When a Chebyshev filter design is used to implement the anti-aliasing filter in the system described above, a 3rd order filter is required, as shown Figure 15."
+      },
+      {
+        "page": 8,
+        "x0": 0.1023,
+        "y0": 0.5302,
+        "x1": 0.461,
+        "y1": 0.5974,
+        "kind": "FigureCaption",
+        "text": "FIGURE 15: 3rd order Chebyshev design implemen- ted using one Salen-Key filter and one passive filter. This filter is designed to be an anti-aliasing filter that has a cut-off frequency of 1kHz -4db ripple and a stop band frequency of ~5kHz."
+      },
+      {
+        "page": 8,
+        "x0": 0.5119,
+        "y0": 0.3087,
+        "x1": 0.869,
+        "y1": 0.3901,
+        "kind": "NarrativeText",
+        "text": "Although the order of this filter is less than the Bessel, it has a 4dB ripple in the pass band portion of the fre- quency response. The combination of one Sallen-Key filter plus a passive low pass filter is used. This filter is attenuated to -70dB at 10kHz. The frequency response of this Chebyshev 3rd order filter is shown in Figure 16."
+      },
+      {
+        "page": 8,
+        "x0": 0.5142,
+        "y0": 0.6203,
+        "x1": 0.8741,
+        "y1": 0.6456,
+        "kind": "FigureCaption",
+        "text": "FIGURE 16: Frequency response of 3rd order Chebyshev design implemented in Figure 15."
+      },
+      {
+        "page": 8,
+        "x0": 0.5149,
+        "y0": 0.6523,
+        "x1": 0.8734,
+        "y1": 0.6922,
+        "kind": "NarrativeText",
+        "text": "This filter provides less than the ideal 74dB of dynamic range (AMAX), which should be taken into consider- ation."
+      },
+      {
+        "page": 8,
+        "x0": 0.514,
+        "y0": 0.699,
+        "x1": 0.8712,
+        "y1": 0.7945,
+        "kind": "NarrativeText",
+        "text": "The difference between -70dB and -74dB attenuation in a 12-bit system will introduce little less than 1/2 LSB error. This occurs as a result of aliased signals from 10kHz to 11.8KHz. Additionally, a 4dB gain error will occur in the pass band. This is a consequence of the ripple response in the pass band, as shown in Figure 16."
+      },
+      {
+        "page": 8,
+        "x0": 0.1024,
+        "y0": 0.9522,
+        "x1": 0.2126,
+        "y1": 0.9623,
+        "kind": "NarrativeText",
+        "text": "DS00699B-page 8"
+      },
+      {
+        "page": 8,
+        "x0": 0.6683,
+        "y0": 0.9519,
+        "x1": 0.868,
+        "y1": 0.9623,
+        "kind": "NarrativeText",
+        "text": "1999 Microchip Technology Inc."
+      },
+      {
+        "page": 9,
+        "x0": 0.1319,
+        "y0": 0.2536,
+        "x1": 0.9013,
+        "y1": 0.2791,
+        "kind": "FigureCaption",
+        "text": "FIGURE 17: 4th order Butterworth design implemented two Salen-Key filters. This filter is designed to be an anti-aliasing filter that has a cut-off frequency of 1kHz and a stop band frequency of ~5kHz."
+      }
+    ]
   },
   {
     "source": "AN699",
@@ -179,7 +1610,90 @@
     "tables_html": [
       "<table><thead><tr><th>| ORDER, M</th><th>Amax (dB)</th><th>Anyax (dB)</th><th>Ana, (dB) W/ RIPPLE ERROR OF 1dB</th><th>Anyax (dB) W/ RIPPLE ERROR OF 4dB</th></tr></thead><tbody></tbody></table>"
     ],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 9,
+        "x0": 0.1325,
+        "y0": 0.2863,
+        "x1": 0.4462,
+        "y1": 0.2989,
+        "kind": "Title",
+        "text": "Implementation with Butterworth Design"
+      },
+      {
+        "page": 9,
+        "x0": 0.132,
+        "y0": 0.3059,
+        "x1": 0.4921,
+        "y1": 0.3459,
+        "kind": "NarrativeText",
+        "text": "As a final alternative, a Butterworth filter design can be used in the filter implementation of the anti-aliasing fil- ter, as shown in Figure 17."
+      },
+      {
+        "page": 9,
+        "x0": 0.1315,
+        "y0": 0.3535,
+        "x1": 0.4936,
+        "y1": 0.4203,
+        "kind": "NarrativeText",
+        "text": "For this circuit implementation, a 4th order filter is used with a cut-off frequency of 1kHz. Two Sallen-Key filters are used. This filter attenuates the pass band signal 80dB at 10kHz. The frequency response of this Butter- worth 4th order filter is shown in Figure 18."
+      },
+      {
+        "page": 9,
+        "x0": 0.1322,
+        "y0": 0.4278,
+        "x1": 0.491,
+        "y1": 0.4671,
+        "kind": "NarrativeText",
+        "text": "The frequency response of the three filters described above along with several other options are summarized in Table 4."
+      },
+      {
+        "page": 9,
+        "x0": 0.5436,
+        "y0": 0.5053,
+        "x1": 0.9,
+        "y1": 0.5306,
+        "kind": "FigureCaption",
+        "text": "FIGURE 18: Frequency response of 4th order Butterworth design implemented in Figure 17."
+      },
+      {
+        "page": 9,
+        "x0": 0.1305,
+        "y0": 0.5591,
+        "x1": 0.9015,
+        "y1": 0.7212,
+        "kind": "Table",
+        "text": "FILTER BUTTERWORTH, BESSEL, AMAX CHEBYSHEV, AMAX (dB) CHEBYSHEV, AMAX (dB) ORDER, AMAX (dB) (dB) W/ RIPPLE ERROR OF W/ RIPPLE ERROR OF M 1dB 4dB 3 60 51 65 70 4 80 66 90 92 5 100 79 117 122 6 120 92 142 144 7 140 104 169 174"
+      },
+      {
+        "page": 9,
+        "x0": 0.1319,
+        "y0": 0.7289,
+        "x1": 0.9035,
+        "y1": 0.7541,
+        "kind": "NarrativeText",
+        "text": "TABLE 4: Theoretical frequency response at 10kHz of various filter designs versus filter order. Each filter has a cut-off frequency of 1kHz."
+      },
+      {
+        "page": 9,
+        "x0": 0.1311,
+        "y0": 0.9517,
+        "x1": 0.3322,
+        "y1": 0.9624,
+        "kind": "NarrativeText",
+        "text": "1999 Microchip Technology Inc."
+      },
+      {
+        "page": 9,
+        "x0": 0.7871,
+        "y0": 0.9521,
+        "x1": 0.8993,
+        "y1": 0.9624,
+        "kind": "NarrativeText",
+        "text": "DS00699B-page 9"
+      }
+    ]
   },
   {
     "source": "AN699",
@@ -187,7 +1701,45 @@
     "summary": "CONCLUSION\n\nAnalog filtering is a critical portion of the data acquisi- tion system. If an analog filter is not used, signals out- side half of the sampling bandwidth of the A/D Converter are aliased back into the signal path. Once a signal is aliased during the digitalization process, it is impossible to differentiate between noise with frequen- cies in band and out of band.\n\nThis application note discusses techniques on how to determine and implement the appropriate analog filter design parameters of an anti-aliasing filter.\n\nDS00699B-page 10",
     "raw_text": "CONCLUSION\n\nAnalog filtering is a critical portion of the data acquisi- tion system. If an analog filter is not used, signals out- side half of the sampling bandwidth of the A/D Converter are aliased back into the signal path. Once a signal is aliased during the digitalization process, it is impossible to differentiate between noise with frequen- cies in band and out of band.\n\nThis application note discusses techniques on how to determine and implement the appropriate analog filter design parameters of an anti-aliasing filter.\n\nDS00699B-page 10",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 10,
+        "x0": 0.1031,
+        "y0": 0.0766,
+        "x1": 0.2349,
+        "y1": 0.0932,
+        "kind": "Title",
+        "text": "CONCLUSION"
+      },
+      {
+        "page": 10,
+        "x0": 0.1025,
+        "y0": 0.1037,
+        "x1": 0.4617,
+        "y1": 0.1994,
+        "kind": "NarrativeText",
+        "text": "Analog filtering is a critical portion of the data acquisi- tion system. If an analog filter is not used, signals out- side half of the sampling bandwidth of the A/D Converter are aliased back into the signal path. Once a signal is aliased during the digitalization process, it is impossible to differentiate between noise with frequen- cies in band and out of band."
+      },
+      {
+        "page": 10,
+        "x0": 0.1022,
+        "y0": 0.2066,
+        "x1": 0.4628,
+        "y1": 0.2461,
+        "kind": "NarrativeText",
+        "text": "This application note discusses techniques on how to determine and implement the appropriate analog filter design parameters of an anti-aliasing filter."
+      },
+      {
+        "page": 10,
+        "x0": 0.102,
+        "y0": 0.9521,
+        "x1": 0.2201,
+        "y1": 0.9623,
+        "kind": "NarrativeText",
+        "text": "DS00699B-page 10"
+      }
+    ]
   },
   {
     "source": "AN699",
@@ -195,7 +1747,171 @@
     "summary": "REFERENCES\n\nBaker, Bonnie, “Using Operational Amplifiers for Ana- log Gain in Embedded System Design”, AN682, Micro- chip Technologies, Inc.\n\nAnalog Filter Design, Valkenburg, M. E. Van, Oxford University Press.\n\nActive and Passive Analog Filter Design, An Introduc- tion, Huelsman, Lawrence p., McGraw Hil, Inc.\n\n1999 Microchip Technology Inc.\n\nNOTES:\n\n1999 Microchip Technology Inc.\n\nAN699\n\nDS00699B-page 11\n\nNote the following details of the code protection feature on PICmicro® MCUs.\n\nThe PICmicro family meets the specifications contained in the Microchip Data Sheet.\n\nMicrochip believes that its family of PICmicro microcontrollers is one of the most secure products of its kind on the market today, when used in the intended manner and under normal conditions.\n\nThere are dishonest and possibly illegal methods used to breach the code protection feature. All of these methods, to our knowl- edge, require using the PICmicro microcontroller in a manner outside the operating specifications contained in the data sheet. The person doing so may be engaged in theft of intellectual property.\n\nMicrochip is willing to work with the customer who is concerned about the integrity of their code.\n\nNeither Microchip nor any other semiconductor manufacturer can guarantee the security of their code. Code protection does not mean that we are guaranteeing the product as “unbreakable”.\n\nCode protection is constantly evolving. We at Microchip are committed to continuously improving the code protection features of our product.\n\nIf you have any further questions about this matter, please contact the local sales office nearest to you.\n\nInformation contained in this publication regarding device applications and the like is intended through suggestion only and may be superseded by updates. It is your responsibility to ensure that your application meets with your specifications. No representation or warranty is given and no liability is assumed by Microchip Technology Incorporated with respect to the accuracy or use of such information, or infringement of patents or other intellectual property rights arising from such use or otherwise. Use of Microchip’s products as critical com- ponents in life support systems is not authorized except with express written approval by Microchip. No licenses are con- veyed, implicitly or otherwise, under any intellectual property rights.",
     "raw_text": "REFERENCES\n\nBaker, Bonnie, “Using Operational Amplifiers for Ana- log Gain in Embedded System Design”, AN682, Micro- chip Technologies, Inc.\n\nAnalog Filter Design, Valkenburg, M. E. Van, Oxford University Press.\n\nActive and Passive Analog Filter Design, An Introduc- tion, Huelsman, Lawrence p., McGraw Hil, Inc.\n\n1999 Microchip Technology Inc.\n\nNOTES:\n\n1999 Microchip Technology Inc.\n\nAN699\n\nDS00699B-page 11\n\nNote the following details of the code protection feature on PICmicro® MCUs.\n\nThe PICmicro family meets the specifications contained in the Microchip Data Sheet.\n\nMicrochip believes that its family of PICmicro microcontrollers is one of the most secure products of its kind on the market today, when used in the intended manner and under normal conditions.\n\nThere are dishonest and possibly illegal methods used to breach the code protection feature. All of these methods, to our knowl- edge, require using the PICmicro microcontroller in a manner outside the operating specifications contained in the data sheet. The person doing so may be engaged in theft of intellectual property.\n\nMicrochip is willing to work with the customer who is concerned about the integrity of their code.\n\nNeither Microchip nor any other semiconductor manufacturer can guarantee the security of their code. Code protection does not mean that we are guaranteeing the product as “unbreakable”.\n\nCode protection is constantly evolving. We at Microchip are committed to continuously improving the code protection features of our product.\n\nIf you have any further questions about this matter, please contact the local sales office nearest to you.\n\nInformation contained in this publication regarding device applications and the like is intended through suggestion only and may be superseded by updates. It is your responsibility to ensure that your application meets with your specifications. No representation or warranty is given and no liability is assumed by Microchip Technology Incorporated with respect to the accuracy or use of such information, or infringement of patents or other intellectual property rights arising from such use or otherwise. Use of Microchip’s products as critical com- ponents in life support systems is not authorized except with express written approval by Microchip. No licenses are con- veyed, implicitly or otherwise, under any intellectual property rights.",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 10,
+        "x0": 0.5137,
+        "y0": 0.0764,
+        "x1": 0.654,
+        "y1": 0.0935,
+        "kind": "Title",
+        "text": "REFERENCES"
+      },
+      {
+        "page": 10,
+        "x0": 0.5142,
+        "y0": 0.1042,
+        "x1": 0.8715,
+        "y1": 0.1438,
+        "kind": "NarrativeText",
+        "text": "Baker, Bonnie, “Using Operational Amplifiers for Ana- log Gain in Embedded System Design”, AN682, Micro- chip Technologies, Inc."
+      },
+      {
+        "page": 10,
+        "x0": 0.5142,
+        "y0": 0.1505,
+        "x1": 0.8704,
+        "y1": 0.1766,
+        "kind": "NarrativeText",
+        "text": "Analog Filter Design, Valkenburg, M. E. Van, Oxford University Press."
+      },
+      {
+        "page": 10,
+        "x0": 0.5149,
+        "y0": 0.1836,
+        "x1": 0.8702,
+        "y1": 0.2102,
+        "kind": "NarrativeText",
+        "text": "Active and Passive Analog Filter Design, An Introduc- tion, Huelsman, Lawrence p., McGraw Hil, Inc."
+      },
+      {
+        "page": 10,
+        "x0": 0.6665,
+        "y0": 0.9521,
+        "x1": 0.868,
+        "y1": 0.9623,
+        "kind": "NarrativeText",
+        "text": "1999 Microchip Technology Inc."
+      },
+      {
+        "page": 11,
+        "x0": 0.1325,
+        "y0": 0.0779,
+        "x1": 0.2071,
+        "y1": 0.093,
+        "kind": "Title",
+        "text": "NOTES:"
+      },
+      {
+        "page": 11,
+        "x0": 0.1312,
+        "y0": 0.9522,
+        "x1": 0.3326,
+        "y1": 0.9624,
+        "kind": "NarrativeText",
+        "text": "1999 Microchip Technology Inc."
+      },
+      {
+        "page": 11,
+        "x0": 0.7847,
+        "y0": 0.0187,
+        "x1": 0.8963,
+        "y1": 0.0464,
+        "kind": "Title",
+        "text": "AN699"
+      },
+      {
+        "page": 11,
+        "x0": 0.7797,
+        "y0": 0.9521,
+        "x1": 0.8976,
+        "y1": 0.9624,
+        "kind": "NarrativeText",
+        "text": "DS00699B-page 11"
+      },
+      {
+        "page": 12,
+        "x0": 0.1013,
+        "y0": 0.1574,
+        "x1": 0.582,
+        "y1": 0.1705,
+        "kind": "Title",
+        "text": "Note the following details of the code protection feature on PICmicro® MCUs."
+      },
+      {
+        "page": 12,
+        "x0": 0.1006,
+        "y0": 0.182,
+        "x1": 0.6206,
+        "y1": 0.1928,
+        "kind": "ListItem",
+        "text": "The PICmicro family meets the specifications contained in the Microchip Data Sheet."
+      },
+      {
+        "page": 12,
+        "x0": 0.1092,
+        "y0": 0.1953,
+        "x1": 0.868,
+        "y1": 0.218,
+        "kind": "ListItem",
+        "text": "Microchip believes that its family of PICmicro microcontrollers is one of the most secure products of its kind on the market today, when used in the intended manner and under normal conditions."
+      },
+      {
+        "page": 12,
+        "x0": 0.1129,
+        "y0": 0.2206,
+        "x1": 0.8718,
+        "y1": 0.256,
+        "kind": "ListItem",
+        "text": "There are dishonest and possibly illegal methods used to breach the code protection feature. All of these methods, to our knowl- edge, require using the PICmicro microcontroller in a manner outside the operating specifications contained in the data sheet. The person doing so may be engaged in theft of intellectual property."
+      },
+      {
+        "page": 12,
+        "x0": 0.1053,
+        "y0": 0.2585,
+        "x1": 0.6859,
+        "y1": 0.2691,
+        "kind": "ListItem",
+        "text": "Microchip is willing to work with the customer who is concerned about the integrity of their code."
+      },
+      {
+        "page": 12,
+        "x0": 0.1069,
+        "y0": 0.271,
+        "x1": 0.8681,
+        "y1": 0.2939,
+        "kind": "ListItem",
+        "text": "Neither Microchip nor any other semiconductor manufacturer can guarantee the security of their code. Code protection does not mean that we are guaranteeing the product as “unbreakable”."
+      },
+      {
+        "page": 12,
+        "x0": 0.1044,
+        "y0": 0.2961,
+        "x1": 0.8691,
+        "y1": 0.3189,
+        "kind": "ListItem",
+        "text": "Code protection is constantly evolving. We at Microchip are committed to continuously improving the code protection features of our product."
+      },
+      {
+        "page": 12,
+        "x0": 0.103,
+        "y0": 0.3254,
+        "x1": 0.6998,
+        "y1": 0.3356,
+        "kind": "NarrativeText",
+        "text": "If you have any further questions about this matter, please contact the local sales office nearest to you."
+      },
+      {
+        "page": 12,
+        "x0": 0.1019,
+        "y0": 0.4157,
+        "x1": 0.4595,
+        "y1": 0.5772,
+        "kind": "NarrativeText",
+        "text": "Information contained in this publication regarding device applications and the like is intended through suggestion only and may be superseded by updates. It is your responsibility to ensure that your application meets with your specifications. No representation or warranty is given and no liability is assumed by Microchip Technology Incorporated with respect to the accuracy or use of such information, or infringement of patents or other intellectual property rights arising from such use or otherwise. Use of Microchip’s products as critical com- ponents in life support systems is not authorized except with express written approval by Microchip. No licenses are con- veyed, implicitly or otherwise, under any intellectual property rights."
+      }
+    ]
   },
   {
     "source": "AN699",
@@ -206,6 +1922,116 @@
     "image_paths": [
       "dbv2/images/AN699_c22_img0.jpg",
       "dbv2/images/AN699_c22_img1.jpg"
+    ],
+    "regions": [
+      {
+        "page": 12,
+        "x0": 0.5148,
+        "y0": 0.4157,
+        "x1": 0.5882,
+        "y1": 0.4261,
+        "kind": "Title",
+        "text": "Trademarks"
+      },
+      {
+        "page": 12,
+        "x0": 0.5144,
+        "y0": 0.4385,
+        "x1": 0.8727,
+        "y1": 0.4991,
+        "kind": "NarrativeText",
+        "text": "The Microchip name and logo, the Microchip logo, FilterLab, KEELOQ, microID, MPLAB, PIC, PICmicro, PICMASTER, PICSTART, PRO MATE, SEEVAL and The Embedded Control Solutions Company are registered trademarks of Microchip Tech- nology Incorporated in the U.S.A. and other countries."
+      },
+      {
+        "page": 12,
+        "x0": 0.5148,
+        "y0": 0.5111,
+        "x1": 0.8723,
+        "y1": 0.5849,
+        "kind": "NarrativeText",
+        "text": "dsPIC, ECONOMONITOR, FanSense, FlexROM, fuzzyLAB, In-Circuit Serial Programming, ICSP, ICEPIC, microPort, Migratable Memory, MPASM, MPLIB, MPLINK, MPSIM, MXDEV, PICC, PICDEM, PICDEM.net, rfPIC, Select Mode and Total Endurance are trademarks of Microchip Technology Incorporated in the U.S.A."
+      },
+      {
+        "page": 12,
+        "x0": 0.5148,
+        "y0": 0.597,
+        "x1": 0.8748,
+        "y1": 0.6203,
+        "kind": "NarrativeText",
+        "text": "Serialized Quick Turn Programming (SQTP) is a service mark of Microchip Technology Incorporated in the U.S.A."
+      },
+      {
+        "page": 12,
+        "x0": 0.5129,
+        "y0": 0.6323,
+        "x1": 0.8692,
+        "y1": 0.6556,
+        "kind": "NarrativeText",
+        "text": "All other trademarks mentioned herein are property of their respective companies."
+      },
+      {
+        "page": 12,
+        "x0": 0.5142,
+        "y0": 0.6678,
+        "x1": 0.8686,
+        "y1": 0.691,
+        "kind": "NarrativeText",
+        "text": "© 2002, Microchip Technology Incorporated, Printed in the U.S.A., All Rights Reserved."
+      },
+      {
+        "page": 12,
+        "x0": 0.5136,
+        "y0": 0.7003,
+        "x1": 0.5358,
+        "y1": 0.7182,
+        "kind": "Text",
+        "text": "a?"
+      },
+      {
+        "page": 12,
+        "x0": 0.5286,
+        "y0": 0.7022,
+        "x1": 0.6714,
+        "y1": 0.7141,
+        "kind": "NarrativeText",
+        "text": "Printed on recycled paper."
+      },
+      {
+        "page": 12,
+        "x0": 0.1999,
+        "y0": 0.803,
+        "x1": 0.5034,
+        "y1": 0.9341,
+        "kind": "Image",
+        "text": "DNV Certification, Inc. DNV MSC USA The Netherlands Accredited by the RvA © > a SF a a > wo P) ) CEFICED % IDINTW/ ISO 9001 / QS-9000 REGISTERED FIRM"
+      },
+      {
+        "page": 12,
+        "x0": 0.5107,
+        "y0": 0.8077,
+        "x1": 0.7515,
+        "y1": 0.9119,
+        "kind": "NarrativeText",
+        "text": "Microchip received QS-9000 quality system certification for its worldwide headquarters, design and wafer fabrication facilities in Chandler and Tempe, Arizona in July 1999. The Company’s quality system processes and procedures are QS-9000 compliant for its PICmicro® 8-bit MCUs, KEELOQ® code hopping devices, Serial EEPROMs and microperipheral products. In addition, Microchip’s quality system for the design and manufacture of development systems is ISO 9001 certified."
+      },
+      {
+        "page": 12,
+        "x0": 0.103,
+        "y0": 0.9488,
+        "x1": 0.3028,
+        "y1": 0.9609,
+        "kind": "FigureCaption",
+        "text": "2002 Microchip Technology Inc."
+      },
+      {
+        "page": 13,
+        "x0": 0.1036,
+        "y0": 0.0428,
+        "x1": 0.3079,
+        "y1": 0.1356,
+        "kind": "Image",
+        "text": "M "
+      }
     ]
   },
   {
@@ -214,7 +2040,90 @@
     "summary": "WORLDWIDE SALES AND SERVICE\n\nAMERICAS\n\nASIA/PACIFIC\n\nJapan\n\nCorporate Office 2355 West Chandler Blvd. Chandler, AZ 85224-6199 Tel: 480-792-7200 Fax: 480-792-7277 Technical Support: 480-792-7627 Web Address: http://www.microchip.com\n\nAustralia\n\nMicrochip Technology Australia Pty Ltd Suite 22, 41 Rawson Street Epping 2121, NSW Australia Tel: 61-2-9868-6733 Fax: 61-2-9868-6755\n\nMicrochip Technology Japan K.K. Benex S-1 6F 3-18-20, Shinyokohama Kohoku-Ku, Yokohama-shi Kanagawa, 222-0033, Japan Tel: 81-45-471- 6166 Fax: 81-45-471-6122\n\nRocky Mountain 2355 West Chandler Blvd. Chandler, AZ 85224-6199 Tel: 480-792-7966 Fax: 480-792-7456",
     "raw_text": "WORLDWIDE SALES AND SERVICE\n\nAMERICAS\n\nASIA/PACIFIC\n\nJapan\n\nCorporate Office 2355 West Chandler Blvd. Chandler, AZ 85224-6199 Tel: 480-792-7200 Fax: 480-792-7277 Technical Support: 480-792-7627 Web Address: http://www.microchip.com\n\nAustralia\n\nMicrochip Technology Australia Pty Ltd Suite 22, 41 Rawson Street Epping 2121, NSW Australia Tel: 61-2-9868-6733 Fax: 61-2-9868-6755\n\nMicrochip Technology Japan K.K. Benex S-1 6F 3-18-20, Shinyokohama Kohoku-Ku, Yokohama-shi Kanagawa, 222-0033, Japan Tel: 81-45-471- 6166 Fax: 81-45-471-6122\n\nRocky Mountain 2355 West Chandler Blvd. Chandler, AZ 85224-6199 Tel: 480-792-7966 Fax: 480-792-7456",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 13,
+        "x0": 0.2754,
+        "y0": 0.1528,
+        "x1": 0.697,
+        "y1": 0.1756,
+        "kind": "Title",
+        "text": "WORLDWIDE SALES AND SERVICE"
+      },
+      {
+        "page": 13,
+        "x0": 0.1025,
+        "y0": 0.2033,
+        "x1": 0.1821,
+        "y1": 0.2149,
+        "kind": "Title",
+        "text": "AMERICAS"
+      },
+      {
+        "page": 13,
+        "x0": 0.3671,
+        "y0": 0.2033,
+        "x1": 0.4645,
+        "y1": 0.2147,
+        "kind": "Title",
+        "text": "ASIA/PACIFIC"
+      },
+      {
+        "page": 13,
+        "x0": 0.6312,
+        "y0": 0.2035,
+        "x1": 0.6691,
+        "y1": 0.2135,
+        "kind": "Title",
+        "text": "Japan"
+      },
+      {
+        "page": 13,
+        "x0": 0.1002,
+        "y0": 0.2186,
+        "x1": 0.3103,
+        "y1": 0.2793,
+        "kind": "NarrativeText",
+        "text": "Corporate Office 2355 West Chandler Blvd. Chandler, AZ 85224-6199 Tel: 480-792-7200 Fax: 480-792-7277 Technical Support: 480-792-7627 Web Address: http://www.microchip.com"
+      },
+      {
+        "page": 13,
+        "x0": 0.3665,
+        "y0": 0.2186,
+        "x1": 0.4236,
+        "y1": 0.2286,
+        "kind": "Title",
+        "text": "Australia"
+      },
+      {
+        "page": 13,
+        "x0": 0.3651,
+        "y0": 0.2213,
+        "x1": 0.5792,
+        "y1": 0.2793,
+        "kind": "NarrativeText",
+        "text": "Microchip Technology Australia Pty Ltd Suite 22, 41 Rawson Street Epping 2121, NSW Australia Tel: 61-2-9868-6733 Fax: 61-2-9868-6755"
+      },
+      {
+        "page": 13,
+        "x0": 0.6216,
+        "y0": 0.215,
+        "x1": 0.8498,
+        "y1": 0.2752,
+        "kind": "NarrativeText",
+        "text": "Microchip Technology Japan K.K. Benex S-1 6F 3-18-20, Shinyokohama Kohoku-Ku, Yokohama-shi Kanagawa, 222-0033, Japan Tel: 81-45-471- 6166 Fax: 81-45-471-6122"
+      },
+      {
+        "page": 13,
+        "x0": 0.1021,
+        "y0": 0.2818,
+        "x1": 0.3051,
+        "y1": 0.3225,
+        "kind": "NarrativeText",
+        "text": "Rocky Mountain 2355 West Chandler Blvd. Chandler, AZ 85224-6199 Tel: 480-792-7966 Fax: 480-792-7456"
+      }
+    ]
   },
   {
     "source": "AN699",
@@ -222,7 +2131,99 @@
     "summary": "Atlanta\n\n500 Sugar Mill Road, Suite 200B Atlanta, GA 30350 Tel: 770-640-0034 Fax: 770-640-0307\n\nBoston\n\n2 Lan Drive, Suite 120 Westford, MA 01886 Tel: 978-692-3848 Fax: 978-692-3821\n\nChicago\n\n333 Pierce Road, Suite 180 Itasca, IL 60143 Tel: 630-285-0071 Fax: 630-285-0075\n\nDallas\n\n4570 Westgrove Drive, Suite 160 Addison, TX 75001 Tel: 972-818-7423 Fax: 972-818-2924\n\nDetroit\n\nTri-Atria Office Building 32255 Northwestern Highway, Suite 190 Farmington Hills, MI 48334 Tel: 248-538-2250 Fax: 248-538-2260",
     "raw_text": "Atlanta\n\n500 Sugar Mill Road, Suite 200B Atlanta, GA 30350 Tel: 770-640-0034 Fax: 770-640-0307\n\nBoston\n\n2 Lan Drive, Suite 120 Westford, MA 01886 Tel: 978-692-3848 Fax: 978-692-3821\n\nChicago\n\n333 Pierce Road, Suite 180 Itasca, IL 60143 Tel: 630-285-0071 Fax: 630-285-0075\n\nDallas\n\n4570 Westgrove Drive, Suite 160 Addison, TX 75001 Tel: 972-818-7423 Fax: 972-818-2924\n\nDetroit\n\nTri-Atria Office Building 32255 Northwestern Highway, Suite 190 Farmington Hills, MI 48334 Tel: 248-538-2250 Fax: 248-538-2260",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 13,
+        "x0": 0.103,
+        "y0": 0.3285,
+        "x1": 0.1474,
+        "y1": 0.3385,
+        "kind": "Title",
+        "text": "Atlanta"
+      },
+      {
+        "page": 13,
+        "x0": 0.103,
+        "y0": 0.3294,
+        "x1": 0.2978,
+        "y1": 0.369,
+        "kind": "NarrativeText",
+        "text": "500 Sugar Mill Road, Suite 200B Atlanta, GA 30350 Tel: 770-640-0034 Fax: 770-640-0307"
+      },
+      {
+        "page": 13,
+        "x0": 0.103,
+        "y0": 0.3715,
+        "x1": 0.148,
+        "y1": 0.3815,
+        "kind": "Title",
+        "text": "Boston"
+      },
+      {
+        "page": 13,
+        "x0": 0.1014,
+        "y0": 0.3744,
+        "x1": 0.2978,
+        "y1": 0.412,
+        "kind": "NarrativeText",
+        "text": "2 Lan Drive, Suite 120 Westford, MA 01886 Tel: 978-692-3848 Fax: 978-692-3821"
+      },
+      {
+        "page": 13,
+        "x0": 0.103,
+        "y0": 0.4144,
+        "x1": 0.1561,
+        "y1": 0.4244,
+        "kind": "Title",
+        "text": "Chicago"
+      },
+      {
+        "page": 13,
+        "x0": 0.103,
+        "y0": 0.4163,
+        "x1": 0.2947,
+        "y1": 0.4549,
+        "kind": "NarrativeText",
+        "text": "333 Pierce Road, Suite 180 Itasca, IL 60143 Tel: 630-285-0071 Fax: 630-285-0075"
+      },
+      {
+        "page": 13,
+        "x0": 0.103,
+        "y0": 0.4572,
+        "x1": 0.1419,
+        "y1": 0.4672,
+        "kind": "Title",
+        "text": "Dallas"
+      },
+      {
+        "page": 13,
+        "x0": 0.103,
+        "y0": 0.4595,
+        "x1": 0.2978,
+        "y1": 0.4977,
+        "kind": "NarrativeText",
+        "text": "4570 Westgrove Drive, Suite 160 Addison, TX 75001 Tel: 972-818-7423 Fax: 972-818-2924"
+      },
+      {
+        "page": 13,
+        "x0": 0.103,
+        "y0": 0.5003,
+        "x1": 0.145,
+        "y1": 0.5103,
+        "kind": "Title",
+        "text": "Detroit"
+      },
+      {
+        "page": 13,
+        "x0": 0.103,
+        "y0": 0.5023,
+        "x1": 0.3082,
+        "y1": 0.5508,
+        "kind": "NarrativeText",
+        "text": "Tri-Atria Office Building 32255 Northwestern Highway, Suite 190 Farmington Hills, MI 48334 Tel: 248-538-2250 Fax: 248-538-2260"
+      }
+    ]
   },
   {
     "source": "AN699",
@@ -230,7 +2231,99 @@
     "summary": "Kokomo\n\n2767 S. Albright Road Kokomo, Indiana 46902 Tel: 765-864-8360 Fax: 765-864-8387\n\nLos Angeles\n\n18201 Von Karman, Suite 1090 Irvine, CA 92612 Tel: 949-263-1888 Fax: 949-263-1338\n\nNew York\n\n150 Motor Parkway, Suite 202 Hauppauge, NY 11788 Tel: 631-273-5305 Fax: 631-273-5335\n\nSan Jose\n\nMicrochip Technology Inc. 2107 North First Street, Suite 590 San Jose, CA 95131 Tel: 408-436-7950 Fax: 408-436-7955\n\nToronto\n\n6285 Northam Drive, Suite 108 Mississauga, Ontario L4V 1X5, Canada Tel: 905-673-0699 Fax: 905-673-6509",
     "raw_text": "Kokomo\n\n2767 S. Albright Road Kokomo, Indiana 46902 Tel: 765-864-8360 Fax: 765-864-8387\n\nLos Angeles\n\n18201 Von Karman, Suite 1090 Irvine, CA 92612 Tel: 949-263-1888 Fax: 949-263-1338\n\nNew York\n\n150 Motor Parkway, Suite 202 Hauppauge, NY 11788 Tel: 631-273-5305 Fax: 631-273-5335\n\nSan Jose\n\nMicrochip Technology Inc. 2107 North First Street, Suite 590 San Jose, CA 95131 Tel: 408-436-7950 Fax: 408-436-7955\n\nToronto\n\n6285 Northam Drive, Suite 108 Mississauga, Ontario L4V 1X5, Canada Tel: 905-673-0699 Fax: 905-673-6509",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 13,
+        "x0": 0.103,
+        "y0": 0.5533,
+        "x1": 0.1577,
+        "y1": 0.5633,
+        "kind": "Title",
+        "text": "Kokomo"
+      },
+      {
+        "page": 13,
+        "x0": 0.1029,
+        "y0": 0.5575,
+        "x1": 0.2947,
+        "y1": 0.5938,
+        "kind": "NarrativeText",
+        "text": "2767 S. Albright Road Kokomo, Indiana 46902 Tel: 765-864-8360 Fax: 765-864-8387"
+      },
+      {
+        "page": 13,
+        "x0": 0.103,
+        "y0": 0.595,
+        "x1": 0.1806,
+        "y1": 0.605,
+        "kind": "Title",
+        "text": "Los Angeles"
+      },
+      {
+        "page": 13,
+        "x0": 0.103,
+        "y0": 0.5973,
+        "x1": 0.2978,
+        "y1": 0.6367,
+        "kind": "NarrativeText",
+        "text": "18201 Von Karman, Suite 1090 Irvine, CA 92612 Tel: 949-263-1888 Fax: 949-263-1338"
+      },
+      {
+        "page": 13,
+        "x0": 0.103,
+        "y0": 0.6391,
+        "x1": 0.1625,
+        "y1": 0.6491,
+        "kind": "Title",
+        "text": "New York"
+      },
+      {
+        "page": 13,
+        "x0": 0.103,
+        "y0": 0.641,
+        "x1": 0.2978,
+        "y1": 0.6796,
+        "kind": "NarrativeText",
+        "text": "150 Motor Parkway, Suite 202 Hauppauge, NY 11788 Tel: 631-273-5305 Fax: 631-273-5335"
+      },
+      {
+        "page": 13,
+        "x0": 0.103,
+        "y0": 0.6821,
+        "x1": 0.1618,
+        "y1": 0.6921,
+        "kind": "Title",
+        "text": "San Jose"
+      },
+      {
+        "page": 13,
+        "x0": 0.1027,
+        "y0": 0.6883,
+        "x1": 0.2978,
+        "y1": 0.7326,
+        "kind": "NarrativeText",
+        "text": "Microchip Technology Inc. 2107 North First Street, Suite 590 San Jose, CA 95131 Tel: 408-436-7950 Fax: 408-436-7955"
+      },
+      {
+        "page": 13,
+        "x0": 0.103,
+        "y0": 0.7351,
+        "x1": 0.1523,
+        "y1": 0.7451,
+        "kind": "Title",
+        "text": "Toronto"
+      },
+      {
+        "page": 13,
+        "x0": 0.103,
+        "y0": 0.7373,
+        "x1": 0.3026,
+        "y1": 0.7756,
+        "kind": "NarrativeText",
+        "text": "6285 Northam Drive, Suite 108 Mississauga, Ontario L4V 1X5, Canada Tel: 905-673-0699 Fax: 905-673-6509"
+      }
+    ]
   },
   {
     "source": "AN699",
@@ -238,7 +2331,63 @@
     "summary": "China - Beijing\n\nMicrochip Technology Consulting (Shanghai) Co., Ltd., Beijing Liaison Office Unit 915 Bei Hai Wan Tai Bldg. No. 6 Chaoyangmen Beidajie Beijing, 100027, No. China Tel: 86-10-85282100 Fax: 86-10-85282104\n\nChina - Chengdu\n\nMicrochip Technology Consulting (Shanghai) Co., Ltd., Chengdu Liaison Office Rm. 2401, 24th Floor, Ming Xing Financial Tower No. 88 TIDU Street Chengdu 610016, China Tel: 86-28-6766200 Fax: 86-28-6766599\n\nChina - Fuzhou\n\nMicrochip Technology Consulting (Shanghai) Co., Ltd., Fuzhou Liaison Office Unit 28F, World Trade Plaza No. 71 Wusi Road Fuzhou 350001, China Tel: 86-591-7503506 Fax: 86-591-7503521",
     "raw_text": "China - Beijing\n\nMicrochip Technology Consulting (Shanghai) Co., Ltd., Beijing Liaison Office Unit 915 Bei Hai Wan Tai Bldg. No. 6 Chaoyangmen Beidajie Beijing, 100027, No. China Tel: 86-10-85282100 Fax: 86-10-85282104\n\nChina - Chengdu\n\nMicrochip Technology Consulting (Shanghai) Co., Ltd., Chengdu Liaison Office Rm. 2401, 24th Floor, Ming Xing Financial Tower No. 88 TIDU Street Chengdu 610016, China Tel: 86-28-6766200 Fax: 86-28-6766599\n\nChina - Fuzhou\n\nMicrochip Technology Consulting (Shanghai) Co., Ltd., Fuzhou Liaison Office Unit 28F, World Trade Plaza No. 71 Wusi Road Fuzhou 350001, China Tel: 86-591-7503506 Fax: 86-591-7503521",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 13,
+        "x0": 0.3657,
+        "y0": 0.2818,
+        "x1": 0.4586,
+        "y1": 0.2918,
+        "kind": "Title",
+        "text": "China - Beijing"
+      },
+      {
+        "page": 13,
+        "x0": 0.3663,
+        "y0": 0.2891,
+        "x1": 0.6023,
+        "y1": 0.3627,
+        "kind": "NarrativeText",
+        "text": "Microchip Technology Consulting (Shanghai) Co., Ltd., Beijing Liaison Office Unit 915 Bei Hai Wan Tai Bldg. No. 6 Chaoyangmen Beidajie Beijing, 100027, No. China Tel: 86-10-85282100 Fax: 86-10-85282104"
+      },
+      {
+        "page": 13,
+        "x0": 0.3669,
+        "y0": 0.3651,
+        "x1": 0.4715,
+        "y1": 0.3751,
+        "kind": "Title",
+        "text": "China - Chengdu"
+      },
+      {
+        "page": 13,
+        "x0": 0.3671,
+        "y0": 0.3779,
+        "x1": 0.6031,
+        "y1": 0.4473,
+        "kind": "NarrativeText",
+        "text": "Microchip Technology Consulting (Shanghai) Co., Ltd., Chengdu Liaison Office Rm. 2401, 24th Floor, Ming Xing Financial Tower No. 88 TIDU Street Chengdu 610016, China Tel: 86-28-6766200 Fax: 86-28-6766599"
+      },
+      {
+        "page": 13,
+        "x0": 0.367,
+        "y0": 0.4497,
+        "x1": 0.462,
+        "y1": 0.4597,
+        "kind": "Title",
+        "text": "China - Fuzhou"
+      },
+      {
+        "page": 13,
+        "x0": 0.3671,
+        "y0": 0.4614,
+        "x1": 0.6019,
+        "y1": 0.5218,
+        "kind": "NarrativeText",
+        "text": "Microchip Technology Consulting (Shanghai) Co., Ltd., Fuzhou Liaison Office Unit 28F, World Trade Plaza No. 71 Wusi Road Fuzhou 350001, China Tel: 86-591-7503506 Fax: 86-591-7503521"
+      }
+    ]
   },
   {
     "source": "AN699",
@@ -246,7 +2395,72 @@
     "summary": "China - Shanghai\n\nMicrochip Technology Consulting (Shanghai) Co., Ltd. Room 701, Bldg. B Far East International Plaza No. 317 Xian Xia Road Shanghai, 200051\n\nTel: 86-21-6275-5700 Fax: 86-21-6275-5060\n\nChina - Shenzhen\n\nMicrochip Technology Consulting (Shanghai) Co., Ltd., Shenzhen Liaison Office Rm. 1315, 13/F, Shenzhen Kerry Centre, Renminnan Lu Shenzhen 518001, China Tel: 86-755-2350361 Fax: 86-755-2366086\n\nHong Kong\n\nMicrochip Technology Hongkong Ltd. Unit 901-6, Tower 2, Metroplaza 223 Hing Fong Road Kwai Fong, N.T., Hong Kong Tel: 852-2401-1200 Fax: 852-2401-3431",
     "raw_text": "China - Shanghai\n\nMicrochip Technology Consulting (Shanghai) Co., Ltd. Room 701, Bldg. B Far East International Plaza No. 317 Xian Xia Road Shanghai, 200051\n\nTel: 86-21-6275-5700 Fax: 86-21-6275-5060\n\nChina - Shenzhen\n\nMicrochip Technology Consulting (Shanghai) Co., Ltd., Shenzhen Liaison Office Rm. 1315, 13/F, Shenzhen Kerry Centre, Renminnan Lu Shenzhen 518001, China Tel: 86-755-2350361 Fax: 86-755-2366086\n\nHong Kong\n\nMicrochip Technology Hongkong Ltd. Unit 901-6, Tower 2, Metroplaza 223 Hing Fong Road Kwai Fong, N.T., Hong Kong Tel: 852-2401-1200 Fax: 852-2401-3431",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 13,
+        "x0": 0.3671,
+        "y0": 0.5242,
+        "x1": 0.4739,
+        "y1": 0.5342,
+        "kind": "Title",
+        "text": "China - Shanghai"
+      },
+      {
+        "page": 13,
+        "x0": 0.3671,
+        "y0": 0.5302,
+        "x1": 0.6059,
+        "y1": 0.6021,
+        "kind": "NarrativeText",
+        "text": "Microchip Technology Consulting (Shanghai) Co., Ltd. Room 701, Bldg. B Far East International Plaza No. 317 Xian Xia Road Shanghai, 200051"
+      },
+      {
+        "page": 13,
+        "x0": 0.3671,
+        "y0": 0.5964,
+        "x1": 0.595,
+        "y1": 0.6052,
+        "kind": "Text",
+        "text": "Tel: 86-21-6275-5700 Fax: 86-21-6275-5060"
+      },
+      {
+        "page": 13,
+        "x0": 0.3671,
+        "y0": 0.6075,
+        "x1": 0.4795,
+        "y1": 0.6175,
+        "kind": "Title",
+        "text": "China - Shenzhen"
+      },
+      {
+        "page": 13,
+        "x0": 0.3671,
+        "y0": 0.6184,
+        "x1": 0.6019,
+        "y1": 0.6796,
+        "kind": "NarrativeText",
+        "text": "Microchip Technology Consulting (Shanghai) Co., Ltd., Shenzhen Liaison Office Rm. 1315, 13/F, Shenzhen Kerry Centre, Renminnan Lu Shenzhen 518001, China Tel: 86-755-2350361 Fax: 86-755-2366086"
+      },
+      {
+        "page": 13,
+        "x0": 0.366,
+        "y0": 0.6821,
+        "x1": 0.4381,
+        "y1": 0.6921,
+        "kind": "Title",
+        "text": "Hong Kong"
+      },
+      {
+        "page": 13,
+        "x0": 0.3663,
+        "y0": 0.6939,
+        "x1": 0.5747,
+        "y1": 0.744,
+        "kind": "NarrativeText",
+        "text": "Microchip Technology Hongkong Ltd. Unit 901-6, Tower 2, Metroplaza 223 Hing Fong Road Kwai Fong, N.T., Hong Kong Tel: 852-2401-1200 Fax: 852-2401-3431"
+      }
+    ]
   },
   {
     "source": "AN699",
@@ -254,7 +2468,81 @@
     "summary": "India\n\nMicrochip Technology Inc. India Liaison Office Divyasree Chambers 1 Floor, Wing A (A3/A4) No. 11, O’Shaugnessey Road Bangalore, 560 025, India Tel: 91-80-2290061 Fax: 91-80-2290062\n\nKorea\n\nMicrochip Technology Korea 168-1, Youngbo Bldg. 3 Floor Samsung-Dong, Kangnam-Ku Seoul, Korea 135-882 Tel: 82-2-554-7200 Fax: 82-2-558-5934\n\nSingapore\n\nMicrochip Technology Singapore Pte Ltd. 200 Middle Road #07-02 Prime Centre Singapore, 188980 Tel: 65-334-8870 Fax: 65-334-8850\n\nTaiwan\n\nMicrochip Technology Taiwan 11F-3, No. 207 Tung Hua North Road Taipei, 105, Taiwan Tel: 886-2-2717-7175 Fax: 886-2-2545-0139",
     "raw_text": "India\n\nMicrochip Technology Inc. India Liaison Office Divyasree Chambers 1 Floor, Wing A (A3/A4) No. 11, O’Shaugnessey Road Bangalore, 560 025, India Tel: 91-80-2290061 Fax: 91-80-2290062\n\nKorea\n\nMicrochip Technology Korea 168-1, Youngbo Bldg. 3 Floor Samsung-Dong, Kangnam-Ku Seoul, Korea 135-882 Tel: 82-2-554-7200 Fax: 82-2-558-5934\n\nSingapore\n\nMicrochip Technology Singapore Pte Ltd. 200 Middle Road #07-02 Prime Centre Singapore, 188980 Tel: 65-334-8870 Fax: 65-334-8850\n\nTaiwan\n\nMicrochip Technology Taiwan 11F-3, No. 207 Tung Hua North Road Taipei, 105, Taiwan Tel: 886-2-2717-7175 Fax: 886-2-2545-0139",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 13,
+        "x0": 0.3671,
+        "y0": 0.7465,
+        "x1": 0.3978,
+        "y1": 0.7565,
+        "kind": "Title",
+        "text": "India"
+      },
+      {
+        "page": 13,
+        "x0": 0.3671,
+        "y0": 0.7579,
+        "x1": 0.5715,
+        "y1": 0.8273,
+        "kind": "NarrativeText",
+        "text": "Microchip Technology Inc. India Liaison Office Divyasree Chambers 1 Floor, Wing A (A3/A4) No. 11, O’Shaugnessey Road Bangalore, 560 025, India Tel: 91-80-2290061 Fax: 91-80-2290062"
+      },
+      {
+        "page": 13,
+        "x0": 0.6312,
+        "y0": 0.278,
+        "x1": 0.6685,
+        "y1": 0.2882,
+        "kind": "Title",
+        "text": "Korea"
+      },
+      {
+        "page": 13,
+        "x0": 0.628,
+        "y0": 0.2885,
+        "x1": 0.8339,
+        "y1": 0.3387,
+        "kind": "NarrativeText",
+        "text": "Microchip Technology Korea 168-1, Youngbo Bldg. 3 Floor Samsung-Dong, Kangnam-Ku Seoul, Korea 135-882 Tel: 82-2-554-7200 Fax: 82-2-558-5934"
+      },
+      {
+        "page": 13,
+        "x0": 0.6312,
+        "y0": 0.3412,
+        "x1": 0.6967,
+        "y1": 0.3517,
+        "kind": "Title",
+        "text": "Singapore"
+      },
+      {
+        "page": 13,
+        "x0": 0.6269,
+        "y0": 0.344,
+        "x1": 0.8399,
+        "y1": 0.4018,
+        "kind": "NarrativeText",
+        "text": "Microchip Technology Singapore Pte Ltd. 200 Middle Road #07-02 Prime Centre Singapore, 188980 Tel: 65-334-8870 Fax: 65-334-8850"
+      },
+      {
+        "page": 13,
+        "x0": 0.6312,
+        "y0": 0.4042,
+        "x1": 0.6749,
+        "y1": 0.4142,
+        "kind": "Title",
+        "text": "Taiwan"
+      },
+      {
+        "page": 13,
+        "x0": 0.6308,
+        "y0": 0.4099,
+        "x1": 0.8592,
+        "y1": 0.4654,
+        "kind": "NarrativeText",
+        "text": "Microchip Technology Taiwan 11F-3, No. 207 Tung Hua North Road Taipei, 105, Taiwan Tel: 886-2-2717-7175 Fax: 886-2-2545-0139"
+      }
+    ]
   },
   {
     "source": "AN699",
@@ -262,6 +2550,134 @@
     "summary": "EUROPE\n\nDenmark\n\nMicrochip Technology Nordic ApS Regus Business Centre Lautrup hoj 1-3 Ballerup DK-2750 Denmark Tel: 45 4420 9895 Fax: 45 4420 9910\n\nFrance\n\nMicrochip Technology SARL Parc d’Activite du Moulin de Massy 43 Rue du Saule Trapu Batiment A - ler Etage 91300 Massy, France Tel: 33-1-69-53-63-20 Fax: 33-1-69-30-90-79\n\nGermany\n\nMicrochip Technology GmbH Gustav-Heinemann Ring 125 D-81739 Munich, Germany Tel: 49-89-627-144 0 Fax: 49-89-627-144-44\n\nItaly\n\nMicrochip Technology SRL Centro Direzionale Colleoni Palazzo Taurus 1 V. Le Colleoni 1 20041 Agrate Brianza Milan, Italy\n\nTel: 39-039-65791-1 Fax: 39-039-6899883\n\nUnited Kingdom\n\nArizona Microchip Technology Ltd. 505 Eskdale Road Winnersh Triangle Wokingham Berkshire, England RG41 5TU Tel: 44 118 921 5869 Fax: 44-118 921-5820\n\n01/18/02\n\n2002 Microchip Technology Inc.",
     "raw_text": "EUROPE\n\nDenmark\n\nMicrochip Technology Nordic ApS Regus Business Centre Lautrup hoj 1-3 Ballerup DK-2750 Denmark Tel: 45 4420 9895 Fax: 45 4420 9910\n\nFrance\n\nMicrochip Technology SARL Parc d’Activite du Moulin de Massy 43 Rue du Saule Trapu Batiment A - ler Etage 91300 Massy, France Tel: 33-1-69-53-63-20 Fax: 33-1-69-30-90-79\n\nGermany\n\nMicrochip Technology GmbH Gustav-Heinemann Ring 125 D-81739 Munich, Germany Tel: 49-89-627-144 0 Fax: 49-89-627-144-44\n\nItaly\n\nMicrochip Technology SRL Centro Direzionale Colleoni Palazzo Taurus 1 V. Le Colleoni 1 20041 Agrate Brianza Milan, Italy\n\nTel: 39-039-65791-1 Fax: 39-039-6899883\n\nUnited Kingdom\n\nArizona Microchip Technology Ltd. 505 Eskdale Road Winnersh Triangle Wokingham Berkshire, England RG41 5TU Tel: 44 118 921 5869 Fax: 44-118 921-5820\n\n01/18/02\n\n2002 Microchip Technology Inc.",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 13,
+        "x0": 0.6312,
+        "y0": 0.4848,
+        "x1": 0.6934,
+        "y1": 0.4962,
+        "kind": "Title",
+        "text": "EUROPE"
+      },
+      {
+        "page": 13,
+        "x0": 0.6287,
+        "y0": 0.5003,
+        "x1": 0.6879,
+        "y1": 0.5103,
+        "kind": "Title",
+        "text": "Denmark"
+      },
+      {
+        "page": 13,
+        "x0": 0.6223,
+        "y0": 0.5079,
+        "x1": 0.8236,
+        "y1": 0.5609,
+        "kind": "NarrativeText",
+        "text": "Microchip Technology Nordic ApS Regus Business Centre Lautrup hoj 1-3 Ballerup DK-2750 Denmark Tel: 45 4420 9895 Fax: 45 4420 9910"
+      },
+      {
+        "page": 13,
+        "x0": 0.6312,
+        "y0": 0.5633,
+        "x1": 0.6741,
+        "y1": 0.5733,
+        "kind": "Title",
+        "text": "France"
+      },
+      {
+        "page": 13,
+        "x0": 0.6312,
+        "y0": 0.5716,
+        "x1": 0.8617,
+        "y1": 0.6341,
+        "kind": "NarrativeText",
+        "text": "Microchip Technology SARL Parc d’Activite du Moulin de Massy 43 Rue du Saule Trapu Batiment A - ler Etage 91300 Massy, France Tel: 33-1-69-53-63-20 Fax: 33-1-69-30-90-79"
+      },
+      {
+        "page": 13,
+        "x0": 0.6312,
+        "y0": 0.6366,
+        "x1": 0.6879,
+        "y1": 0.6466,
+        "kind": "Title",
+        "text": "Germany"
+      },
+      {
+        "page": 13,
+        "x0": 0.6304,
+        "y0": 0.6396,
+        "x1": 0.8597,
+        "y1": 0.6871,
+        "kind": "NarrativeText",
+        "text": "Microchip Technology GmbH Gustav-Heinemann Ring 125 D-81739 Munich, Germany Tel: 49-89-627-144 0 Fax: 49-89-627-144-44"
+      },
+      {
+        "page": 13,
+        "x0": 0.6309,
+        "y0": 0.6897,
+        "x1": 0.6571,
+        "y1": 0.6998,
+        "kind": "Title",
+        "text": "Italy"
+      },
+      {
+        "page": 13,
+        "x0": 0.6267,
+        "y0": 0.7006,
+        "x1": 0.8193,
+        "y1": 0.7591,
+        "kind": "NarrativeText",
+        "text": "Microchip Technology SRL Centro Direzionale Colleoni Palazzo Taurus 1 V. Le Colleoni 1 20041 Agrate Brianza Milan, Italy"
+      },
+      {
+        "page": 13,
+        "x0": 0.6312,
+        "y0": 0.7517,
+        "x1": 0.849,
+        "y1": 0.7605,
+        "kind": "Text",
+        "text": "Tel: 39-039-65791-1 Fax: 39-039-6899883"
+      },
+      {
+        "page": 13,
+        "x0": 0.6312,
+        "y0": 0.7628,
+        "x1": 0.7322,
+        "y1": 0.7728,
+        "kind": "Text",
+        "text": "United Kingdom"
+      },
+      {
+        "page": 13,
+        "x0": 0.6303,
+        "y0": 0.7674,
+        "x1": 0.8542,
+        "y1": 0.8337,
+        "kind": "NarrativeText",
+        "text": "Arizona Microchip Technology Ltd. 505 Eskdale Road Winnersh Triangle Wokingham Berkshire, England RG41 5TU Tel: 44 118 921 5869 Fax: 44-118 921-5820"
+      },
+      {
+        "page": 13,
+        "x0": 0.827,
+        "y0": 0.845,
+        "x1": 0.868,
+        "y1": 0.8536,
+        "kind": "NarrativeText",
+        "text": "01/18/02"
+      },
+      {
+        "page": 13,
+        "x0": 0.6693,
+        "y0": 0.9714,
+        "x1": 0.8676,
+        "y1": 0.9835,
+        "kind": "Text",
+        "text": "2002 Microchip Technology Inc."
+      }
+    ]
   }
 ]

@@ -9,6 +9,251 @@
     ],
     "image_paths": [
       "dbv2/images/ne555_c1_img0.jpg"
+    ],
+    "regions": [
+      {
+        "page": 1,
+        "x0": 0.3849,
+        "y0": 0.0957,
+        "x1": 0.6136,
+        "y1": 0.116,
+        "kind": "Title",
+        "text": "xx555 Precision Timers"
+      },
+      {
+        "page": 1,
+        "x0": 0.093,
+        "y0": 0.1339,
+        "x1": 0.1912,
+        "y1": 0.1508,
+        "kind": "Title",
+        "text": "1 Features"
+      },
+      {
+        "page": 1,
+        "x0": 0.5145,
+        "y0": 0.1345,
+        "x1": 0.642,
+        "y1": 0.1508,
+        "kind": "Title",
+        "text": "3 Description"
+      },
+      {
+        "page": 1,
+        "x0": 0.0944,
+        "y0": 0.1604,
+        "x1": 0.3712,
+        "y1": 0.1736,
+        "kind": "ListItem",
+        "text": "* Timing from microseconds to hours"
+      },
+      {
+        "page": 1,
+        "x0": 0.0936,
+        "y0": 0.1767,
+        "x1": 0.3526,
+        "y1": 0.1889,
+        "kind": "ListItem",
+        "text": "¢ Astable or monostable operation"
+      },
+      {
+        "page": 1,
+        "x0": 0.0934,
+        "y0": 0.1902,
+        "x1": 0.2718,
+        "y1": 0.2044,
+        "kind": "ListItem",
+        "text": "¢ Adjustable duty cycle"
+      },
+      {
+        "page": 1,
+        "x0": 0.0911,
+        "y0": 0.2059,
+        "x1": 0.4215,
+        "y1": 0.2337,
+        "kind": "ListItem",
+        "text": "¢ TTL-compatible output can sink or source up to 200mA"
+      },
+      {
+        "page": 1,
+        "x0": 0.0926,
+        "y0": 0.2361,
+        "x1": 0.4656,
+        "y1": 0.3087,
+        "kind": "ListItem",
+        "text": "¢ On products compliant to MIL-PRF-38535, all parameters are tested unless otherwise noted. On all other products, production processing does not necessarily include testing of all parameters."
+      },
+      {
+        "page": 1,
+        "x0": 0.0913,
+        "y0": 0.3184,
+        "x1": 0.2286,
+        "y1": 0.3361,
+        "kind": "Title",
+        "text": "2 Applications"
+      },
+      {
+        "page": 1,
+        "x0": 0.0929,
+        "y0": 0.3442,
+        "x1": 0.2743,
+        "y1": 0.3584,
+        "kind": "ListItem",
+        "text": "¢ Pulse-shaping circuits"
+      },
+      {
+        "page": 1,
+        "x0": 0.0947,
+        "y0": 0.3604,
+        "x1": 0.2866,
+        "y1": 0.3736,
+        "kind": "ListItem",
+        "text": "¢ Missing-pulse detectors"
+      },
+      {
+        "page": 1,
+        "x0": 0.0915,
+        "y0": 0.3751,
+        "x1": 0.29,
+        "y1": 0.3884,
+        "kind": "ListItem",
+        "text": "¢ Pulse-width modulators"
+      },
+      {
+        "page": 1,
+        "x0": 0.0946,
+        "y0": 0.3904,
+        "x1": 0.308,
+        "y1": 0.4035,
+        "kind": "ListItem",
+        "text": "¢ Pulse-position modulators"
+      },
+      {
+        "page": 1,
+        "x0": 0.0903,
+        "y0": 0.4059,
+        "x1": 0.2477,
+        "y1": 0.4187,
+        "kind": "ListItem",
+        "text": "* Sequential timers"
+      },
+      {
+        "page": 1,
+        "x0": 0.093,
+        "y0": 0.4214,
+        "x1": 0.2405,
+        "y1": 0.4339,
+        "kind": "ListItem",
+        "text": "* Pulse generators"
+      },
+      {
+        "page": 1,
+        "x0": 0.0957,
+        "y0": 0.4361,
+        "x1": 0.2545,
+        "y1": 0.449,
+        "kind": "ListItem",
+        "text": "Frequency dividers"
+      },
+      {
+        "page": 1,
+        "x0": 0.0934,
+        "y0": 0.4403,
+        "x1": 0.0975,
+        "y1": 0.4436,
+        "kind": "Text",
+        "text": "*"
+      },
+      {
+        "page": 1,
+        "x0": 0.0921,
+        "y0": 0.4516,
+        "x1": 0.2463,
+        "y1": 0.4643,
+        "kind": "ListItem",
+        "text": "¢ Industrial controls"
+      },
+      {
+        "page": 1,
+        "x0": 0.0854,
+        "y0": 0.4718,
+        "x1": 0.489,
+        "y1": 0.6657,
+        "kind": "Image",
+        "text": "a 7 DISCH"
+      },
+      {
+        "page": 1,
+        "x0": 0.2072,
+        "y0": 0.679,
+        "x1": 0.3719,
+        "y1": 0.6908,
+        "kind": "FigureCaption",
+        "text": "Simplified Schematic"
+      },
+      {
+        "page": 1,
+        "x0": 0.5155,
+        "y0": 0.1607,
+        "x1": 0.9109,
+        "y1": 0.2794,
+        "kind": "NarrativeText",
+        "text": "The Nx555 and Sx555 devices are precision timing circuits capable of producing accurate time delays or oscillation. In time-delay or monostable operating modes, the timed interval is controlled by a single external resistor and capacitor network. In the astable mode of operation, the frequency and duty cycle are controlled independently with two external resistors and a single external capacitor."
+      },
+      {
+        "page": 1,
+        "x0": 0.5151,
+        "y0": 0.2903,
+        "x1": 0.9123,
+        "y1": 0.5446,
+        "kind": "NarrativeText",
+        "text": "Each timer has a trigger level equal to approximately one-third of the supply voltage and a_ threshold level equal to approximately two-thirds of the supply voltage. These levels can be altered by use of the control voltage pin (CONT). When the trigger input (TRIG) is less than the trigger level, the flip-flop is set and the output goes high. If TRIG is greater than the trigger level and the threshold input (THRES) is greater than the threshold level, the flip-flop is reset and the output is low. The reset input (RESET) overrides all other inputs and is used to initiate a new timing cycle. If RESET is low, the flip-flop is reset and the output is low. Whenever the output is low, a low- impedance path is provided between the discharge pin (DISCH) and the ground pin (GND). Tie all unused inputs to an appropriate logic level to prevent false triggering"
+      },
+      {
+        "page": 1,
+        "x0": 0.5149,
+        "y0": 0.5532,
+        "x1": 0.909,
+        "y1": 0.612,
+        "kind": "NarrativeText",
+        "text": "The output circuit is capable of sinking or sourcing current up to 200mA. Operation is specified for supplies of 5V to 15V. With a 5V supply, output levels are compatible with TTL inputs."
+      },
+      {
+        "page": 1,
+        "x0": 0.639,
+        "y0": 0.6226,
+        "x1": 0.7808,
+        "y1": 0.6353,
+        "kind": "FigureCaption",
+        "text": "Device Information"
+      },
+      {
+        "page": 1,
+        "x0": 0.5045,
+        "y0": 0.632,
+        "x1": 0.9097,
+        "y1": 0.8759,
+        "kind": "Table",
+        "text": "OPERATING (1) PART NUMBER TEMPERATURE PACKAGE D (SOIC, 8) NA555 Ta = 40°C to +105°C P (PDIP, 8) D (SOIC, 8) P (PDIP, 8) NE555 Ta = 0°C to 70°C PS (SO, 8) PW (TSSOP, 8) D (SOIC, 8) SA555 Ta = 40°C to +85°C P (PDIP, 8) D (SOIC, 8) FK (LCCC, 20) SE555 Ta = -55°C to +125°C JG (CDIP, 8) P (PDIP, 8)"
+      },
+      {
+        "page": 1,
+        "x0": 0.5142,
+        "y0": 0.8887,
+        "x1": 0.7678,
+        "y1": 0.8977,
+        "kind": "ListItem",
+        "text": "(1) For more information, see Section 10."
+      },
+      {
+        "page": 1,
+        "x0": 0.1047,
+        "y0": 0.9424,
+        "x1": 0.8732,
+        "y1": 0.9641,
+        "kind": "NarrativeText",
+        "text": "An IMPORTANT NOTICE at the end of this data sheet addresses availability, warranty, changes, use in safety-critical applications, intellectual property matters and other important disclaimers. PRODUCTION DATA."
+      }
     ]
   },
   {
@@ -20,7 +265,81 @@
       "<table><tbody><tr><td>| Features... cee ccee ccc</td><td>eeccceeeceeeeeecueesecueeeeaaesesaeeeenaneees</td></tr><tr><td colspan=\"2\">2 Applications. ................ccccccccccceeeeececceeeeeteeeeeeeeeeeeeessneeeeees</td></tr><tr><td colspan=\"2\">J YeX-Yod | 0) (0) ee</td></tr><tr><td colspan=\"2\">| Pin Configuration and Functions....................:e</td></tr><tr><td colspan=\"2\">&gt; Specifications. ................cccccccceccceceeeeeececeeeeeeeeeeseeeeeeeeeeees 4</td></tr><tr><td colspan=\"2\">5.1 Absolute Maximum RatingS............:::ccceeeceeeeereeeeenees 4</td></tr><tr><td colspan=\"2\">5.2 ESD RattingS..............ccceececeeeeeeneeeeeneeeeeenneeeeeenneeeeenneees 4</td></tr><tr><td>5.3 Recommended Operating</td><td>Conditions.................0: 4</td></tr><tr><td colspan=\"2\">5.4 Thermal Information. .............::::ccccsccceeeeeeeeeeeeeeeeeeeeeeees</td></tr><tr><td colspan=\"2\">5.5 Electrical Characteristics.............:::cccccsccecceceeeeeeeeteeeees</td></tr><tr><td colspan=\"2\">5.6 Switching Characteristics..............:c:ceceeeeeeereeeeeeeeeeeees</td></tr><tr><td colspan=\"2\">5.7 Typical Characteristics.............::ceececeeeeneeeeeeeeeeeeeeeees</td></tr><tr><td colspan=\"2\">} Detailed Description......................cccceeeceeeeeeeeeeeteeeeeeetees 10</td></tr><tr><td>6.1 OVErVICW...........cccccccceeeeeeceeeeeeeeeeeeeaeeeeeeeeeeneeeeeeeeneenees</td><td>10</td></tr><tr><td>6.2 Functional Block</td><td>Diagram.............:::ccceesseeeeereeeenees 10</td></tr></tbody></table>",
       "<table><tbody><tr><td>6.4 Device Functional</td><td>Modes................::::::cccceeeeeeeeeeees</td></tr><tr><td>Applications and</td><td>Implementation...........................0</td></tr><tr><td>7.1 Application Information.</td><td>..............cccccccsssscseeeeeeeeeeeeeeees</td></tr><tr><td colspan=\"2\">7.2 Typical Applications...............:::cccceeeeseeeeeeeeeeeneeeeeeees</td></tr><tr><td colspan=\"2\">7.3 Power Supply Recommendations................:::::ce</td></tr><tr><td colspan=\"2\">Device and Documentation Suppott.......................5</td></tr><tr><td>8.1 Receiving Notification of Documentation</td><td>Updates....19</td></tr><tr><td>8.2 Support</td><td>RESOUICES............::ccceeeeeeeeeeeeeeeeeeeeeeeeeeteeneees</td></tr><tr><td colspan=\"2\">8.3 TrademalKS..........::cccccccecccccceeeeeeeeceeeeeeeteeeneeeeeeeneeeaes</td></tr><tr><td colspan=\"2\">8.4 Electrostatic Discharge Caution..............:eeceeeeeeeees</td></tr><tr><td colspan=\"2\">'S Bod © ](0)-\\-1- |</td></tr><tr><td colspan=\"2\">ees</td></tr><tr><td colspan=\"2\">Revision History. .................ccccceeeececeeeneeeeeeeneeeeeenneeeeeees 10 Mechanical, Packaging, and Orderable</td></tr><tr><td>INFOrMATION. ....... cece cc</td><td>cccceeeceeeeeeeeseseeesssteasaeeeeeeees</td></tr></tbody></table>"
     ],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 2,
+        "x0": 0.4185,
+        "y0": 0.1057,
+        "x1": 0.5824,
+        "y1": 0.1216,
+        "kind": "Title",
+        "text": "Table of Contents"
+      },
+      {
+        "page": 2,
+        "x0": 0.0968,
+        "y0": 0.1304,
+        "x1": 0.489,
+        "y1": 0.3367,
+        "kind": "Table",
+        "text": "Features. ...............ccccccccccccceeeeeececeeeeeeeeeeeeeeeeeeeeenneeeeeesseenaees 1 0) 0) (er: 11 (0) er 1 3 DeSCriptiOn...................ccccccececccceeeeeeeeeceeeeeeeseenaeeeeeeeeesneeeees 1 4 Pin Configuration and Functions........................:::0 3 5 Specifications. ..................ccccccccceceeececeeeeeeeeeeeeeeeeeeseneeeeeeees 4 5.1 Absolute Maximum RatingS............:::ccceeeceeeeereeeeenees 4 5.2 ESD RattingS...............ccccccceceeeeeceeeeeeeeeeeeeeeeeeeeeseneeeeeetees 4 5.3 Recommended Operating Conditions.................0: 4 5.4 Thermal Information. .............::::ccccsccceeeeeeeeeeeeeeeeeeeeeeees 5 5.5 Electrical Characteristics.............:::cccccsccecceceeeeeeeeteeeees 5 5.6 Switching Characteristics..............:c:ceceeeeeeereeeeeeeeeeeees 7 5.7 Typical Characteristics.............::ceececeeeeneeeeeeeeeeeeeeeees 8 6 Detailed Description..................cccceccceeeeeeeeeeeeneeeenenees 10 6.1 OVErVIOW. 0.0... ceeeceeeeeeeeeeeenceeeeeeeeeseneeeesnneeeesnneeeeenanees 10 6.2 Functional Block Diagram.............:::ccceesseeeeereeeenees 10"
+      },
+      {
+        "page": 2,
+        "x0": 0.0938,
+        "y0": 0.1322,
+        "x1": 0.0985,
+        "y1": 0.1405,
+        "kind": "Text",
+        "text": "1"
+      },
+      {
+        "page": 2,
+        "x0": 0.0928,
+        "y0": 0.146,
+        "x1": 0.1002,
+        "y1": 0.1543,
+        "kind": "Text",
+        "text": "VAN"
+      },
+      {
+        "page": 2,
+        "x0": 0.5178,
+        "y0": 0.1306,
+        "x1": 0.9099,
+        "y1": 0.3402,
+        "kind": "Table",
+        "text": "6.3 Feature Description. ...............cccccccceeeeeeeeeeeeeeeeeeeeneeees 11 6.4 Device Functional Modes................::::::cccceeeeeeeeeeees 13 7 Applications and Implementation.............................. 14 7.1 Application Information. ...............::::c:ccceeeeseeeeeeeeeeees 14 7.2 Typical Applications...............:::cccceeeeseeeeeeeeeeeneeeeeeees 14 7.3 Power Supply Recommendations..............::::eeeeeees 18 8 Device and Documentation Suppott.......................05 19 8.1 Receiving Notification of Documentation Updates....19 8.2 Support RESOUICES............::ccceeeeeeeeeeeeeeeeeeeeeeeeeeteeneees 19 8.3 TrademalKS..........::cccccccecccccceeeeeeeeceeeeeeeteeeneeeeeeeneeeaes 19 8.4 Electrostatic Discharge Caution..............:eeceeeeeeeees 19 'S Bod © ](0)-\\-1- | ees 19 9 Revision HiStOry................. ccc eeeeeeeeeeeeeseeeeeeeeneeeeeeanees 19 10 Mechanical, Packaging, and Orderable Information. .................ccceecceceeeeeeceeeneeeeeeneeeeeeneeeeeenneeeeeees 20"
+      },
+      {
+        "page": 2,
+        "x0": 0.0894,
+        "y0": 0.9359,
+        "x1": 0.2957,
+        "y1": 0.9476,
+        "kind": "ListItem",
+        "text": "2 Submit Document Feedback"
+      },
+      {
+        "page": 2,
+        "x0": 0.6569,
+        "y0": 0.9371,
+        "x1": 0.9133,
+        "y1": 0.946,
+        "kind": "NarrativeText",
+        "text": "Copyright © 2026 Texas Instruments Incorporated"
+      },
+      {
+        "page": 2,
+        "x0": 0.3491,
+        "y0": 0.954,
+        "x1": 0.6508,
+        "y1": 0.9646,
+        "kind": "NarrativeText",
+        "text": "Product Folder Links: NA555 NE555 SA555 SE555"
+      }
+    ]
   },
   {
     "source": "ne555",
@@ -32,7 +351,108 @@
       "<table><thead><tr><th></th><th></th><th></th><th></th><th></th><th></th></tr></thead><tbody><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table>",
       "<table><thead><tr><th>NAME</th><th>D (SOIC), P (PDIP), PS (SO), PW (TSSOP), JG (CDIP)</th><th>FK (LCCC)</th><th>TYPE</th><th>DESCRIPTION</th></tr></thead><tbody><tr><td>CONT</td><td>5</td><td>42</td><td>Input/output</td><td>Controls comparator thresholds, Outputs 2/3 x VCC, allows bypass capacitor connection</td></tr><tr><td>DISCH</td><td>7</td><td>17</td><td>Output</td><td>Open collector output to discharge timing capacitor</td></tr><tr><td>GND</td><td>1</td><td>2</td><td>—</td><td>Ground</td></tr><tr><td>NC</td><td>—</td><td>1, 3, 4, 6, 8, 9, 11, 13, 14, 16, 18, 19</td><td>—</td><td>No internal connection</td></tr><tr><td>OUT</td><td>3</td><td>7</td><td>Output</td><td>High current timer output signal</td></tr><tr><td>RESET</td><td>4</td><td>10</td><td>Input</td><td>Active low reset input forces output and discharge low.</td></tr><tr><td>THRES</td><td>6</td><td>15</td><td>Input</td><td>End of timing input. THRES &gt; CONT sets output low and discharge low</td></tr><tr><td>TRIG</td><td>2</td><td>5</td><td>Input</td><td>Start of timing input. TRIG &lt; “% CONT sets output high and discharge open</td></tr></tbody></table>"
     ],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 3,
+        "x0": 0.0909,
+        "y0": 0.0966,
+        "x1": 0.4112,
+        "y1": 0.1115,
+        "kind": "Title",
+        "text": "4 Pin Configuration and Functions"
+      },
+      {
+        "page": 3,
+        "x0": 0.2351,
+        "y0": 0.1213,
+        "x1": 0.455,
+        "y1": 0.179,
+        "kind": "NarrativeText",
+        "text": "NA555...D OR P PACKAGE NE555...D, P, PS, OR PW PACKAGE SA555...D OR P PACKAGE SE555...D, JG, OR P PACKAGE (TOP VIEW)"
+      },
+      {
+        "page": 3,
+        "x0": 0.2616,
+        "y0": 0.1876,
+        "x1": 0.439,
+        "y1": 0.2703,
+        "kind": "Table",
+        "text": "GNDI] 1 81] Voc TRIG|] 2 7 || DISCH OUT] 3 6 || THRES RESET[] 4 51] CONT"
+      },
+      {
+        "page": 3,
+        "x0": 0.5679,
+        "y0": 0.1271,
+        "x1": 0.7011,
+        "y1": 0.1476,
+        "kind": "FigureCaption",
+        "text": "SE555...FK PACKAGE (TOP VIEW)"
+      },
+      {
+        "page": 3,
+        "x0": 0.5216,
+        "y0": 0.1613,
+        "x1": 0.7657,
+        "y1": 0.3381,
+        "kind": "Table",
+        "text": "O a = 3"
+      },
+      {
+        "page": 3,
+        "x0": 0.5513,
+        "y0": 0.3465,
+        "x1": 0.7248,
+        "y1": 0.3553,
+        "kind": "NarrativeText",
+        "text": "NC — No internal connection"
+      },
+      {
+        "page": 3,
+        "x0": 0.4047,
+        "y0": 0.3599,
+        "x1": 0.5935,
+        "y1": 0.3709,
+        "kind": "FigureCaption",
+        "text": "Table 4-1. Pin Functions"
+      },
+      {
+        "page": 3,
+        "x0": 0.0873,
+        "y0": 0.3736,
+        "x1": 0.9023,
+        "y1": 0.664,
+        "kind": "Table",
+        "text": "PIN NO. D (SOIC), TYPE DESCRIPTION NAME P (PDIP), PS (SO), FK (LCCC) PW (TSSOP), JG (CDIP) CONT 5 42 input/output Controls comparator thresholds, Outputs 2/3 x VCC, allows bypass capacitor connection DISCH 7 17 Output Open collector output to discharge timing capacitor GND 1 2 — Ground 1, 3, 4, 6, 8, 9, NC — 11, 13, 14, 16, — No internal connection 18, 19 OUT 3 7 Output High current timer output signal RESET 4 10 Input Active low reset input forces output and discharge low. THRES 6 15 Input End of timing input. THRES > CONT sets output low and discharge low TRIG 2 5 Input Start of timing input. TRIG < “% CONT sets output high and discharge open Vec 8 20 — Input supply voltage, 4.5V to 16V. SE555 maximum is 18V."
+      },
+      {
+        "page": 3,
+        "x0": 0.0874,
+        "y0": 0.9368,
+        "x1": 0.3429,
+        "y1": 0.9461,
+        "kind": "NarrativeText",
+        "text": "Copyright © 2026 Texas Instruments Incorporated"
+      },
+      {
+        "page": 3,
+        "x0": 0.7062,
+        "y0": 0.9356,
+        "x1": 0.9106,
+        "y1": 0.9476,
+        "kind": "ListItem",
+        "text": "Submit Document Feedback 3"
+      },
+      {
+        "page": 3,
+        "x0": 0.3499,
+        "y0": 0.954,
+        "x1": 0.6513,
+        "y1": 0.9646,
+        "kind": "NarrativeText",
+        "text": "Product Folder Links: NA555 NE555 SA555 SE555"
+      }
+    ]
   },
   {
     "source": "ne555",
@@ -42,7 +462,63 @@
     "tables_html": [
       "<table><tbody><tr><td rowspan=\"2\">Vec Vi</td><td>Supply voltage(?)</td><td></td><td>18</td><td>V</td></tr><tr><td>Input voltage</td><td>CONT, RESET, THRES, TRIG</td><td>Vec</td><td>V</td></tr><tr><td>lo</td><td>Output current</td><td></td><td>+225</td><td>mA</td></tr><tr><td>Ty</td><td>Operating virtual junction temperature</td><td></td><td>150</td><td>°C</td></tr><tr><td></td><td>Case temperature for 60 seconds</td><td>FK package</td><td>260</td><td>°C</td></tr><tr><td></td><td>Lead temperature 1.6mm (1/16 inch) from case</td><td>JG package, 60 seconds</td><td>300</td><td>°C</td></tr></tbody></table>"
     ],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 4,
+        "x0": 0.0934,
+        "y0": 0.0955,
+        "x1": 0.2422,
+        "y1": 0.1118,
+        "kind": "Title",
+        "text": "5 Specifications"
+      },
+      {
+        "page": 4,
+        "x0": 0.091,
+        "y0": 0.1164,
+        "x1": 0.3585,
+        "y1": 0.1324,
+        "kind": "Title",
+        "text": "5.1 Absolute Maximum Ratings"
+      },
+      {
+        "page": 4,
+        "x0": 0.0942,
+        "y0": 0.1416,
+        "x1": 0.541,
+        "y1": 0.1535,
+        "kind": "NarrativeText",
+        "text": "over operating free-air temperature range (unless otherwise noted)(*)"
+      },
+      {
+        "page": 4,
+        "x0": 0.0933,
+        "y0": 0.1592,
+        "x1": 0.9028,
+        "y1": 0.299,
+        "kind": "Table",
+        "text": "MIN MAX| UNIT Vec Supply voltage(?) 18 V Vi Input voltage CONT, RESET, THRES, TRIG Vec V lo Output current +225 mA Ty Operating virtual junction temperature 150 °C Case temperature for 60 seconds FK package 260 °C Lead temperature 1.6mm (1/16 inch) from case JG package, 60 seconds 300 °C Tstg Storage temperature -65 150 °C"
+      },
+      {
+        "page": 4,
+        "x0": 0.0954,
+        "y0": 0.3111,
+        "x1": 0.8802,
+        "y1": 0.362,
+        "kind": "ListItem",
+        "text": "(1) Operation outside the Absolute Maximum Ratings may cause permanent device damage. Absolute Maximum Ratings do not imply functional operation of the device at these or any other conditions beyond those listed under Recommended Operating Conditions. If used outside the Recommended Operating Conditions but within the Absolute Maximum Ratings, the device may not be fully functional, and this may affect device reliability, functionality, performance, and shorten the device lifetime."
+      },
+      {
+        "page": 4,
+        "x0": 0.0913,
+        "y0": 0.3581,
+        "x1": 0.3789,
+        "y1": 0.3689,
+        "kind": "ListItem",
+        "text": "(2) All voltage values are with respect to GND."
+      }
+    ]
   },
   {
     "source": "ne555",
@@ -53,7 +529,99 @@
       "<table><thead><tr><th></th><th></th><th>model ANSI/ESDA/JEDEC</th><th>JS-001\"”</th><th>+500</th></tr></thead><tbody><tr><td>V(ESD)</td><td>Electrostatic discharge 9</td><td>| Human-body (HBM), per | Charged (CDM), ANSI/ESDA/JEDEC</td><td>JS-002”</td><td>| |</td></tr></tbody></table>",
       "<table><thead><tr><th rowspan=\"2\">V ce</th><th rowspan=\"2\">S uPply voltage</th><th rowspan=\"2\">NA555, NE555, SA555 SE555</th><th rowspan=\"2\">4.5 45</th><th rowspan=\"2\">16 18</th><th rowspan=\"2\">V</th></tr></thead><tbody><tr><td>lo</td><td>Output current</td><td></td><td></td><td>+200</td><td>mA</td></tr><tr><td rowspan=\"3\">Ta</td><td rowspan=\"3\">Operating free-air temperature</td><td>NA555</td><td>—40</td><td>105</td><td rowspan=\"3\">°C</td></tr><tr><td>NESe®</td><td></td><td></td></tr><tr><td>SA555</td><td>—40</td><td>85</td></tr></tbody></table>"
     ],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 4,
+        "x0": 0.0922,
+        "y0": 0.3894,
+        "x1": 0.2312,
+        "y1": 0.4034,
+        "kind": "Title",
+        "text": "5.2 ESD Ratings"
+      },
+      {
+        "page": 4,
+        "x0": 0.0863,
+        "y0": 0.4059,
+        "x1": 0.9052,
+        "y1": 0.4564,
+        "kind": "Table",
+        "text": "VALUE UNIT — Human-body model (HBM), per ANSI/ESDA/JEDEC JS-001\"” +500 V(ESD) Electrostatic discharge - a V Charged device model (CDM), per ANSI/ESDA/JEDEC JS-002 +1500"
+      },
+      {
+        "page": 4,
+        "x0": 0.0916,
+        "y0": 0.4688,
+        "x1": 0.7841,
+        "y1": 0.4781,
+        "kind": "ListItem",
+        "text": "(1) | JEDEC document JEP155 states that 500V HBM allows safe manufacturing with a standard ESD control process."
+      },
+      {
+        "page": 4,
+        "x0": 0.0961,
+        "y0": 0.4812,
+        "x1": 0.7763,
+        "y1": 0.4907,
+        "kind": "ListItem",
+        "text": "(2) | JEDEC document JEP157 states that 250V CDM allows safe manufacturing with a standard ESD control process."
+      },
+      {
+        "page": 4,
+        "x0": 0.0918,
+        "y0": 0.5044,
+        "x1": 0.4431,
+        "y1": 0.5182,
+        "kind": "Title",
+        "text": "5.3 Recommended Operating Conditions"
+      },
+      {
+        "page": 4,
+        "x0": 0.0938,
+        "y0": 0.5295,
+        "x1": 0.5316,
+        "y1": 0.5394,
+        "kind": "NarrativeText",
+        "text": "over operating free-air temperature range (unless otherwise noted)"
+      },
+      {
+        "page": 4,
+        "x0": 0.0939,
+        "y0": 0.546,
+        "x1": 0.9096,
+        "y1": 0.6854,
+        "kind": "Table",
+        "text": "MIN MAX| UNIT Vee Supply voltage NA555, NE555, SA555 4.5 16 V SE555 4.5 18 lo Output current +200 mA NA555 —40 105 Ta Operating free-air temperature NESS 0 °C SA555 —40 85 SE555 —55 125"
+      },
+      {
+        "page": 4,
+        "x0": 0.09,
+        "y0": 0.9359,
+        "x1": 0.2956,
+        "y1": 0.9476,
+        "kind": "ListItem",
+        "text": "4 Submit Document Feedback"
+      },
+      {
+        "page": 4,
+        "x0": 0.657,
+        "y0": 0.9372,
+        "x1": 0.9132,
+        "y1": 0.946,
+        "kind": "NarrativeText",
+        "text": "Copyright © 2026 Texas Instruments Incorporated"
+      },
+      {
+        "page": 4,
+        "x0": 0.3492,
+        "y0": 0.954,
+        "x1": 0.6507,
+        "y1": 0.9646,
+        "kind": "NarrativeText",
+        "text": "Product Folder Links: NA555 NE555 SA555 SE555"
+      }
+    ]
   },
   {
     "source": "ne555",
@@ -63,7 +631,36 @@
     "tables_html": [
       "<table><thead><tr><th rowspan=\"3\"></th><th rowspan=\"3\">THERMAL METRIC”</th><th rowspan=\"3\">NA556, NE556, SAS55S, BBO29 D (SOIC) 8 PINS</th><th colspan=\"2\">SE555</th><th rowspan=\"3\">NA555, NE555 P (PDIP) 8 PINS</th><th colspan=\"2\">NE555</th><th rowspan=\"3\">UNIT</th></tr><tr><th>FK (LCCC)</th><th rowspan=\"2\">JG (CDIP) 8 PINS</th><th rowspan=\"2\">PS (SO) 8 PINS</th><th rowspan=\"2\">PW (TSSOP) 8 PINS</th></tr><tr><th>20 PINS</th></tr></thead><tbody><tr><td>Rea</td><td>Junction-to-ambient thermal resistance</td><td>125.4</td><td>92.2</td><td>125.0</td><td>98.5</td><td>124.5</td><td>164.2</td><td>°C/W</td></tr><tr><td>ReJc(top)</td><td>| Junction-to-case (top) thermal resistance</td><td>64.9</td><td>67.6</td><td>73.3</td><td>77.8</td><td>61.2</td><td>70.5</td><td>°C/W</td></tr><tr><td>Resp</td><td>Junction-to-board thermal resistance</td><td>73.2</td><td>66.7</td><td>114.9</td><td>61.0</td><td>79.3</td><td>104.8</td><td>°C/W</td></tr><tr><td>Wit</td><td>Junction-to-top characterization parameter</td><td>14.3</td><td>61.6</td><td>ALA</td><td>43.9</td><td>16.5</td><td>8.2</td><td>°CIW</td></tr><tr><td>Wis</td><td>Junction-to-board characterization parameter</td><td>72.1</td><td>66.5</td><td>106.6</td><td>60.3</td><td>778</td><td>103.1</td><td>°CIW</td></tr><tr><td>Roscibot (bot)</td><td>Junction-to-case (bottom) thermal | resistance</td><td>N/A</td><td>414.2</td><td>293</td><td>N/A</td><td>N/A</td><td>N/A</td><td>CW</td></tr></tbody></table>"
     ],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 5,
+        "x0": 0.093,
+        "y0": 0.1031,
+        "x1": 0.2972,
+        "y1": 0.1178,
+        "kind": "Title",
+        "text": "5.4 Thermal Information"
+      },
+      {
+        "page": 5,
+        "x0": 0.093,
+        "y0": 0.1192,
+        "x1": 0.9079,
+        "y1": 0.363,
+        "kind": "Table",
+        "text": "NA556, NE556, NA555, SA555, SE555 NE555 NE555 THERMAL METRIC” BBO29 UNIT D FK JG P PS PW (SOIC) (LCCC) (CDIP) (PDIP) (SO) (TSSOP) 8 PINS 20 PINS 8 PINS 8 PINS 8 PINS 8 PINS Raya Junction-to-ambient thermal resistance 125.4 92.2 125.0 98.5 124.5 164.2 °C/W ReJc(top) | Junction-to-case (top) thermal resistance 64.9 67.6 73.3 77.8 61.2 70.5 °C/W Ress Junction-to-board thermal resistance 73.2 66.7 114.9 61.0 79.3 104.8 °C/W Wot Junction-to-top characterization 14.3 61.6 ALA 43.9 16.5 8.2 °CIW parameter Ws Junction-to-board characterization 72.1 66.5 106.6 60.3 778 103.1 CW parameter Roscibot Junction-to-case (bottom) thermal N/A 414.2 293 N/A N/A N/A CW C(bot) | resistance"
+      },
+      {
+        "page": 5,
+        "x0": 0.0941,
+        "y0": 0.373,
+        "x1": 0.8856,
+        "y1": 0.3944,
+        "kind": "ListItem",
+        "text": "(1) For more information about traditional and new thermal metrics, see the Semiconductor and IC package thermal metrics application report."
+      }
+    ]
   },
   {
     "source": "ne555",
@@ -73,7 +670,63 @@
     "tables_html": [
       "<table><thead><tr><th rowspan=\"5\">PARAMETER THRES voltage level</th><th rowspan=\"5\">TEST CONDITIONS Vec = 15V Vec =5V</th><th rowspan=\"5\">NA555, NE555, SA555 SE555 NA555, NE555, SA555 SE555</th><th rowspan=\"4\">MIN 8.8 9.4 2.4</th><th rowspan=\"4\">TYP 10 10 3.3</th><th rowspan=\"5\">MAX| 11.2 10.6 4.2 4</th><th rowspan=\"5\">UNIT V</th></tr><tr><th>2.7</th><th>3.3</th></tr></thead><tbody><tr><td>THRES current()</td><td></td><td></td><td></td><td>30</td><td>250|</td><td>nA</td></tr><tr><td rowspan=\"6\">TRIG voltage level</td><td rowspan=\"2\">Vec = 15V</td><td>NA555, NE555, SA555</td><td>4.5</td><td></td><td>5.6</td><td rowspan=\"5\">V</td></tr><tr><td>SE555</td><td>4.8</td><td></td><td>5.2</td></tr><tr><td>Voc = 15V, Ta = -55°C to +125°C</td><td>=| SE555</td><td>3</td><td></td><td>6</td></tr><tr><td rowspan=\"2\">Vec =5V</td><td>NA555, NE555, SA555</td><td>1.1</td><td>1.67</td><td>2.2</td></tr><tr><td>SE555</td><td>1.45</td><td>1.67</td><td>1.9</td></tr><tr><td>Voc = 5V, Ta = —55°C to +125°C</td><td>SE555</td><td></td><td></td><td>1.9</td><td></td></tr><tr><td rowspan=\"2\">TRIG current</td><td rowspan=\"2\">TRIG at OV</td><td>NA555, NE555, SA555</td><td></td><td>0.5</td><td>2</td><td>yA</td></tr><tr><td>SE555</td><td></td><td>0.5</td><td>0.9</td><td></td></tr><tr><td rowspan=\"2\">RESET voltage level</td><td></td><td></td><td>0.3</td><td>0.7</td><td>1</td><td rowspan=\"2\">V</td></tr><tr><td>Ta = -55°C to +125°C</td><td>SE555</td><td></td><td></td><td>1.1</td></tr><tr><td rowspan=\"3\">RESET current</td><td>RESET at Vcc</td><td></td><td></td><td>0.1</td><td>0.4</td><td rowspan=\"3\">mA</td></tr><tr><td rowspan=\"2\">RESET at OV</td><td>NA555, NE555, SA555</td><td></td><td>—0.4</td><td>-1.5</td></tr><tr><td>SE555</td><td></td><td>-0.4</td><td>—1</td></tr><tr><td rowspan=\"2\">DISCH switch off-state current DISCH switch on-state voltage</td><td></td><td></td><td></td><td>20</td><td>100</td><td>nA</td></tr><tr><td>| Vcc = 5V, Ilo = 8MA</td><td>NA555, NE555, SA555</td><td></td><td>0.15</td><td>0.4</td><td>Vv</td></tr></tbody></table>"
     ],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 5,
+        "x0": 0.0922,
+        "y0": 0.4155,
+        "x1": 0.3386,
+        "y1": 0.4309,
+        "kind": "Title",
+        "text": "5.5 Electrical Characteristics"
+      },
+      {
+        "page": 5,
+        "x0": 0.0926,
+        "y0": 0.4367,
+        "x1": 0.4808,
+        "y1": 0.4497,
+        "kind": "NarrativeText",
+        "text": "at Voc = 5V to 15V and T, = 25°C (unless otherwise noted)"
+      },
+      {
+        "page": 5,
+        "x0": 0.0923,
+        "y0": 0.4549,
+        "x1": 0.9001,
+        "y1": 0.825,
+        "kind": "Table",
+        "text": "PARAMETER TEST CONDITIONS MIN TYP MAX| UNIT NA555, NE555, SA555 8.8 10 11.2 Vec = 15V SE555 9.4 10 10.6 THRES voltage level V NA555, NE555, SA555 2.4 3.3 4.2 Vec =5V SE555 2.7 3.3 4 THRES current') 30 250| nA NA555, NE555, SA555 4.5 5 5.6 Vec = 15V SE555 4.8 5 5.2 Voc = 15V, Ta = -55°C to +125°C =| SE555 3 6 TRIG voltage level V NA555, NE555, SA555 1.1 1.67 2.2 Vec =5V SE555 1.45 1.67 1.9 Voc = 5V, Ta = -55°C to +125°C = | SE555 1.9 NA555, NE555, SA555 0.5 2 yA TRIG current TRIG at OV SE555 0.5 0.9 0.3 0.7 1 RESET voltage level V Ta = —55°C to +125°C SE555 1.1 RESET at Vcc 0.1 0.4 RESET current NA555, NE555, SA555 -0.4 -1.5 mA RESET at 0V SE555 -0.4 -1 DISCH switch off-state current 20 100 nA DISCH switch on-state voltage | Vcc = 5V, Ilo = 8MA NA555, NE555, SA555 0.15 0.4 Vv"
+      },
+      {
+        "page": 5,
+        "x0": 0.088,
+        "y0": 0.9362,
+        "x1": 0.3423,
+        "y1": 0.9462,
+        "kind": "NarrativeText",
+        "text": "Copyright © 2026 Texas Instruments Incorporated"
+      },
+      {
+        "page": 5,
+        "x0": 0.7056,
+        "y0": 0.935,
+        "x1": 0.9116,
+        "y1": 0.948,
+        "kind": "ListItem",
+        "text": "Submit Document Feedback 5"
+      },
+      {
+        "page": 5,
+        "x0": 0.3491,
+        "y0": 0.954,
+        "x1": 0.6518,
+        "y1": 0.9647,
+        "kind": "NarrativeText",
+        "text": "Product Folder Links: NA555 NE555 SA555 SE555"
+      }
+    ]
   },
   {
     "source": "ne555",
@@ -83,7 +736,207 @@
     "tables_html": [
       "<table><thead><tr><th>PARAMETER</th><th>TEST</th><th>CONDITIONS</th><th>MIN</th><th>TYP</th><th>MAX|</th></tr></thead><tbody><tr><td rowspan=\"5\">CONT voltage (open circuit)</td><td></td><td>NA555, NE555, SA555</td><td>9</td><td>10</td><td>11</td></tr><tr><td>Vec = 15V</td><td>SE555</td><td>9.6</td><td>10</td><td>10.4</td></tr><tr><td>Voc = 15V, Ta = -55°C to +125°C</td><td>=| SE555</td><td>9.6</td><td></td><td>10.4</td></tr><tr><td rowspan=\"2\">Vec =5V</td><td>NA555, NE555, SA555</td><td>2.6</td><td>3.3</td><td>4</td></tr><tr><td>SE555</td><td>2.9</td><td>3.3</td><td>3.8</td></tr><tr><td rowspan=\"18\">Low-level output voltage</td><td rowspan=\"3\">Vec = 5V, Ta = -55°C to +125°C 3=—- Vec = 15V, lot = 10mA</td><td>| SE555</td><td>2.9</td><td></td><td>3.8</td></tr><tr><td>NA555, NE555, SA555</td><td></td><td>0.1</td><td>0.25</td></tr><tr><td>SE555</td><td></td><td>0.1</td><td>0.15</td></tr><tr><td>Vec = 15V, lot = 10mA, Tp =-55°C to +125°C</td><td>SESS5</td><td></td><td></td><td>0.2</td></tr><tr><td rowspan=\"2\">Vec = 15V, lot = 50mA</td><td>NA555, NE555, SA555</td><td></td><td>0.4</td><td>0.75</td></tr><tr><td>SE555</td><td></td><td>0.4</td><td>0.5</td></tr><tr><td>Vec = 15V, lot = 50mA, T, = 55°C to +125°C</td><td>SES55</td><td></td><td></td><td>1</td></tr><tr><td rowspan=\"2\"></td><td>NA555, NE555, SA555</td><td></td><td>2</td><td>2.5</td></tr><tr><td>SE555</td><td></td><td>2</td><td>2.2</td></tr><tr><td rowspan=\"2\">Voc = 15V, lo, = 100mA, T, = 55°C to +125°C Voc = 15V, lot = 200mMA</td><td>SES55</td><td></td><td></td><td>27</td></tr><tr><td></td><td></td><td>2.5</td><td></td></tr><tr><td>Vec = 5V, lot = 3.5mA,</td><td>SES55</td><td></td><td></td><td>0.35</td></tr><tr><td rowspan=\"3\">T, = 55°C to +125°C Vec = 5V, lot =5mA</td><td></td><td></td><td></td><td></td></tr><tr><td>NA555, NE555, SA555</td><td></td><td>0.1</td><td>0.35</td></tr><tr><td>SE555</td><td></td><td>0.1</td><td>0.2</td></tr><tr><td>Voc = 5V, lo. = 5mA, T, = 55°C to +125°C</td><td>SES55</td><td></td><td></td><td>08</td></tr><tr><td>Vec = 5V, lot =8mA</td><td>NA555, NE555, SA555</td><td></td><td>0.15</td><td>0.4</td></tr><tr><td></td><td>SE555</td><td></td><td>0.15</td><td>0.25</td></tr><tr><td></td><td rowspan=\"2\">Voc = 15V, lon = -100mMA</td><td>NA555, NE555, SA555</td><td>12.75</td><td>13.3</td><td></td></tr><tr><td rowspan=\"9\">High-level output voltage</td><td>SE555</td><td>13</td><td>13.3</td><td></td></tr><tr><td>Vec = 15V, lou =—-1 00mA, T, = 55°C to +125°C</td><td>SES55</td><td>12</td><td></td><td></td></tr><tr><td rowspan=\"2\">Voc = 15V, Io = —200MA Voc = 5V, lon = -100mMA</td><td></td><td></td><td>12.5</td><td></td></tr><tr><td>NA555, NE555, SA555</td><td>2.75</td><td>3.3</td><td></td></tr><tr><td></td><td>SE555</td><td>3</td><td>3.3</td><td></td></tr><tr><td>Vec = 5V, lon =-1 00mA, Ta = 55°C to +125°C</td><td>SES55</td><td>2</td><td></td><td></td></tr><tr><td>Output low, no load, Vcc = 15V</td><td>NA555, NE555, SA555</td><td></td><td>10</td><td>15</td></tr><tr><td rowspan=\"2\">Output low, load, Vcc 5V</td><td>SE555</td><td></td><td>10</td><td>12</td></tr><tr><td>NA555, NE555, SA555</td><td></td><td></td><td>6</td></tr></tbody></table>"
     ],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 6,
+        "x0": 0.0927,
+        "y0": 0.0922,
+        "x1": 0.4399,
+        "y1": 0.1066,
+        "kind": "Title",
+        "text": "5.5 Electrical Characteristics (continued)"
+      },
+      {
+        "page": 6,
+        "x0": 0.0919,
+        "y0": 0.1127,
+        "x1": 0.4836,
+        "y1": 0.1254,
+        "kind": "NarrativeText",
+        "text": "at Voc = 5V to 15V and T, = 25°C (unless otherwise noted)"
+      },
+      {
+        "page": 6,
+        "x0": 0.0933,
+        "y0": 0.1258,
+        "x1": 0.8884,
+        "y1": 0.8124,
+        "kind": "Table",
+        "text": "PARAMETER TEST CONDITIONS MIN TYP MAX| UNIT NA555, NE555, SA555 9 10 11 Vec = 15V SE555 9.6 10 10.4 , Voc = 15V, Ta = -55°C to +125°C =| SE555 9.6 10.4 CONT voltage (open circuit) V NA555, NE555, SA555 2.6 3.3 4 Vec = 5V SE555 2.9 3.3 3.8 Voc = 5V, Ta = —55°C to +125°C SE555 2.9 3.8 NA555, NE555, SA555 0.1 0.25 Vec = 15V, lot = 10mA SE555 0.1 0.15 Vec = 15V, lot = 10mA, Ta =-55°C to +125°C SESSS 0.2 NA555, NE555, SA555 0.4 0.75 Vec = 15V, lot = 50mA SE555 0.4 0.5 Vec = 15V, lot = 50mA, T, = 55°C to +125°C SES55 1 NA555, NE555, SA555 2 2.5 SE555 2 2.2 Low-level output voltage = = V Ts =—-55°C to +125°C Voc = 15V, lot = 200mMA 2.5 Vec = 5V, lot = 3.5mA, Ta = 55°C to +125°C SESSS 0.35 NA555, NE555, SA555 0.1 0.35 Vec = 5V, lot =5mA SE555 0.1 0.2 Voc = 5V, lo. = 5mA, T, =-55°C to +125°C SE555 0.8 NA555, NE555, SA555 0.15 0.4 Vec = 5V, lot =8mA SE555 0.15 0.25 NA555, NE555, SA555 12.75 13.3 Voc = 15V, lon = -100mMA SE555 13 13.3 Vec = 15V, lou =—-1 00mA, T, = 55°C to #125°C SE555 12 High-level output voltage Voc = 15V, Io = —200MA 12.5 Vv NA555, NE555, SA555 2.75 3.3 Voc = 5V, lon = -100mMA SE555 3 3.3 Vec = 5V, lon =-1 00mA, Ta = 55°C to 125°C SESSS 2 NA555, NE555, SA555 10 15 Output low, no load, Vcc = 15V SE555 10 12 NA555, NE555, SA555 3 Output low, no load, Vcc = 5V SE555 3"
+      },
+      {
+        "page": 6,
+        "x0": 0.0968,
+        "y0": 0.8094,
+        "x1": 0.1805,
+        "y1": 0.8192,
+        "kind": "Text",
+        "text": "Supply current"
+      },
+      {
+        "page": 6,
+        "x0": 0.5045,
+        "y0": 0.8182,
+        "x1": 0.6366,
+        "y1": 0.827,
+        "kind": "Text",
+        "text": "NA555, NE555, SA555"
+      },
+      {
+        "page": 6,
+        "x0": 0.7765,
+        "y0": 0.8184,
+        "x1": 0.7829,
+        "y1": 0.826,
+        "kind": "Text",
+        "text": "9"
+      },
+      {
+        "page": 6,
+        "x0": 0.8303,
+        "y0": 0.8184,
+        "x1": 0.843,
+        "y1": 0.826,
+        "kind": "Text",
+        "text": "13"
+      },
+      {
+        "page": 6,
+        "x0": 0.8682,
+        "y0": 0.8096,
+        "x1": 0.8871,
+        "y1": 0.8169,
+        "kind": "Text",
+        "text": "mA"
+      },
+      {
+        "page": 6,
+        "x0": 0.2928,
+        "y0": 0.827,
+        "x1": 0.4783,
+        "y1": 0.8369,
+        "kind": "Text",
+        "text": "Output high, no load, Vcc = 15V"
+      },
+      {
+        "page": 6,
+        "x0": 0.5042,
+        "y0": 0.8358,
+        "x1": 0.5422,
+        "y1": 0.8436,
+        "kind": "Text",
+        "text": "SE555"
+      },
+      {
+        "page": 6,
+        "x0": 0.7765,
+        "y0": 0.8361,
+        "x1": 0.7829,
+        "y1": 0.8436,
+        "kind": "Text",
+        "text": "9"
+      },
+      {
+        "page": 6,
+        "x0": 0.8303,
+        "y0": 0.8361,
+        "x1": 0.843,
+        "y1": 0.8436,
+        "kind": "Text",
+        "text": "10"
+      },
+      {
+        "page": 6,
+        "x0": 0.5045,
+        "y0": 0.8535,
+        "x1": 0.6366,
+        "y1": 0.8623,
+        "kind": "Text",
+        "text": "NA555, NE555, SA555"
+      },
+      {
+        "page": 6,
+        "x0": 0.7765,
+        "y0": 0.8538,
+        "x1": 0.7825,
+        "y1": 0.861,
+        "kind": "Text",
+        "text": "2"
+      },
+      {
+        "page": 6,
+        "x0": 0.8366,
+        "y0": 0.854,
+        "x1": 0.843,
+        "y1": 0.8613,
+        "kind": "Text",
+        "text": "5"
+      },
+      {
+        "page": 6,
+        "x0": 0.2928,
+        "y0": 0.8621,
+        "x1": 0.4709,
+        "y1": 0.8719,
+        "kind": "Text",
+        "text": "; Output high, no load, Vcc = 5V"
+      },
+      {
+        "page": 6,
+        "x0": 0.5042,
+        "y0": 0.8709,
+        "x1": 0.5422,
+        "y1": 0.8787,
+        "kind": "Text",
+        "text": "SE555"
+      },
+      {
+        "page": 6,
+        "x0": 0.7765,
+        "y0": 0.8712,
+        "x1": 0.7825,
+        "y1": 0.8784,
+        "kind": "Text",
+        "text": "2"
+      },
+      {
+        "page": 6,
+        "x0": 0.0974,
+        "y0": 0.8951,
+        "x1": 0.8579,
+        "y1": 0.9168,
+        "kind": "ListItem",
+        "text": "(1) This parameter influences the maximum value of the timing resistors Ra and Rg in the circuit of Figure 6-5. For example, when Voec = 5V, the maximum value is R = Ra + Rg = 3.4MQ, and for Voc = 15V, the maximum value is Ra + Rg = 10MQ."
+      },
+      {
+        "page": 6,
+        "x0": 0.0896,
+        "y0": 0.9356,
+        "x1": 0.2955,
+        "y1": 0.9478,
+        "kind": "ListItem",
+        "text": "6 Submit Document Feedback"
+      },
+      {
+        "page": 6,
+        "x0": 0.6576,
+        "y0": 0.9363,
+        "x1": 0.9134,
+        "y1": 0.9462,
+        "kind": "NarrativeText",
+        "text": "Copyright © 2026 Texas Instruments Incorporated"
+      },
+      {
+        "page": 6,
+        "x0": 0.3485,
+        "y0": 0.955,
+        "x1": 0.6493,
+        "y1": 0.9644,
+        "kind": "NarrativeText",
+        "text": "Product Folder Links: NA555 NE555 SA555 SE555"
+      }
+    ]
   },
   {
     "source": "ne555",
@@ -93,7 +946,90 @@
     "tables_html": [
       "<table><thead></thead><tbody><tr><td rowspan=\"4\">Temperature coefficient of timing interval</td><td rowspan=\"3\">Each timer, monostable(2), T, = MIN to MAX Each timer, astable(),</td><td rowspan=\"2\">NA555, NE555, SA555 SE555</td><td rowspan=\"2\">50 30</td><td rowspan=\"4\">100</td><td rowspan=\"4\">miC PP</td></tr><tr><td>NA555, NE555, SA555</td><td>150</td></tr><tr><td>T, = MIN to MAX</td><td>SE555</td><td>90</td></tr><tr><td rowspan=\"4\">Supply-voltage sensitivity of timing interval</td><td rowspan=\"2\">Each timer, monostable(2)</td><td>NA555, NE555, SA555</td><td>0.1</td><td>05</td><td rowspan=\"4\">mV °</td></tr><tr><td>SES55</td><td>0.05</td><td>0.2</td></tr><tr><td rowspan=\"2\">Each timer, astable(?)</td><td>NA555, NE555, SA555</td><td>03</td><td></td></tr><tr><td>SE555</td><td>0.15</td><td></td></tr><tr><td rowspan=\"2\">Output-pulse rise time purp</td><td rowspan=\"2\">Cy = 15pF, Ta = 25°C, 20% to 80%</td><td>NA555, NE555, SA555</td><td>100</td><td>300</td><td rowspan=\"2\">ns</td></tr><tr><td>SE555</td><td>100</td><td>200</td></tr><tr><td>. Output-pulse fall time</td><td>CL = 15pF, Ta= 25°C, 80% to 20%</td><td>NA555, NE555, SA555</td><td>100</td><td>300</td><td>ns</td></tr></tbody></table>"
     ],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 7,
+        "x0": 0.0924,
+        "y0": 0.0948,
+        "x1": 0.3442,
+        "y1": 0.1106,
+        "kind": "Title",
+        "text": "5.6 Switching Characteristics"
+      },
+      {
+        "page": 7,
+        "x0": 0.0924,
+        "y0": 0.1213,
+        "x1": 0.894,
+        "y1": 0.1434,
+        "kind": "NarrativeText",
+        "text": "Vcc = 5V to 15V and Ta = 25°C (unless otherwise noted); characteristic values are specified by design, characterization, or both, and are not production tested"
+      },
+      {
+        "page": 7,
+        "x0": 0.0949,
+        "y0": 0.1492,
+        "x1": 0.9046,
+        "y1": 0.4512,
+        "kind": "Table",
+        "text": "PARAMETER TEST CONDITIONS() MIN TYP MAX UNIT NA555, NE555, Each timer, monostable(2), SA555 50 T, = MIN to MAX Temperature coefficient of SE555 30 100 miC timing interval NA555, NE555, PP Each timer, astable(), SA555 150 T, = MIN to MAX SE555 90 NA555, NE555, 0.1 05 Each timer, monostable(2) SA555 Supply-voltage sensitivity of SES55 0.05 0.2 mV timing interval NA555, NE555, 03 ° Each timer, astable(?) SA555 SE555 0.15 t NA555, NE555, Output-pulse rise time Cy = 15pF, Ta = 25°C, SA555 100 300 ns purp 20% to 80% SE555 100 200 ty NA555, NE555, . CL = 15pF, Ta= 25°C, SA555 100 300 Output-pulse fall time 80% to 20% ns SE555 100 200"
+      },
+      {
+        "page": 7,
+        "x0": 0.0938,
+        "y0": 0.4626,
+        "x1": 0.818,
+        "y1": 0.4721,
+        "kind": "ListItem",
+        "text": "(1) For conditions shown as MIN or MAX, use the appropriate value specified under Recommended Operating Conditions."
+      },
+      {
+        "page": 7,
+        "x0": 0.0876,
+        "y0": 0.4711,
+        "x1": 0.9024,
+        "y1": 0.496,
+        "kind": "ListItem",
+        "text": "(2) Values specified are for a device in a monostable circuit similar to Figure 6-2, with the following component values: Ra = 2kQ to 100kQ, C =0.1pF."
+      },
+      {
+        "page": 7,
+        "x0": 0.0907,
+        "y0": 0.4984,
+        "x1": 0.8929,
+        "y1": 0.52,
+        "kind": "ListItem",
+        "text": "(3) Values specified are for a device in an astable circuit similar to Figure 6-5, with the following component values: Ra = 1kQ to 100kQ, C =0.1pF."
+      },
+      {
+        "page": 7,
+        "x0": 0.0873,
+        "y0": 0.9368,
+        "x1": 0.3429,
+        "y1": 0.9461,
+        "kind": "NarrativeText",
+        "text": "Copyright © 2026 Texas Instruments Incorporated"
+      },
+      {
+        "page": 7,
+        "x0": 0.7061,
+        "y0": 0.9357,
+        "x1": 0.9102,
+        "y1": 0.9476,
+        "kind": "ListItem",
+        "text": "Submit Document Feedback 7"
+      },
+      {
+        "page": 7,
+        "x0": 0.3499,
+        "y0": 0.9541,
+        "x1": 0.6512,
+        "y1": 0.9646,
+        "kind": "NarrativeText",
+        "text": "Product Folder Links: NA555 NE555 SA555 SE555"
+      }
+    ]
   },
   {
     "source": "ne555",
@@ -107,6 +1043,314 @@
       "dbv2/images/ne555_c10_img2.jpg",
       "dbv2/images/ne555_c10_img3.jpg",
       "dbv2/images/ne555_c10_img4.jpg"
+    ],
+    "regions": [
+      {
+        "page": 8,
+        "x0": 0.0884,
+        "y0": 0.0581,
+        "x1": 0.2923,
+        "y1": 0.0688,
+        "kind": "Title",
+        "text": "NA555, NE555, SA555, SE555"
+      },
+      {
+        "page": 8,
+        "x0": 0.0887,
+        "y0": 0.0717,
+        "x1": 0.3916,
+        "y1": 0.0784,
+        "kind": "Text",
+        "text": "SLFS022K — SEPTEMBER 1973 — REVISED MARCH 2026"
+      },
+      {
+        "page": 8,
+        "x0": 0.0915,
+        "y0": 0.0961,
+        "x1": 0.3197,
+        "y1": 0.11,
+        "kind": "Title",
+        "text": "5.7 Typical Characteristics"
+      },
+      {
+        "page": 8,
+        "x0": 0.0922,
+        "y0": 0.1214,
+        "x1": 0.7501,
+        "y1": 0.1314,
+        "kind": "NarrativeText",
+        "text": "Data for temperatures less than —40°C and greater than 105°C are applicable for SE555 circuits only."
+      },
+      {
+        "page": 8,
+        "x0": 0.1459,
+        "y0": 0.153,
+        "x1": 0.157,
+        "y1": 0.159,
+        "kind": "Text",
+        "text": "10"
+      },
+      {
+        "page": 8,
+        "x0": 0.1099,
+        "y0": 0.1709,
+        "x1": 0.122,
+        "y1": 0.2743,
+        "kind": "Text",
+        "text": "= © Lo) £ S B So 2 4 = 3"
+      },
+      {
+        "page": 8,
+        "x0": 0.1516,
+        "y0": 0.1621,
+        "x1": 0.2276,
+        "y1": 0.1865,
+        "kind": "Text",
+        "text": "5|— -55°C — 25°C — 125°C"
+      },
+      {
+        "page": 8,
+        "x0": 0.1513,
+        "y0": 0.1797,
+        "x1": 0.157,
+        "y1": 0.1855,
+        "kind": "Text",
+        "text": "2)"
+      },
+      {
+        "page": 8,
+        "x0": 0.1523,
+        "y0": 0.1914,
+        "x1": 0.1553,
+        "y1": 0.1971,
+        "kind": "Text",
+        "text": "1"
+      },
+      {
+        "page": 8,
+        "x0": 0.1418,
+        "y0": 0.2029,
+        "x1": 0.157,
+        "y1": 0.2088,
+        "kind": "Text",
+        "text": "05"
+      },
+      {
+        "page": 8,
+        "x0": 0.1418,
+        "y0": 0.2182,
+        "x1": 0.157,
+        "y1": 0.2242,
+        "kind": "Text",
+        "text": "02"
+      },
+      {
+        "page": 8,
+        "x0": 0.1418,
+        "y0": 0.2296,
+        "x1": 0.1553,
+        "y1": 0.2356,
+        "kind": "Text",
+        "text": "0.1"
+      },
+      {
+        "page": 8,
+        "x0": 0.1355,
+        "y0": 0.2413,
+        "x1": 0.157,
+        "y1": 0.2473,
+        "kind": "Text",
+        "text": "0.05"
+      },
+      {
+        "page": 8,
+        "x0": 0.1355,
+        "y0": 0.2566,
+        "x1": 0.157,
+        "y1": 0.2626,
+        "kind": "Text",
+        "text": "0.02"
+      },
+      {
+        "page": 8,
+        "x0": 0.1355,
+        "y0": 0.2681,
+        "x1": 0.1553,
+        "y1": 0.274,
+        "kind": "Text",
+        "text": "0.01"
+      },
+      {
+        "page": 8,
+        "x0": 0.1099,
+        "y0": 0.2795,
+        "x1": 0.157,
+        "y1": 0.3008,
+        "kind": "Text",
+        "text": "8 0.005 0.002"
+      },
+      {
+        "page": 8,
+        "x0": 0.1291,
+        "y0": 0.3065,
+        "x1": 0.1634,
+        "y1": 0.3213,
+        "kind": "Text",
+        "text": "0.001 1"
+      },
+      {
+        "page": 8,
+        "x0": 0.2064,
+        "y0": 0.3156,
+        "x1": 0.2118,
+        "y1": 0.3213,
+        "kind": "Text",
+        "text": "2"
+      },
+      {
+        "page": 8,
+        "x0": 0.4192,
+        "y0": 0.1621,
+        "x1": 0.4659,
+        "y1": 0.1691,
+        "kind": "Text",
+        "text": "Vec = 5V"
+      },
+      {
+        "page": 8,
+        "x0": 0.2272,
+        "y0": 0.3156,
+        "x1": 0.4827,
+        "y1": 0.3319,
+        "kind": "Text",
+        "text": "3 4567810 20 30 4050 70 100 lo. - Low-Level Output Current (mA)"
+      },
+      {
+        "page": 8,
+        "x0": 0.5214,
+        "y0": 0.1496,
+        "x1": 0.8928,
+        "y1": 0.3451,
+        "kind": "Image",
+        "text": "10 5|— -55°C Vec = 10V Ss — 25°C © 2) — 125°C Lo) £ 1 S$ 05 B 02 So 01 2 0.05 4 = 0.02 3 0.01 8 0.005 0.002 0.001 1 2 3 4567810 20 30 4050 70 100 lo. - Low-Level Output Current (mA) Figure 5-2. Low-Level Output Voltage"
+      },
+      {
+        "page": 8,
+        "x0": 0.1822,
+        "y0": 0.3374,
+        "x1": 0.4108,
+        "y1": 0.3473,
+        "kind": "Text",
+        "text": "Figure 5-1. Low-Level Output Voltage"
+      },
+      {
+        "page": 8,
+        "x0": 0.1006,
+        "y0": 0.349,
+        "x1": 0.4808,
+        "y1": 0.5742,
+        "kind": "Image",
+        "text": "vs Low-Level Output Current 10 5) — -55°C Vec = 15V Ss — 25°C o 2) — 125°C Lo) £ 1 o S 0.5 2 02 6 0.1 0) E 0.05 Z 0.02 3 0.01 4 0.005 > 9.002 0.001 1 2 3 4567810 20 30 4050 70 100 lo - Low-Level Output Current (mA) Figure 5-3. Low-Level Output Voltage vs Low-Level Output Current"
+      },
+      {
+        "page": 8,
+        "x0": 0.6141,
+        "y0": 0.3494,
+        "x1": 0.7933,
+        "y1": 0.359,
+        "kind": "Text",
+        "text": "vs Low-Level Output Current"
+      },
+      {
+        "page": 8,
+        "x0": 0.5217,
+        "y0": 0.3712,
+        "x1": 0.886,
+        "y1": 0.5302,
+        "kind": "Image",
+        "text": "2.5 — -55°C Vec = 5V to 15V 2.3] — 25°C S 94] — 126°C 2 £19 a 2 1.7 £15 1 =z 13 > 44 9 = 09 0.7 0.5"
+      },
+      {
+        "page": 8,
+        "x0": 0.5613,
+        "y0": 0.5319,
+        "x1": 0.5644,
+        "y1": 0.5377,
+        "kind": "Text",
+        "text": "1"
+      },
+      {
+        "page": 8,
+        "x0": 0.6074,
+        "y0": 0.5319,
+        "x1": 0.6128,
+        "y1": 0.5377,
+        "kind": "Text",
+        "text": "2"
+      },
+      {
+        "page": 8,
+        "x0": 0.6262,
+        "y0": 0.5319,
+        "x1": 0.884,
+        "y1": 0.5486,
+        "kind": "Text",
+        "text": "3 4567810 20 30 4050 70 100 lon - High-Level Output Current (mA)"
+      },
+      {
+        "page": 8,
+        "x0": 0.5535,
+        "y0": 0.5539,
+        "x1": 0.8555,
+        "y1": 0.5753,
+        "kind": "FigureCaption",
+        "text": "Figure 5-4. Drop Between Supply Voltage and Output vs High-Level Output Current"
+      },
+      {
+        "page": 8,
+        "x0": 0.1031,
+        "y0": 0.5833,
+        "x1": 0.4847,
+        "y1": 0.8012,
+        "kind": "Image",
+        "text": "10 — -55°C Output Low, 9] — 25°C No Load — 125°C < 8 —& 7 = © 6 fs) So 5 n a) [S) [S) © 5 1 0) 5 6 7 8 9 10 14 #12 #13 #14 = «15 Vcc - Supply Voltage (V) Figure 5-5. Supply Current vs Supply Voltage"
+      },
+      {
+        "page": 8,
+        "x0": 0.521,
+        "y0": 0.5828,
+        "x1": 0.8908,
+        "y1": 0.8083,
+        "kind": "Image",
+        "text": "SB 1.12 - \"1A S 2 1.08 ® 1.06 3 > 1.04 2 g@ 1.02 a =< 0.98 fe} S S 0.96 A @ 0.94 m2) @ 0.92 012 3 4 5 6 7 8 9 10 11 12 13 14 15 16 Vcc - Supply Voltage (V) Figure 5-6. Normalized Output Pulse Duration (Monostable Operation) vs Supply Voltage"
+      },
+      {
+        "page": 8,
+        "x0": 0.0887,
+        "y0": 0.9353,
+        "x1": 0.2964,
+        "y1": 0.9478,
+        "kind": "ListItem",
+        "text": "8 Submit Document Feedback"
+      },
+      {
+        "page": 8,
+        "x0": 0.6561,
+        "y0": 0.9367,
+        "x1": 0.9141,
+        "y1": 0.946,
+        "kind": "NarrativeText",
+        "text": "Copyright © 2026 Texas Instruments Incorporated"
+      },
+      {
+        "page": 8,
+        "x0": 0.3496,
+        "y0": 0.9545,
+        "x1": 0.6493,
+        "y1": 0.9645,
+        "kind": "NarrativeText",
+        "text": "Product Folder Links: NA555 NE555 SA555 SE555"
+      }
     ]
   },
   {
@@ -117,6 +1361,71 @@
     "tables_html": [],
     "image_paths": [
       "dbv2/images/ne555_c11_img0.jpg"
+    ],
+    "regions": [
+      {
+        "page": 9,
+        "x0": 0.7068,
+        "y0": 0.0586,
+        "x1": 0.9105,
+        "y1": 0.0686,
+        "kind": "Title",
+        "text": "NA555, NE555, SA555, SE555"
+      },
+      {
+        "page": 9,
+        "x0": 0.0901,
+        "y0": 0.0948,
+        "x1": 0.4234,
+        "y1": 0.1105,
+        "kind": "Title",
+        "text": "5.7 Typical Characteristics (continued)"
+      },
+      {
+        "page": 9,
+        "x0": 0.0933,
+        "y0": 0.1203,
+        "x1": 0.7469,
+        "y1": 0.1317,
+        "kind": "NarrativeText",
+        "text": "Data for temperatures less than —40°C and greater than 105°C are applicable for SE555 circuits only."
+      },
+      {
+        "page": 9,
+        "x0": 0.1071,
+        "y0": 0.1473,
+        "x1": 0.8943,
+        "y1": 0.3873,
+        "kind": "Image",
+        "text": "1.017 1.014 1.011 1.008 1.005 1.002 0.999 0.996 0.993 0.99 0.987 0.984 -75 25°C Vec = 10V Pulse Duration Relative to Value at Ta -50 -25 0 25 50 75 Ta - Free-Air Temperature (°C) Figure 5-7. Normalized Output Pulse Duration (Monostable Operation) vs Free-Air Temperature 100 125 tpp - Propagation Delay Time (ns) 1000 900 800 700 600 500 400 300 200 100 -55°C 25°C 70°C 125°C 0 0 0.04 0.08 0.12 0.16 0.2 0.24 0.28 0.32 0.36 04 Lowest Level of Trigger Pulse (xVcc) Figure 5-8. Propagation Delay Time vs Lowest Voltage Level of Trigger Pulse"
+      },
+      {
+        "page": 9,
+        "x0": 0.0873,
+        "y0": 0.9368,
+        "x1": 0.3429,
+        "y1": 0.9461,
+        "kind": "NarrativeText",
+        "text": "Copyright © 2026 Texas Instruments Incorporated"
+      },
+      {
+        "page": 9,
+        "x0": 0.7062,
+        "y0": 0.9356,
+        "x1": 0.9107,
+        "y1": 0.9476,
+        "kind": "ListItem",
+        "text": "Submit Document Feedback 9"
+      },
+      {
+        "page": 9,
+        "x0": 0.3499,
+        "y0": 0.9541,
+        "x1": 0.6512,
+        "y1": 0.9646,
+        "kind": "NarrativeText",
+        "text": "Product Folder Links: NA555 NE555 SA555 SE555"
+      }
     ]
   },
   {
@@ -127,6 +1436,62 @@
     "tables_html": [],
     "image_paths": [
       "dbv2/images/ne555_c12_img0.jpg"
+    ],
+    "regions": [
+      {
+        "page": 10,
+        "x0": 0.0926,
+        "y0": 0.0961,
+        "x1": 0.3014,
+        "y1": 0.1115,
+        "kind": "Title",
+        "text": "6 Detailed Description"
+      },
+      {
+        "page": 10,
+        "x0": 0.0924,
+        "y0": 0.1181,
+        "x1": 0.2039,
+        "y1": 0.1318,
+        "kind": "Title",
+        "text": "6.1 Overview"
+      },
+      {
+        "page": 10,
+        "x0": 0.0904,
+        "y0": 0.1419,
+        "x1": 0.9088,
+        "y1": 0.2154,
+        "kind": "NarrativeText",
+        "text": "The Nx555 or Sx555 is a precision timing device for general-purpose timing applications from 10us to hours or from < 1mHz to 100kHZz. In the time-delay or monostable mode of operation, the timed interval is controlled by a single external resistor and capacitor network. In the astable mode of operation, the frequency and duty cycle can be controlled independently with two external resistors and a single external capacitor. Maximum output sink and discharge sink current are greater for higher Vcc and less for lower Vcc."
+      },
+      {
+        "page": 10,
+        "x0": 0.2048,
+        "y0": 0.2271,
+        "x1": 0.7925,
+        "y1": 0.4997,
+        "kind": "Image",
+        "text": "OUT 7 DISCH GND"
+      },
+      {
+        "page": 10,
+        "x0": 0.114,
+        "y0": 0.51,
+        "x1": 0.5356,
+        "y1": 0.5336,
+        "kind": "NarrativeText",
+        "text": "Note: Pin numbers shown are for the D, JG, P, PS, and PW packages. Note: RESET can override TRIG, which can override THRES."
+      },
+      {
+        "page": 10,
+        "x0": 0.3741,
+        "y0": 0.5538,
+        "x1": 0.6264,
+        "y1": 0.5655,
+        "kind": "FigureCaption",
+        "text": "Figure 6-1. Simplified Schematic"
+      }
     ]
   },
   {
@@ -139,6 +1504,152 @@
       "dbv2/images/ne555_c13_img0.jpg",
       "dbv2/images/ne555_c13_img1.jpg",
       "dbv2/images/ne555_c13_img2.jpg"
+    ],
+    "regions": [
+      {
+        "page": 10,
+        "x0": 0.0925,
+        "y0": 0.5822,
+        "x1": 0.3451,
+        "y1": 0.5944,
+        "kind": "Title",
+        "text": "6.2 Functional Block Diagram"
+      },
+      {
+        "page": 10,
+        "x0": 0.258,
+        "y0": 0.6017,
+        "x1": 0.7483,
+        "y1": 0.7763,
+        "kind": "Image",
+        "text": "Vec TRIG RESET Resistor Trigger a Output | OUT divider Logic Latch Drive Stage DISCH CONT THRES"
+      },
+      {
+        "page": 10,
+        "x0": 0.091,
+        "y0": 0.936,
+        "x1": 0.2959,
+        "y1": 0.9476,
+        "kind": "ListItem",
+        "text": "10 Submit Document Feedback"
+      },
+      {
+        "page": 10,
+        "x0": 0.6567,
+        "y0": 0.9372,
+        "x1": 0.9143,
+        "y1": 0.9459,
+        "kind": "NarrativeText",
+        "text": "Copyright © 2026 Texas Instruments Incorporated"
+      },
+      {
+        "page": 10,
+        "x0": 0.3488,
+        "y0": 0.9543,
+        "x1": 0.6506,
+        "y1": 0.9646,
+        "kind": "NarrativeText",
+        "text": "Product Folder Links: NA555 NE555 SA555 SE555"
+      },
+      {
+        "page": 11,
+        "x0": 0.093,
+        "y0": 0.0946,
+        "x1": 0.294,
+        "y1": 0.1105,
+        "kind": "Title",
+        "text": "6.3 Feature Description"
+      },
+      {
+        "page": 11,
+        "x0": 0.0926,
+        "y0": 0.1149,
+        "x1": 0.3075,
+        "y1": 0.13,
+        "kind": "Title",
+        "text": "6.3.1 Monostable Operation"
+      },
+      {
+        "page": 11,
+        "x0": 0.0894,
+        "y0": 0.1388,
+        "x1": 0.9108,
+        "y1": 0.2122,
+        "kind": "NarrativeText",
+        "text": "For monostable operation, Figure 6-2 shows how to connect any of these timers. If the output is low, application of a negative-going pulse to the trigger (TRIG) sets the flip-flop ( Q goes low), drives the output high, and turns off Q1. Capacitor C is then charged through Ra until the voltage across the capacitor reaches the threshold voltage of the threshold (THRES) input. If TRIG has returned to a high level, the output of the threshold comparator resets the flip-flop (Q goes high), drives the output low, and discharges C through Q1."
+      },
+      {
+        "page": 11,
+        "x0": 0.329,
+        "y0": 0.2216,
+        "x1": 0.6724,
+        "y1": 0.4345,
+        "kind": "Image",
+        "text": "Output"
+      },
+      {
+        "page": 11,
+        "x0": 0.3252,
+        "y0": 0.4427,
+        "x1": 0.6741,
+        "y1": 0.4559,
+        "kind": "FigureCaption",
+        "text": "Figure 6-2. Circuit for Monostable Operation"
+      },
+      {
+        "page": 11,
+        "x0": 0.0909,
+        "y0": 0.4708,
+        "x1": 0.9104,
+        "y1": 0.5746,
+        "kind": "NarrativeText",
+        "text": "Monostable operation is initiated when the TRIG voltage is less than the trigger threshold. After being initiated, the sequence ends only if TRIG is high for at least 10us before the end of the timing interval. When the trigger is grounded, the comparator storage time can be as long as 10us, which limits the minimum monostable pulse width to 10us. As a result of the threshold level and saturation voltage of Q1, the output pulse duration is approximately ty = 1.1 x RaC. Figure 6-4 is a plot of the time constant for various values of Ra and C. The threshold levels and charge rates both are directly proportional to the supply voltage, Vcc. The timing interval is, therefore, independent of the supply voltage, as long as the supply voltage is constant during the time interval."
+      },
+      {
+        "page": 11,
+        "x0": 0.1043,
+        "y0": 0.5884,
+        "x1": 0.8956,
+        "y1": 0.8088,
+        "kind": "Image",
+        "text": "10 Ra =9.1ka Ra=10MQ — C, = 0.01 wF RL =1ka See Figure 9 1 Ra=1MQ i 10-1 > Input Voltage 2 Ke} 5 > 2 102 aD — = 2 10-3 $s a Ra = 100 kQ Output Voltage 1 Ra =10kQ = 104 fo — Ra=1ko Capacitor Voltage 001 0.01 0.1 1 10 100 Time - 0.1 ms/div C - Capacitance - uF Figure 6-3. Typical Monostable Waveforms Figure 6-4. Output Pulse Duration vs Capacitance"
+      },
+      {
+        "page": 11,
+        "x0": 0.0911,
+        "y0": 0.8306,
+        "x1": 0.9092,
+        "y1": 0.8716,
+        "kind": "NarrativeText",
+        "text": "Applying a negative-going trigger pulse simultaneously to RESET and TRIG during the timing interval discharges C and reinitiates the cycle, commencing on the positive edge of the reset pulse. The output is held low for as long as the reset pulse is low. To prevent false triggering, when RESET is not used, connect RESET to Vcc."
+      },
+      {
+        "page": 11,
+        "x0": 0.0875,
+        "y0": 0.9361,
+        "x1": 0.3421,
+        "y1": 0.9463,
+        "kind": "NarrativeText",
+        "text": "Copyright © 2026 Texas Instruments Incorporated"
+      },
+      {
+        "page": 11,
+        "x0": 0.7049,
+        "y0": 0.935,
+        "x1": 0.9116,
+        "y1": 0.948,
+        "kind": "ListItem",
+        "text": "Submit Document Feedback 11"
+      },
+      {
+        "page": 11,
+        "x0": 0.3491,
+        "y0": 0.9546,
+        "x1": 0.6512,
+        "y1": 0.9645,
+        "kind": "NarrativeText",
+        "text": "Product Folder Links: NA555 NE555 SA555 SE555"
+      }
     ]
   },
   {
@@ -150,6 +1661,62 @@
     "image_paths": [
       "dbv2/images/ne555_c14_img0.jpg",
       "dbv2/images/ne555_c14_img1.jpg"
+    ],
+    "regions": [
+      {
+        "page": 12,
+        "x0": 0.0922,
+        "y0": 0.0959,
+        "x1": 0.2766,
+        "y1": 0.1087,
+        "kind": "Title",
+        "text": "6.3.2 Astable Operation"
+      },
+      {
+        "page": 12,
+        "x0": 0.0915,
+        "y0": 0.1199,
+        "x1": 0.9101,
+        "y1": 0.1615,
+        "kind": "NarrativeText",
+        "text": "Figure 6-5 shows that adding a second resistor, Rg, to the circuit of Figure 6-2 and connecting the trigger input to the threshold input causes the timer to self-trigger and run as a multivibrator. Capacitor C charges through Ra and Rg and then discharges through Rg only. Therefore, the duty cycle is controlled by the values of Ra and Rg."
+      },
+      {
+        "page": 12,
+        "x0": 0.1243,
+        "y0": 0.1802,
+        "x1": 0.4636,
+        "y1": 0.3827,
+        "kind": "Image",
+        "text": "Vcc (5 V to 15 V)"
+      },
+      {
+        "page": 12,
+        "x0": 0.572,
+        "y0": 0.1813,
+        "x1": 0.8407,
+        "y1": 0.3734,
+        "kind": "Image",
+        "text": "Ra=5kQ — RL=1kQ t Rg =3kQ See Figure 12 C=0.15 uF 2 Ss > im o aD & $s ue tL >| \\¢ Output Voltage Capacitor Voltage Time — 0.5 ms/div"
+      },
+      {
+        "page": 12,
+        "x0": 0.5534,
+        "y0": 0.3782,
+        "x1": 0.8563,
+        "y1": 0.3889,
+        "kind": "FigureCaption",
+        "text": "Figure 6-6. Typical Astable Waveforms"
+      },
+      {
+        "page": 12,
+        "x0": 0.1087,
+        "y0": 0.3911,
+        "x1": 0.4776,
+        "y1": 0.4356,
+        "kind": "FigureCaption",
+        "text": "Pin numbers shown are for the D, JG, P, PS, and PW packages. NOTE A: Decoupling CONT voltage to ground with a capacitor can improve operation. This should be evaluated for individual applications."
+      }
     ]
   },
   {
@@ -160,7 +1727,153 @@
     "tables_html": [
       "<table><tbody><tr><td>tr = 0.693 x Rp x C</td></tr></tbody></table>"
     ],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 12,
+        "x0": 0.1383,
+        "y0": 0.4415,
+        "x1": 0.4542,
+        "y1": 0.4558,
+        "kind": "Title",
+        "text": "Figure 6-5. Circuit for Astable Operation"
+      },
+      {
+        "page": 12,
+        "x0": 0.0938,
+        "y0": 0.4819,
+        "x1": 0.9082,
+        "y1": 0.5538,
+        "kind": "NarrativeText",
+        "text": "This astable connection results in capacitor C charging and discharging between the threshold-voltage level (= 0.67 x Vcc) and the trigger-voltage level (= 0.33 x Vcc). As in the mono-stable circuit, charge and discharge times (and, therefore, the frequency and duty cycle) are independent of the supply voltage. To reduce distortion, use at maximum frequency of 100kHz or below. If higher-frequency operation is required, consider using the TLC555 CMOS Timer instead."
+      },
+      {
+        "page": 12,
+        "x0": 0.0923,
+        "y0": 0.5652,
+        "x1": 0.9071,
+        "y1": 0.5918,
+        "kind": "NarrativeText",
+        "text": "Figure 6-6 shows typical waveforms generated during astable operation. The output high-level duration t, and low-level duration t,are calculated as follows:"
+      },
+      {
+        "page": 12,
+        "x0": 0.1341,
+        "y0": 0.6044,
+        "x1": 0.8965,
+        "y1": 0.6549,
+        "kind": "Table",
+        "text": "ty = 0.693 x (Ra + Rp) x C (1) ty, ¥ 0.693 x Rp xC (2)"
+      },
+      {
+        "page": 12,
+        "x0": 0.1511,
+        "y0": 0.607,
+        "x1": 0.3284,
+        "y1": 0.6219,
+        "kind": "NarrativeText",
+        "text": "ty = 0.693 x (Ra + Rp) x C"
+      },
+      {
+        "page": 12,
+        "x0": 0.1508,
+        "y0": 0.6367,
+        "x1": 0.2785,
+        "y1": 0.6508,
+        "kind": "NarrativeText",
+        "text": "ty, ¥ 0.693 x Rp xC"
+      },
+      {
+        "page": 12,
+        "x0": 0.0963,
+        "y0": 0.6685,
+        "x1": 0.9025,
+        "y1": 0.6947,
+        "kind": "NarrativeText",
+        "text": "Other useful relationships for period, frequency, and driver-referred and waveform-referred duty cycle are calculated as follows:"
+      },
+      {
+        "page": 12,
+        "x0": 0.1495,
+        "y0": 0.7111,
+        "x1": 0.3952,
+        "y1": 0.7252,
+        "kind": "NarrativeText",
+        "text": "T=tytt, = 0.693 x (Ra + 2Rp) xC"
+      },
+      {
+        "page": 12,
+        "x0": 0.8588,
+        "y0": 0.7135,
+        "x1": 0.8773,
+        "y1": 0.7257,
+        "kind": "Text",
+        "text": "(3)"
+      },
+      {
+        "page": 12,
+        "x0": 0.1488,
+        "y0": 0.7406,
+        "x1": 0.3005,
+        "y1": 0.7646,
+        "kind": "Formula",
+        "text": "_1. 1.44 '= 7 = (4 2Rg) XC"
+      },
+      {
+        "page": 12,
+        "x0": 0.8588,
+        "y0": 0.7465,
+        "x1": 0.8773,
+        "y1": 0.7587,
+        "kind": "Text",
+        "text": "(4)"
+      },
+      {
+        "page": 12,
+        "x0": 0.1494,
+        "y0": 0.7793,
+        "x1": 0.8778,
+        "y1": 0.8074,
+        "kind": "Formula",
+        "text": "t R Output driver duty cycle = + = Rat 2Ry (5)"
+      },
+      {
+        "page": 12,
+        "x0": 0.1616,
+        "y0": 0.8199,
+        "x1": 0.8796,
+        "y1": 0.8492,
+        "kind": "Formula",
+        "text": "t R Ra +R Output waveform duty cycle = + =1- Rat Rp = Boris (6)"
+      },
+      {
+        "page": 12,
+        "x0": 0.0902,
+        "y0": 0.9363,
+        "x1": 0.296,
+        "y1": 0.9475,
+        "kind": "ListItem",
+        "text": "12 Submit Document Feedback"
+      },
+      {
+        "page": 12,
+        "x0": 0.6566,
+        "y0": 0.9363,
+        "x1": 0.914,
+        "y1": 0.9461,
+        "kind": "NarrativeText",
+        "text": "Copyright © 2026 Texas Instruments Incorporated"
+      },
+      {
+        "page": 12,
+        "x0": 0.35,
+        "y0": 0.9549,
+        "x1": 0.6501,
+        "y1": 0.9645,
+        "kind": "NarrativeText",
+        "text": "Product Folder Links: NA555 NE555 SA555 SE555"
+      }
+    ]
   },
   {
     "source": "ne555",
@@ -171,6 +1884,89 @@
     "image_paths": [
       "dbv2/images/ne555_c16_img0.jpg",
       "dbv2/images/ne555_c16_img1.jpg"
+    ],
+    "regions": [
+      {
+        "page": 13,
+        "x0": 0.7061,
+        "y0": 0.0585,
+        "x1": 0.9109,
+        "y1": 0.0686,
+        "kind": "Title",
+        "text": "NA555, NE555, SA555, SE555"
+      },
+      {
+        "page": 13,
+        "x0": 0.3685,
+        "y0": 0.0906,
+        "x1": 0.6285,
+        "y1": 0.285,
+        "kind": "Image",
+        "text": "—Ra+2Rp=1ka Ra+2Rpg=10kQ T Ra +2 Rp = 100 k2 f - Free-Running Frequency — Hz Ra +2 Rg =1MQ 7 ! Ra + 2 Rg = 10 MQ 0.01 0.1 1 10 100 C - Capacitance — .F"
+      },
+      {
+        "page": 13,
+        "x0": 0.3583,
+        "y0": 0.296,
+        "x1": 0.641,
+        "y1": 0.3072,
+        "kind": "FigureCaption",
+        "text": "Figure 6-7. Free-Running Frequency"
+      },
+      {
+        "page": 13,
+        "x0": 0.0918,
+        "y0": 0.3213,
+        "x1": 0.28,
+        "y1": 0.335,
+        "kind": "Title",
+        "text": "6.3.3 Frequency Divider"
+      },
+      {
+        "page": 13,
+        "x0": 0.0946,
+        "y0": 0.3466,
+        "x1": 0.9062,
+        "y1": 0.3867,
+        "kind": "NarrativeText",
+        "text": "By adjusting the length of the timing cycle, the basic circuit of Figure 6-2 can be made to operate as a frequency divider. Figure 6-8 shows a divide-by-three circuit that makes use of the fact that retriggering cannot occur during the timing cycle."
+      },
+      {
+        "page": 13,
+        "x0": 0.3747,
+        "y0": 0.3952,
+        "x1": 0.628,
+        "y1": 0.6334,
+        "kind": "Image",
+        "text": "Input Voltage Voltage — 2 Vidiv Output Voltage Capacitor Voltage Time - 0.1 ms/div Ra = 12500 See Figure 6-2"
+      },
+      {
+        "page": 13,
+        "x0": 0.3264,
+        "y0": 0.6005,
+        "x1": 0.3802,
+        "y1": 0.6101,
+        "kind": "Text",
+        "text": "Vec =5V"
+      },
+      {
+        "page": 13,
+        "x0": 0.6494,
+        "y0": 0.6003,
+        "x1": 0.7062,
+        "y1": 0.6099,
+        "kind": "Text",
+        "text": "C = 0.2uF"
+      },
+      {
+        "page": 13,
+        "x0": 0.3188,
+        "y0": 0.663,
+        "x1": 0.6801,
+        "y1": 0.6747,
+        "kind": "FigureCaption",
+        "text": "Figure 6-8. Divide-by-Three Circuit Waveforms"
+      }
     ]
   },
   {
@@ -181,7 +1977,90 @@
     "tables_html": [
       "<table><thead><tr><th>RESET VOLTAGE\")</th><th>TRIGGER VOLTAGE\")</th><th>THRESHOLD VOLTAGE\")</th><th>OUTPUT</th><th>DISCHARGE SWITCI</th></tr></thead><tbody><tr><td>LOW</td><td>Irrelevant</td><td>Irrelevant</td><td>Low</td><td>On</td></tr><tr><td>&gt; MAX</td><td>&lt; 1/3 x Vec</td><td>Irrelevant()</td><td>High</td><td>Off</td></tr><tr><td>&gt; MAX</td><td>&gt; 1/3 x Veco</td><td>&gt; 2/3 x Voc</td><td>Low</td><td>On</td></tr><tr><td>&gt; MAX</td><td>&gt; 1/3 x Veco</td><td>&lt; 2/3 x Voc</td><td>As previously</td><td>established</td></tr></tbody></table>"
     ],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 13,
+        "x0": 0.0919,
+        "y0": 0.6895,
+        "x1": 0.3406,
+        "y1": 0.7045,
+        "kind": "Title",
+        "text": "6.4 Device Functional Modes"
+      },
+      {
+        "page": 13,
+        "x0": 0.0928,
+        "y0": 0.7156,
+        "x1": 0.9064,
+        "y1": 0.7417,
+        "kind": "NarrativeText",
+        "text": "Table 6-1 shows the device truth table. For a valid reset voltage condition, use an external pullup resistor to Vcc (if using the RESET functionality), or short the RESET pin directly to Vcc (if the RESET functionality is not used)."
+      },
+      {
+        "page": 13,
+        "x0": 0.3975,
+        "y0": 0.7525,
+        "x1": 0.6052,
+        "y1": 0.765,
+        "kind": "FigureCaption",
+        "text": "Table 6-1. Function Table"
+      },
+      {
+        "page": 13,
+        "x0": 0.0928,
+        "y0": 0.7631,
+        "x1": 0.893,
+        "y1": 0.8482,
+        "kind": "Table",
+        "text": "RESET VOLTAGE\") TRIGGER VOLTAGE\") THRESHOLD VOLTAGE\") OUTPUT DISCHARGE SWITCH LOW Irrelevant Irrelevant Low On > MAX < 1/3 x Vec Irrelevant() High Off > MAX > 1/3 x Veco > 2/3 x Voc Low On > MAX > 1/3 x Veco < 2/3 x Voc As previously established"
+      },
+      {
+        "page": 13,
+        "x0": 0.0912,
+        "y0": 0.8569,
+        "x1": 0.3245,
+        "y1": 0.8679,
+        "kind": "ListItem",
+        "text": "(1) Voltage levels shown are nominal."
+      },
+      {
+        "page": 13,
+        "x0": 0.089,
+        "y0": 0.8688,
+        "x1": 0.3033,
+        "y1": 0.8802,
+        "kind": "ListItem",
+        "text": "(2) CONT pin open or 2/3 x Vc¢c."
+      },
+      {
+        "page": 13,
+        "x0": 0.0874,
+        "y0": 0.9352,
+        "x1": 0.3428,
+        "y1": 0.9466,
+        "kind": "NarrativeText",
+        "text": "Copyright © 2026 Texas Instruments Incorporated"
+      },
+      {
+        "page": 13,
+        "x0": 0.7055,
+        "y0": 0.9348,
+        "x1": 0.9112,
+        "y1": 0.9481,
+        "kind": "ListItem",
+        "text": "Submit Document Feedback 13"
+      },
+      {
+        "page": 13,
+        "x0": 0.348,
+        "y0": 0.9538,
+        "x1": 0.6524,
+        "y1": 0.9647,
+        "kind": "NarrativeText",
+        "text": "Product Folder Links: NA555 NE555 SA555 SE555"
+      }
+    ]
   },
   {
     "source": "ne555",
@@ -189,7 +2068,54 @@
     "summary": "7 Applications and Implementation\n\nNote\n\nInformation in the following applications sections is not part of the Tl component specification, and Tl does not warrant its accuracy or completeness. Tl’s customers are responsible for determining suitability of components for their purposes, as well as validating and testing their design implementation to confirm system functionality.\n\n7.1 Application Information\n\nThe Nx555 and Sx555 precision timers use resistor and capacitor charging delay to provide a programmable time delay or operating frequency. This section presents a simplified discussion of the design process.",
     "raw_text": "7 Applications and Implementation\n\nNote\n\nInformation in the following applications sections is not part of the Tl component specification, and Tl does not warrant its accuracy or completeness. Tl’s customers are responsible for determining suitability of components for their purposes, as well as validating and testing their design implementation to confirm system functionality.\n\n7.1 Application Information\n\nThe Nx555 and Sx555 precision timers use resistor and capacitor charging delay to provide a programmable time delay or operating frequency. This section presents a simplified discussion of the design process.",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 14,
+        "x0": 0.0922,
+        "y0": 0.0976,
+        "x1": 0.4196,
+        "y1": 0.1113,
+        "kind": "Title",
+        "text": "7 Applications and Implementation"
+      },
+      {
+        "page": 14,
+        "x0": 0.4819,
+        "y0": 0.1276,
+        "x1": 0.518,
+        "y1": 0.138,
+        "kind": "Title",
+        "text": "Note"
+      },
+      {
+        "page": 14,
+        "x0": 0.1271,
+        "y0": 0.1501,
+        "x1": 0.8734,
+        "y1": 0.2059,
+        "kind": "NarrativeText",
+        "text": "Information in the following applications sections is not part of the Tl component specification, and Tl does not warrant its accuracy or completeness. Tl’s customers are responsible for determining suitability of components for their purposes, as well as validating and testing their design implementation to confirm system functionality."
+      },
+      {
+        "page": 14,
+        "x0": 0.0925,
+        "y0": 0.2307,
+        "x1": 0.3269,
+        "y1": 0.2431,
+        "kind": "Title",
+        "text": "7.1 Application Information"
+      },
+      {
+        "page": 14,
+        "x0": 0.0984,
+        "y0": 0.2547,
+        "x1": 0.9001,
+        "y1": 0.281,
+        "kind": "NarrativeText",
+        "text": "The Nx555 and Sx555 precision timers use resistor and capacitor charging delay to provide a programmable time delay or operating frequency. This section presents a simplified discussion of the design process."
+      }
+    ]
   },
   {
     "source": "ne555",
@@ -199,6 +2125,62 @@
     "tables_html": [],
     "image_paths": [
       "dbv2/images/ne555_c19_img0.jpg"
+    ],
+    "regions": [
+      {
+        "page": 14,
+        "x0": 0.0929,
+        "y0": 0.2923,
+        "x1": 0.297,
+        "y1": 0.3055,
+        "kind": "Title",
+        "text": "7.2 Typical Applications"
+      },
+      {
+        "page": 14,
+        "x0": 0.0919,
+        "y0": 0.3124,
+        "x1": 0.3179,
+        "y1": 0.3247,
+        "kind": "Title",
+        "text": "7.2.1 Missing-Pulse Detector"
+      },
+      {
+        "page": 14,
+        "x0": 0.0927,
+        "y0": 0.3343,
+        "x1": 0.9101,
+        "y1": 0.4064,
+        "kind": "NarrativeText",
+        "text": "The circuit shown in Figure 7-1 can be used to detect a missing pulse or abnormally long spacing between consecutive pulses in a train of pulses. The timing interval of the monostable circuit is re-triggered continuously by the input pulse train as long as the pulse spacing is less than the timing interval. A longer pulse spacing, missing pulse, or terminated pulse train permits the timing interval to be completed, thereby generating an output pulse as shown in Figure 7-2."
+      },
+      {
+        "page": 14,
+        "x0": 0.4529,
+        "y0": 0.4183,
+        "x1": 0.5535,
+        "y1": 0.4292,
+        "kind": "FigureCaption",
+        "text": "Vec (5 V to 15 V)"
+      },
+      {
+        "page": 14,
+        "x0": 0.3022,
+        "y0": 0.4256,
+        "x1": 0.6974,
+        "y1": 0.6628,
+        "kind": "Image",
+        "text": "Ra Input Output Te - C) A5T3644"
+      },
+      {
+        "page": 14,
+        "x0": 0.3007,
+        "y0": 0.6702,
+        "x1": 0.6997,
+        "y1": 0.6795,
+        "kind": "FigureCaption",
+        "text": "Pin numbers shown are shown for the D, JG, P, PS, and PW packages."
+      }
     ]
   },
   {
@@ -207,7 +2189,81 @@
     "summary": "Figure 7-1. Circuit for Missing-Pulse Detector\n\n7.2.1.1 Design Requirements\n\nInput fault (missing pulses) must be input high. Input stuck low cannot be detected because the timing capacitor (C) remains discharged.\n\n7.2.1.2 Detailed Design Procedure\n\nChoose Ra and C so that Rax C > [maximum normal input high time]. RL improves Voy, but is not required for TTL compatibility.\n\n14 Submit Document Feedback\n\nCopyright © 2026 Texas Instruments Incorporated\n\nProduct Folder Links: NA555 NE555 SA555 SE555",
     "raw_text": "Figure 7-1. Circuit for Missing-Pulse Detector\n\n7.2.1.1 Design Requirements\n\nInput fault (missing pulses) must be input high. Input stuck low cannot be detected because the timing capacitor (C) remains discharged.\n\n7.2.1.2 Detailed Design Procedure\n\nChoose Ra and C so that Rax C > [maximum normal input high time]. RL improves Voy, but is not required for TTL compatibility.\n\n14 Submit Document Feedback\n\nCopyright © 2026 Texas Instruments Incorporated\n\nProduct Folder Links: NA555 NE555 SA555 SE555",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 14,
+        "x0": 0.323,
+        "y0": 0.694,
+        "x1": 0.6772,
+        "y1": 0.7054,
+        "kind": "Title",
+        "text": "Figure 7-1. Circuit for Missing-Pulse Detector"
+      },
+      {
+        "page": 14,
+        "x0": 0.0909,
+        "y0": 0.7195,
+        "x1": 0.2945,
+        "y1": 0.7323,
+        "kind": "Title",
+        "text": "7.2.1.1 Design Requirements"
+      },
+      {
+        "page": 14,
+        "x0": 0.0945,
+        "y0": 0.7433,
+        "x1": 0.9074,
+        "y1": 0.7679,
+        "kind": "NarrativeText",
+        "text": "Input fault (missing pulses) must be input high. Input stuck low cannot be detected because the timing capacitor (C) remains discharged."
+      },
+      {
+        "page": 14,
+        "x0": 0.0915,
+        "y0": 0.7788,
+        "x1": 0.3327,
+        "y1": 0.7917,
+        "kind": "Title",
+        "text": "7.2.1.2 Detailed Design Procedure"
+      },
+      {
+        "page": 14,
+        "x0": 0.0951,
+        "y0": 0.8023,
+        "x1": 0.9055,
+        "y1": 0.8275,
+        "kind": "NarrativeText",
+        "text": "Choose Ra and C so that Rax C > [maximum normal input high time]. RL improves Voy, but is not required for TTL compatibility."
+      },
+      {
+        "page": 14,
+        "x0": 0.0901,
+        "y0": 0.9349,
+        "x1": 0.2965,
+        "y1": 0.9481,
+        "kind": "ListItem",
+        "text": "14 Submit Document Feedback"
+      },
+      {
+        "page": 14,
+        "x0": 0.6564,
+        "y0": 0.9365,
+        "x1": 0.914,
+        "y1": 0.9461,
+        "kind": "NarrativeText",
+        "text": "Copyright © 2026 Texas Instruments Incorporated"
+      },
+      {
+        "page": 14,
+        "x0": 0.3474,
+        "y0": 0.9534,
+        "x1": 0.6531,
+        "y1": 0.9648,
+        "kind": "NarrativeText",
+        "text": "Product Folder Links: NA555 NE555 SA555 SE555"
+      }
+    ]
   },
   {
     "source": "ne555",
@@ -218,6 +2274,98 @@
     "image_paths": [
       "dbv2/images/ne555_c21_img0.jpg",
       "dbv2/images/ne555_c21_img1.jpg"
+    ],
+    "regions": [
+      {
+        "page": 15,
+        "x0": 0.706,
+        "y0": 0.0586,
+        "x1": 0.9109,
+        "y1": 0.0686,
+        "kind": "Title",
+        "text": "NA555, NE555, SA555, SE555"
+      },
+      {
+        "page": 15,
+        "x0": 0.0918,
+        "y0": 0.0951,
+        "x1": 0.2692,
+        "y1": 0.1078,
+        "kind": "Title",
+        "text": "7.2.1.3 Application Curve"
+      },
+      {
+        "page": 15,
+        "x0": 0.3719,
+        "y0": 0.1252,
+        "x1": 0.6288,
+        "y1": 0.3044,
+        "kind": "Image",
+        "text": "Veco =5V Ra =1kQ C=0.1 uF See Figure 15 Voltage — 2 V/div"
+      },
+      {
+        "page": 15,
+        "x0": 0.4707,
+        "y0": 0.3099,
+        "x1": 0.5487,
+        "y1": 0.3177,
+        "kind": "FigureCaption",
+        "text": "Time — 0.1 ms/div"
+      },
+      {
+        "page": 15,
+        "x0": 0.236,
+        "y0": 0.3236,
+        "x1": 0.7658,
+        "y1": 0.3345,
+        "kind": "FigureCaption",
+        "text": "Figure 7-2. Completed Timing Waveforms for Missing-Pulse Detector"
+      },
+      {
+        "page": 15,
+        "x0": 0.0912,
+        "y0": 0.3568,
+        "x1": 0.322,
+        "y1": 0.3703,
+        "kind": "Title",
+        "text": "7.2.2 Pulse-Width Modulation"
+      },
+      {
+        "page": 15,
+        "x0": 0.0919,
+        "y0": 0.379,
+        "x1": 0.9065,
+        "y1": 0.4516,
+        "kind": "NarrativeText",
+        "text": "The operation of the timer can be modified by modulating the internal threshold and trigger voltages, which is accomplished by applying an external voltage (or current) to CONT. Figure 7-3 shows a circuit for pulse-width modulation. A continuous input pulse train triggers the monostable circuit, and a control signal modulates the threshold voltage. Figure 7-4 shows the resulting output pulse-width modulation. While a sine-wave modulation signal is shown, any wave shape can be used."
+      },
+      {
+        "page": 15,
+        "x0": 0.4667,
+        "y0": 0.464,
+        "x1": 0.5685,
+        "y1": 0.4746,
+        "kind": "FigureCaption",
+        "text": "Vec (5 V to 15 V)"
+      },
+      {
+        "page": 15,
+        "x0": 0.3056,
+        "y0": 0.4696,
+        "x1": 0.7126,
+        "y1": 0.6878,
+        "kind": "Image",
+        "text": "Vec (5 V) Clock Input Modulation Input (see Note A)"
+      },
+      {
+        "page": 15,
+        "x0": 0.3015,
+        "y0": 0.6961,
+        "x1": 0.6902,
+        "y1": 0.7553,
+        "kind": "NarrativeText",
+        "text": "Pin numbers shown are for the D, JG, P, PS, and PW packages. NOTE A: The modulating signal can be direct or capacitively coupled to CONT. For direct coupling, the effects of modulation source voltage and impedance on the bias of the timer should be considered."
+      }
     ]
   },
   {
@@ -226,7 +2374,63 @@
     "summary": "Figure 7-3. Circuit for Pulse-Width Modulation\n\n7.2.2.1 Design Requirements\n\nClock input must have Vo, and Voy levels that are less than and greater than 1/3 x Vcc. Modulation input can vary from ground to Vcc. The application must be tolerant of a nonlinear transfer function; the relationship between modulation input and pulse width is not linear because the capacitor charge is RC-based with an negative exponential curve.\n\nCopyright © 2026 Texas Instruments Incorporated\n\nSubmit Document Feedback 15\n\nProduct Folder Links: NA555 NE555 SA555 SE555",
     "raw_text": "Figure 7-3. Circuit for Pulse-Width Modulation\n\n7.2.2.1 Design Requirements\n\nClock input must have Vo, and Voy levels that are less than and greater than 1/3 x Vcc. Modulation input can vary from ground to Vcc. The application must be tolerant of a nonlinear transfer function; the relationship between modulation input and pulse width is not linear because the capacitor charge is RC-based with an negative exponential curve.\n\nCopyright © 2026 Texas Instruments Incorporated\n\nSubmit Document Feedback 15\n\nProduct Folder Links: NA555 NE555 SA555 SE555",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 15,
+        "x0": 0.3215,
+        "y0": 0.769,
+        "x1": 0.6783,
+        "y1": 0.7797,
+        "kind": "Title",
+        "text": "Figure 7-3. Circuit for Pulse-Width Modulation"
+      },
+      {
+        "page": 15,
+        "x0": 0.0921,
+        "y0": 0.7947,
+        "x1": 0.2939,
+        "y1": 0.8067,
+        "kind": "Title",
+        "text": "7.2.2.1 Design Requirements"
+      },
+      {
+        "page": 15,
+        "x0": 0.094,
+        "y0": 0.8178,
+        "x1": 0.9052,
+        "y1": 0.8728,
+        "kind": "NarrativeText",
+        "text": "Clock input must have Vo, and Voy levels that are less than and greater than 1/3 x Vcc. Modulation input can vary from ground to Vcc. The application must be tolerant of a nonlinear transfer function; the relationship between modulation input and pulse width is not linear because the capacitor charge is RC-based with an negative exponential curve."
+      },
+      {
+        "page": 15,
+        "x0": 0.0877,
+        "y0": 0.9355,
+        "x1": 0.3425,
+        "y1": 0.9465,
+        "kind": "NarrativeText",
+        "text": "Copyright © 2026 Texas Instruments Incorporated"
+      },
+      {
+        "page": 15,
+        "x0": 0.7055,
+        "y0": 0.9349,
+        "x1": 0.9115,
+        "y1": 0.9482,
+        "kind": "ListItem",
+        "text": "Submit Document Feedback 15"
+      },
+      {
+        "page": 15,
+        "x0": 0.348,
+        "y0": 0.9539,
+        "x1": 0.652,
+        "y1": 0.9647,
+        "kind": "NarrativeText",
+        "text": "Product Folder Links: NA555 NE555 SA555 SE555"
+      }
+    ]
   },
   {
     "source": "ne555",
@@ -237,6 +2441,116 @@
     "image_paths": [
       "dbv2/images/ne555_c23_img0.jpg",
       "dbv2/images/ne555_c23_img1.jpg"
+    ],
+    "regions": [
+      {
+        "page": 16,
+        "x0": 0.0911,
+        "y0": 0.0961,
+        "x1": 0.3312,
+        "y1": 0.1073,
+        "kind": "Title",
+        "text": "7.2.2.2 Detailed Design Procedure"
+      },
+      {
+        "page": 16,
+        "x0": 0.0949,
+        "y0": 0.1183,
+        "x1": 0.9051,
+        "y1": 0.1429,
+        "kind": "NarrativeText",
+        "text": "Choose Rag and C so that Ra x C = 1/4 [clock input period]. R, improves Voy, but is not required for TTL compatibility."
+      },
+      {
+        "page": 16,
+        "x0": 0.0933,
+        "y0": 0.1549,
+        "x1": 0.2689,
+        "y1": 0.1669,
+        "kind": "Title",
+        "text": "7.2.2.3 Application Curve"
+      },
+      {
+        "page": 16,
+        "x0": 0.3788,
+        "y0": 0.1838,
+        "x1": 0.6233,
+        "y1": 0.3821,
+        "kind": "Image",
+        "text": "Ra=3ko | C = 0.02 pF RL =1kQ See Figure 18 Modulation Input Volta Voltage - 2 V/div Capacitor Voltage Time - 0.5 ms/div"
+      },
+      {
+        "page": 16,
+        "x0": 0.3172,
+        "y0": 0.3825,
+        "x1": 0.6843,
+        "y1": 0.3932,
+        "kind": "FigureCaption",
+        "text": "Figure 7-4. Pulse-Width-Modulation Waveforms"
+      },
+      {
+        "page": 16,
+        "x0": 0.0924,
+        "y0": 0.4158,
+        "x1": 0.3421,
+        "y1": 0.4293,
+        "kind": "Title",
+        "text": "7.2.3 Pulse-Position Modulation"
+      },
+      {
+        "page": 16,
+        "x0": 0.0934,
+        "y0": 0.4394,
+        "x1": 0.9072,
+        "y1": 0.4815,
+        "kind": "NarrativeText",
+        "text": "As shown in Figure 7-5, any of these timers can be used as a pulse-position modulator. This application modulates the threshold voltage and, thereby, the time delay, of a free-running oscillator. Figure 7-6 shows a triangular-wave modulation signal for such a circuit; however, any wave shape can be used."
+      },
+      {
+        "page": 16,
+        "x0": 0.3168,
+        "y0": 0.4921,
+        "x1": 0.6696,
+        "y1": 0.7182,
+        "kind": "Image",
+        "text": "Vcc (5 V to 15 V) Modulation Input 5 Note A)"
+      },
+      {
+        "page": 16,
+        "x0": 0.3029,
+        "y0": 0.6694,
+        "x1": 0.3277,
+        "y1": 0.6787,
+        "kind": "Text",
+        "text": "(see"
+      },
+      {
+        "page": 16,
+        "x0": 0.6555,
+        "y0": 0.5919,
+        "x1": 0.6975,
+        "y1": 0.6018,
+        "kind": "Text",
+        "text": "Output"
+      },
+      {
+        "page": 16,
+        "x0": 0.2995,
+        "y0": 0.7294,
+        "x1": 0.6756,
+        "y1": 0.7387,
+        "kind": "FigureCaption",
+        "text": "Pin numbers shown are for the D, JG, P, PS, and PW packages."
+      },
+      {
+        "page": 16,
+        "x0": 0.3064,
+        "y0": 0.7451,
+        "x1": 0.6981,
+        "y1": 0.7911,
+        "kind": "ListItem",
+        "text": "NOTE A: The modulating signal can be direct or capacitively coupled to CONT. For direct coupling, the effects of modulation source voltage and impedance on the bias of the timer should be considered."
+      }
     ]
   },
   {
@@ -245,7 +2559,81 @@
     "summary": "Figure 7-5. Circuit for Pulse-Position Modulation\n\n7.2.3.1 Design Requirements\n\nBoth dc- and ac-coupled modulation input changes the upper and lower voltage thresholds for the timing capacitor. Both frequency and duty cycle vary with the modulation voltage.\n\n16 Submit Document Feedback\n\nCopyright © 2026 Texas Instruments Incorporated\n\nProduct Folder Links: NA555 NE555 SA555 SE555\n\n7.2.3.2 Detailed Design Procedure\n\nThe nominal output frequency and duty cycle are determined using the formulas in Section 6.3.2. R, improves Von, but R, is not required for TTL compatibility.",
     "raw_text": "Figure 7-5. Circuit for Pulse-Position Modulation\n\n7.2.3.1 Design Requirements\n\nBoth dc- and ac-coupled modulation input changes the upper and lower voltage thresholds for the timing capacitor. Both frequency and duty cycle vary with the modulation voltage.\n\n16 Submit Document Feedback\n\nCopyright © 2026 Texas Instruments Incorporated\n\nProduct Folder Links: NA555 NE555 SA555 SE555\n\n7.2.3.2 Detailed Design Procedure\n\nThe nominal output frequency and duty cycle are determined using the formulas in Section 6.3.2. R, improves Von, but R, is not required for TTL compatibility.",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 16,
+        "x0": 0.3114,
+        "y0": 0.804,
+        "x1": 0.6901,
+        "y1": 0.8146,
+        "kind": "Title",
+        "text": "Figure 7-5. Circuit for Pulse-Position Modulation"
+      },
+      {
+        "page": 16,
+        "x0": 0.0921,
+        "y0": 0.83,
+        "x1": 0.2942,
+        "y1": 0.8419,
+        "kind": "Title",
+        "text": "7.2.3.1 Design Requirements"
+      },
+      {
+        "page": 16,
+        "x0": 0.0962,
+        "y0": 0.8531,
+        "x1": 0.9031,
+        "y1": 0.8786,
+        "kind": "NarrativeText",
+        "text": "Both dc- and ac-coupled modulation input changes the upper and lower voltage thresholds for the timing capacitor. Both frequency and duty cycle vary with the modulation voltage."
+      },
+      {
+        "page": 16,
+        "x0": 0.0904,
+        "y0": 0.935,
+        "x1": 0.296,
+        "y1": 0.9481,
+        "kind": "ListItem",
+        "text": "16 Submit Document Feedback"
+      },
+      {
+        "page": 16,
+        "x0": 0.6574,
+        "y0": 0.9369,
+        "x1": 0.914,
+        "y1": 0.946,
+        "kind": "NarrativeText",
+        "text": "Copyright © 2026 Texas Instruments Incorporated"
+      },
+      {
+        "page": 16,
+        "x0": 0.3466,
+        "y0": 0.9549,
+        "x1": 0.6515,
+        "y1": 0.9644,
+        "kind": "NarrativeText",
+        "text": "Product Folder Links: NA555 NE555 SA555 SE555"
+      },
+      {
+        "page": 17,
+        "x0": 0.0911,
+        "y0": 0.095,
+        "x1": 0.3312,
+        "y1": 0.1078,
+        "kind": "Title",
+        "text": "7.2.3.2 Detailed Design Procedure"
+      },
+      {
+        "page": 17,
+        "x0": 0.094,
+        "y0": 0.1187,
+        "x1": 0.9046,
+        "y1": 0.1439,
+        "kind": "NarrativeText",
+        "text": "The nominal output frequency and duty cycle are determined using the formulas in Section 6.3.2. R, improves Von, but R, is not required for TTL compatibility."
+      }
+    ]
   },
   {
     "source": "ne555",
@@ -256,6 +2644,107 @@
     "image_paths": [
       "dbv2/images/ne555_c25_img0.jpg",
       "dbv2/images/ne555_c25_img1.jpg"
+    ],
+    "regions": [
+      {
+        "page": 17,
+        "x0": 0.0935,
+        "y0": 0.154,
+        "x1": 0.2693,
+        "y1": 0.1671,
+        "kind": "Title",
+        "text": "7.2.3.3 Application Curve"
+      },
+      {
+        "page": 17,
+        "x0": 0.3837,
+        "y0": 0.1849,
+        "x1": 0.6278,
+        "y1": 0.3682,
+        "kind": "Image",
+        "text": "A=3kQ R, Ri Ri iil ! Capacitor Voltage"
+      },
+      {
+        "page": 17,
+        "x0": 0.3765,
+        "y0": 0.2418,
+        "x1": 0.3829,
+        "y1": 0.2623,
+        "kind": "Text",
+        "text": "2 Vidiv"
+      },
+      {
+        "page": 17,
+        "x0": 0.3765,
+        "y0": 0.2644,
+        "x1": 0.3845,
+        "y1": 0.2927,
+        "kind": "Text",
+        "text": "Voltage -"
+      },
+      {
+        "page": 17,
+        "x0": 0.468,
+        "y0": 0.3686,
+        "x1": 0.5516,
+        "y1": 0.3769,
+        "kind": "FigureCaption",
+        "text": "Time - 0.1 ms/div"
+      },
+      {
+        "page": 17,
+        "x0": 0.3075,
+        "y0": 0.3826,
+        "x1": 0.693,
+        "y1": 0.3931,
+        "kind": "FigureCaption",
+        "text": "Figure 7-6. Pulse-Position-Modulation Waveforms"
+      },
+      {
+        "page": 17,
+        "x0": 0.0919,
+        "y0": 0.4159,
+        "x1": 0.2676,
+        "y1": 0.4292,
+        "kind": "Title",
+        "text": "7.2.4 Sequential Timer"
+      },
+      {
+        "page": 17,
+        "x0": 0.0905,
+        "y0": 0.4389,
+        "x1": 0.9087,
+        "y1": 0.5267,
+        "kind": "NarrativeText",
+        "text": "Many applications, such as computers, require signals for initializing conditions during start-up. Other applications, such as test equipment, require activation of test signals in sequence. These timing circuits can be connected to provide such sequential control. The timers can be used in various combinations of astable or monostable circuit connections, with or without modulation, for extremely flexible waveform control. Figure 7-7 shows a sequencer circuit with possible applications in many systems, and Figure 7-8 shows the output waveforms."
+      },
+      {
+        "page": 17,
+        "x0": 0.1096,
+        "y0": 0.5371,
+        "x1": 0.8975,
+        "y1": 0.771,
+        "kind": "Image",
+        "text": "Vcc RESET Vcc |, TRIG OUT api Ca =10 uF a - Output A ~ Ra = 100 kQ Pp Cp = 4.7 uF Cc = 14.7 LF Output B Rc = 100 kQ Output"
+      },
+      {
+        "page": 17,
+        "x0": 0.4696,
+        "y0": 0.7683,
+        "x1": 0.5415,
+        "y1": 0.7779,
+        "kind": "Text",
+        "text": "Rp = 100 kO"
+      },
+      {
+        "page": 17,
+        "x0": 0.0917,
+        "y0": 0.7798,
+        "x1": 0.4686,
+        "y1": 0.8038,
+        "kind": "NarrativeText",
+        "text": "Pin numbers shown are for the D, JG, P, PS, and PW packages. NOTE A: Scloses momentarily at t = 0."
+      }
     ]
   },
   {
@@ -266,6 +2755,134 @@
     "tables_html": [],
     "image_paths": [
       "dbv2/images/ne555_c26_img0.jpg"
+    ],
+    "regions": [
+      {
+        "page": 17,
+        "x0": 0.3637,
+        "y0": 0.8165,
+        "x1": 0.6364,
+        "y1": 0.829,
+        "kind": "Title",
+        "text": "Figure 7-7. Sequential Timer Circuit"
+      },
+      {
+        "page": 17,
+        "x0": 0.092,
+        "y0": 0.8443,
+        "x1": 0.2929,
+        "y1": 0.8556,
+        "kind": "Title",
+        "text": "7.2.4.1 Design Requirements"
+      },
+      {
+        "page": 17,
+        "x0": 0.0932,
+        "y0": 0.8658,
+        "x1": 0.9075,
+        "y1": 0.9071,
+        "kind": "NarrativeText",
+        "text": "The sequential timer application chains together multiple mono-stable timers. The joining components are the 33kQ resistors and 0.001uF capacitors. The output high to low edge passes a 10us start pulse to the next monostable."
+      },
+      {
+        "page": 17,
+        "x0": 0.7058,
+        "y0": 0.9351,
+        "x1": 0.9105,
+        "y1": 0.9481,
+        "kind": "ListItem",
+        "text": "Submit Document Feedback 17"
+      },
+      {
+        "page": 17,
+        "x0": 0.3487,
+        "y0": 0.9536,
+        "x1": 0.6519,
+        "y1": 0.9649,
+        "kind": "NarrativeText",
+        "text": "Product Folder Links: NA555 NE555 SA555 SE555"
+      },
+      {
+        "page": 17,
+        "x0": 0.8948,
+        "y0": 0.7462,
+        "x1": 0.9032,
+        "y1": 0.754,
+        "kind": "Text",
+        "text": "C"
+      },
+      {
+        "page": 18,
+        "x0": 0.0913,
+        "y0": 0.0969,
+        "x1": 0.3306,
+        "y1": 0.1071,
+        "kind": "Title",
+        "text": "7.2.4.2 Detailed Design Procedure"
+      },
+      {
+        "page": 18,
+        "x0": 0.0913,
+        "y0": 0.1181,
+        "x1": 0.7188,
+        "y1": 0.1292,
+        "kind": "NarrativeText",
+        "text": "The timing resistors and capacitors can be chosen using this formula. ty = 1.1 x R x C."
+      },
+      {
+        "page": 18,
+        "x0": 0.0937,
+        "y0": 0.141,
+        "x1": 0.2681,
+        "y1": 0.1519,
+        "kind": "Title",
+        "text": "7.2.4.3 Application Curve"
+      },
+      {
+        "page": 18,
+        "x0": 0.3533,
+        "y0": 0.1686,
+        "x1": 0.6538,
+        "y1": 0.353,
+        "kind": "Image",
+        "text": "See Figure Output A 1.1 RpCg"
+      },
+      {
+        "page": 18,
+        "x0": 0.3479,
+        "y0": 0.2314,
+        "x1": 0.3546,
+        "y1": 0.2517,
+        "kind": "Text",
+        "text": "5 V/div"
+      },
+      {
+        "page": 18,
+        "x0": 0.3479,
+        "y0": 0.254,
+        "x1": 0.3563,
+        "y1": 0.2821,
+        "kind": "Text",
+        "text": "Voltage -"
+      },
+      {
+        "page": 18,
+        "x0": 0.4679,
+        "y0": 0.3536,
+        "x1": 0.55,
+        "y1": 0.361,
+        "kind": "FigureCaption",
+        "text": "t- Time - 1 s/div"
+      },
+      {
+        "page": 18,
+        "x0": 0.3435,
+        "y0": 0.3667,
+        "x1": 0.6609,
+        "y1": 0.3785,
+        "kind": "FigureCaption",
+        "text": "Figure 7-8. Sequential Timer Waveforms"
+      }
     ]
   },
   {
@@ -274,7 +2891,81 @@
     "summary": "7.3 Power Supply Recommendations\n\nThe Nx555 and Sx555 precision timers are designed to operate from an input voltage supply range between 4.5V and 16V (18V for SE555). A bypass capacitor is highly recommended from Vcc to the ground pin; a ceramic 0.1uF capacitor is sufficient.\n\n18 Submit Document Feedback\n\nCopyright © 2026 Texas Instruments Incorporated\n\nProduct Folder Links: NA555 NE555 SA555 SE555\n\n8 Device and Documentation Support\n\n8.1 Receiving Notification of Documentation Updates\n\nTo receive notification of documentation updates, navigate to the device product folder on ti.com. Click on Notifications to register and receive a weekly digest of any product information that has changed. For change details, review the revision history included in any revised document.",
     "raw_text": "7.3 Power Supply Recommendations\n\nThe Nx555 and Sx555 precision timers are designed to operate from an input voltage supply range between 4.5V and 16V (18V for SE555). A bypass capacitor is highly recommended from Vcc to the ground pin; a ceramic 0.1uF capacitor is sufficient.\n\n18 Submit Document Feedback\n\nCopyright © 2026 Texas Instruments Incorporated\n\nProduct Folder Links: NA555 NE555 SA555 SE555\n\n8 Device and Documentation Support\n\n8.1 Receiving Notification of Documentation Updates\n\nTo receive notification of documentation updates, navigate to the device product folder on ti.com. Click on Notifications to register and receive a weekly digest of any product information that has changed. For change details, review the revision history included in any revised document.",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 18,
+        "x0": 0.0908,
+        "y0": 0.4007,
+        "x1": 0.4094,
+        "y1": 0.4156,
+        "kind": "Title",
+        "text": "7.3 Power Supply Recommendations"
+      },
+      {
+        "page": 18,
+        "x0": 0.0937,
+        "y0": 0.4257,
+        "x1": 0.9098,
+        "y1": 0.4673,
+        "kind": "NarrativeText",
+        "text": "The Nx555 and Sx555 precision timers are designed to operate from an input voltage supply range between 4.5V and 16V (18V for SE555). A bypass capacitor is highly recommended from Vcc to the ground pin; a ceramic 0.1uF capacitor is sufficient."
+      },
+      {
+        "page": 18,
+        "x0": 0.0903,
+        "y0": 0.9355,
+        "x1": 0.2963,
+        "y1": 0.9478,
+        "kind": "ListItem",
+        "text": "18 Submit Document Feedback"
+      },
+      {
+        "page": 18,
+        "x0": 0.6569,
+        "y0": 0.9371,
+        "x1": 0.9133,
+        "y1": 0.946,
+        "kind": "NarrativeText",
+        "text": "Copyright © 2026 Texas Instruments Incorporated"
+      },
+      {
+        "page": 18,
+        "x0": 0.3491,
+        "y0": 0.954,
+        "x1": 0.6509,
+        "y1": 0.9646,
+        "kind": "NarrativeText",
+        "text": "Product Folder Links: NA555 NE555 SA555 SE555"
+      },
+      {
+        "page": 19,
+        "x0": 0.0915,
+        "y0": 0.0951,
+        "x1": 0.446,
+        "y1": 0.1118,
+        "kind": "Title",
+        "text": "8 Device and Documentation Support"
+      },
+      {
+        "page": 19,
+        "x0": 0.0931,
+        "y0": 0.116,
+        "x1": 0.5503,
+        "y1": 0.1321,
+        "kind": "Title",
+        "text": "8.1 Receiving Notification of Documentation Updates"
+      },
+      {
+        "page": 19,
+        "x0": 0.0943,
+        "y0": 0.1423,
+        "x1": 0.9077,
+        "y1": 0.1843,
+        "kind": "NarrativeText",
+        "text": "To receive notification of documentation updates, navigate to the device product folder on ti.com. Click on Notifications to register and receive a weekly digest of any product information that has changed. For change details, review the revision history included in any revised document."
+      }
+    ]
   },
   {
     "source": "ne555",
@@ -282,7 +2973,54 @@
     "summary": "8.2 Support Resources\n\nTl E2E™ support forums are an engineer's go-to source for fast, verified answers and design help — straight from the experts. Search existing answers or ask your own question to get the quick design help you need.\n\nLinked content is provided \"AS IS\" by the respective contributors. They do not constitute TI specifications and do not necessarily reflect TI's views; see Tl's Terms of Use.\n\n8.3 Trademarks\n\nTI E2E™ is a trademark of Texas Instruments. All trademarks are the property of their respective owners.",
     "raw_text": "8.2 Support Resources\n\nTl E2E™ support forums are an engineer's go-to source for fast, verified answers and design help — straight from the experts. Search existing answers or ask your own question to get the quick design help you need.\n\nLinked content is provided \"AS IS\" by the respective contributors. They do not constitute TI specifications and do not necessarily reflect TI's views; see Tl's Terms of Use.\n\n8.3 Trademarks\n\nTI E2E™ is a trademark of Texas Instruments. All trademarks are the property of their respective owners.",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 19,
+        "x0": 0.0918,
+        "y0": 0.1947,
+        "x1": 0.2901,
+        "y1": 0.2095,
+        "kind": "Title",
+        "text": "8.2 Support Resources"
+      },
+      {
+        "page": 19,
+        "x0": 0.0967,
+        "y0": 0.2212,
+        "x1": 0.9053,
+        "y1": 0.2467,
+        "kind": "NarrativeText",
+        "text": "Tl E2E™ support forums are an engineer's go-to source for fast, verified answers and design help — straight from the experts. Search existing answers or ask your own question to get the quick design help you need."
+      },
+      {
+        "page": 19,
+        "x0": 0.0977,
+        "y0": 0.2592,
+        "x1": 0.9046,
+        "y1": 0.2838,
+        "kind": "NarrativeText",
+        "text": "Linked content is provided \"AS IS\" by the respective contributors. They do not constitute TI specifications and do not necessarily reflect TI's views; see Tl's Terms of Use."
+      },
+      {
+        "page": 19,
+        "x0": 0.0933,
+        "y0": 0.297,
+        "x1": 0.2256,
+        "y1": 0.3087,
+        "kind": "Title",
+        "text": "8.3 Trademarks"
+      },
+      {
+        "page": 19,
+        "x0": 0.0942,
+        "y0": 0.3151,
+        "x1": 0.5252,
+        "y1": 0.3402,
+        "kind": "NarrativeText",
+        "text": "TI E2E™ is a trademark of Texas Instruments. All trademarks are the property of their respective owners."
+      }
+    ]
   },
   {
     "source": "ne555",
@@ -292,6 +3030,44 @@
     "tables_html": [],
     "image_paths": [
       "dbv2/images/ne555_c29_img0.jpg"
+    ],
+    "regions": [
+      {
+        "page": 19,
+        "x0": 0.0932,
+        "y0": 0.3492,
+        "x1": 0.3968,
+        "y1": 0.3609,
+        "kind": "Title",
+        "text": "8.4 Electrostatic Discharge Caution"
+      },
+      {
+        "page": 19,
+        "x0": 0.0969,
+        "y0": 0.3821,
+        "x1": 0.141,
+        "y1": 0.4151,
+        "kind": "Image",
+        "text": "y’ {y AN"
+      },
+      {
+        "page": 19,
+        "x0": 0.1973,
+        "y0": 0.3684,
+        "x1": 0.8851,
+        "y1": 0.3894,
+        "kind": "NarrativeText",
+        "text": "This integrated circuit can be damaged by ESD. Texas Instruments recommends that all integrated circuits be handled with appropriate precautions. Failure to observe proper handling and installation procedures can cause damage."
+      },
+      {
+        "page": 19,
+        "x0": 0.1996,
+        "y0": 0.398,
+        "x1": 0.9001,
+        "y1": 0.4305,
+        "kind": "NarrativeText",
+        "text": "ESD damage can range from subtle performance degradation to complete device failure. Precision integrated circuits may be more susceptible to damage because very small parametric changes could cause the device not to meet its published specifications."
+      }
     ]
   },
   {
@@ -302,7 +3078,117 @@
     "tables_html": [
       "<table><tbody><tr><td>Updated Deleted package thermal impedance specifications from Absolute Maximum Ratings and added Thermal Information table with updated per-package thermal specifications. ................:::cccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeesneeeeeees</td></tr><tr><td>Deleted Handling Ratings and moved storage temperature specification to Absolute Maximum Ratings ........ Added ESD Ratings table.................ccccccccccceceeeeeeenneeeeeeeeeeeeceeeeeeeeeeeeeeeesececaaeaeeeeeeeeeseeecneneeeeeeeeeeseseeeessieeeeeeeeeeeeees</td></tr><tr><td>Deleted redundant input voltage specification in Recommended Operating Conditions ..............:cccccceseeeeeeeees Changed Operating Characteristics title to Switching Characteristics, and clarified that values are specified by design or characterization and are not production tested.</td></tr><tr><td>...............cccccccccccececeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeseeeess Deleted initial error of timing interval specification in Switching Characteristics and clarified that output rise</td></tr><tr><td>and fall times are 20% to 80% and 80% to 20%, respectively.............cceccecceeeceeeeeeeeeeeeeeeeneeeeeeeeeeeeseeesssneeeeeeeees Changed functional block diagram to simplified schematic and moved to OvervieW..............:::ccceeeeeeeeeeeeeteees 1C</td></tr></tbody></table>"
     ],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 19,
+        "x0": 0.0924,
+        "y0": 0.4529,
+        "x1": 0.1987,
+        "y1": 0.4645,
+        "kind": "Title",
+        "text": "8.5 Glossary"
+      },
+      {
+        "page": 19,
+        "x0": 0.0978,
+        "y0": 0.478,
+        "x1": 0.6987,
+        "y1": 0.4884,
+        "kind": "NarrativeText",
+        "text": "TI Glossary This glossary lists and explains terms, acronyms, and definitions."
+      },
+      {
+        "page": 19,
+        "x0": 0.0935,
+        "y0": 0.5139,
+        "x1": 0.2635,
+        "y1": 0.5265,
+        "kind": "Title",
+        "text": "9 Revision History"
+      },
+      {
+        "page": 19,
+        "x0": 0.0965,
+        "y0": 0.5327,
+        "x1": 0.7933,
+        "y1": 0.543,
+        "kind": "NarrativeText",
+        "text": "NOTE: Page numbers for previous revisions may differ from page numbers in the current version."
+      },
+      {
+        "page": 19,
+        "x0": 0.0967,
+        "y0": 0.5552,
+        "x1": 0.6229,
+        "y1": 0.5662,
+        "kind": "Title",
+        "text": "Changes from Revision J (February 2025) to Revision K (March 2026)"
+      },
+      {
+        "page": 19,
+        "x0": 0.0934,
+        "y0": 0.5753,
+        "x1": 0.0975,
+        "y1": 0.5787,
+        "kind": "Text",
+        "text": "¢"
+      },
+      {
+        "page": 19,
+        "x0": 0.1045,
+        "y0": 0.5727,
+        "x1": 0.8924,
+        "y1": 0.5837,
+        "kind": "ListItem",
+        "text": "Updated all device characteristic curves in the Typical CharacteristicS SeCtiION..................cccceeeeseeeeeeeeeeeeeeeeeteees"
+      },
+      {
+        "page": 19,
+        "x0": 0.8692,
+        "y0": 0.5548,
+        "x1": 0.9066,
+        "y1": 0.5818,
+        "kind": "Text",
+        "text": "Page 8"
+      },
+      {
+        "page": 19,
+        "x0": 0.088,
+        "y0": 0.6237,
+        "x1": 0.9053,
+        "y1": 0.8548,
+        "kind": "Table",
+        "text": "Changes from Revision | (September 2014) to Revision J (February 2025) Page ¢ Updated list of end equipment in APpliCatiONS .............ccccccccccececceecceceeeeeeeececeeeaeeeeeeeeeeeesecececeeeeeeeeeeseseeessneaeeeeeess 1 * Updated Device Information table...............ccccccccccccecccceeeeeceeeeeeeeeaeeeeeeeeeeeeseecaaaeeeeeeeeeeseceeeccaeeeeeeeeesesseeesnieeeeeeess 1 * Deleted package thermal impedance specifications from Absolute Maximum Ratings and added Thermal Information table with updated per-package thermal specifications. ................:::cccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeesneeeeeees 4 * Deleted Handling Ratings and moved storage temperature specification to Absolute Maximum Ratings ........ 4 Sy a\\0(0(-10 Mf ty BI n¢-111 10 (=| 0) (- ee 4 * Deleted redundant input voltage specification in Recommended Operating Conditions ...........::::cccccccceceeeeeees 4 * Changed Operating Characteristics title to Switching Characteristics, and clarified that values are specified by design or characterization and are not production tested. ...............cccccccccccececeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeseeeess 7 ¢ Deleted initial error of timing interval specification in Switching Characteristics and clarified that output rise and fall times are 20% to 80% and 80% to 20%, respectively.............cceccecceeeceeeeeeeeeeeeeeeeneeeeeeeeeeeeseeesssneeeeeeeees 7 * Changed functional block diagram to simplified schematic and moved to OvervieW...........::::cceceeereeeeeeneeeees 10 ¢ Updated Functional BlOCK Di@Qrarm ..........cccccccccccceceeceeeeeeeeeceeeeeeeeeeceeeeeeeeeceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeseneees 10 ¢ Added CONT pin table note to Table 6-1, FUNCTION Table ........ ccc ccccccccccccccccccccceececeeeceeececeeeceeeeeseseeeeseeeesenenenanss 13"
+      },
+      {
+        "page": 19,
+        "x0": 0.0874,
+        "y0": 0.9368,
+        "x1": 0.3427,
+        "y1": 0.9461,
+        "kind": "NarrativeText",
+        "text": "Copyright © 2026 Texas Instruments Incorporated"
+      },
+      {
+        "page": 19,
+        "x0": 0.706,
+        "y0": 0.9349,
+        "x1": 0.9108,
+        "y1": 0.9481,
+        "kind": "ListItem",
+        "text": "Submit Document Feedback 19"
+      },
+      {
+        "page": 19,
+        "x0": 0.3486,
+        "y0": 0.9544,
+        "x1": 0.6521,
+        "y1": 0.9646,
+        "kind": "NarrativeText",
+        "text": "Product Folder Links: NA555 NE555 SA555 SE555"
+      }
+    ]
   },
   {
     "source": "ne555",
@@ -310,7 +3196,63 @@
     "summary": "10 Mechanical, Packaging, and Orderable Information\n\nThe following pages include mechanical packaging and orderable information. This information is the most current data available for the designated devices. This data is subject to change without notice and revision of this document. For browser-based versions of this data sheet, refer to the left-side navigation.\n\n20 Submit Document Feedback\n\nCopyright © 2026 Texas Instruments Incorporated\n\nProduct Folder Links: NA555 NE555 SA555 SE555\n\n18-Sep-2026",
     "raw_text": "10 Mechanical, Packaging, and Orderable Information\n\nThe following pages include mechanical packaging and orderable information. This information is the most current data available for the designated devices. This data is subject to change without notice and revision of this document. For browser-based versions of this data sheet, refer to the left-side navigation.\n\n20 Submit Document Feedback\n\nCopyright © 2026 Texas Instruments Incorporated\n\nProduct Folder Links: NA555 NE555 SA555 SE555\n\n18-Sep-2026",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 20,
+        "x0": 0.0949,
+        "y0": 0.0964,
+        "x1": 0.593,
+        "y1": 0.1117,
+        "kind": "Title",
+        "text": "10 Mechanical, Packaging, and Orderable Information"
+      },
+      {
+        "page": 20,
+        "x0": 0.0935,
+        "y0": 0.1215,
+        "x1": 0.9088,
+        "y1": 0.1647,
+        "kind": "NarrativeText",
+        "text": "The following pages include mechanical packaging and orderable information. This information is the most current data available for the designated devices. This data is subject to change without notice and revision of this document. For browser-based versions of this data sheet, refer to the left-side navigation."
+      },
+      {
+        "page": 20,
+        "x0": 0.0906,
+        "y0": 0.936,
+        "x1": 0.2959,
+        "y1": 0.9476,
+        "kind": "ListItem",
+        "text": "20 Submit Document Feedback"
+      },
+      {
+        "page": 20,
+        "x0": 0.6569,
+        "y0": 0.9371,
+        "x1": 0.9133,
+        "y1": 0.946,
+        "kind": "NarrativeText",
+        "text": "Copyright © 2026 Texas Instruments Incorporated"
+      },
+      {
+        "page": 20,
+        "x0": 0.3491,
+        "y0": 0.954,
+        "x1": 0.6508,
+        "y1": 0.9646,
+        "kind": "NarrativeText",
+        "text": "Product Folder Links: NA555 NE555 SA555 SE555"
+      },
+      {
+        "page": 21,
+        "x0": 0.8984,
+        "y0": 0.0837,
+        "x1": 0.9523,
+        "y1": 0.1005,
+        "kind": "NarrativeText",
+        "text": "18-Sep-2026"
+      }
+    ]
   },
   {
     "source": "ne555",
@@ -320,7 +3262,27 @@
     "tables_html": [
       "<table><thead><tr><th>Irderable part number</th><th>Status (1)</th><th>Material type (2)</th><th>Package | Pins</th><th>Package qty | Carrier</th><th>RoHS (3)</th><th>Lead finish/ Ball material (4)</th><th>MSL rating/ Peak reflow (5)</th><th>Op temp (°C)</th><th>Part marking (6)</th></tr></thead><tbody><tr><td>JM38510/10901BPA</td><td>Active</td><td>Production</td><td>CDIP (JG) | 8</td><td>50 | TUBE</td><td>No</td><td>SNPB</td><td>N/A for Pkg Type</td><td>-55 to 125</td><td>JM38510 /10901BPA</td></tr><tr><td>JM38510/10901BPA.A</td><td>Active</td><td>Production</td><td>CDIP (JG) | 8</td><td>50 | TUBE</td><td>No</td><td>SNPB</td><td>N/A for Pkg Type</td><td>-55 to 125</td><td>JM38510 /10901BPA</td></tr><tr><td>NA555D</td><td>Obsolete</td><td>Production</td><td>SOIC (D) | 8</td><td>-</td><td>-</td><td>Call TI</td><td>Call TI</td><td>-40 to 105</td><td>NA555</td></tr><tr><td>NA555DR</td><td>Active</td><td>Production</td><td>SOIC (D) | 8</td><td>2500 | LARGE T&amp;R</td><td>Yes</td><td>NIPDAU</td><td>Level-1-260C-UNLIM</td><td>-40 to 105</td><td>NA555</td></tr><tr><td>NA555DR.A</td><td>Active</td><td>Production</td><td>SOIC (D) | 8</td><td>2500 | LARGE T&amp;R</td><td>Yes</td><td>NIPDAU</td><td>Level-1-260C-UNLIM</td><td>-40 to 105</td><td>NA555</td></tr><tr><td>NA555P</td><td>Active</td><td>Production</td><td>PDIP (P) | 8</td><td>50 | TUBE</td><td>Yes</td><td>NIPDAU | SN</td><td>N/A for Pkg Type</td><td>-40 to 105</td><td>NA555P</td></tr><tr><td>NA555P..A</td><td>Active</td><td>Production</td><td>PDIP (P) | 8</td><td>50 | TUBE</td><td>Yes</td><td>NIPDAU</td><td>N/A for Pkg Type</td><td>-40 to 105</td><td>NA555P</td></tr><tr><td>NA555PE4</td><td>Active</td><td>Production</td><td>PDIP (P) | 8</td><td>50 | TUBE</td><td>Yes</td><td>NIPDAU</td><td>N/A for Pkg Type</td><td>-40 to 105</td><td>NA555P</td></tr><tr><td>NA555PE4.A</td><td>Active</td><td>Production</td><td>PDIP (P) | 8</td><td>50 | TUBE</td><td>Yes</td><td>NIPDAU</td><td>N/A for Pkg Type</td><td>-40 to 105</td><td>NA555P</td></tr><tr><td>NE555D</td><td>Obsolete</td><td>— Production</td><td>SOIC (D) | 8</td><td>-</td><td>-</td><td>Call TI</td><td>Call TI</td><td>0 to 70</td><td>NE555</td></tr><tr><td>NE555DR</td><td>Active</td><td>Production</td><td>SOIC (D) | 8</td><td>2500 | LARGE T&amp;R</td><td>Yes</td><td>NIPDAU | SN</td><td>Level-1-260C-UNLIM</td><td>0 to 70</td><td>NE555</td></tr><tr><td>NE555DR.A</td><td>Active</td><td>Production</td><td>SOIC (D) | 8</td><td>2500 | LARGE T&amp;R</td><td>Yes</td><td>NIPDAU</td><td>Level-1-260C-UNLIM</td><td>0 to 70</td><td>NE555</td></tr><tr><td>NE555DR1G4</td><td>Active</td><td>Production</td><td>SOIC (D) | 8</td><td>2500 | LARGE T&amp;R</td><td>Yes</td><td>NIPDAU</td><td>Level-1-260C-UNLIM</td><td>0 to 70</td><td>NE555</td></tr><tr><td>NE555DR1G4.A</td><td>Active</td><td>Production</td><td>SOIC (D) | 8</td><td>2500 | LARGE T&amp;R</td><td>Yes</td><td>NIPDAU</td><td>Level-1-260C-UNLIM</td><td>0 to 70</td><td>NE555</td></tr><tr><td>NE555DRG4</td><td>Obsolete</td><td>— Production</td><td>SOIC (D) | 8</td><td>-</td><td>-</td><td>Call TI</td><td>Call TI</td><td>0 to 70</td><td>NE555</td></tr><tr><td>NE555P</td><td>Active</td><td>Production</td><td>PDIP (P) | 8</td><td>50 | TUBE</td><td>Yes</td><td>NIPDAU | SN</td><td>N/A for Pkg Type</td><td>0 to 70</td><td>NE555P</td></tr><tr><td>NE555P..A</td><td>Active</td><td>Production</td><td>PDIP (P) | 8</td><td>50 | TUBE</td><td>Yes</td><td>NIPDAU</td><td>N/A for Pkg Type</td><td>0 to 70</td><td>NE555P</td></tr><tr><td>NE555PE4</td><td>Active</td><td>Production</td><td>PDIP (P) | 8</td><td>50 | TUBE</td><td>Yes</td><td>NIPDAU</td><td>N/A for Pkg Type</td><td>0 to 70</td><td>NE555P</td></tr><tr><td>NE555PE4.A</td><td>Active</td><td>Production</td><td>PDIP (P) | 8</td><td>50 | TUBE</td><td>Yes</td><td>NIPDAU</td><td>N/A for Pkg Type</td><td>0 to 70</td><td>NE555P</td></tr><tr><td>NE555PS</td><td>Active</td><td>Production</td><td>SO (PS) | 8</td><td>80 | TUBE</td><td>Yes</td><td>NIPDAU</td><td>Level-1-260C-UNLIM</td><td>-</td><td>N555</td></tr><tr><td>NE555PS.A</td><td>Active</td><td>Production</td><td>SO (PS) | 8</td><td>80 | TUBE</td><td>Yes</td><td>NIPDAU</td><td>Level-1-260C-UNLIM</td><td>0 to 70</td><td>N555</td></tr><tr><td>NE555PSR</td><td>Active</td><td>Production</td><td>SO (PS) | 8</td><td>2000 | LARGE T&amp;R</td><td>Yes</td><td>NIPDAU</td><td>Level-1-260C-UNLIM</td><td>0 to 70</td><td>N555</td></tr><tr><td>NE555PSR.A</td><td>Active</td><td>Production</td><td>SO (PS) | 8</td><td>2000 | LARGE T&amp;R</td><td>Yes</td><td>NIPDAU</td><td>Level-1-260C-UNLIM</td><td>0 to 70</td><td>N555</td></tr><tr><td>NE555PW</td><td>Obsolete</td><td>Production</td><td>TSSOP (PW) | 8</td><td>-</td><td>-</td><td>Call TI</td><td>Call TI</td><td>0 to 70</td><td>N555</td></tr><tr><td>NE555PWR</td><td>Active</td><td>Production</td><td>TSSOP (PW) | 8</td><td>2000 | LARGE T&amp;R</td><td>Yes</td><td>NIPDAU</td><td>Level-1-260C-UNLIM</td><td>0 to 70</td><td>N555</td></tr><tr><td>NE555PWR.A</td><td>Active</td><td>Production</td><td>TSSOP (PW) | 8</td><td>2000 | LARGE T&amp;R</td><td>Yes</td><td>NIPDAU</td><td>Level-1-260C-UNLIM</td><td>0 to 70</td><td>N555</td></tr><tr><td>SA555D</td><td>Obsolete</td><td>Production</td><td>SOIC (D) | 8</td><td>-</td><td>-</td><td>Call TI</td><td>Call TI</td><td>-40 to 85</td><td>SA555</td></tr></tbody></table>"
     ],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 21,
+        "x0": 0.0258,
+        "y0": 0.1681,
+        "x1": 0.2057,
+        "y1": 0.1869,
+        "kind": "Title",
+        "text": "PACKAGING INFORMATION"
+      },
+      {
+        "page": 21,
+        "x0": 0.0452,
+        "y0": 0.1959,
+        "x1": 0.9624,
+        "y1": 0.9184,
+        "kind": "Table",
+        "text": "Orderable part number Status Material type Package | Pins Package qty | Carrier RoHS Lead finish/ MSL rating/ Op temp (°C) Part marking (1) (2) (3) Ball material Peak reflow (6) (4) (5) JM38510/10901BPA Active Production CDIP (JG) | 8 50 | TUBE No SNPB N/A for Pkg Type -55 to 125 JM38510 /10901BPA JM38510/10901BPA.A Active Production CDIP (JG) | 8 50 | TUBE No SNPB N/A for Pkg Type -55 to 125 JM38510 /10901BPA NA555D Obsolete Production SOIC (D) | 8 - - Call TI Call TI -40 to 105 NA555 NA555DR Active Production SOIC (D) | 8 2500 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM -40 to 105 NA555 NA555DR.A Active Production SOIC (D) | 8 2500 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM -40 to 105 NA555 NA555P Active Production PDIP (P) | 8 50 | TUBE Yes NIPDAU | SN N/A for Pkg Type -40 to 105 NA555P NA555P..A Active Production PDIP (P) | 8 50 | TUBE Yes NIPDAU N/A for Pkg Type -40 to 105 NA555P NA555PE4 Active Production PDIP (P) | 8 50 | TUBE Yes NIPDAU N/A for Pkg Type -40 to 105 NA555P NA555PE4.A Active Production PDIP (P) | 8 50 | TUBE Yes NIPDAU N/A for Pkg Type -40 to 105 NA555P NE555D Obsolete — Production SOIC (D) | 8 - - Call TI Call TI 0 to 70 NE555 NE555DR Active Production SOIC (D) | 8 2500 | LARGE T&R Yes NIPDAU | SN Level-1-260C-UNLIM 0 to 70 NE555 NE555DR.A Active Production SOIC (D) | 8 2500 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM 0 to 70 NE555 NE555DR1G4 Active Production SOIC (D) | 8 2500 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM 0 to 70 NE555 NE555DR1G4.A Active Production SOIC (D) | 8 2500 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM 0 to 70 NE555 NE555DRG4 Obsolete — Production SOIC (D) | 8 - - Call TI Call TI 0 to 70 NE555 NE555P Active Production PDIP (P) | 8 50 | TUBE Yes NIPDAU | SN N/A for Pkg Type 0 to 70 NE555P NE555P..A Active Production PDIP (P) | 8 50 | TUBE Yes NIPDAU N/A for Pkg Type 0 to 70 NE555P NE555PE4 Active Production PDIP (P) | 8 50 | TUBE Yes NIPDAU N/A for Pkg Type 0 to 70 NE555P NE555PE4.A Active Production PDIP (P) | 8 50 | TUBE Yes NIPDAU N/A for Pkg Type 0 to 70 NE555P NE555PS Active Production SO (PS) | 8 80 | TUBE Yes NIPDAU Level-1-260C-UNLIM - N555 NE555PS.A Active Production SO (PS) | 8 80 | TUBE Yes NIPDAU Level-1-260C-UNLIM 0 to 70 N555 NE555PSR Active Production SO (PS) | 8 2000 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM 0 to 70 N555 NE555PSR.A Active Production SO (PS) | 8 2000 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM 0 to 70 N555 NE555PW Obsolete Production TSSOP (PW) | 8 - - Call TI Call TI 0 to 70 N555 NE555PWR Active Production TSSOP (PW) | 8 2000 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM 0 to 70 N555 NE555PWR.A Active Production TSSOP (PW) | 8 2000 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM 0 to 70 N555 SA555D Obsolete Production SOIC (D) | 8 - - Call TI Call TI -40 to 85 SA555 SA555DR SOIC (D) 8 2500 LARGE T&R Yes NIPDAU SN -40 to 85 SA555"
+      }
+    ]
   },
   {
     "source": "ne555",
@@ -330,7 +3292,72 @@
     "tables_html": [
       "<table><thead><tr><th>Orderable part number</th><th>Status (1)</th><th>Material type (2)</th><th>Package | Pins</th><th>Package qty |</th><th>Carrier</th><th>RoHS (3)</th><th>Lead finish/ Ball material (4)</th><th>MSL rating/ Peak reflow (5)</th><th>Op temp (°C)</th><th>Part marking (6)</th></tr></thead><tbody><tr><td>SA555DR.A</td><td>Active</td><td>Production</td><td>SOIC (D) | 8</td><td>2500 | LARGE</td><td>T&amp;R</td><td>Yes</td><td>NIPDAU</td><td>Level-1-260C-UNLIM</td><td>-40 to 85</td><td>SA555</td></tr><tr><td>SA555DRG4</td><td>Obsolete</td><td>Production</td><td>SOIC (D) | 8</td><td>-</td><td></td><td>-</td><td>Call TI</td><td>Call TI</td><td>-40 to 85</td><td>SA555</td></tr><tr><td>SA555P</td><td>Active</td><td>Production</td><td>PDIP (P) | 8</td><td>50 | TUBE</td><td></td><td>Yes</td><td>NIPDAU</td><td>N/A for Pkg Type</td><td>-40 to 85</td><td>SA555P</td></tr><tr><td>SA555P..A</td><td>Active</td><td>Production</td><td>PDIP (P) | 8</td><td>50 | TUBE</td><td></td><td>Yes</td><td>NIPDAU</td><td>N/A for Pkg Type</td><td>-40 to 85</td><td>SA555P</td></tr><tr><td>SE555DR</td><td>Active</td><td>Production</td><td>SOIC (D) | 8</td><td>2500 | LARGE</td><td>T&amp;R</td><td>Yes</td><td>NIPDAU</td><td>Level-1-260C-UNLIM</td><td>-55 to 125</td><td>SE555</td></tr><tr><td>SE555DR.A</td><td>Active</td><td>Production</td><td>SOIC (D) | 8</td><td>2500 | LARGE</td><td>T&amp;R</td><td>Yes</td><td>NIPDAU</td><td>Level-1-260C-UNLIM</td><td>-55 to 125</td><td>SE555</td></tr><tr><td>SE555DRG4</td><td>Active</td><td>Production</td><td>SOIC (D) | 8</td><td>2500 | LARGE</td><td>T&amp;R</td><td>Yes</td><td>NIPDAU</td><td>Level-1-260C-UNLIM</td><td>-55 to 125</td><td>SE555</td></tr><tr><td>SE555DRG4.A</td><td>Active</td><td>Production</td><td>SOIC (D) | 8</td><td>2500 | LARGE</td><td>T&amp;R</td><td>Yes</td><td>NIPDAU</td><td>Level-1-260C-UNLIM</td><td>-55 to 125</td><td>SE555</td></tr><tr><td>SE555FKB</td><td>Active</td><td>Production</td><td>LCCC (Fk) | 20</td><td>55 | TUBE</td><td></td><td>No</td><td>SNPB</td><td>N/A for Pkg Type</td><td>-55 to 125</td><td>SE555FKB</td></tr><tr><td>SE555FKB.A</td><td>Active</td><td>Production</td><td>LCCC (Fk) | 20</td><td>55 | TUBE</td><td></td><td>No</td><td>SNPB</td><td>N/A for Pkg Type</td><td>-55 to 125</td><td>SE555FKB</td></tr><tr><td>SE555JG</td><td>Active</td><td>Production</td><td>CDIP (JG) | 8</td><td>50 | TUBE</td><td></td><td>No</td><td>SNPB</td><td>N/A for Pkg Type</td><td>-55 to 125</td><td>SE555JG</td></tr><tr><td>SE555JG.A</td><td>Active</td><td>Production</td><td>CDIP (JG) | 8</td><td>50 | TUBE</td><td></td><td>No</td><td>SNPB</td><td>N/A for Pkg Type</td><td>-55 to 125</td><td>SE555JG</td></tr><tr><td>SE555JGB</td><td>Active</td><td>Production</td><td>CDIP (JG) | 8</td><td>50 | TUBE</td><td></td><td>No</td><td>SNPB</td><td>N/A for Pkg Type</td><td>-55 to 125</td><td>SE555JGB</td></tr><tr><td>SE555JGB.A</td><td>Active</td><td>Production</td><td>CDIP (JG) | 8</td><td>50 | TUBE</td><td></td><td>No</td><td>SNPB</td><td>N/A for Pkg Type</td><td>-55 to 125</td><td>SE555JGB</td></tr><tr><td>SE555P</td><td>Active</td><td>Production</td><td>PDIP (P) | 8</td><td>50 | TUBE</td><td></td><td>Yes</td><td>NIPDAU</td><td>N/A for Pkg Type</td><td>-55 to 125</td><td>SE555P</td></tr></tbody></table>"
     ],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 21,
+        "x0": 0.174,
+        "y0": 0.9105,
+        "x1": 0.2678,
+        "y1": 0.9267,
+        "kind": "Text",
+        "text": "Active Production"
+      },
+      {
+        "page": 21,
+        "x0": 0.3464,
+        "y0": 0.9122,
+        "x1": 0.3472,
+        "y1": 0.925,
+        "kind": "Text",
+        "text": "|"
+      },
+      {
+        "page": 21,
+        "x0": 0.4141,
+        "y0": 0.9122,
+        "x1": 0.4149,
+        "y1": 0.925,
+        "kind": "Text",
+        "text": "|"
+      },
+      {
+        "page": 21,
+        "x0": 0.6103,
+        "y0": 0.9122,
+        "x1": 0.611,
+        "y1": 0.925,
+        "kind": "Text",
+        "text": "|"
+      },
+      {
+        "page": 21,
+        "x0": 0.656,
+        "y0": 0.9105,
+        "x1": 0.7444,
+        "y1": 0.9267,
+        "kind": "Text",
+        "text": "Level-1-260C-UNLIM"
+      },
+      {
+        "page": 22,
+        "x0": 0.8984,
+        "y0": 0.0836,
+        "x1": 0.9522,
+        "y1": 0.1006,
+        "kind": "NarrativeText",
+        "text": "18-Sep-2026"
+      },
+      {
+        "page": 22,
+        "x0": 0.0376,
+        "y0": 0.165,
+        "x1": 0.9674,
+        "y1": 0.5873,
+        "kind": "Table",
+        "text": "Orderable part number Status Material type Package | Pins Package qty | Carrier RoHS Lead finish/ MSL rating/ Op temp (°C) Part marking (1) (2) (3) Ball material Peak reflow (6) (4) (5) SA555DR.A Active Production SOIC (D) | 8 2500 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM -40 to 85 SA555 SA555DRG4 Obsolete Production SOIC (D) | 8 - - Call TI Call TI -40 to 85 SA555 SA555P Active Production PDIP (P) | 8 50 | TUBE Yes NIPDAU N/A for Pkg Type -40 to 85 SA555P SA555P..A Active Production PDIP (P) | 8 50 | TUBE Yes NIPDAU N/A for Pkg Type -40 to 85 SA555P SE555DR Active Production SOIC (D) | 8 2500 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM -55 to 125 SE555 SE555DR.A Active Production SOIC (D) | 8 2500 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM -55 to 125 SE555 SE555DRG4 Active Production SOIC (D) | 8 2500 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM -55 to 125 SE555 SE555DRG4.A Active Production SOIC (D) | 8 2500 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM -55 to 125 SE555 SE555FKB Active Production LCCC (Fk) | 20 55 | TUBE No SNPB N/A for Pkg Type -55 to 125 SE555FKB SE555FKB.A Active Production LCCC (Fk) | 20 55 | TUBE No SNPB N/A for Pkg Type -55 to 125 SE555FKB SE555JG Active Production CDIP (JG) | 8 50 | TUBE No SNPB N/A for Pkg Type -55 to 125 SE555JG SE555JG.A Active Production CDIP (JG) | 8 50 | TUBE No SNPB N/A for Pkg Type -55 to 125 SE555JG SE555JGB Active Production CDIP (JG) | 8 50 | TUBE No SNPB N/A for Pkg Type -55 to 125 SE555JGB SE555JGB.A Active Production CDIP (JG) | 8 50 | TUBE No SNPB N/A for Pkg Type -55 to 125 SE555JGB SE555P Active Production PDIP (P) | 8 50 | TUBE Yes NIPDAU N/A for Pkg Type -55 to 125 SE555P SE555P..A Active Production PDIP (P) | 8 50 | TUBE Yes NIPDAU N/A for Pkg Type -55 to 125 SE555P"
+      }
+    ]
   },
   {
     "source": "ne555",
@@ -338,7 +3365,81 @@
     "summary": ") Status: For more details on status, see our product life cycle.\n\n(2) Material type: When designated, preproduction parts are prototypes/experimental devices, and are not yet approved or released for full production. Testing and final process, including without limitation quality assurance, reliability performance testing, and/or process qualification, may not yet be complete, and this item is subject to further changes or possible discontinuation. If available for ordering, purchases will be subject to an additional waiver at checkout, and are intended for early internal evaluation purposes only. These items are sold without warranties of any kind.\n\n3) RoHS values: Yes, No, RoHS Exempt. See the Tl ROHS Statement for additional information and value definition.\n\n4 | ead finish/Ball material: Parts may have multiple material finish options. Finish options are separated by a vertical ruled line. Lead finish/Ball material values may wrap to two lines if the finish value exceeds the maximum column width.\n\n) MSL rating/Peak reflow: The moisture sensitivity level ratings and peak solder (reflow) temperatures. In the event that a part has multiple moisture sensitivity ratings, only the lowest level per JEDEC standards is shown. Refer to the shipping label for the actual reflow temperature that will be used to mount the part to the printed circuit board.\n\n©) Part marking: There may be an additional marking, which relates to the logo, the lot trace code information, or the environmental category of the part.\n\nMultiple part markings will be inside parentheses. Only one part marking contained in parentheses and separated by a \"~\" will appear on a part. If a line is indented then it is a continuation of the previous line and the two combined represent the entire part marking for that device.\n\nImportant Information and Disclaimer: The information provided on this page represents TI's knowledge and belief as of the date that it is provided. Tl bases its knowledge and belief on information provided by third parties, and makes no representation or warranty as to the accuracy of such information. Efforts are underway to better integrate information from third parties. Tl has taken and continues to take reasonable steps to provide representative and accurate information but may not have conducted destructive testing or chemical analysis on incoming materials and chemicals. TI and TI suppliers consider certain information to be proprietary, and thus CAS numbers and other limited information may not be available for release.",
     "raw_text": ") Status: For more details on status, see our product life cycle.\n\n(2) Material type: When designated, preproduction parts are prototypes/experimental devices, and are not yet approved or released for full production. Testing and final process, including without limitation quality assurance, reliability performance testing, and/or process qualification, may not yet be complete, and this item is subject to further changes or possible discontinuation. If available for ordering, purchases will be subject to an additional waiver at checkout, and are intended for early internal evaluation purposes only. These items are sold without warranties of any kind.\n\n3) RoHS values: Yes, No, RoHS Exempt. See the Tl ROHS Statement for additional information and value definition.\n\n4 | ead finish/Ball material: Parts may have multiple material finish options. Finish options are separated by a vertical ruled line. Lead finish/Ball material values may wrap to two lines if the finish value exceeds the maximum column width.\n\n) MSL rating/Peak reflow: The moisture sensitivity level ratings and peak solder (reflow) temperatures. In the event that a part has multiple moisture sensitivity ratings, only the lowest level per JEDEC standards is shown. Refer to the shipping label for the actual reflow temperature that will be used to mount the part to the printed circuit board.\n\n©) Part marking: There may be an additional marking, which relates to the logo, the lot trace code information, or the environmental category of the part.\n\nMultiple part markings will be inside parentheses. Only one part marking contained in parentheses and separated by a \"~\" will appear on a part. If a line is indented then it is a continuation of the previous line and the two combined represent the entire part marking for that device.\n\nImportant Information and Disclaimer: The information provided on this page represents TI's knowledge and belief as of the date that it is provided. Tl bases its knowledge and belief on information provided by third parties, and makes no representation or warranty as to the accuracy of such information. Efforts are underway to better integrate information from third parties. Tl has taken and continues to take reasonable steps to provide representative and accurate information but may not have conducted destructive testing or chemical analysis on incoming materials and chemicals. TI and TI suppliers consider certain information to be proprietary, and thus CAS numbers and other limited information may not be available for release.",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 22,
+        "x0": 0.0251,
+        "y0": 0.6045,
+        "x1": 0.3022,
+        "y1": 0.6206,
+        "kind": "Title",
+        "text": ") Status: For more details on status, see our product life cycle."
+      },
+      {
+        "page": 22,
+        "x0": 0.0284,
+        "y0": 0.6498,
+        "x1": 0.9669,
+        "y1": 0.6982,
+        "kind": "NarrativeText",
+        "text": "(2) Material type: When designated, preproduction parts are prototypes/experimental devices, and are not yet approved or released for full production. Testing and final process, including without limitation quality assurance, reliability performance testing, and/or process qualification, may not yet be complete, and this item is subject to further changes or possible discontinuation. If available for ordering, purchases will be subject to an additional waiver at checkout, and are intended for early internal evaluation purposes only. These items are sold without warranties of any kind."
+      },
+      {
+        "page": 22,
+        "x0": 0.0252,
+        "y0": 0.7268,
+        "x1": 0.5222,
+        "y1": 0.7424,
+        "kind": "NarrativeText",
+        "text": "3) RoHS values: Yes, No, RoHS Exempt. See the Tl ROHS Statement for additional information and value definition."
+      },
+      {
+        "page": 22,
+        "x0": 0.0246,
+        "y0": 0.771,
+        "x1": 0.9676,
+        "y1": 0.8036,
+        "kind": "NarrativeText",
+        "text": "4 | ead finish/Ball material: Parts may have multiple material finish options. Finish options are separated by a vertical ruled line. Lead finish/Ball material values may wrap to two lines if the finish value exceeds the maximum column width."
+      },
+      {
+        "page": 22,
+        "x0": 0.0218,
+        "y0": 0.8315,
+        "x1": 0.9689,
+        "y1": 0.8644,
+        "kind": "NarrativeText",
+        "text": ") MSL rating/Peak reflow: The moisture sensitivity level ratings and peak solder (reflow) temperatures. In the event that a part has multiple moisture sensitivity ratings, only the lowest level per JEDEC standards is shown. Refer to the shipping label for the actual reflow temperature that will be used to mount the part to the printed circuit board."
+      },
+      {
+        "page": 22,
+        "x0": 0.0271,
+        "y0": 0.8929,
+        "x1": 0.6727,
+        "y1": 0.9103,
+        "kind": "NarrativeText",
+        "text": "©) Part marking: There may be an additional marking, which relates to the logo, the lot trace code information, or the environmental category of the part."
+      },
+      {
+        "page": 23,
+        "x0": 0.0246,
+        "y0": 0.1904,
+        "x1": 0.9635,
+        "y1": 0.2224,
+        "kind": "NarrativeText",
+        "text": "Multiple part markings will be inside parentheses. Only one part marking contained in parentheses and separated by a \"~\" will appear on a part. If a line is indented then it is a continuation of the previous line and the two combined represent the entire part marking for that device."
+      },
+      {
+        "page": 23,
+        "x0": 0.0276,
+        "y0": 0.2461,
+        "x1": 0.9658,
+        "y1": 0.3113,
+        "kind": "NarrativeText",
+        "text": "Important Information and Disclaimer: The information provided on this page represents TI's knowledge and belief as of the date that it is provided. Tl bases its knowledge and belief on information provided by third parties, and makes no representation or warranty as to the accuracy of such information. Efforts are underway to better integrate information from third parties. Tl has taken and continues to take reasonable steps to provide representative and accurate information but may not have conducted destructive testing or chemical analysis on incoming materials and chemicals. TI and TI suppliers consider certain information to be proprietary, and thus CAS numbers and other limited information may not be available for release."
+      }
+    ]
   },
   {
     "source": "ne555",
@@ -346,7 +3447,90 @@
     "summary": "In no event shall TI's liability arising out of such information exceed the total purchase price of the TI part(s) at issue in this document sold by TI to Customer on an annual basis.\n\nOTHER QUALIFIED VERSIONS OF SE555, SE555M :\n\ne Catalog : SE555\n\ne Military : SE555M\n\ne Space : SE555-SP, SE555-SP\n\nNOTE: Qualified Version Definitions:\n\ne Catalog - TI's standard catalog product\n\ne Military - QML certified for Military and Defense Applications\n\ne Space - Radiation tolerant, ceramic packaging and qualified for use in Space-based application",
     "raw_text": "In no event shall TI's liability arising out of such information exceed the total purchase price of the TI part(s) at issue in this document sold by TI to Customer on an annual basis.\n\nOTHER QUALIFIED VERSIONS OF SE555, SE555M :\n\ne Catalog : SE555\n\ne Military : SE555M\n\ne Space : SE555-SP, SE555-SP\n\nNOTE: Qualified Version Definitions:\n\ne Catalog - TI's standard catalog product\n\ne Military - QML certified for Military and Defense Applications\n\ne Space - Radiation tolerant, ceramic packaging and qualified for use in Space-based application",
     "tables_html": [],
-    "image_paths": []
+    "image_paths": [],
+    "regions": [
+      {
+        "page": 23,
+        "x0": 0.0277,
+        "y0": 0.3349,
+        "x1": 0.7718,
+        "y1": 0.3522,
+        "kind": "NarrativeText",
+        "text": "In no event shall TI's liability arising out of such information exceed the total purchase price of the TI part(s) at issue in this document sold by TI to Customer on an annual basis."
+      },
+      {
+        "page": 23,
+        "x0": 0.0271,
+        "y0": 0.3748,
+        "x1": 0.2642,
+        "y1": 0.3918,
+        "kind": "Title",
+        "text": "OTHER QUALIFIED VERSIONS OF SE555, SE555M :"
+      },
+      {
+        "page": 23,
+        "x0": 0.0261,
+        "y0": 0.4007,
+        "x1": 0.1037,
+        "y1": 0.4169,
+        "kind": "NarrativeText",
+        "text": "e Catalog : SE555"
+      },
+      {
+        "page": 23,
+        "x0": 0.026,
+        "y0": 0.4387,
+        "x1": 0.1103,
+        "y1": 0.4554,
+        "kind": "NarrativeText",
+        "text": "e Military : SE555M"
+      },
+      {
+        "page": 23,
+        "x0": 0.0255,
+        "y0": 0.4773,
+        "x1": 0.1648,
+        "y1": 0.493,
+        "kind": "Title",
+        "text": "e Space : SE555-SP, SE555-SP"
+      },
+      {
+        "page": 23,
+        "x0": 0.0246,
+        "y0": 0.5361,
+        "x1": 0.1803,
+        "y1": 0.551,
+        "kind": "NarrativeText",
+        "text": "NOTE: Qualified Version Definitions:"
+      },
+      {
+        "page": 23,
+        "x0": 0.0601,
+        "y0": 0.563,
+        "x1": 0.2335,
+        "y1": 0.579,
+        "kind": "NarrativeText",
+        "text": "e Catalog - TI's standard catalog product"
+      },
+      {
+        "page": 23,
+        "x0": 0.0598,
+        "y0": 0.6012,
+        "x1": 0.325,
+        "y1": 0.6177,
+        "kind": "NarrativeText",
+        "text": "e Military - QML certified for Military and Defense Applications"
+      },
+      {
+        "page": 23,
+        "x0": 0.0602,
+        "y0": 0.6401,
+        "x1": 0.4681,
+        "y1": 0.6567,
+        "kind": "ListItem",
+        "text": "e Space - Radiation tolerant, ceramic packaging and qualified for use in Space-based application"
+      }
+    ]
   },
   {
     "source": "ne555",
@@ -360,6 +3544,161 @@
       "dbv2/images/ne555_c36_img0.jpg",
       "dbv2/images/ne555_c36_img1.jpg",
       "dbv2/images/ne555_c36_img2.jpg"
+    ],
+    "regions": [
+      {
+        "page": 24,
+        "x0": 0.5119,
+        "y0": 0.0373,
+        "x1": 0.9365,
+        "y1": 0.0553,
+        "kind": "Title",
+        "text": "PACKAGE MATERIALS INFORMATION"
+      },
+      {
+        "page": 24,
+        "x0": 0.1004,
+        "y0": 0.0876,
+        "x1": 0.1642,
+        "y1": 0.0968,
+        "kind": "NarrativeText",
+        "text": "www.ti.com"
+      },
+      {
+        "page": 24,
+        "x0": 0.8772,
+        "y0": 0.0871,
+        "x1": 0.9366,
+        "y1": 0.0967,
+        "kind": "NarrativeText",
+        "text": "8-Oct-2026"
+      },
+      {
+        "page": 24,
+        "x0": 0.1021,
+        "y0": 0.1193,
+        "x1": 0.3815,
+        "y1": 0.1327,
+        "kind": "Title",
+        "text": "TAPE AND REEL INFORMATION"
+      },
+      {
+        "page": 24,
+        "x0": 0.1439,
+        "y0": 0.1528,
+        "x1": 0.2669,
+        "y1": 0.1611,
+        "kind": "FigureCaption",
+        "text": "REEL DIMENSIONS"
+      },
+      {
+        "page": 24,
+        "x0": 0.5599,
+        "y0": 0.1524,
+        "x1": 0.6812,
+        "y1": 0.1597,
+        "kind": "Text",
+        "text": "TAPE DIMENSIONS"
+      },
+      {
+        "page": 24,
+        "x0": 0.1066,
+        "y0": 0.1646,
+        "x1": 0.3765,
+        "y1": 0.3491,
+        "kind": "Image",
+        "text": "Reel Diameter y ."
+      },
+      {
+        "page": 24,
+        "x0": 0.4929,
+        "y0": 0.1623,
+        "x1": 0.7689,
+        "y1": 0.3304,
+        "kind": "Image",
+        "text": "| KO [Pl o|o 6 6/6 6 6 6 _) © © © |( Bo W | . Cavity AO designed to accommodate the component width designed to accommodate the component length designed to accommodate the component thickness width of the carrier tape between successive cavity centers"
+      },
+      {
+        "page": 24,
+        "x0": 0.4203,
+        "y0": 0.2723,
+        "x1": 0.5148,
+        "y1": 0.305,
+        "kind": "Text",
+        "text": "Dimension | BO | Dimension Dimension"
+      },
+      {
+        "page": 24,
+        "x0": 0.458,
+        "y0": 0.3105,
+        "x1": 0.4963,
+        "y1": 0.3178,
+        "kind": "Text",
+        "text": "Overall"
+      },
+      {
+        "page": 24,
+        "x0": 0.458,
+        "y0": 0.3235,
+        "x1": 0.4842,
+        "y1": 0.3307,
+        "kind": "Text",
+        "text": "Pitch"
+      },
+      {
+        "page": 24,
+        "x0": 0.311,
+        "y0": 0.3466,
+        "x1": 0.418,
+        "y1": 0.3653,
+        "kind": "Text",
+        "text": "t Reel Width (W1)"
+      },
+      {
+        "page": 24,
+        "x0": 0.2641,
+        "y0": 0.373,
+        "x1": 0.662,
+        "y1": 0.382,
+        "kind": "NarrativeText",
+        "text": "QUADRANT ASSIGNMENTS FOR PIN 1 ORIENTATION IN TAPE"
+      },
+      {
+        "page": 24,
+        "x0": 0.3501,
+        "y0": 0.3894,
+        "x1": 0.7126,
+        "y1": 0.5074,
+        "kind": "Image",
+        "text": "OO0O00000 0 Sprocket Holes Q4 User Direction of Feed"
+      },
+      {
+        "page": 24,
+        "x0": 0.1026,
+        "y0": 0.5399,
+        "x1": 0.2563,
+        "y1": 0.5488,
+        "kind": "FigureCaption",
+        "text": "*All dimensions are nominal"
+      },
+      {
+        "page": 24,
+        "x0": 0.0913,
+        "y0": 0.5475,
+        "x1": 0.8931,
+        "y1": 0.7135,
+        "kind": "Table",
+        "text": "Device Package | Package BO KO P1 Ww (mm) | (mm) | (mm) | (mm) NA555DR . . 6.4 5.2 2.1 8.0 NA555DR NE555DR NE555DR1G4 NE555PSR NE555PWR SA555DR"
+      },
+      {
+        "page": 24,
+        "x0": 0.4596,
+        "y0": 0.928,
+        "x1": 0.5945,
+        "y1": 0.9399,
+        "kind": "NarrativeText",
+        "text": "Pack Materials-Page 1"
+      }
     ]
   },
   {
@@ -374,6 +3713,161 @@
     "image_paths": [
       "dbv2/images/ne555_c37_img0.jpg",
       "dbv2/images/ne555_c37_img1.jpg"
+    ],
+    "regions": [
+      {
+        "page": 25,
+        "x0": 0.5123,
+        "y0": 0.0362,
+        "x1": 0.9363,
+        "y1": 0.0555,
+        "kind": "Title",
+        "text": "PACKAGE MATERIALS INFORMATION"
+      },
+      {
+        "page": 25,
+        "x0": 0.1004,
+        "y0": 0.0873,
+        "x1": 0.1643,
+        "y1": 0.097,
+        "kind": "NarrativeText",
+        "text": "www.ti.com"
+      },
+      {
+        "page": 25,
+        "x0": 0.8775,
+        "y0": 0.087,
+        "x1": 0.9372,
+        "y1": 0.0968,
+        "kind": "NarrativeText",
+        "text": "8-Oct-2026"
+      },
+      {
+        "page": 25,
+        "x0": 0.1083,
+        "y0": 0.1246,
+        "x1": 0.3319,
+        "y1": 0.1319,
+        "kind": "Text",
+        "text": "TAPE AND REEL BOX DIMENSIONS"
+      },
+      {
+        "page": 25,
+        "x0": 0.1204,
+        "y0": 0.1305,
+        "x1": 0.5946,
+        "y1": 0.5108,
+        "kind": "Image",
+        "text": ""
+      },
+      {
+        "page": 25,
+        "x0": 0.1019,
+        "y0": 0.5301,
+        "x1": 0.257,
+        "y1": 0.5392,
+        "kind": "FigureCaption",
+        "text": "*All dimensions are nominal"
+      },
+      {
+        "page": 25,
+        "x0": 0.0901,
+        "y0": 0.5389,
+        "x1": 0.8883,
+        "y1": 0.6812,
+        "kind": "Table",
+        "text": "Device Package Type i i Length (mm) | Width (mm) | Height (mm) NAS555DR SOIC 353.0 353.0 32.0 NAS555DR SOIC 353.0 353.0 32.0 NE555DR SOIC 353.0 353.0 32.0 NE555DR1G4 SOIC 353.0 353.0 32.0 NE555PSR SO 353.0 353.0 32.0 NE555PWR TSSOP 353.0 353.0 32.0 SA555DR sol po 2500 | 363.0 353.0"
+      },
+      {
+        "page": 25,
+        "x0": 0.4596,
+        "y0": 0.928,
+        "x1": 0.5953,
+        "y1": 0.9399,
+        "kind": "NarrativeText",
+        "text": "Pack Materials-Page 2"
+      },
+      {
+        "page": 26,
+        "x0": 0.5124,
+        "y0": 0.0371,
+        "x1": 0.9357,
+        "y1": 0.0553,
+        "kind": "Title",
+        "text": "PACKAGE MATERIALS INFORMATION"
+      },
+      {
+        "page": 26,
+        "x0": 0.1008,
+        "y0": 0.087,
+        "x1": 0.1639,
+        "y1": 0.0971,
+        "kind": "NarrativeText",
+        "text": "www.ti.com"
+      },
+      {
+        "page": 26,
+        "x0": 0.8774,
+        "y0": 0.0867,
+        "x1": 0.9364,
+        "y1": 0.0968,
+        "kind": "NarrativeText",
+        "text": "8-Oct-2026"
+      },
+      {
+        "page": 26,
+        "x0": 0.1005,
+        "y0": 0.1173,
+        "x1": 0.1503,
+        "y1": 0.1331,
+        "kind": "Title",
+        "text": "TUBE"
+      },
+      {
+        "page": 26,
+        "x0": 0.1228,
+        "y0": 0.1576,
+        "x1": 0.9028,
+        "y1": 0.2785,
+        "kind": "Image",
+        "text": "T - Tube a L - Tube length We Tu Tube wach"
+      },
+      {
+        "page": 26,
+        "x0": 0.1577,
+        "y0": 0.3011,
+        "x1": 0.3695,
+        "y1": 0.3136,
+        "kind": "Text",
+        "text": "B - Alignment groove width"
+      },
+      {
+        "page": 26,
+        "x0": 0.1022,
+        "y0": 0.3422,
+        "x1": 0.2522,
+        "y1": 0.3492,
+        "kind": "Text",
+        "text": "*All dimensions are nominal"
+      },
+      {
+        "page": 26,
+        "x0": 0.1021,
+        "y0": 0.3509,
+        "x1": 0.9048,
+        "y1": 0.711,
+        "kind": "Table",
+        "text": "Device Package Name |Package Type Pins SPQ L(mm) | W (mm) T (um) B (mm) NA555P P PDIP 50 506.1 9 600 5.4 NA555P PDIP 50 506 13.97 11230 4.32 NA555P..A PDIP 50 506 13.97 11230 4.32 NA555P..A PDIP 506.1 9 600 5.4 NA555PE4 PDIP 50 506 13.97 11230 4.32 NA555PE4.A PDIP 50 506 13.97 11230 4.32 NE555P 600 5.4 NE555P 11230 4.32 NE555P.A 11230 4.32 NE555P.A 600 5.4 NE555PE4 11230 4.32 NE555PE4.A 11230 4.32 NE555PS 4000 4.1 NE555PS.A 4000 4.1 SA555P 11230 4.32 SA555P.A 11230 4.32 SE555FKB . . 2030 NA SE555FKB.A . . NA SE555P SE555P.A ©o P P P P P P P P P P P U n U n ©o | © | © | C | C | C | C | C | C | © | & | © | | |"
+      },
+      {
+        "page": 26,
+        "x0": 0.4595,
+        "y0": 0.9279,
+        "x1": 0.5953,
+        "y1": 0.9399,
+        "kind": "NarrativeText",
+        "text": "Pack Materials-Page 3"
+      }
     ]
   },
   {
@@ -384,6 +3878,116 @@
     "tables_html": [],
     "image_paths": [
       "dbv2/images/ne555_c38_img0.jpg"
+    ],
+    "regions": [
+      {
+        "page": 27,
+        "x0": 0.6674,
+        "y0": 0.0466,
+        "x1": 0.9063,
+        "y1": 0.0666,
+        "kind": "Title",
+        "text": "PACKAGE OUTLINE"
+      },
+      {
+        "page": 27,
+        "x0": 0.0928,
+        "y0": 0.0775,
+        "x1": 0.2042,
+        "y1": 0.0972,
+        "kind": "Title",
+        "text": "JG0008A"
+      },
+      {
+        "page": 27,
+        "x0": 0.6406,
+        "y0": 0.0801,
+        "x1": 0.9072,
+        "y1": 0.096,
+        "kind": "Title",
+        "text": "CDIP - 5.08 mm max height"
+      },
+      {
+        "page": 27,
+        "x0": 0.6869,
+        "y0": 0.105,
+        "x1": 0.905,
+        "y1": 0.1164,
+        "kind": "NarrativeText",
+        "text": "CERAMIC DUAL IN-LINE PACKAGE"
+      },
+      {
+        "page": 27,
+        "x0": 0.0988,
+        "y0": 0.1603,
+        "x1": 0.9048,
+        "y1": 0.6916,
+        "kind": "Image",
+        "text": "4X (0.94) 4 [ 0.58 8X 0.51 i le— 3.30 | 0.38 MIN MIN |0.25 5.08 MAX PN SEATING PLANE C}—<4 | 0°-15° TYP"
+      },
+      {
+        "page": 27,
+        "x0": 0.0917,
+        "y0": 0.834,
+        "x1": 0.1439,
+        "y1": 0.8448,
+        "kind": "NarrativeText",
+        "text": "NOTES:"
+      },
+      {
+        "page": 27,
+        "x0": 0.0955,
+        "y0": 0.8582,
+        "x1": 0.84,
+        "y1": 0.8788,
+        "kind": "ListItem",
+        "text": "1. All linear dimensions are in millimeters. Any dimensions in parenthesis are for reference only. Dimensioning and tolerancing per ASME Y14.5M."
+      },
+      {
+        "page": 27,
+        "x0": 0.0947,
+        "y0": 0.8796,
+        "x1": 0.3994,
+        "y1": 0.8899,
+        "kind": "ListItem",
+        "text": "2. This drawing is subject to change without notice."
+      },
+      {
+        "page": 27,
+        "x0": 0.0891,
+        "y0": 0.8917,
+        "x1": 0.5537,
+        "y1": 0.9009,
+        "kind": "ListItem",
+        "text": "3. This package can be hermetically sealed with a ceramic lid using glass frit."
+      },
+      {
+        "page": 27,
+        "x0": 0.0908,
+        "y0": 0.9023,
+        "x1": 0.4505,
+        "y1": 0.9119,
+        "kind": "ListItem",
+        "text": "4. Index point is provided on cap for terminal identification."
+      },
+      {
+        "page": 27,
+        "x0": 0.0907,
+        "y0": 0.9137,
+        "x1": 0.3357,
+        "y1": 0.9241,
+        "kind": "ListItem",
+        "text": "5. Falls within MIL STD 1835 GDIP1-T8"
+      },
+      {
+        "page": 27,
+        "x0": 0.4899,
+        "y0": 0.9772,
+        "x1": 0.5672,
+        "y1": 0.9873,
+        "kind": "NarrativeText",
+        "text": "www.ti.com"
+      }
     ]
   },
   {
@@ -397,7 +4001,8 @@
       "dbv2/images/ne555_c39_img1.jpg",
       "dbv2/images/ne555_c39_img2.jpg",
       "dbv2/images/ne555_c39_img3.jpg"
-    ]
+    ],
+    "regions": []
   },
   {
     "source": "ne555",
@@ -408,6 +4013,152 @@
     "image_paths": [
       "dbv2/images/ne555_c40_img0.jpg",
       "dbv2/images/ne555_c40_img1.jpg"
+    ],
+    "regions": [
+      {
+        "page": 30,
+        "x0": 0.0929,
+        "y0": 0.0774,
+        "x1": 0.1881,
+        "y1": 0.0972,
+        "kind": "Title",
+        "text": "DOO008A"
+      },
+      {
+        "page": 30,
+        "x0": 0.4387,
+        "y0": 0.0334,
+        "x1": 0.5353,
+        "y1": 0.0861,
+        "kind": "Image",
+        "text": ""
+      },
+      {
+        "page": 30,
+        "x0": 0.6666,
+        "y0": 0.0467,
+        "x1": 0.9068,
+        "y1": 0.0665,
+        "kind": "Title",
+        "text": "PACKAGE OUTLINE"
+      },
+      {
+        "page": 30,
+        "x0": 0.6388,
+        "y0": 0.0796,
+        "x1": 0.9086,
+        "y1": 0.0961,
+        "kind": "Title",
+        "text": "SOIC - 1.75 mm max height"
+      },
+      {
+        "page": 30,
+        "x0": 0.6536,
+        "y0": 0.1037,
+        "x1": 0.9055,
+        "y1": 0.1172,
+        "kind": "NarrativeText",
+        "text": "SMALL OUTLINE INTEGRATED CIRCUIT"
+      },
+      {
+        "page": 30,
+        "x0": 0.8064,
+        "y0": 0.1499,
+        "x1": 0.8461,
+        "y1": 0.1582,
+        "kind": "Text",
+        "text": "C}—<"
+      },
+      {
+        "page": 30,
+        "x0": 0.1044,
+        "y0": 0.1638,
+        "x1": 0.8947,
+        "y1": 0.7971,
+        "kind": "Image",
+        "text": "SEATING PLAN bE .228-.244 TYP [5.80-6.19] CN 004 [0.1]]C PIN 11D AREA 189-.197 [4.81-5.00] NOTE 3 4X (0° -15°) 5 i 8X .012-.020 150-.157 [0.31-0.51] [3.81-3.98] 010 [0.25]™) |C NOTE 4 © |.010 10.25} | .005-.010 TYP [0.13-0.25] / DETAIL A [0.41-1.27] L .004-.010 [0.11-0.25] DETAIL A TYPICAL 4214825/C 02/2019"
+      },
+      {
+        "page": 30,
+        "x0": 0.0944,
+        "y0": 0.8075,
+        "x1": 0.1456,
+        "y1": 0.8174,
+        "kind": "NarrativeText",
+        "text": "NOTES:"
+      },
+      {
+        "page": 30,
+        "x0": 0.0933,
+        "y0": 0.8305,
+        "x1": 0.9007,
+        "y1": 0.8523,
+        "kind": "ListItem",
+        "text": "= Dimensioning and tolerancing per ASME Y14.5M. . Linear dimensions are in inches [millimeters]. Dimensions in parenthesis are for reference only. Controlling dimensions are in inches."
+      },
+      {
+        "page": 30,
+        "x0": 0.0963,
+        "y0": 0.8529,
+        "x1": 0.4055,
+        "y1": 0.8625,
+        "kind": "ListItem",
+        "text": ". This drawing is subject to change without notice."
+      },
+      {
+        "page": 30,
+        "x0": 0.0951,
+        "y0": 0.8532,
+        "x1": 0.1018,
+        "y1": 0.8725,
+        "kind": "Text",
+        "text": "WP"
+      },
+      {
+        "page": 30,
+        "x0": 0.0975,
+        "y0": 0.8643,
+        "x1": 0.813,
+        "y1": 0.8844,
+        "kind": "ListItem",
+        "text": "exceed .006 [0.15] per side. . This dimension does not include mold flash, protrusions, or gate burrs. Mold flash, protrusions, or gate burrs shall not"
+      },
+      {
+        "page": 30,
+        "x0": 0.0906,
+        "y0": 0.8864,
+        "x1": 0.4107,
+        "y1": 0.8962,
+        "kind": "ListItem",
+        "text": ". This dimension does not include interlead flash."
+      },
+      {
+        "page": 30,
+        "x0": 0.0934,
+        "y0": 0.8875,
+        "x1": 0.1052,
+        "y1": 0.9062,
+        "kind": "Text",
+        "text": "Ooms"
+      },
+      {
+        "page": 30,
+        "x0": 0.0941,
+        "y0": 0.8973,
+        "x1": 0.4294,
+        "y1": 0.9082,
+        "kind": "ListItem",
+        "text": ". Reference JEDEC registration MS-012, variation AA."
+      },
+      {
+        "page": 30,
+        "x0": 0.4912,
+        "y0": 0.9776,
+        "x1": 0.5659,
+        "y1": 0.9872,
+        "kind": "NarrativeText",
+        "text": "www.ti.com"
+      }
     ]
   },
   {
@@ -419,6 +4170,107 @@
     "image_paths": [
       "dbv2/images/ne555_c41_img0.jpg",
       "dbv2/images/ne555_c41_img1.jpg"
+    ],
+    "regions": [
+      {
+        "page": 31,
+        "x0": 0.5819,
+        "y0": 0.0461,
+        "x1": 0.9062,
+        "y1": 0.0669,
+        "kind": "Title",
+        "text": "EXAMPLE BOARD LAYOUT"
+      },
+      {
+        "page": 31,
+        "x0": 0.6394,
+        "y0": 0.0798,
+        "x1": 0.9078,
+        "y1": 0.0961,
+        "kind": "Title",
+        "text": "SOIC - 1.75 mm max height"
+      },
+      {
+        "page": 31,
+        "x0": 0.6534,
+        "y0": 0.104,
+        "x1": 0.9061,
+        "y1": 0.117,
+        "kind": "NarrativeText",
+        "text": "SMALL OUTLINE INTEGRATED CIRCUIT"
+      },
+      {
+        "page": 31,
+        "x0": 0.2609,
+        "y0": 0.16,
+        "x1": 0.7459,
+        "y1": 0.4055,
+        "kind": "Image",
+        "text": "8X (.061 ) 1.55 [1-59] syMM SEE a DETAILS 8X (.024) [0.6] SYMM Lt] Lo] == aoe as cms (.213) [5.4] (R.002 ) TYP [0.05] 4 (.050 ) — [1.27]"
+      },
+      {
+        "page": 31,
+        "x0": 0.2501,
+        "y0": 0.3626,
+        "x1": 0.2655,
+        "y1": 0.3701,
+        "kind": "Text",
+        "text": "6X"
+      },
+      {
+        "page": 31,
+        "x0": 0.4049,
+        "y0": 0.4172,
+        "x1": 0.5992,
+        "y1": 0.4501,
+        "kind": "FigureCaption",
+        "text": "LAND PATTERN EXAMPLE EXPOSED METAL SHOWN SCALE:8X"
+      },
+      {
+        "page": 31,
+        "x0": 0.1099,
+        "y0": 0.5313,
+        "x1": 0.8915,
+        "y1": 0.7957,
+        "kind": "Image",
+        "text": "SOLDER MASK SOLDER MASK OPENING OPENING SOLDER. MASK | I I EXPOSED ———— METAL _ .0028 MAX 0028 MIN [0.07] [0.07] ALL AROUND ALL OUND NON SOLDER MASK SOLDER MASK DEFINED DEFINED SOLDER MASK DETAILS 4214825/C 02/2019"
+      },
+      {
+        "page": 31,
+        "x0": 0.0936,
+        "y0": 0.8087,
+        "x1": 0.2198,
+        "y1": 0.8198,
+        "kind": "NarrativeText",
+        "text": "NOTES: (continued)"
+      },
+      {
+        "page": 31,
+        "x0": 0.0942,
+        "y0": 0.8312,
+        "x1": 0.4124,
+        "y1": 0.8425,
+        "kind": "ListItem",
+        "text": "6. Publication IPC-7351 may have alternate designs."
+      },
+      {
+        "page": 31,
+        "x0": 0.0897,
+        "y0": 0.8429,
+        "x1": 0.6993,
+        "y1": 0.8535,
+        "kind": "ListItem",
+        "text": "7. Solder mask tolerances between and around signal pads can vary based on board fabrication site."
+      },
+      {
+        "page": 31,
+        "x0": 0.4911,
+        "y0": 0.9771,
+        "x1": 0.5654,
+        "y1": 0.9857,
+        "kind": "Text",
+        "text": "www.ti.com"
+      }
     ]
   },
   {
@@ -429,6 +4281,89 @@
     "tables_html": [],
     "image_paths": [
       "dbv2/images/ne555_c42_img0.jpg"
+    ],
+    "regions": [
+      {
+        "page": 32,
+        "x0": 0.5722,
+        "y0": 0.0449,
+        "x1": 0.9078,
+        "y1": 0.0669,
+        "kind": "Title",
+        "text": "EXAMPLE STENCIL DESIGN"
+      },
+      {
+        "page": 32,
+        "x0": 0.6396,
+        "y0": 0.0795,
+        "x1": 0.9074,
+        "y1": 0.0962,
+        "kind": "Title",
+        "text": "SOIC - 1.75 mm max height"
+      },
+      {
+        "page": 32,
+        "x0": 0.6538,
+        "y0": 0.1038,
+        "x1": 0.9061,
+        "y1": 0.1171,
+        "kind": "NarrativeText",
+        "text": "SMALL OUTLINE INTEGRATED CIRCUIT"
+      },
+      {
+        "page": 32,
+        "x0": 0.2747,
+        "y0": 0.211,
+        "x1": 0.7764,
+        "y1": 0.4345,
+        "kind": "Image",
+        "text": "8X (.061 ) [1.55] 8X (.024) [0.6] + ¢ “— (R.002 ) TYP (.213) [5.4] 6X (.050 ) [1.27]"
+      },
+      {
+        "page": 32,
+        "x0": 0.376,
+        "y0": 0.4549,
+        "x1": 0.6801,
+        "y1": 0.4879,
+        "kind": "FigureCaption",
+        "text": "SOLDER PASTE EXAMPLE BASED ON .005 INCH [0.125 MM] THICK STENCIL SCALE:8X"
+      },
+      {
+        "page": 32,
+        "x0": 0.0923,
+        "y0": 0.8079,
+        "x1": 0.2173,
+        "y1": 0.8191,
+        "kind": "NarrativeText",
+        "text": "NOTES: (continued)"
+      },
+      {
+        "page": 32,
+        "x0": 0.0926,
+        "y0": 0.8311,
+        "x1": 0.8762,
+        "y1": 0.8522,
+        "kind": "ListItem",
+        "text": "8. Laser cutting apertures with trapezoidal walls and rounded corners may offer better paste release. IPC-7525 may have alternate design recommendations."
+      },
+      {
+        "page": 32,
+        "x0": 0.0913,
+        "y0": 0.8544,
+        "x1": 0.5693,
+        "y1": 0.8637,
+        "kind": "ListItem",
+        "text": "9. Board assembly site may have different recommendations for stencil design."
+      },
+      {
+        "page": 32,
+        "x0": 0.4911,
+        "y0": 0.9771,
+        "x1": 0.5654,
+        "y1": 0.9857,
+        "kind": "Text",
+        "text": "www.ti.com"
+      }
     ]
   },
   {
@@ -442,6 +4377,251 @@
       "dbv2/images/ne555_c43_img1.jpg",
       "dbv2/images/ne555_c43_img2.jpg",
       "dbv2/images/ne555_c43_img3.jpg"
+    ],
+    "regions": [
+      {
+        "page": 33,
+        "x0": 0.4228,
+        "y0": 0.1169,
+        "x1": 0.6022,
+        "y1": 0.13,
+        "kind": "Title",
+        "text": "MECHANICAL DATA"
+      },
+      {
+        "page": 33,
+        "x0": 0.1011,
+        "y0": 0.139,
+        "x1": 0.2292,
+        "y1": 0.1503,
+        "kind": "Title",
+        "text": "PS (R-PDSO-G8)"
+      },
+      {
+        "page": 33,
+        "x0": 0.6282,
+        "y0": 0.1385,
+        "x1": 0.9232,
+        "y1": 0.1503,
+        "kind": "Title",
+        "text": "PLASTIC SMALL-OUTLINE PACKAGE"
+      },
+      {
+        "page": 33,
+        "x0": 0.164,
+        "y0": 0.2089,
+        "x1": 0.8652,
+        "y1": 0.639,
+        "kind": "Image",
+        "text": "0,51 035 1? 10,25 0,15 NOM Gage Plane 0,15 2,00 MAX"
+      },
+      {
+        "page": 33,
+        "x0": 0.8064,
+        "y0": 0.734,
+        "x1": 0.9135,
+        "y1": 0.7451,
+        "kind": "Text",
+        "text": "4040063/C 03/03"
+      },
+      {
+        "page": 33,
+        "x0": 0.1151,
+        "y0": 0.7562,
+        "x1": 0.434,
+        "y1": 0.7681,
+        "kind": "ListItem",
+        "text": "NOTES: A. All linear dimensions are in millimeters."
+      },
+      {
+        "page": 33,
+        "x0": 0.167,
+        "y0": 0.7692,
+        "x1": 0.4882,
+        "y1": 0.7801,
+        "kind": "ListItem",
+        "text": "B. This drawing is subject to change without notice."
+      },
+      {
+        "page": 33,
+        "x0": 0.1506,
+        "y0": 0.7818,
+        "x1": 0.6654,
+        "y1": 0.7924,
+        "kind": "ListItem",
+        "text": "C. Body dimensions do not include mold flash or protrusion, not to exceed 0,15."
+      },
+      {
+        "page": 34,
+        "x0": 0.1624,
+        "y0": 0.1171,
+        "x1": 0.3146,
+        "y1": 0.1358,
+        "kind": "Text",
+        "text": "R—PDSO-G8)"
+      },
+      {
+        "page": 34,
+        "x0": 0.6118,
+        "y0": 0.1192,
+        "x1": 0.8988,
+        "y1": 0.1319,
+        "kind": "Text",
+        "text": "PLASTIC SMALL OUTLINE"
+      },
+      {
+        "page": 34,
+        "x0": 0.2309,
+        "y0": 0.1816,
+        "x1": 0.3597,
+        "y1": 0.2038,
+        "kind": "FigureCaption",
+        "text": "Example Board Layout (Note C)"
+      },
+      {
+        "page": 34,
+        "x0": 0.6847,
+        "y0": 0.1764,
+        "x1": 0.7758,
+        "y1": 0.1964,
+        "kind": "Text",
+        "text": "Stencil Openings (Note D)"
+      },
+      {
+        "page": 34,
+        "x0": 0.2213,
+        "y0": 0.2174,
+        "x1": 0.3923,
+        "y1": 0.2928,
+        "kind": "Image",
+        "text": "ene — 6x1,2/ JTUUL 4"
+      },
+      {
+        "page": 34,
+        "x0": 0.3718,
+        "y0": 0.3278,
+        "x1": 0.404,
+        "y1": 0.3397,
+        "kind": "Text",
+        "text": "7,40"
+      },
+      {
+        "page": 34,
+        "x0": 0.2195,
+        "y0": 0.3639,
+        "x1": 0.3402,
+        "y1": 0.4174,
+        "kind": "Text",
+        "text": "aN / ‘ i: LE ! No 4"
+      },
+      {
+        "page": 34,
+        "x0": 0.3849,
+        "y0": 0.3787,
+        "x1": 0.3906,
+        "y1": 0.3914,
+        "kind": "Text",
+        "text": "|"
+      },
+      {
+        "page": 34,
+        "x0": 0.5724,
+        "y0": 0.2037,
+        "x1": 0.829,
+        "y1": 0.4056,
+        "kind": "Image",
+        "text": "we} ae — 8x0,55 = 6x1,27 8x1,/5 —4--+4-++-4- | i 7,40 tii tte 4"
+      },
+      {
+        "page": 34,
+        "x0": 0.2044,
+        "y0": 0.4377,
+        "x1": 0.2155,
+        "y1": 0.4888,
+        "kind": "Text",
+        "text": "| | j"
+      },
+      {
+        "page": 34,
+        "x0": 0.2444,
+        "y0": 0.4592,
+        "x1": 0.4067,
+        "y1": 0.4805,
+        "kind": "Text",
+        "text": "Example Non Soldermask Defined Pad"
+      },
+      {
+        "page": 34,
+        "x0": 0.1614,
+        "y0": 0.483,
+        "x1": 0.5816,
+        "y1": 0.6964,
+        "kind": "Image",
+        "text": "i ee Example wo oN Pad Geometry ia . (See Note C) WA vo / Example / Non-Solder Mask ' (See Note E) | 1,80 oy \\ ! \\ eae — 00 / / \\ All Around / \\ V \\ / \\. a"
+      },
+      {
+        "page": 34,
+        "x0": 0.5654,
+        "y0": 0.5512,
+        "x1": 0.6071,
+        "y1": 0.561,
+        "kind": "Text",
+        "text": "Opening"
+      },
+      {
+        "page": 34,
+        "x0": 0.1338,
+        "y0": 0.7231,
+        "x1": 0.4094,
+        "y1": 0.733,
+        "kind": "ListItem",
+        "text": "All linear dimensions are in millimeters. A"
+      },
+      {
+        "page": 34,
+        "x0": 0.1045,
+        "y0": 0.7234,
+        "x1": 0.1408,
+        "y1": 0.7312,
+        "kind": "Text",
+        "text": "NOTES:"
+      },
+      {
+        "page": 34,
+        "x0": 0.1637,
+        "y0": 0.7354,
+        "x1": 0.4725,
+        "y1": 0.7452,
+        "kind": "ListItem",
+        "text": "This drawing is subject to change without notice. B."
+      },
+      {
+        "page": 34,
+        "x0": 0.1661,
+        "y0": 0.7478,
+        "x1": 0.5381,
+        "y1": 0.7574,
+        "kind": "ListItem",
+        "text": "C. Publication IPC-—7351 is recommended for alternate designs."
+      },
+      {
+        "page": 34,
+        "x0": 0.1686,
+        "y0": 0.7623,
+        "x1": 0.9193,
+        "y1": 0.7839,
+        "kind": "ListItem",
+        "text": "Customers should D Laser cutting apertures with trapezoidal walls and also rounding corners will offer better paste release. contact their board assembly site for stencil design recommendations. Refer to IPC—7525 for other stencil recommendations."
+      },
+      {
+        "page": 34,
+        "x0": 0.1626,
+        "y0": 0.7875,
+        "x1": 0.8725,
+        "y1": 0.7973,
+        "kind": "ListItem",
+        "text": "Customers should contact their board fabrication site for solder mask tolerances between and around signal pads."
+      }
     ]
   },
   {
@@ -453,6 +4633,134 @@
     "image_paths": [
       "dbv2/images/ne555_c44_img0.jpg",
       "dbv2/images/ne555_c44_img1.jpg"
+    ],
+    "regions": [
+      {
+        "page": 34,
+        "x0": 0.4249,
+        "y0": 0.9113,
+        "x1": 0.5738,
+        "y1": 0.9422,
+        "kind": "Title",
+        "text": "13 TEXAS WO PES enrs"
+      },
+      {
+        "page": 34,
+        "x0": 0.463,
+        "y0": 0.9429,
+        "x1": 0.5418,
+        "y1": 0.9525,
+        "kind": "NarrativeText",
+        "text": "www.ti.com"
+      },
+      {
+        "page": 35,
+        "x0": 0.1005,
+        "y0": 0.1221,
+        "x1": 0.2655,
+        "y1": 0.1392,
+        "kind": "Text",
+        "text": "P (R-PDIP—T8)"
+      },
+      {
+        "page": 35,
+        "x0": 0.5357,
+        "y0": 0.123,
+        "x1": 0.9008,
+        "y1": 0.1388,
+        "kind": "NarrativeText",
+        "text": "PLASTIC DUAL—IN-—LINE PACKAGE"
+      },
+      {
+        "page": 35,
+        "x0": 0.1636,
+        "y0": 0.1688,
+        "x1": 0.8805,
+        "y1": 0.6617,
+        "kind": "Image",
+        "text": "0.400 (10,16) 0.355 (9,02) 8 5 mee et 0.260 (6,60) 0.240 (6,10) [e) ToT us | 4 0.070 (1,78) 0.045 (1,14) (1,14) 0.325 (8,26) (0,76) | | r- 0.020 (0,51) MIN 0.300 (7,62) | x 0.015 (0,38) : : 0.200 (5,08) MAX (FA nr Plane \\ | | v t Seating Plane Ye ~ A H H i | || 0.125 (3,18) MIN —rij¢— 0.010 (0,25) NOM U \\ he ¢ 0.100 (2,54) 4— 0.430 (10,92) > MAX > 0.021 (0,53) 0.015 (0,38) 4p-|0.010 (0,25) ™)"
+      },
+      {
+        "page": 35,
+        "x0": 0.1402,
+        "y0": 0.4184,
+        "x1": 0.1697,
+        "y1": 0.426,
+        "kind": "Text",
+        "text": "0.045"
+      },
+      {
+        "page": 35,
+        "x0": 0.1371,
+        "y0": 0.4314,
+        "x1": 0.1667,
+        "y1": 0.439,
+        "kind": "Text",
+        "text": "0.030"
+      },
+      {
+        "page": 35,
+        "x0": 0.7627,
+        "y0": 0.7158,
+        "x1": 0.8854,
+        "y1": 0.7273,
+        "kind": "Text",
+        "text": "4040082/E 04/2010"
+      },
+      {
+        "page": 35,
+        "x0": 0.1287,
+        "y0": 0.7394,
+        "x1": 0.4733,
+        "y1": 0.7493,
+        "kind": "ListItem",
+        "text": "A. All linear dimensions are in inches (millimeters)."
+      },
+      {
+        "page": 35,
+        "x0": 0.1045,
+        "y0": 0.7395,
+        "x1": 0.1408,
+        "y1": 0.747,
+        "kind": "Text",
+        "text": "NOTES:"
+      },
+      {
+        "page": 35,
+        "x0": 0.1676,
+        "y0": 0.7516,
+        "x1": 0.4741,
+        "y1": 0.7614,
+        "kind": "ListItem",
+        "text": "B. This drawing is subject to change without notice."
+      },
+      {
+        "page": 35,
+        "x0": 0.1608,
+        "y0": 0.7644,
+        "x1": 0.4215,
+        "y1": 0.7752,
+        "kind": "ListItem",
+        "text": "C. Falls within JEDEC MS-—001 variation BA."
+      },
+      {
+        "page": 36,
+        "x0": 0.0975,
+        "y0": 0.0777,
+        "x1": 0.2121,
+        "y1": 0.0977,
+        "kind": "Text",
+        "text": "PWO0008A"
+      },
+      {
+        "page": 36,
+        "x0": 0.4308,
+        "y0": 0.0444,
+        "x1": 0.514,
+        "y1": 0.0925,
+        "kind": "Image",
+        "text": "~*~"
+      }
     ]
   },
   {
@@ -464,6 +4772,152 @@
     "image_paths": [
       "dbv2/images/ne555_c45_img0.jpg",
       "dbv2/images/ne555_c45_img1.jpg"
+    ],
+    "regions": [
+      {
+        "page": 36,
+        "x0": 0.6664,
+        "y0": 0.0468,
+        "x1": 0.9071,
+        "y1": 0.0664,
+        "kind": "Title",
+        "text": "PACKAGE OUTLINE"
+      },
+      {
+        "page": 36,
+        "x0": 0.6338,
+        "y0": 0.0805,
+        "x1": 0.9059,
+        "y1": 0.0961,
+        "kind": "Title",
+        "text": "TSSOP - 1.2 mm max height"
+      },
+      {
+        "page": 36,
+        "x0": 0.731,
+        "y0": 0.105,
+        "x1": 0.9091,
+        "y1": 0.1168,
+        "kind": "NarrativeText",
+        "text": "SMALL OUTLINE PACKAGE"
+      },
+      {
+        "page": 36,
+        "x0": 0.1256,
+        "y0": 0.2061,
+        "x1": 0.8509,
+        "y1": 0.4309,
+        "kind": "Image",
+        "text": "he ole"
+      },
+      {
+        "page": 36,
+        "x0": 0.1993,
+        "y0": 0.5548,
+        "x1": 0.3983,
+        "y1": 0.5894,
+        "kind": "Text",
+        "text": "\\ us ~~. XN SEE DETAIL A"
+      },
+      {
+        "page": 36,
+        "x0": 0.5123,
+        "y0": 0.5506,
+        "x1": 0.6131,
+        "y1": 0.5795,
+        "kind": "Text",
+        "text": "of (0.15) TYP"
+      },
+      {
+        "page": 36,
+        "x0": 0.5091,
+        "y0": 0.6025,
+        "x1": 0.9009,
+        "y1": 0.7983,
+        "kind": "Image",
+        "text": "0.25 GAGE PLANE °_ 9° La Lf 0.75 L 0.15 0°-8 0.50 0.05 DETAIL A TYPICAL 4221848/A 02/2015"
+      },
+      {
+        "page": 36,
+        "x0": 0.0916,
+        "y0": 0.807,
+        "x1": 0.1434,
+        "y1": 0.8187,
+        "kind": "Title",
+        "text": "NOTES:"
+      },
+      {
+        "page": 36,
+        "x0": 0.0943,
+        "y0": 0.8311,
+        "x1": 0.8552,
+        "y1": 0.8516,
+        "kind": "ListItem",
+        "text": "= . All linear dimensions are in millimeters. Any dimensions in parenthesis are for reference only. Dimensioning and tolerancing per ASME Y14.5M."
+      },
+      {
+        "page": 36,
+        "x0": 0.0935,
+        "y0": 0.8533,
+        "x1": 0.4014,
+        "y1": 0.863,
+        "kind": "ListItem",
+        "text": ". This drawing is subject to change without notice."
+      },
+      {
+        "page": 36,
+        "x0": 0.0924,
+        "y0": 0.854,
+        "x1": 0.0988,
+        "y1": 0.873,
+        "kind": "Text",
+        "text": "WN"
+      },
+      {
+        "page": 36,
+        "x0": 0.0972,
+        "y0": 0.8652,
+        "x1": 0.8129,
+        "y1": 0.8856,
+        "kind": "ListItem",
+        "text": ". This dimension does not include mold flash, protrusions, or gate burrs. Mold flash, protrusions, or gate burrs shall not exceed 0.15 mm per side."
+      },
+      {
+        "page": 36,
+        "x0": 0.0862,
+        "y0": 0.8874,
+        "x1": 0.697,
+        "y1": 0.8968,
+        "kind": "ListItem",
+        "text": ". This dimension does not include interlead flash. Interlead flash shall not exceed 0.25 mm per side."
+      },
+      {
+        "page": 36,
+        "x0": 0.0908,
+        "y0": 0.8881,
+        "x1": 0.1025,
+        "y1": 0.907,
+        "kind": "Text",
+        "text": "Ooms"
+      },
+      {
+        "page": 36,
+        "x0": 0.0918,
+        "y0": 0.8977,
+        "x1": 0.4222,
+        "y1": 0.9085,
+        "kind": "ListItem",
+        "text": ". Reference JEDEC registration MO-153, variation AA."
+      },
+      {
+        "page": 36,
+        "x0": 0.4912,
+        "y0": 0.9779,
+        "x1": 0.566,
+        "y1": 0.9872,
+        "kind": "NarrativeText",
+        "text": "www.ti.com"
+      }
     ]
   },
   {
@@ -475,6 +4929,125 @@
     "image_paths": [
       "dbv2/images/ne555_c46_img0.jpg",
       "dbv2/images/ne555_c46_img1.jpg"
+    ],
+    "regions": [
+      {
+        "page": 37,
+        "x0": 0.5818,
+        "y0": 0.0451,
+        "x1": 0.9064,
+        "y1": 0.067,
+        "kind": "Title",
+        "text": "EXAMPLE BOARD LAYOUT"
+      },
+      {
+        "page": 37,
+        "x0": 0.0975,
+        "y0": 0.0777,
+        "x1": 0.2121,
+        "y1": 0.0977,
+        "kind": "Text",
+        "text": "PWO0008A"
+      },
+      {
+        "page": 37,
+        "x0": 0.633,
+        "y0": 0.0799,
+        "x1": 0.9046,
+        "y1": 0.0963,
+        "kind": "Title",
+        "text": "TSSOP - 1.2 mm max height"
+      },
+      {
+        "page": 37,
+        "x0": 0.7314,
+        "y0": 0.1043,
+        "x1": 0.9086,
+        "y1": 0.117,
+        "kind": "NarrativeText",
+        "text": "SMALL OUTLINE PACKAGE"
+      },
+      {
+        "page": 37,
+        "x0": 0.2563,
+        "y0": 0.2419,
+        "x1": 0.7603,
+        "y1": 0.4048,
+        "kind": "Image",
+        "text": "7 8X (1.5) r (0.45) R0.05 fa € TY SYMM (5.8)"
+      },
+      {
+        "page": 37,
+        "x0": 0.2454,
+        "y0": 0.2548,
+        "x1": 0.2605,
+        "y1": 0.2623,
+        "kind": "Text",
+        "text": "8X"
+      },
+      {
+        "page": 37,
+        "x0": 0.4096,
+        "y0": 0.4262,
+        "x1": 0.6174,
+        "y1": 0.4481,
+        "kind": "FigureCaption",
+        "text": "LAND PATTERN EXAMPLE SCALE:10X"
+      },
+      {
+        "page": 37,
+        "x0": 0.114,
+        "y0": 0.5375,
+        "x1": 0.8852,
+        "y1": 0.7867,
+        "kind": "Image",
+        "text": "OPENING SOLDER MASK OPENING SOLDER MASK METAL vise, SOLDER MASK _. 0.05 MAX 0.05 MIN ALL AROUND ALL AROUND NON SOLDER MASK SOLDER MASK DEFINED DEFINED SOLDER MASK DETAILS NOT TO SCALE 4221848/A"
+      },
+      {
+        "page": 37,
+        "x0": 0.8622,
+        "y0": 0.7808,
+        "x1": 0.9079,
+        "y1": 0.7883,
+        "kind": "Text",
+        "text": "02/2015"
+      },
+      {
+        "page": 37,
+        "x0": 0.0916,
+        "y0": 0.7981,
+        "x1": 0.2161,
+        "y1": 0.8099,
+        "kind": "NarrativeText",
+        "text": "NOTES: (continued)"
+      },
+      {
+        "page": 37,
+        "x0": 0.087,
+        "y0": 0.8213,
+        "x1": 0.4157,
+        "y1": 0.8322,
+        "kind": "ListItem",
+        "text": "6. Publication IPC-7351 may have alternate designs."
+      },
+      {
+        "page": 37,
+        "x0": 0.0897,
+        "y0": 0.8345,
+        "x1": 0.7005,
+        "y1": 0.8435,
+        "kind": "ListItem",
+        "text": "7. Solder mask tolerances between and around signal pads can vary based on board fabrication site."
+      },
+      {
+        "page": 37,
+        "x0": 0.4895,
+        "y0": 0.977,
+        "x1": 0.5671,
+        "y1": 0.9873,
+        "kind": "NarrativeText",
+        "text": "www.ti.com"
+      }
     ]
   },
   {
@@ -485,6 +5058,179 @@
     "tables_html": [],
     "image_paths": [
       "dbv2/images/ne555_c47_img0.jpg"
+    ],
+    "regions": [
+      {
+        "page": 38,
+        "x0": 0.5721,
+        "y0": 0.0443,
+        "x1": 0.908,
+        "y1": 0.067,
+        "kind": "Title",
+        "text": "EXAMPLE STENCIL DESIGN"
+      },
+      {
+        "page": 38,
+        "x0": 0.0975,
+        "y0": 0.0777,
+        "x1": 0.2121,
+        "y1": 0.0977,
+        "kind": "Text",
+        "text": "PWO0008A"
+      },
+      {
+        "page": 38,
+        "x0": 0.6331,
+        "y0": 0.0797,
+        "x1": 0.9044,
+        "y1": 0.0964,
+        "kind": "Title",
+        "text": "TSSOP - 1.2 mm max height"
+      },
+      {
+        "page": 38,
+        "x0": 0.7313,
+        "y0": 0.1041,
+        "x1": 0.9087,
+        "y1": 0.1171,
+        "kind": "NarrativeText",
+        "text": "SMALL OUTLINE PACKAGE"
+      },
+      {
+        "page": 38,
+        "x0": 0.2542,
+        "y0": 0.2692,
+        "x1": 0.7695,
+        "y1": 0.4228,
+        "kind": "Image",
+        "text": "7 8X (1.5) r (RO.05) TYP (0.45 ( 4 ¢ SYMM (5.8)"
+      },
+      {
+        "page": 38,
+        "x0": 0.245,
+        "y0": 0.2852,
+        "x1": 0.2602,
+        "y1": 0.2927,
+        "kind": "Text",
+        "text": "8X"
+      },
+      {
+        "page": 38,
+        "x0": 0.3962,
+        "y0": 0.4525,
+        "x1": 0.6254,
+        "y1": 0.4856,
+        "kind": "FigureCaption",
+        "text": "SOLDER PASTE EXAMPLE BASED ON 0.125 mm THICK STENCIL SCALE:10X"
+      },
+      {
+        "page": 38,
+        "x0": 0.0925,
+        "y0": 0.7986,
+        "x1": 0.217,
+        "y1": 0.81,
+        "kind": "NarrativeText",
+        "text": "NOTES: (continued)"
+      },
+      {
+        "page": 38,
+        "x0": 0.0903,
+        "y0": 0.8228,
+        "x1": 0.871,
+        "y1": 0.8438,
+        "kind": "ListItem",
+        "text": "8. Laser cutting apertures with trapezoidal walls and rounded corners may offer better paste release. IPC-7525 may have alternate design recommendations."
+      },
+      {
+        "page": 38,
+        "x0": 0.0916,
+        "y0": 0.8452,
+        "x1": 0.5717,
+        "y1": 0.8546,
+        "kind": "ListItem",
+        "text": "9. Board assembly site may have different recommendations for stencil design."
+      },
+      {
+        "page": 38,
+        "x0": 0.4911,
+        "y0": 0.9771,
+        "x1": 0.5654,
+        "y1": 0.9857,
+        "kind": "Text",
+        "text": "www.ti.com"
+      },
+      {
+        "page": 39,
+        "x0": 0.3096,
+        "y0": 0.0975,
+        "x1": 0.6882,
+        "y1": 0.1113,
+        "kind": "Title",
+        "text": "IMPORTANT NOTICE AND DISCLAIMER"
+      },
+      {
+        "page": 39,
+        "x0": 0.1011,
+        "y0": 0.1181,
+        "x1": 0.8919,
+        "y1": 0.1758,
+        "kind": "NarrativeText",
+        "text": "TI PROVIDES TECHNICAL AND RELIABILITY DATA (INCLUDING DATASHEETS), DESIGN RESOURCES (INCLUDING REFERENCE DESIGNS), APPLICATION OR OTHER DESIGN ADVICE, WEB TOOLS, SAFETY INFORMATION, AND OTHER RESOURCES “AS IS” AND WITH ALL FAULTS, AND DISCLAIMS ALL WARRANTIES, EXPRESS AND IMPLIED, INCLUDING WITHOUT LIMITATION ANY IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT OF THIRD PARTY INTELLECTUAL PROPERTY RIGHTS."
+      },
+      {
+        "page": 39,
+        "x0": 0.0971,
+        "y0": 0.1843,
+        "x1": 0.8978,
+        "y1": 0.2174,
+        "kind": "NarrativeText",
+        "text": "These resources are intended for skilled developers designing with TI products. You are solely responsible for (1) selecting the appropriate TI products for your application, (2) designing, validating and testing your application, and (3) ensuring your application meets applicable standards, and any other safety, security, regulatory or other requirements."
+      },
+      {
+        "page": 39,
+        "x0": 0.0962,
+        "y0": 0.2258,
+        "x1": 0.9007,
+        "y1": 0.271,
+        "kind": "NarrativeText",
+        "text": "These resources are subject to change without notice. Tl grants you permission to use these resources only for development of an application that uses the Tl products described in the resource. Other reproduction and display of these resources is prohibited. No license is granted to any other TI intellectual property right or to any third party intellectual property right. TI disclaims responsibility for, and you fully indemnify TI and its representatives against any claims, damages, costs, losses, and liabilities arising out of your use of these resources."
+      },
+      {
+        "page": 39,
+        "x0": 0.0962,
+        "y0": 0.279,
+        "x1": 0.9005,
+        "y1": 0.3245,
+        "kind": "NarrativeText",
+        "text": "TI’s products are provided subject to Tl’s Terms of Sale, Tl’s General Quality Guidelines, or other applicable terms available either on ti.com or provided in conjunction with such TI products. TI’s provision of these resources does not expand or otherwise alter Tl’s applicable warranties or warranty disclaimers for TI products. Unless TI explicitly designates a product as custom or customer-specified, Tl products are standard, catalog, general purpose devices."
+      },
+      {
+        "page": 39,
+        "x0": 0.095,
+        "y0": 0.3326,
+        "x1": 0.5336,
+        "y1": 0.3415,
+        "kind": "NarrativeText",
+        "text": "TI objects to and rejects any additional or different terms you may propose."
+      },
+      {
+        "page": 39,
+        "x0": 0.3529,
+        "y0": 0.3797,
+        "x1": 0.6466,
+        "y1": 0.3885,
+        "kind": "NarrativeText",
+        "text": "Copyright © 2026, Texas Instruments Incorporated"
+      },
+      {
+        "page": 39,
+        "x0": 0.4382,
+        "y0": 0.398,
+        "x1": 0.5648,
+        "y1": 0.4074,
+        "kind": "NarrativeText",
+        "text": "Last updated 10/2025"
+      }
     ]
   }
 ]
