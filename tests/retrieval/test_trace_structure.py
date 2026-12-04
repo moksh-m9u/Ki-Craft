@@ -77,10 +77,10 @@ def _by_name(runs: dict[str, dict]) -> dict[str, dict]:
 
 def test_events_come_in_order():
     events, _ = _run_query()
-    kinds = [kind for kind, _ in events]
-    assert kinds[:2] == ["chunks", "figures"] and kinds[-1] == "usage"
-    assert set(kinds[2:-1]) == {"token"}
-    assert "".join(value for kind, value in events if kind == "token") == ANSWER
+    kinds = [type(event) for event in events]
+    assert kinds[:2] == [generate.ChunksFound, generate.FiguresChosen] and kinds[-1] is generate.Finished
+    assert set(kinds[2:-1]) == {generate.Token}
+    assert "".join(event.text for event in events if isinstance(event, generate.Token)) == ANSWER
 
 
 def test_runs_nest_under_one_answer_query():
@@ -190,7 +190,7 @@ def test_api_key_never_reaches_the_trace_or_logs(monkeypatch, caplog, status):
     with tracing_context(enabled=True, client=client, project_name="test"):
         stream = generate.answer_query_stream(_FakeRetriever(), "LM555 pins?", model)
         if status == 200:
-            assert ("token", "Pin 1 is GND.") in list(stream)
+            assert generate.Token("Pin 1 is GND.") in list(stream)
         else:
             with pytest.raises(LLMProviderError):
                 list(stream)

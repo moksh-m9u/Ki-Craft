@@ -31,7 +31,7 @@ from src.figures import figure_file
 from src.pdfs import pdf_link
 from src.models.llm import ChosenModel, create_llm, default_llm
 from src.logger import get_logger
-from src.retrieval.generate import StreamEvent, answer_query_stream
+from src.retrieval.generate import ChunksFound, Finished, FiguresChosen, StreamEvent, Token, answer_query_stream
 from src.retrieval.prompt import PromptFigure
 from src.retrieval.search import PostgresRetriever, retrieve_chunks
 from src.retrieval.usage import Usage
@@ -152,9 +152,8 @@ class RAGService:
             model: The model to answer with, from :meth:`choose_model`.
 
         Returns:
-            The generator from ``answer_query_stream``: ``("chunks", ...)``,
-            ``("figures", ...)``, then ``("token", ...)`` per answer piece,
-            then ``("usage", Usage)``.
+            The generator from ``answer_query_stream``: ``ChunksFound``,
+            ``FiguresChosen``, a ``Token`` per answer piece, then ``Finished``.
             Nothing runs until it is iterated.
         """
         return answer_query_stream(self.get_retriever(top_k), query, model, max_images=max_images)
@@ -184,15 +183,16 @@ class RAGService:
             figures: list[PromptFigure] = []
             tokens: list[str] = []
             usage = None
-            for kind, value in self.stream_answer(query, top_k, max_images, model):
-                if kind == "chunks":
-                    chunks = value
-                elif kind == "figures":
-                    figures = value
-                elif kind == "token":
-                    tokens.append(value)
-                else:
-                    usage = value
+            for event in self.stream_answer(query, top_k, max_images, model):
+                match event:
+                    case ChunksFound(chunks=found):
+                        chunks = found
+                    case FiguresChosen(figures=chosen):
+                        figures = chosen
+                    case Token(text=text):
+                        tokens.append(text)
+                    case Finished(usage=final):
+                        usage = final
             return "".join(tokens), chunks, figures, usage
 
         return await asyncio.to_thread(_run)

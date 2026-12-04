@@ -10,17 +10,16 @@ as one run.
 
 from __future__ import annotations
 
-import re
 import time
 from collections.abc import Generator, Iterator, Sequence
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from typing import Any
 
 from langsmith import traceable
 
 from config.settings import GENERATION_MAX_IMAGES
 from src.chunk import Chunk
-from src.models.llm import ChosenModel, LLMProviderError
+from src.models.llm import ChosenModel, LLMProviderError, provider_failure
 from src.logger import get_logger
 from src.retrieval.prompt import PromptFigure, build_messages, prompt_stats, select_figures
 from src.retrieval.search import Retriever, retrieve_chunks
@@ -28,9 +27,37 @@ from src.retrieval.usage import Usage, capture_usage, estimate_cost
 
 logger = get_logger(__name__)
 
-# One item from answer_query_stream: ("chunks", list[Chunk]),
-# ("figures", list[PromptFigure]), ("token", str) or ("usage", Usage).
-StreamEvent = tuple[str, Any]
+@dataclass(frozen=True)
+class ChunksFound:
+    """Retrieval finished; ``chunks`` are the evidence, before the model is called."""
+
+    chunks: list[Chunk]
+
+
+@dataclass(frozen=True)
+class FiguresChosen:
+    """The figures the prompt carries (empty for a text-only model)."""
+
+    figures: list[PromptFigure]
+
+
+@dataclass(frozen=True)
+class Token:
+    """One piece of the answer text."""
+
+    text: str
+
+
+@dataclass(frozen=True)
+class Finished:
+    """The answer is complete; ``usage`` holds its token counts, latency and prompt size."""
+
+    usage: Usage
+
+
+# One item from answer_query_stream, in this order: ChunksFound, FiguresChosen,
+# a Token per answer piece, Finished.
+StreamEvent = ChunksFound | FiguresChosen | Token | Finished
 
 
 def _extract_text(content: Any) -> str:
@@ -43,37 +70,6 @@ def _extract_text(content: Any) -> str:
             for part in content
         )
     return str(content)
-
-
-# Words that identify a provider failure, checked against the exception's
-# class names, its message and its HTTP status, through its chain of causes.
-# The message itself never reaches the client: it can carry account details,
-# request ids or URLs. Each kind has a code clients act on and a sentence.
-_FAILURE_KINDS: list[tuple[re.Pattern[str], str, str]] = [
-    (re.compile(r"\b(429|quota|rate.?limit|resourceexhausted|too many requests)\b"), "provider_rate_limited",
-     "The model provider refused the request: rate limit or quota exceeded (429)."),
-    (re.compile(r"\b(401|403|api.?key|unauthenticated|permissiondenied|authenticationerror|permission denied)\b"),
-     "provider_key_rejected", "The model provider rejected the API key."),
-    (re.compile(r"\b(500|502|503|overloaded|unavailable|serviceunavailable|internalservererror|high demand)\b"),
-     "provider_unavailable", "The model provider is unavailable or overloaded (503); try again shortly."),
-    (re.compile(r"\b(timeout|timed out|deadlineexceeded|apitimeouterror)\b"), "provider_timeout",
-     "The model provider timed out; try again shortly."),
-]
-
-
-def _provider_failure(exc: BaseException) -> LLMProviderError:
-    """A safe error for a provider failure: its kind's code and sentence, never the provider's own message."""
-    clues: list[str] = []
-    current: BaseException | None = exc
-    while current is not None:
-        status = getattr(current, "status_code", None) or getattr(current, "code", None)
-        clues += [type(current).__name__, str(current), str(status) if isinstance(status, int) else ""]
-        current = current.__cause__ or current.__context__
-    text = " ".join(clues).lower()
-    for pattern, code, message in _FAILURE_KINDS:
-        if pattern.search(text):
-            return LLMProviderError(message, code)
-    return LLMProviderError("The model provider failed.")
 
 
 # What providers report when a reply stopped at max_tokens: OpenAI-style
@@ -141,9 +137,9 @@ def _query_output(events: list[StreamEvent]) -> dict:
 
     The chunks are left out: the nested ``RetrieveChunks`` run records them.
     """
-    usage = next((value for kind, value in events if kind == "usage"), None)
+    usage = next((event.usage for event in events if isinstance(event, Finished)), None)
     return {
-        "answer": "".join(value for kind, value in events if kind == "token"),
+        "answer": "".join(event.text for event in events if isinstance(event, Token)),
         "usage": asdict(usage) if usage else {},
     }
 
@@ -179,11 +175,10 @@ def answer_query_stream(
         max_images: Most images to send to the model (0 = all).
 
     Yields:
-        ``("chunks", list[Chunk])`` once, as soon as retrieval finishes;
-        ``("figures", list[PromptFigure])`` once, the figures the prompt
-        carries (empty for a text-only model); then ``("token", str)`` for
-        each piece of the answer; then
-        ``("usage", Usage)`` once, with token counts, latency and prompt size.
+        ``ChunksFound`` once, as soon as retrieval finishes; ``FiguresChosen``
+        once, the figures the prompt carries (empty for a text-only model);
+        then a ``Token`` for each piece of the answer; then ``Finished`` once,
+        with token counts, latency and prompt size.
 
     Raises:
         LLMProviderError: From ``generate_answer_stream``, if the provider
@@ -192,15 +187,15 @@ def answer_query_stream(
     if run_tree is not None:
         run_tree.add_metadata({"provider": model.provider_id, "model": model.model_id})
     chunks = retrieve_chunks(retriever, query)
-    yield "chunks", chunks
+    yield ChunksFound(chunks)
     figures = select_figures(chunks, max_images) if model.reads_images else []
     _attach_figures_to_trace(run_tree, figures)
-    yield "figures", figures
+    yield FiguresChosen(figures)
 
     usage = Usage(model=model.model_id)
     for token in generate_answer_stream(chunks, query, model, usage=usage, figures=figures):
-        yield "token", token
-    yield "usage", usage
+        yield Token(token)
+    yield Finished(usage)
 
 
 @traceable(
@@ -256,7 +251,7 @@ def generate_answer_stream(
             capture_usage(chunk, usage)
             finish_reason = (chunk.response_metadata or {}).get("finish_reason") or finish_reason
     except Exception as exc:
-        error = _provider_failure(exc)
+        error = provider_failure(exc)
         logger.warning("Model provider failed (%s): %s", type(exc).__name__, error)
         raise error from exc
     usage.latency_ms = round((time.perf_counter() - start) * 1000, 1)

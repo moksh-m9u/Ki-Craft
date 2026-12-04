@@ -33,6 +33,7 @@ from api.schemas import QueryRequest, QueryResponse
 from api.service import RAGService
 from src.models.llm import ChosenModel, LLMProviderError
 from src.logger import get_logger
+from src.retrieval.generate import Finished, Token
 
 logger = get_logger(__name__)
 router = APIRouter(tags=["query"])
@@ -113,20 +114,21 @@ def _stream_frames(
     """
     events = service.stream_answer(req.query, req.top_k, req.max_images, model)
     with closing(events):
-        _, chunks = next(events)
-        _, figures = next(events)
-        retrieval = retrieve_response(req.query, chunks)
+        found, chosen = next(events), next(events)
+        retrieval = retrieve_response(req.query, found.chunks)
+        figures = chosen.figures
         yield _sse("retrieval", retrieval.model_dump())
         tokens: list[str] = []
         try:
-            for kind, value in events:
-                if kind == "token":
-                    tokens.append(value)
-                    yield _sse("token", {"delta": value})
-                elif kind == "usage":
-                    charge.finish(value)
-                    result = answer_payload("".join(tokens), retrieval.num_chunks, figures)
-                    yield _sse("done", {"num_chunks": retrieval.num_chunks, **result.model_dump()})
+            for event in events:
+                match event:
+                    case Token(text=text):
+                        tokens.append(text)
+                        yield _sse("token", {"delta": text})
+                    case Finished(usage=usage):
+                        charge.finish(usage)
+                        result = answer_payload("".join(tokens), retrieval.num_chunks, figures)
+                        yield _sse("done", {"num_chunks": retrieval.num_chunks, **result.model_dump()})
         except LLMProviderError as exc:
             charge.finish(None)
             yield _sse("error", {"status": 502, "code": exc.code, "message": str(exc)})

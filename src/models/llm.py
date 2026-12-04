@@ -11,6 +11,7 @@ client class is used, and anything not in the catalogue is rejected.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from langchain_core.language_models.chat_models import BaseChatModel
@@ -37,7 +38,7 @@ class UnknownModelError(ValueError):
 class LLMProviderError(RuntimeError):
     """The model provider failed, or returned no answer text.
 
-    Raised during generation (``src/retrieval/generate.py``). The API maps it
+    Raised during generation (``src/retrieval/generate.py``), built by :func:`provider_failure`. The API maps it
     to HTTP 502: the provider is the upstream server and it did not deliver.
 
     Attributes:
@@ -49,6 +50,45 @@ class LLMProviderError(RuntimeError):
     def __init__(self, message: str, code: str = "provider_failed") -> None:
         super().__init__(message)
         self.code = code
+
+
+# Words that identify a provider failure, checked against the exception's
+# class names, its message and its HTTP status, through its chain of causes.
+# The message itself never reaches the client: it can carry account details,
+# request ids or URLs. Each kind has a code clients act on and a sentence.
+_FAILURE_KINDS: list[tuple[re.Pattern[str], str, str]] = [
+    (re.compile(r"\b(429|quota|rate.?limit|resourceexhausted|too many requests)\b"), "provider_rate_limited",
+     "The model provider refused the request: rate limit or quota exceeded (429)."),
+    (re.compile(r"\b(401|403|api.?key|unauthenticated|permissiondenied|authenticationerror|permission denied)\b"),
+     "provider_key_rejected", "The model provider rejected the API key."),
+    (re.compile(r"\b(500|502|503|overloaded|unavailable|serviceunavailable|internalservererror|high demand)\b"),
+     "provider_unavailable", "The model provider is unavailable or overloaded (503); try again shortly."),
+    (re.compile(r"\b(timeout|timed out|deadlineexceeded|apitimeouterror)\b"), "provider_timeout",
+     "The model provider timed out; try again shortly."),
+]
+
+
+def provider_failure(exc: BaseException) -> LLMProviderError:
+    """Classify a provider exception into an error that is safe to show a client.
+
+    Args:
+        exc: What the provider's client raised; its chain of causes is searched too.
+
+    Returns:
+        An :class:`LLMProviderError` carrying the matching kind's code and
+        sentence, never the provider's own message.
+    """
+    clues: list[str] = []
+    current: BaseException | None = exc
+    while current is not None:
+        status = getattr(current, "status_code", None) or getattr(current, "code", None)
+        clues += [type(current).__name__, str(current), str(status) if isinstance(status, int) else ""]
+        current = current.__cause__ or current.__context__
+    text = " ".join(clues).lower()
+    for pattern, code, message in _FAILURE_KINDS:
+        if pattern.search(text):
+            return LLMProviderError(message, code)
+    return LLMProviderError("The model provider failed.")
 
 
 @dataclass(frozen=True)
