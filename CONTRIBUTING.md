@@ -424,7 +424,7 @@ Uploading a PDF through the API, with a hosted parser in production, is the goal
 
 ## Running with Docker
 
-The image contains only the backend code and the figure files (`api/`, `src/`, `config/`, `dbv2/images/`), and installs only `api/requirements.txt`, at the versions in `api/constraints.txt`. The chunks live in Postgres, so the container needs `DATABASE_URL` at run time along with the other credentials; the image holds no secrets. Render runs this image and sets `PORT` itself.
+The image contains only the backend code and the figure files (`api/`, `src/`, `config/`, `dbv2/images/`), and installs only `api/requirements.txt`, at the versions in `api/constraints.txt`. The chunks live in Postgres, so the container needs `DATABASE_URL` at run time along with the other credentials; the image holds no secrets. The server runs as an unprivileged user, `app`, which can write only `logs/`; the code and figure files stay owned by root. Render runs this image and sets `PORT` itself.
 
 Build:
 

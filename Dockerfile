@@ -27,6 +27,13 @@ RUN pip install --no-cache-dir -r api/requirements.txt -c api/constraints.txt
 # src/, config/) and the figure files (dbv2/images); the chunks live in Postgres.
 COPY . .
 
+# Run as an unprivileged user, so a flaw in the app cannot change the code or
+# the figure files (they stay owned by root). The one folder the app writes
+# is logs/ (src/logger.py), so only that belongs to it.
+RUN useradd --system --no-create-home --uid 10001 app \
+    && mkdir logs && chown app logs
+USER app
+
 ENV PORT=8000
 EXPOSE 8000
 
