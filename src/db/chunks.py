@@ -14,7 +14,7 @@ from typing import Any
 from sqlalchemy import Select, func, select
 from sqlalchemy.dialects.postgresql import aggregate_order_by
 
-from src.chunk import Chunk
+from src.chunk import Chunk, Region
 from src.db.schema import chunks, documents, images
 
 
@@ -22,7 +22,7 @@ def stored_chunks_query(*extra_columns) -> Select:
     """Build the SELECT that reads stored chunks with their document and figures.
 
     One row per chunk: its record id, ``chunk_id``, original text, tables,
-    summary, the document's ``source``, and ``image_paths``, the figure paths
+    summary, regions, the document's ``source``, and ``image_paths``, the figure paths
     in position order (NULL when the chunk has none). Callers add their own
     filter, order and limit.
 
@@ -44,6 +44,7 @@ def stored_chunks_query(*extra_columns) -> Select:
         chunks.c.raw_text,
         chunks.c.tables_html,
         chunks.c.summary,
+        chunks.c.regions,
         documents.c.source,
         image_paths,
         *extra_columns,
@@ -57,7 +58,7 @@ def chunk_from_row(row: Any) -> Chunk:
         row: A result row with the columns :func:`stored_chunks_query` selects.
 
     Returns:
-        The chunk, with empty lists where the row has no tables or figures.
+        The chunk, with empty lists where the row has no tables, figures or regions.
     """
     return Chunk(
         record_id=str(row.id),
@@ -67,4 +68,5 @@ def chunk_from_row(row: Any) -> Chunk:
         raw_text=row.raw_text or "",
         tables_html=list(row.tables_html or []),
         image_paths=[str(path) for path in row.image_paths or []],
+        regions=[Region(**region) for region in row.regions or []],
     )

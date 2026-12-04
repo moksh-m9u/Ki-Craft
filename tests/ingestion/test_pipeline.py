@@ -98,6 +98,9 @@ def test_rows_carry_the_chunks_and_figure_paths(tmp_path):
     assert [r["chunk_id"] for r in chunk_rows] == [1, 2]
     assert [r["embedding"] for r in chunk_rows] == [[1.0], [2.0]]
     assert chunk_rows[1]["tables_html"] == ["<table/>"] and chunk_rows[1]["raw_text"] == "text two"
+    assert chunk_rows[0]["regions"] == [] and chunk_rows[1]["regions"] == [
+        {"page": 4, "x0": 0.1, "y0": 0.2, "x1": 0.9, "y1": 0.3, "kind": "Table", "text": "Device Comparison Table"}
+    ]
     assert all(isinstance(r["id"], uuid.UUID) for r in chunk_rows)
     assert image_rows == [
         {"chunk_id": chunk_rows[1]["id"], "position": 0, "path": chunks[1].image_paths[0]},

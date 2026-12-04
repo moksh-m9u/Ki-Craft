@@ -106,7 +106,7 @@ src/retrieval/
   generate.py             retrieve, stream the answer from the model, trace
   usage.py                add up streamed token counts and price them from the catalogue
 src/db/                 Postgres, SQLAlchemy Core
-  schema.py               tables (documents, chunks with vector(768) and generated search words, images, query_usage)
+  schema.py               tables (documents, chunks with vector(768), generated search words and regions, images, query_usage)
   connection.py           Neon URL -> SQLAlchemy URL for psycopg 3
   chunks.py               the shared SELECT for stored chunks, row -> Chunk
   store.py                one document's rows: is_stored, write_document (one transaction), read_document, copy_document

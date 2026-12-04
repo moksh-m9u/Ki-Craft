@@ -9,11 +9,11 @@ import numpy as np
 import pytest
 
 import src.retrieval.search as search
-from src.chunk import Chunk
+from src.chunk import Chunk, Region
 from src.db.chunks import chunk_from_row
 
 
-def _row(n: int, embedding: list[float], distance: float, images: list[str] | None = None, tables=None):
+def _row(n: int, embedding: list[float], distance: float, images: list[str] | None = None, tables=None, regions=None):
     """A fake row of ``stored_chunks_query`` plus embedding and distance."""
     return SimpleNamespace(
         id=uuid.UUID(int=n),
@@ -21,6 +21,7 @@ def _row(n: int, embedding: list[float], distance: float, images: list[str] | No
         raw_text=f"text {n}",
         tables_html=tables or [],
         summary=f"summary {n}",
+        regions=regions,
         source="lm317",
         image_paths=images,
         embedding=np.array(embedding, dtype=np.float32),
@@ -137,7 +138,8 @@ def test_retriever_embeds_the_question_once(pool):
 
 
 def test_row_becomes_a_chunk():
-    row = _row(7, [0.0], 0.1, images=["dbv2/images/lm317_c7_img0.jpg"], tables=["<table></table>"])
+    region = {"page": 4, "x0": 0.1, "y0": 0.2, "x1": 0.9, "y1": 0.3, "kind": "Table", "text": "PARAMETER"}
+    row = _row(7, [0.0], 0.1, images=["dbv2/images/lm317_c7_img0.jpg"], tables=["<table></table>"], regions=[region])
     chunk = chunk_from_row(row)
     assert chunk == Chunk(
         record_id=str(uuid.UUID(int=7)),
@@ -147,9 +149,11 @@ def test_row_becomes_a_chunk():
         raw_text="text 7",
         tables_html=["<table></table>"],
         image_paths=["dbv2/images/lm317_c7_img0.jpg"],
+        regions=[Region(**region)],
     )
 
 
 def test_chunk_without_figures_has_empty_lists():
     chunk = chunk_from_row(_row(8, [0.0], 0.1))
     assert chunk.image_paths == []
+    assert chunk.regions == []

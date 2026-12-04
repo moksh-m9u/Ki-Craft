@@ -16,6 +16,7 @@ MIGRATION = VERSIONS / "0001_documents_chunks_images.py"
 SEARCH_WORDS_MIGRATION = VERSIONS / "0002_chunk_search_words.py"
 QUERY_USAGE_MIGRATION = VERSIONS / "0003_query_usage.py"
 QUERY_TOKENS_MIGRATION = VERSIONS / "0004_query_tokens.py"
+CHUNK_REGIONS_MIGRATION = VERSIONS / "0005_chunk_regions.py"
 
 
 def _words(sql: str) -> str:
@@ -47,7 +48,7 @@ def test_tables_and_columns():
         "documents": ["id", "source", "created_at"],
         "chunks": [
             "id", "document_id", "chunk_id", "raw_text", "tables_html", "summary", "embedding",
-            "search_words", "search_length",
+            "search_words", "search_length", "regions",
         ],
         "images": ["chunk_id", "position", "path"],
         "query_usage": ["user_id", "day", "used", "tokens"],
@@ -80,9 +81,9 @@ def test_migrations_create_exactly_the_schema():
     first = _words(_migration_sql("upgrade"))
     assert "create extension if not exists vector" in first
     for table in (schema.documents, schema.chunks, schema.images):
-        # Migration 0001 creates every column except the computed ones 0002 adds.
+        # Migration 0001 creates every column except the computed ones 0002 adds and regions (0005).
         expected = _ddl(CreateTable(table))
-        for column in _computed_columns():
+        for column in [*_computed_columns(), schema.chunks.c.regions]:
             expected = expected.replace(_ddl(CreateColumn(column)) + ", ", "")
         assert expected in first, f"migration 0001 and schema.py disagree on {table.name}"
     second = _words(_migration_sql("upgrade", SEARCH_WORDS_MIGRATION))
@@ -99,6 +100,13 @@ def test_migrations_create_exactly_the_schema():
     fourth = _words(_migration_sql("upgrade", QUERY_TOKENS_MIGRATION))
     assert f"add column {_ddl(CreateColumn(tokens))}" in fourth, "migration 0004 and schema.py disagree on tokens"
     assert "add constraint query_usage_tokens_not_negative check (tokens >= 0)" in fourth
+    fifth = _words(_migration_sql("upgrade", CHUNK_REGIONS_MIGRATION))
+    regions = schema.chunks.c.regions
+    assert f"alter table chunks add column {_ddl(CreateColumn(regions))}" in fifth, "migration 0005 and schema.py disagree on regions"
+
+
+def test_chunk_regions_migration_downgrade_drops_the_column():
+    assert "alter table chunks drop column regions" in _words(_migration_sql("downgrade", CHUNK_REGIONS_MIGRATION))
 
 
 def test_query_usage_migration_downgrade_drops_it():

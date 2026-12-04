@@ -74,7 +74,7 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **Generator.** A Python function that contains `yield`. Calling it runs nothing; it returns an iterator, and each `next()` runs the body up to the next `yield` and hands back that value. Here `generate_answer_stream` yields answer tokens one at a time, so the API can forward each token as soon as the model produces it, and `answer_query_stream` yields events: the chunks first, then tokens, then usage.
 
-**Dataclass.** A Python class declared with `@dataclass`, which writes the constructor, equality and printing from a list of typed fields. `src/chunk.py:Chunk` is one: ingestion and every step of the query path pass chunks as `Chunk(record_id, source, chunk_id, summary, raw_text, tables_html, image_paths)`, so a reader sees what a chunk holds and a typo in a field name fails at once, where a string key in a metadata dict would silently read nothing. `frozen=True` makes the fields read-only after creation.
+**Dataclass.** A Python class declared with `@dataclass`, which writes the constructor, equality and printing from a list of typed fields. `src/chunk.py:Chunk` is one: ingestion and every step of the query path pass chunks as `Chunk(record_id, source, chunk_id, summary, raw_text, tables_html, image_paths, regions)`, so a reader sees what a chunk holds and a typo in a field name fails at once, where a string key in a metadata dict would silently read nothing. `frozen=True` makes the fields read-only after creation.
 
 **LangChain `Document`.** LangChain's standard text container: `page_content` (the text) plus a free-form `metadata` dict. LangChain's vector stores, text splitters, retrievers and rerankers take and return lists of them. This project uses its own `Chunk` dataclass instead and converts only at the edge where a LangChain component needs Documents; today that is just the trace layout in `src/retrieval/search.py:_trace_documents`. Why, and what the one-line adapter looks like: [TRADEOFFS.md, section 2](TRADEOFFS.md#the-chunk-type-our-chunk-not-langchains-document).
 
@@ -98,7 +98,7 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **Chunking by title.** Grouping elements into chunks that start at each section heading, so a chunk follows the document's own sections. `src/ingestion/chunking.py`.
 
-**Coordinates (bounding box).** The rectangle an element occupies on its page. `unstructured` reports it as four corner points plus the coordinate system (for example `PixelSpace` with the page rendered at 2125 x 2750). Needed for cropping figures and for highlighted citations.
+**Coordinates (bounding box).** The rectangle an element occupies on its page. `unstructured` reports it as four corner points plus the coordinate system (for example `PixelSpace` with the page rendered at 2975 x 3850). Each chunk stores one box per element it was built from as a `Region` (`src/chunk.py`), divided by the page image's size so it runs from 0 to 1 whatever size the page is drawn at (`src/ingestion/chunking.py:chunk_regions`, the `chunks.regions` column). Needed for cropping figures and for highlighted citations.
 
 **Enrichment (summary).** A vision model's written description of a chunk, including its tables and figures. The summary is what gets embedded; the original is what the answer is built from.
 
@@ -125,6 +125,8 @@ Plain-language explanations of the technical terms used in this repository. Each
 **Postgres and pgvector.** Postgres is a relational database: tables of rows with typed columns, queried with SQL. pgvector is an extension that adds a `vector(n)` column type and distance operators, so the same database stores chunks and searches their embeddings. Here `<=>` (cosine distance) ranks chunks, matching the Chroma collection. `src/db/schema.py`.
 
 **SQLAlchemy Core.** The part of SQLAlchemy that describes tables as Python `Table` objects and builds SQL from them, without the ORM's classes and sessions. Queries stay close to the SQL they produce. `src/db/schema.py`.
+
+**JSONB.** Postgres's column type for JSON, stored parsed rather than as text, so it can be indexed and queried by key when needed. `chunks.regions` is one: a list of boxes always read with its chunk and never searched, so one column is simpler than a table with a row per box (migration 0005).
 
 **Migration (Alembic).** A versioned script that changes the database schema, kept in git like code. Alembic records the applied version in an `alembic_version` table; `alembic upgrade head` runs the scripts not yet applied, `downgrade` runs their `downgrade()` to undo them, and `alembic check` compares the database with the tables in `src/db/schema.py`. `migrations/`.
 

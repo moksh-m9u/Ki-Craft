@@ -33,7 +33,8 @@ def _rows(summary: str = "summary") -> tuple[list[dict], list[dict]]:
     """One chunk with one figure, as read_document returns them."""
     record_id = uuid.uuid4()
     chunk = {"id": record_id, "chunk_id": 1, "raw_text": "text", "tables_html": [], "summary": summary,
-             "embedding": [0.1, 0.2]}
+             "embedding": [0.1, 0.2],
+             "regions": [{"page": 1, "x0": 0.1, "y0": 0.1, "x1": 0.9, "y1": 0.2, "kind": "Title", "text": "LM317"}]}
     return [chunk], [{"chunk_id": record_id, "position": 0, "path": "dbv2/images/lm317_c1_img0.jpg"}]
 
 

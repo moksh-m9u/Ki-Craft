@@ -9,7 +9,7 @@ all.
 
 A row here is a plain dict keyed by column name, ready for SQLAlchemy's
 ``insert``: ``chunk_rows`` have ``id``, ``chunk_id``, ``raw_text``,
-``tables_html``, ``summary`` and ``embedding``; ``image_rows`` have
+``tables_html``, ``summary``, ``embedding`` and ``regions`` (a list of dicts); ``image_rows`` have
 ``chunk_id`` (the chunk's record id), ``position`` and ``path``.
 """
 
@@ -22,7 +22,7 @@ from src.logger import get_logger
 
 logger = get_logger(__name__)
 
-_CHUNK_COLUMNS = ("id", "chunk_id", "raw_text", "tables_html", "summary", "embedding")
+_CHUNK_COLUMNS = ("id", "chunk_id", "raw_text", "tables_html", "summary", "embedding", "regions")
 
 
 def is_stored(engine: Engine, source: str) -> bool:

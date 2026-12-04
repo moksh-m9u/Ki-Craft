@@ -13,9 +13,8 @@ One chunk of a document is spread over three tables:
     chunks.summary                  the vision summary, and chunks.embedding its vector(768)
     chunks.raw_text, tables_html    the original text and tables (text[])
     chunks.search_words, search_length  the words keyword search scores, computed by Postgres
+    chunks.regions                  where the chunk sits in its PDF: page and box per element (JSONB)
     images                          one row per figure: its position and file path
-
-Page numbers and bounding boxes arrive with Checkpoint 7.
 
 One more table counts usage, not corpus: ``query_usage`` holds how many
 questions each signed-in user asked on each UTC day and how many model tokens
@@ -46,7 +45,7 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import TSVECTOR, UUID
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR, UUID
 
 # The watsonx Granite embedding model's output size (src/models/embed.py). A
 # different embedding model means a new column and re-embedding every chunk.
@@ -85,6 +84,10 @@ chunks = Table(
         Integer,
         Computed("tsvector_word_count(chunk_search_words(summary, raw_text, tables_html))", persisted=True),
     ),
+    # One {page, x0, y0, x1, y1, kind, text} per element (src/chunk.py:Region),
+    # for highlighting a cited chunk in its PDF. Always read with its chunk and
+    # never searched, so a JSONB column rather than a table (migration 0005).
+    Column("regions", JSONB, nullable=False, server_default=text("'[]'::jsonb")),
     UniqueConstraint("document_id", "chunk_id"),
     # A GIN index maps each word to the chunks holding it, so keyword search
     # reads only chunks that share a word with the question.

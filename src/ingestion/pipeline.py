@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import base64
 import uuid
+from dataclasses import asdict
 from pathlib import Path
 
 from langsmith import traceable
@@ -122,6 +123,7 @@ def rows_from_chunks(chunks: list[Chunk], vectors: list[list[float]]) -> tuple[l
                 "tables_html": chunk.tables_html,
                 "summary": chunk.summary,
                 "embedding": vector,
+                "regions": [asdict(region) for region in chunk.regions],
             }
         )
         image_rows.extend(
