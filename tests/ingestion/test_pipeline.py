@@ -15,7 +15,8 @@ from src.chunk import Chunk, Region
 from src.ingestion import pipeline
 from src.ingestion.export import read_export, write_export
 from src.db.store import DocumentInfo
-from src.ingestion.pipeline import rows_from_chunks, run_complete_ingestion_pipeline, save_figures
+from src.ingestion.pipeline import ParsedChunk, rows_from_chunks, run_complete_ingestion_pipeline, save_figures
+from src.ingestion.summarise import ChunkContent
 
 JPEG = b"\xff\xd8\xff\xe0fig"
 
@@ -28,12 +29,14 @@ def _no_tracing():
     langsmith.configure(enabled=None)
 
 
-def _contents() -> list[dict]:
+def _contents() -> list[ChunkContent]:
     """Two chunks' content as ``separate_content_types`` returns it."""
     return [
-        {"text": "text one", "tables": [], "images": []},
-        {"text": "text two", "tables": ["<table/>"],
-         "images": [base64.b64encode(JPEG).decode(), base64.b64encode(b"second").decode()]},
+        ChunkContent("text one"),
+        ChunkContent(
+            "text two", ["<table/>"],
+            [base64.b64encode(JPEG).decode(), base64.b64encode(b"second").decode()],
+        ),
     ]
 
 
@@ -42,7 +45,11 @@ _REGION = Region(page=4, x0=0.1, y0=0.2, x1=0.9, y1=0.3, kind="Table", text="Dev
 
 def _chunks(images_dir) -> list[Chunk]:
     """The two chunks with their figures written to ``images_dir``; the second has a region."""
-    return save_figures("ne555", _contents(), ["summary one", "summary two"], [[], [_REGION]], images_dir)
+    parsed = [
+        ParsedChunk(content, summary, regions)
+        for content, summary, regions in zip(_contents(), ["summary one", "summary two"], [[], [_REGION]])
+    ]
+    return save_figures("ne555", parsed, images_dir)
 
 
 def test_save_figures_writes_files_and_builds_chunks(tmp_path):

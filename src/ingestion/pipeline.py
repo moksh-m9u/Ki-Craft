@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import base64
 import uuid
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from langsmith import traceable
@@ -36,7 +36,7 @@ from src.db.connection import create_db_engine
 from src.db.store import DocumentInfo, is_stored, write_document
 from src.models.embed import load_embedding_model
 from src.ingestion.chunking import chunk_regions, create_chunks_by_title
-from src.ingestion.summarise import separate_content_types, summarise_chunks
+from src.ingestion.summarise import ChunkContent, separate_content_types, summarise_chunks
 from src.ingestion.export import read_export, write_export
 from src.ingestion.extract import document_context, partition_document, remove_page_decoration
 from src.logger import get_logger
@@ -44,13 +44,22 @@ from src.logger import get_logger
 logger = get_logger(__name__)
 
 
-def save_figures(
-    source: str,
-    contents: list[dict],
-    summaries: list[str],
-    regions: list[list[Region]],
-    images_dir: str | Path,
-) -> list[Chunk]:
+@dataclass(frozen=True)
+class ParsedChunk:
+    """One chunk after summarising, before its figures are written to files.
+
+    Attributes:
+        content: Its text, tables and base64 figures.
+        summary: Its summary.
+        regions: Where its elements sit on the PDF pages.
+    """
+
+    content: ChunkContent
+    summary: str
+    regions: list[Region]
+
+
+def save_figures(source: str, parsed: list[ParsedChunk], images_dir: str | Path) -> list[Chunk]:
     """Write each chunk's figures to files and build the document's chunks.
 
     Figure ``n`` of chunk ``c`` goes to ``<images_dir>/<source>_c<c>_img<n>.jpg``,
@@ -60,10 +69,7 @@ def save_figures(
 
     Args:
         source: The document's name, used in the figure file names.
-        contents: Each chunk's text, tables and base64 figures, from
-            ``separate_content_types``, in reading order.
-        summaries: One summary per chunk, in the same order.
-        regions: Each chunk's regions, from ``chunk_regions``, in the same order.
+        parsed: Every chunk's content, summary and regions, in reading order.
         images_dir: Folder the figure files are written to.
 
     Returns:
@@ -73,9 +79,9 @@ def save_figures(
     images_dir.mkdir(parents=True, exist_ok=True)
     old_files = set(images_dir.glob(f"{source}_c*_img*.jpg"))
     chunks: list[Chunk] = []
-    for chunk_id, (content, summary, located) in enumerate(zip(contents, summaries, regions, strict=True), start=1):
+    for chunk_id, part in enumerate(parsed, start=1):
         paths = []
-        for position, b64 in enumerate(content["images"]):
+        for position, b64 in enumerate(part.content.images):
             path = images_dir / f"{source}_c{chunk_id}_img{position}.jpg"
             path.write_bytes(base64.b64decode(b64))
             paths.append(path)
@@ -84,11 +90,11 @@ def save_figures(
                 record_id=None,
                 source=source,
                 chunk_id=chunk_id,
-                summary=summary,
-                raw_text=content["text"],
-                tables_html=list(content["tables"]),
+                summary=part.summary,
+                raw_text=part.content.text,
+                tables_html=list(part.content.tables),
                 image_paths=[str(path) for path in paths],
-                regions=located,
+                regions=part.regions,
             )
         )
     written = {Path(path) for chunk in chunks for path in chunk.image_paths}
@@ -218,9 +224,11 @@ def run_complete_ingestion_pipeline(
     document = document_context(elements, source)
     unstructured_chunks = create_chunks_by_title(remove_page_decoration(elements))
     contents = [separate_content_types(chunk) for chunk in unstructured_chunks]
+    # Regions are read before the slow summaries, so a parsing problem fails first.
     regions = [chunk_regions(chunk) for chunk in unstructured_chunks]
     summaries = summarise_chunks(contents, document)
-    chunks = save_figures(source, contents, summaries, regions, images_dir)
+    parsed = [ParsedChunk(*parts) for parts in zip(contents, summaries, regions, strict=True)]
+    chunks = save_figures(source, parsed, images_dir)
     export_path.parent.mkdir(parents=True, exist_ok=True)
     write_export(chunks, export_path)
     return store_export(export_path, engine=engine, info=info)

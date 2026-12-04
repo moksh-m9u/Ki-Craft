@@ -10,6 +10,7 @@ summary with the chunk's text, tables and figures to build a ``Chunk``.
 from __future__ import annotations
 
 import time
+from dataclasses import dataclass, field
 from typing import Any
 
 from langsmith import traceable
@@ -35,38 +36,48 @@ from src.tables import table_to_markdown
 logger = get_logger(__name__)
 
 
-def separate_content_types(chunk: Any) -> dict:
-    """Analyse which content types are present in a chunk.
+@dataclass(frozen=True)
+class ChunkContent:
+    """What one unstructured chunk holds, split by kind.
 
-    Inspects the ``orig_elements`` attached by Unstructured to split a chunk
-    into its textual content, HTML tables and base64-encoded images.
+    Attributes:
+        text: The chunk's text.
+        tables: Its tables as HTML.
+        images: Its figures as base64 JPEG.
+    """
+
+    text: str
+    tables: list[str] = field(default_factory=list)
+    images: list[str] = field(default_factory=list)
+
+
+def separate_content_types(chunk: Any) -> ChunkContent:
+    """Split one unstructured chunk into its text, tables and figures.
+
+    Inspects the ``orig_elements`` attached by Unstructured to find the HTML
+    tables and base64-encoded images the chunk was built from.
 
     Args:
         chunk: An Unstructured chunk with a ``text`` and ``metadata``.
 
     Returns:
-        Dict with keys ``text`` (str), ``tables`` (list[str], HTML) and
-        ``images`` (list[str], base64 JPEG).
+        The chunk's :class:`ChunkContent`.
     """
-    content_data: dict = {"text": chunk.text, "tables": [], "images": []}
+    tables: list[str] = []
+    images: list[str] = []
 
-    orig_elements = getattr(chunk.metadata, "orig_elements", None)
-    if orig_elements is None:
-        return content_data
-
-    for element in orig_elements:
+    for element in getattr(chunk.metadata, "orig_elements", None) or []:
         element_type = type(element).__name__
 
         if element_type == "Table":
-            table_html = getattr(element.metadata, "text_as_html", element.text)
-            content_data["tables"].append(table_html)
+            tables.append(getattr(element.metadata, "text_as_html", element.text))
 
         elif element_type == "Image":
             img_b64 = getattr(element.metadata, "image_base64", None)
             if img_b64:
-                content_data["images"].append(img_b64)
+                images.append(img_b64)
 
-    return content_data
+    return ChunkContent(text=chunk.text, tables=tables, images=images)
 
 
 class SummaryError(RuntimeError):
@@ -194,7 +205,7 @@ def write_summary(
 
 
 @traceable(run_type="chain", name="SummariseChunks")
-def summarise_chunks(contents: list[dict], document: str = "") -> list[str]:
+def summarise_chunks(contents: list[ChunkContent], document: str = "") -> list[str]:
     """Write a searchable summary for every chunk.
 
     A chunk with tables or images gets a model summary; a text-only chunk
@@ -216,17 +227,15 @@ def summarise_chunks(contents: list[dict], document: str = "") -> list[str]:
     started = time.monotonic()
 
     for i, content in enumerate(contents, start=1):
-        if content["tables"] or content["images"]:
+        if content.tables or content.images:
             t0 = time.monotonic()
-            summary = write_summary(
-                client, content["text"], content["tables"], content["images"], document
-            )
+            summary = write_summary(client, content.text, content.tables, content.images, document)
             logger.info(
                 "  Chunk %d/%d: summarised (%d tables, %d images) in %.1fs",
-                i, len(contents), len(content["tables"]), len(content["images"]), time.monotonic() - t0,
+                i, len(contents), len(content.tables), len(content.images), time.monotonic() - t0,
             )
         else:
-            summary = content["text"]
+            summary = content.text
             logger.info("  Chunk %d/%d: text only, kept as is", i, len(contents))
         summaries.append(summary)
 

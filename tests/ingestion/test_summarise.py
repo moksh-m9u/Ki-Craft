@@ -94,7 +94,7 @@ def test_text_only_chunks_make_no_call(monkeypatch):
     bodies = _server(monkeypatch, lambda r: _reply("unused"))
     chunk = SimpleNamespace(text="plain text", metadata=SimpleNamespace(orig_elements=[]))
     content = summarise.separate_content_types(chunk)
-    assert content == {"text": "plain text", "tables": [], "images": []}
+    assert content == summarise.ChunkContent("plain text", [], [])
     assert summarise.summarise_chunks([content]) == ["plain text"]
     assert bodies == []
 
