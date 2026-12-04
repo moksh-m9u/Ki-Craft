@@ -52,7 +52,7 @@ markers = [
 ]
 # langsmith 0.14's own langsmith/wrappers/__init__.py imports its deprecated
 # _openai_agents module, which warns on every import of wrap_openai
-# (src/ingestion/enrich.py). Our import path is the documented one; only
+# (src/ingestion/summarise.py). Our import path is the documented one; only
 # this one message is silenced, so any other deprecation still shows.
 filterwarnings = [
     "ignore:langsmith.wrappers._openai_agents is deprecated:DeprecationWarning",

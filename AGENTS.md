@@ -97,7 +97,7 @@ src/models/             the model clients
 src/ingestion/          offline pipeline: PDF -> elements -> chunks -> summaries -> Postgres
   extract.py              unstructured partition_pdf (hi_res, tables, images); drops headers, footers, logos
   chunking.py             chunk_by_title
-  enrich.py               vision LLM summary per chunk (local mlx_vlm Qwen3.5-4B)
+  summarise.py               vision LLM summary per chunk (local mlx_vlm Qwen3.5-4B)
   export.py               Chunk list <-> JSON export (figure paths, no bytes)
   pipeline.py             runs the steps: summaries -> figure files -> export -> Postgres rows
 src/retrieval/
@@ -200,7 +200,7 @@ Notes:
 
 `GEMINI_API_KEY`, `WATSONX_API_KEY`, `WATSONX_PROJECT_ID`, `WATSONX_URL`, `DATABASE_URL` (Neon, pooled), `DATABASE_URL_DIRECT` (Neon, direct; migrations and bulk copies), `PRODUCTION_DATABASE_URL_DIRECT` (read only by `scripts/copy_document.py`), `API_BASE_URL`, `GENERATION_MAX_TOKENS`, the sign-in settings (`CLERK_ISSUER`, `CLERK_AUTHORIZED_PARTIES`, `QUERY_UNLIMITED_USERS`; the site's own Clerk keys are in `frontend/README.md`), the request limits (`QUERY_DAILY_TOKENS`, `QUERY_TOKEN_RESERVE`, `QUERY_BURST`, `QUERY_REFILL_SECONDS`, `RETRIEVE_BURST`, `RETRIEVE_REFILL_SECONDS`, `SERVER_KEY_MAX_TOP_K`, `SERVER_KEY_MAX_IMAGES`, the guest limits `GUEST_QUESTIONS_PER_BROWSER`, `GUEST_QUESTIONS_PER_IP`, `GUEST_MAX_QUESTION_CHARS`, `GUEST_MAX_TOP_K`, `GUEST_MAX_IMAGES`, and `RAG_PROXY_SECRET`, shared with the site), the object storage for the original PDFs (`STORAGE_ENDPOINT`, `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY`, `STORAGE_BUCKET`), and the LangSmith variables (`LANGSMITH_API_KEY`, `LANGSMITH_TRACING`, `LANGSMITH_PROJECT`). See `config/settings.py` for defaults. The langsmith library reads the LangSmith variables itself (`config/settings.py` only loads `.env`); `LANGSMITH_TRACING=true` turns tracing on.
 
-Ingestion summaries: the local `mlx_vlm.server` at `LOCAL_ENHANCEMENT_BASE_URL`, and the `ENHANCEMENT_*` and `LOCAL_ENHANCEMENT_*` tunables; see the ingestion section of `CONTRIBUTING.md`.
+Ingestion summaries: the local `mlx_vlm.server` at `SUMMARY_BASE_URL`, and the `SUMMARY_*` tunables; see the ingestion section of `CONTRIBUTING.md`.
 
 Also present in `.env` for the hosted parser: `UNSTRUCTURED_API_KEY` and `UNSTRUCTURED_URL` (the v2 Transform API). A planned `PARSER_BACKEND` (`local` in development, `hosted` in production) will choose between local hi_res and the hosted Parse API; see `docs/TRADEOFFS.md`, section 1.
 

@@ -102,7 +102,7 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **Enrichment (summary).** A vision model's written description of a chunk, including its tables and figures. The summary is what gets embedded; the original is what the answer is built from.
 
-**Summary server.** The server that writes the summaries during ingestion: a model on this machine run by `mlx_vlm.server` (`LOCAL_ENHANCEMENT_BASE_URL`). A Hugging Face hosted backend was removed on 2026-12-04. See [OpenAI-compatible API](#api-and-serving).
+**Summary server.** The server that writes the summaries during ingestion: a model on this machine run by `mlx_vlm.server` (`SUMMARY_BASE_URL`). A Hugging Face hosted backend was removed on 2026-12-04. See [OpenAI-compatible API](#api-and-serving).
 
 **MLX and mlx-vlm.** MLX is Apple's array library for Apple silicon; it runs models on the Mac's GPU using the memory the CPU and GPU share. `mlx-vlm` runs vision language models on it, and `python -m mlx_vlm.server` serves one over the OpenAI chat protocol at `http://127.0.0.1:8080/v1`.
 

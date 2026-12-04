@@ -1,4 +1,4 @@
-"""Content-type separation and AI-enhanced summary generation.
+"""Split each chunk into text, tables and images, and write its summary.
 
 Each unstructured chunk is split into its text, tables and images, and a
 vision model writes a searchable summary of all three. The model runs on this
@@ -17,17 +17,17 @@ from langsmith.wrappers import wrap_openai
 from openai import APIConnectionError, OpenAI, OpenAIError
 
 from config.settings import (
-    ENHANCEMENT_MAX_IMAGES,
-    ENHANCEMENT_MAX_RETRIES,
-    ENHANCEMENT_MAX_TOKENS,
-    ENHANCEMENT_TEMPERATURE,
-    ENHANCEMENT_TIMEOUT_SECONDS,
-    LOCAL_ENHANCEMENT_API_KEY,
-    LOCAL_ENHANCEMENT_BASE_URL,
-    LOCAL_ENHANCEMENT_MAX_PIXELS,
-    LOCAL_ENHANCEMENT_MODEL,
-    LOCAL_ENHANCEMENT_REPETITION_PENALTY,
-    LOCAL_ENHANCEMENT_THINKING,
+    SUMMARY_MAX_IMAGES,
+    SUMMARY_MAX_RETRIES,
+    SUMMARY_MAX_TOKENS,
+    SUMMARY_TEMPERATURE,
+    SUMMARY_TIMEOUT_SECONDS,
+    SUMMARY_API_KEY,
+    SUMMARY_BASE_URL,
+    SUMMARY_MAX_PIXELS,
+    SUMMARY_MODEL,
+    SUMMARY_REPETITION_PENALTY,
+    SUMMARY_THINKING,
 )
 from src.logger import get_logger
 from src.tables import table_to_markdown
@@ -73,7 +73,7 @@ class SummaryError(RuntimeError):
     """The summary model failed or returned no text for a chunk."""
 
 
-def create_enhancement_client() -> OpenAI:
+def create_summary_client() -> OpenAI:
     """Create the OpenAI-protocol client for the local summary server.
 
     The client retries timeouts, connection errors, 429 and 5xx responses with
@@ -84,42 +84,42 @@ def create_enhancement_client() -> OpenAI:
         The wrapped client.
     """
     raw = OpenAI(
-        api_key=LOCAL_ENHANCEMENT_API_KEY,
-        base_url=LOCAL_ENHANCEMENT_BASE_URL,
-        timeout=ENHANCEMENT_TIMEOUT_SECONDS,
-        max_retries=ENHANCEMENT_MAX_RETRIES,
+        api_key=SUMMARY_API_KEY,
+        base_url=SUMMARY_BASE_URL,
+        timeout=SUMMARY_TIMEOUT_SECONDS,
+        max_retries=SUMMARY_MAX_RETRIES,
     )
-    return wrap_openai(raw, chat_name="EnhancementVisionLLM")
+    return wrap_openai(raw, chat_name="SummaryVisionLLM")
 
 
-def check_enhancement_server() -> None:
+def check_summary_server() -> None:
     """Fail fast, before any PDF is parsed, if the summary server cannot be reached.
 
     Raises:
-        SummaryError: If no server answers at ``LOCAL_ENHANCEMENT_BASE_URL``.
+        SummaryError: If no server answers at ``SUMMARY_BASE_URL``.
             A server that answers but lists another model only logs a
             warning: mlx_vlm loads the requested model on the first call.
     """
     try:
-        served = [m.id for m in create_enhancement_client().models.list()]
+        served = [m.id for m in create_summary_client().models.list()]
     except APIConnectionError as exc:
         raise SummaryError(
-            f"No mlx_vlm server at {LOCAL_ENHANCEMENT_BASE_URL}. Start one with: "
-            f"python -m mlx_vlm.server --model {LOCAL_ENHANCEMENT_MODEL} --port 8080"
+            f"No mlx_vlm server at {SUMMARY_BASE_URL}. Start one with: "
+            f"python -m mlx_vlm.server --model {SUMMARY_MODEL} --port 8080"
         ) from exc
-    if served and LOCAL_ENHANCEMENT_MODEL not in served:
-        logger.warning("The local server lists %s, not %s; it will load the model on first call", served, LOCAL_ENHANCEMENT_MODEL)
+    if served and SUMMARY_MODEL not in served:
+        logger.warning("The local server lists %s, not %s; it will load the model on first call", served, SUMMARY_MODEL)
 
 
 # Request fields only mlx_vlm.server understands, sent beside the standard ones.
 _MLX_FIELDS = {
-    "max_pixels": LOCAL_ENHANCEMENT_MAX_PIXELS,
-    "repetition_penalty": LOCAL_ENHANCEMENT_REPETITION_PENALTY,
-    "enable_thinking": LOCAL_ENHANCEMENT_THINKING,
+    "max_pixels": SUMMARY_MAX_PIXELS,
+    "repetition_penalty": SUMMARY_REPETITION_PENALTY,
+    "enable_thinking": SUMMARY_THINKING,
 }
 
 
-def _build_enhancement_prompt(text: str, tables: list[str], document: str = "") -> str:
+def _build_summary_prompt(text: str, tables: list[str], document: str = "") -> str:
     """Build the summary prompt for one chunk of ``document``."""
     prompt = "You are writing a search index entry for one chunk of a technical document.\n\n"
     if document:
@@ -142,7 +142,7 @@ def _build_enhancement_prompt(text: str, tables: list[str], document: str = "") 
     return prompt
 
 
-def create_ai_enhanced_summary(
+def write_summary(
     client: OpenAI,
     text: str,
     tables: list[str],
@@ -152,33 +152,33 @@ def create_ai_enhanced_summary(
     """Ask the summary model for a searchable description of one chunk.
 
     Args:
-        client: From :func:`create_enhancement_client`.
+        client: From :func:`create_summary_client`.
         text: Raw OCR text of the chunk.
         tables: HTML tables of the chunk; the prompt carries them as Markdown.
         images: Base64 JPEG figures of the chunk; at most
-            ``ENHANCEMENT_MAX_IMAGES`` are sent (0 = all).
+            ``SUMMARY_MAX_IMAGES`` are sent (0 = all).
         document: What the chunk belongs to, from
             :func:`src.ingestion.extract.document_context`.
 
     Returns:
-        The summary text. A summary cut off by ``ENHANCEMENT_MAX_TOKENS`` is
+        The summary text. A summary cut off by ``SUMMARY_MAX_TOKENS`` is
         kept, with a warning.
 
     Raises:
         SummaryError: If the call still fails after the client's retries, or
             the model returns no text.
     """
-    sent = images[:ENHANCEMENT_MAX_IMAGES] if ENHANCEMENT_MAX_IMAGES else images
-    content: list[dict] = [{"type": "text", "text": _build_enhancement_prompt(text, tables, document)}]
+    sent = images[:SUMMARY_MAX_IMAGES] if SUMMARY_MAX_IMAGES else images
+    content: list[dict] = [{"type": "text", "text": _build_summary_prompt(text, tables, document)}]
     content.extend(
         {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}} for b64 in sent
     )
     try:
         response = client.chat.completions.create(
-            model=LOCAL_ENHANCEMENT_MODEL,
+            model=SUMMARY_MODEL,
             messages=[{"role": "user", "content": content}],
-            temperature=ENHANCEMENT_TEMPERATURE,
-            max_tokens=ENHANCEMENT_MAX_TOKENS,
+            temperature=SUMMARY_TEMPERATURE,
+            max_tokens=SUMMARY_MAX_TOKENS,
             extra_body=_MLX_FIELDS,
         )
     except OpenAIError as exc:
@@ -189,7 +189,7 @@ def create_ai_enhanced_summary(
     if not summary:
         raise SummaryError(f"summary model returned no text (finish_reason={choice.finish_reason})")
     if choice.finish_reason == "length":
-        logger.warning("Summary cut off at ENHANCEMENT_MAX_TOKENS=%d", ENHANCEMENT_MAX_TOKENS)
+        logger.warning("Summary cut off at SUMMARY_MAX_TOKENS=%d", SUMMARY_MAX_TOKENS)
     return summary
 
 
@@ -211,14 +211,14 @@ def summarise_chunks(contents: list[dict], document: str = "") -> list[str]:
     Raises:
         SummaryError: If any chunk's summary fails; no partial list is returned.
     """
-    client = create_enhancement_client()
+    client = create_summary_client()
     summaries: list[str] = []
     started = time.monotonic()
 
     for i, content in enumerate(contents, start=1):
         if content["tables"] or content["images"]:
             t0 = time.monotonic()
-            summary = create_ai_enhanced_summary(
+            summary = write_summary(
                 client, content["text"], content["tables"], content["images"], document
             )
             logger.info(
@@ -230,5 +230,5 @@ def summarise_chunks(contents: list[dict], document: str = "") -> list[str]:
             logger.info("  Chunk %d/%d: text only, kept as is", i, len(contents))
         summaries.append(summary)
 
-    logger.info("Summarised %d chunks with %s in %.0fs", len(summaries), LOCAL_ENHANCEMENT_MODEL, time.monotonic() - started)
+    logger.info("Summarised %d chunks with %s in %.0fs", len(summaries), SUMMARY_MODEL, time.monotonic() - started)
     return summaries

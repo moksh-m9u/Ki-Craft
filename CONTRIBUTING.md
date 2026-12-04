@@ -408,16 +408,16 @@ The summary settings are environment variables (defaults in `config/settings.py`
 
 | Variable | Default | What it does |
 |---|---|---|
-| `LOCAL_ENHANCEMENT_BASE_URL` | `http://127.0.0.1:8080/v1` | Where `mlx_vlm.server` listens |
-| `LOCAL_ENHANCEMENT_MODEL` | `mlx-community/Qwen3.5-4B-MLX-4bit` | Model id sent to the server |
-| `ENHANCEMENT_MAX_TOKENS` | `512` | Longest summary; the embedder reads only the first 512 tokens |
-| `ENHANCEMENT_TEMPERATURE` | `0.0` | Sampling temperature |
-| `ENHANCEMENT_TIMEOUT_SECONDS` | `300` | One call's time limit before a retry |
-| `ENHANCEMENT_MAX_RETRIES` | `2` | Retries, with exponential backoff, before the PDF fails |
-| `ENHANCEMENT_MAX_IMAGES` | `0` | Most figures per call (0 = all) |
-| `LOCAL_ENHANCEMENT_MAX_PIXELS` | `1003520` | Figures larger than this area are downscaled by the server |
-| `LOCAL_ENHANCEMENT_REPETITION_PENALTY` | `1.1` | Discourages repeated lines |
-| `LOCAL_ENHANCEMENT_THINKING` | `false` | Lets the model reason first (spends `ENHANCEMENT_MAX_TOKENS`) |
+| `SUMMARY_BASE_URL` | `http://127.0.0.1:8080/v1` | Where `mlx_vlm.server` listens |
+| `SUMMARY_MODEL` | `mlx-community/Qwen3.5-4B-MLX-4bit` | Model id sent to the server |
+| `SUMMARY_MAX_TOKENS` | `512` | Longest summary; the embedder reads only the first 512 tokens |
+| `SUMMARY_TEMPERATURE` | `0.0` | Sampling temperature |
+| `SUMMARY_TIMEOUT_SECONDS` | `300` | One call's time limit before a retry |
+| `SUMMARY_MAX_RETRIES` | `2` | Retries, with exponential backoff, before the PDF fails |
+| `SUMMARY_MAX_IMAGES` | `0` | Most figures per call (0 = all) |
+| `SUMMARY_MAX_PIXELS` | `1003520` | Figures larger than this area are downscaled by the server |
+| `SUMMARY_REPETITION_PENALTY` | `1.1` | Discourages repeated lines |
+| `SUMMARY_THINKING` | `false` | Lets the model reason first (spends `SUMMARY_MAX_TOKENS`) |
 
 After a new document is stored, upload its PDF to the bucket as `pdfs/<source>.pdf`, the exact file that was ingested, so the viewer can show it; until Checkpoint 7 this is a manual step (the bucket's web page, or any S3 client). Uploading a PDF through the API, with a hosted parser in production, is the goal of Checkpoint 7 in [AGENTS.md](AGENTS.md).
 
@@ -531,7 +531,7 @@ src/
   ingestion/             offline: PDF -> elements -> chunks -> summaries -> Postgres
     extract.py             unstructured partition_pdf
     chunking.py            chunk_by_title
-    enrich.py              vision LLM summary per chunk
+    summarise.py              vision LLM summary per chunk
     export.py              Chunk list <-> JSON export (figure paths, no bytes)
     pipeline.py            PDF to export (writes figure files), and an export to Postgres rows
   retrieval/

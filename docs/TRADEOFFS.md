@@ -116,36 +116,36 @@ None of these is used today. `PostgresRetriever` is our own and returns `Chunk` 
 
 ## 3. Enrichment (chunk summaries)
 
-**Today:** for every chunk with tables or figures, a vision model receives the text, the tables, and the images and writes a summary (`src/ingestion/enrich.py`). The summary becomes the embedded `page_content`. The model is Qwen3.5-4B, 4-bit, served on the owner's Mac by `mlx_vlm.server` (added 2026-11-16). A second backend, GLM-4.5V on the Hugging Face router, was removed on 2026-12-04 once its free credit was gone.
+**Today:** for every chunk with tables or figures, a vision model receives the text, the tables, and the images and writes a summary (`src/ingestion/summarise.py`). The summary becomes the embedded `page_content`. The model is Qwen3.5-4B, 4-bit, served on the owner's Mac by `mlx_vlm.server` (added 2026-11-16). A second backend, GLM-4.5V on the Hugging Face router, was removed on 2026-12-04 once its free credit was gone.
 
 Why summarise at all: a raw chunk might be a table of numbers that embeds poorly against a question like "what is the dropout voltage at 1 A". A summary written in words ("dropout voltage versus load current, 1.2 V typical at 800 mA") matches questions far better, and it describes figures that would otherwise be invisible to a text embedder.
 
 | Option | Strengths | Weaknesses |
 |---|---|---|
 | Hosted VLM on HF router (GLM-4.5V, previous) (to research) | Strong vision, no local hardware | Free credit is gone; data leaves the machine; the provider can change or disappear |
-| Gemini Flash-Lite (already used for generation) | Same key and vendor as generation; strong vision; cheap with a free tier; has an OpenAI-compatible endpoint, so `enrich.py` barely changes | Rate limits on the free tier; one vendor for two jobs |
+| Gemini Flash-Lite (already used for generation) | Same key and vendor as generation; strong vision; cheap with a free tier; has an OpenAI-compatible endpoint, so `summarise.py` barely changes | Rate limits on the free tier; one vendor for two jobs |
 | Local VLM on the M4 via mlx-vlm, Qwen3.5-4B 4-bit (chosen for local runs, 2026-11-16); larger Qwen-VL or Gemma models, Ollama, LM Studio (to research) | Free, private (works for NDA datasheets), reproducible, no credits to lose | Slower; a 16 GB machine limits the model to about 8B parameters at 4-bit; quality is somewhat lower on dense tables |
 | No summary, embed raw text | Simplest; nothing to hallucinate | Figures are invisible; tables match badly |
 | Multi-vector (embed both raw and summary) (to research) | Best recall | Twice the vectors; more to explain |
 
-**What the model is given (2026-11-16).** Page decoration is removed before chunking: on `ne555.pdf` that was 44 running headers, 4 footers and 30 of 78 "figures", which were the TI logo (28 found by repetition, 2 more by the vendor words in `PDF_LOGO_WORDS`, where OCR had read only "instruments"). Left in, the header put the part list, document number and dates into most summaries, and the logo took figure slots both in the summary call and in the answer prompt (`max_images`). The running header is kept once as the prompt's `DOCUMENT` line, so a chunk can still name its part. The prompt asks for what is specific to the chunk, in plain text of at most about 200 words, with at most 3 questions and 3 search terms; `ENHANCEMENT_MAX_TOKENS` is 512, because the embedder reads only the first 512 tokens.
+**What the model is given (2026-11-16).** Page decoration is removed before chunking: on `ne555.pdf` that was 44 running headers, 4 footers and 30 of 78 "figures", which were the TI logo (28 found by repetition, 2 more by the vendor words in `PDF_LOGO_WORDS`, where OCR had read only "instruments"). Left in, the header put the part list, document number and dates into most summaries, and the logo took figure slots both in the summary call and in the answer prompt (`max_images`). The running header is kept once as the prompt's `DOCUMENT` line, so a chunk can still name its part. The prompt asks for what is specific to the chunk, in plain text of at most about 200 words, with at most 3 questions and 3 search terms; `SUMMARY_MAX_TOKENS` is 512, because the embedder reads only the first 512 tokens.
 
 A summary can hallucinate. That is acceptable only because the answer is generated from the original content, not the summary. The summary's job is just to be found.
 
-`mlx_vlm.server` speaks the OpenAI chat protocol, so the OpenAI client talks to it; only the base URL, the model id and three extra request fields (`_MLX_FIELDS` in `src/ingestion/enrich.py`) are specific to it. Any other OpenAI-compatible server (Ollama serves one at `http://localhost:11434/v1`, Gemini has one too) could take its place by changing those.
+`mlx_vlm.server` speaks the OpenAI chat protocol, so the OpenAI client talks to it; only the base URL, the model id and three extra request fields (`_MLX_FIELDS` in `src/ingestion/summarise.py`) are specific to it. Any other OpenAI-compatible server (Ollama serves one at `http://localhost:11434/v1`, Gemini has one too) could take its place by changing those.
 
 The local backend is built for long unattended runs (for example a folder of PDFs overnight), so its failure modes are handled explicitly:
 
 | Failure | Handling |
 |---|---|
-| Server not started | `check_enhancement_server` fails before any PDF is parsed and prints the start command |
-| Slow or hung call | `ENHANCEMENT_TIMEOUT_SECONDS` (300), then retried |
-| Timeout, connection error, 429, 5xx | the OpenAI client retries `ENHANCEMENT_MAX_RETRIES` times (2) with exponential backoff |
+| Server not started | `check_summary_server` fails before any PDF is parsed and prints the start command |
+| Slow or hung call | `SUMMARY_TIMEOUT_SECONDS` (300), then retried |
+| Timeout, connection error, 429, 5xx | the OpenAI client retries `SUMMARY_MAX_RETRIES` times (2) with exponential backoff |
 | Still failing, or no text returned | `SummaryError`; that PDF writes nothing and the batch moves on. Re-running the same command skips PDFs whose export exists, so it resumes |
-| Summary cut off at `ENHANCEMENT_MAX_TOKENS` | kept, with a warning; a partial summary still helps retrieval |
-| Small model repeating itself | `LOCAL_ENHANCEMENT_REPETITION_PENALTY` (1.1) |
-| Large figures using too much memory | `LOCAL_ENHANCEMENT_MAX_PIXELS` (1280 x 28 x 28); `ENHANCEMENT_MAX_IMAGES` caps figures per call |
-| Reasoning spending the token budget | `LOCAL_ENHANCEMENT_THINKING` off |
+| Summary cut off at `SUMMARY_MAX_TOKENS` | kept, with a warning; a partial summary still helps retrieval |
+| Small model repeating itself | `SUMMARY_REPETITION_PENALTY` (1.1) |
+| Large figures using too much memory | `SUMMARY_MAX_PIXELS` (1280 x 28 x 28); `SUMMARY_MAX_IMAGES` caps figures per call |
+| Reasoning spending the token budget | `SUMMARY_THINKING` off |
 
 Before 2026-11-16 a failed call silently stored the chunk's first 300 characters as its summary. That hid a dead provider: a whole document could be indexed with placeholder summaries and nothing would say so. Failing loudly is safer for a batch job.
 

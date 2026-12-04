@@ -218,34 +218,34 @@ CHUNK_NEW_AFTER_N_CHARS: int = 2400
 CHUNK_COMBINE_UNDER_N_CHARS: int = 500
 CHUNK_ISOLATE_TABLES: bool = False
 
-# Enhancement (AI summary) settings
+# Summary settings (the chunk summaries written at ingestion)
 # The vision model that writes the chunk summaries during ingestion, served on
 # this machine by `python -m mlx_vlm.server`, which speaks the OpenAI chat
 # protocol. (A Hugging Face router backend was removed on 2026-12-04, once its
 # free credit was gone; docs/TRADEOFFS.md, section 3.)
-LOCAL_ENHANCEMENT_BASE_URL: str = os.getenv("LOCAL_ENHANCEMENT_BASE_URL", "http://127.0.0.1:8080/v1")
-LOCAL_ENHANCEMENT_MODEL: str = os.getenv("LOCAL_ENHANCEMENT_MODEL", "mlx-community/Qwen3.5-4B-MLX-4bit")
+SUMMARY_BASE_URL: str = os.getenv("SUMMARY_BASE_URL", "http://127.0.0.1:8080/v1")
+SUMMARY_MODEL: str = os.getenv("SUMMARY_MODEL", "mlx-community/Qwen3.5-4B-MLX-4bit")
 # mlx_vlm.server checks a key only when MLX_VLM_SERVER_API_KEY is set for it;
 # the OpenAI client still needs a non-empty value.
-LOCAL_ENHANCEMENT_API_KEY: str = os.getenv("MLX_VLM_SERVER_API_KEY", "local")
-ENHANCEMENT_TEMPERATURE: float = float(os.getenv("ENHANCEMENT_TEMPERATURE", "0.0"))
+SUMMARY_API_KEY: str = os.getenv("MLX_VLM_SERVER_API_KEY", "local")
+SUMMARY_TEMPERATURE: float = float(os.getenv("SUMMARY_TEMPERATURE", "0.0"))
 # The embedder reads only the first EMBEDDING_MAX_INPUT_TOKENS (512) of a
 # summary, so a longer one costs generation time and is never searched.
-ENHANCEMENT_MAX_TOKENS: int = int(os.getenv("ENHANCEMENT_MAX_TOKENS", "512"))
+SUMMARY_MAX_TOKENS: int = int(os.getenv("SUMMARY_MAX_TOKENS", "512"))
 # Seconds one summary call may take before it is retried. A 4B model on a
 # laptop can need a minute or more for a chunk with several figures.
-ENHANCEMENT_TIMEOUT_SECONDS: float = float(os.getenv("ENHANCEMENT_TIMEOUT_SECONDS", "300"))
+SUMMARY_TIMEOUT_SECONDS: float = float(os.getenv("SUMMARY_TIMEOUT_SECONDS", "300"))
 # Retries after a timeout, connection error, 429 or 5xx, with exponential
 # backoff (done by the OpenAI client). After the last one the document fails.
-ENHANCEMENT_MAX_RETRIES: int = int(os.getenv("ENHANCEMENT_MAX_RETRIES", "2"))
+SUMMARY_MAX_RETRIES: int = int(os.getenv("SUMMARY_MAX_RETRIES", "2"))
 # Most figures sent with one chunk's summary call (0 = all). Each figure costs
 # prompt tokens and, on a local model, memory.
-ENHANCEMENT_MAX_IMAGES: int = int(os.getenv("ENHANCEMENT_MAX_IMAGES", "0"))
+SUMMARY_MAX_IMAGES: int = int(os.getenv("SUMMARY_MAX_IMAGES", "0"))
 # Sent as extra request fields that mlx_vlm.server reads.
 # Largest image area in pixels; bigger figures are downscaled before encoding.
 # 1280 * 28 * 28 is the cap Qwen-VL models are commonly run with.
-LOCAL_ENHANCEMENT_MAX_PIXELS: int = int(os.getenv("LOCAL_ENHANCEMENT_MAX_PIXELS", str(1280 * 28 * 28)))
+SUMMARY_MAX_PIXELS: int = int(os.getenv("SUMMARY_MAX_PIXELS", str(1280 * 28 * 28)))
 # Above 1.0 discourages the repeated lines small models fall into.
-LOCAL_ENHANCEMENT_REPETITION_PENALTY: float = float(os.getenv("LOCAL_ENHANCEMENT_REPETITION_PENALTY", "1.1"))
+SUMMARY_REPETITION_PENALTY: float = float(os.getenv("SUMMARY_REPETITION_PENALTY", "1.1"))
 # Off: the summary is the whole answer, and reasoning would spend max_tokens.
-LOCAL_ENHANCEMENT_THINKING: bool = os.getenv("LOCAL_ENHANCEMENT_THINKING", "false").lower() == "true"
+SUMMARY_THINKING: bool = os.getenv("SUMMARY_THINKING", "false").lower() == "true"

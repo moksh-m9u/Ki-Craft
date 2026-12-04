@@ -10,7 +10,7 @@ at the end of its section (``thead``, ``tbody`` or ``tfoot``), so a malformed
 header span never spills into the body. A table with no cells becomes an
 empty string.
 
-Used by the summary prompt (``src/ingestion/enrich.py``) and the answer
+Used by the summary prompt (``src/ingestion/summarise.py``) and the answer
 prompt (``src/retrieval/prompt.py``).
 """
 

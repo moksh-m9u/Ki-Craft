@@ -60,9 +60,9 @@ flowchart TB
         direction TB
         PART["extract.py<br/>unstructured partition_pdf, hi_res"]
         CHUNK["chunk.py<br/>chunk_by_title, max 3000 chars"]
-        ENRICH["enrich.py<br/>vision LLM summary per chunk<br/>(Qwen3.5-4B, local)"]
+        SUMMARISE["summarise.py<br/>vision LLM summary per chunk<br/>(Qwen3.5-4B, local)"]
         BUILD["pipeline.py (scripts/ingest.py)<br/>embed each summary (watsonx Granite, 768 dims),<br/>write figure files"]
-        PART --> CHUNK --> ENRICH
+        PART --> CHUNK --> SUMMARISE
     end
 
     subgraph Storage["Storage (Neon, dbv2/images, json)"]
@@ -88,7 +88,7 @@ flowchart TB
     end
 
     PDF --> PART
-    ENRICH --> JSON
+    SUMMARISE --> JSON
     JSON --> BUILD
     BUILD --> STORE
     BUILD --> IMAGES

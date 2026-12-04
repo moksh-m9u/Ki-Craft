@@ -1,4 +1,4 @@
-"""Tests for src/ingestion/enrich.py: the local summary server's requests, with no network.
+"""Tests for src/ingestion/summarise.py: the local summary server's requests, with no network.
 
 A real ``OpenAI`` client is given an httpx ``MockTransport``, so each test sees
 the exact request body the server would get.
@@ -13,8 +13,8 @@ import langsmith
 import pytest
 from openai import OpenAI
 
-import src.ingestion.enrich as enrich
-from src.ingestion.enrich import SummaryError, check_enhancement_server, create_ai_enhanced_summary
+import src.ingestion.summarise as summarise
+from src.ingestion.summarise import SummaryError, check_summary_server, write_summary
 
 
 @pytest.fixture(autouse=True)
@@ -25,7 +25,7 @@ def _no_tracing():
 
 
 def _server(monkeypatch, handler, retries: int = 0) -> list[dict]:
-    """Route every OpenAI client enrich builds to ``handler``; return the request bodies."""
+    """Route every OpenAI client summarise builds to ``handler``; return the request bodies."""
     bodies: list[dict] = []
 
     def record(request: httpx.Request) -> httpx.Response:
@@ -34,8 +34,8 @@ def _server(monkeypatch, handler, retries: int = 0) -> list[dict]:
         return handler(request)
 
     transport = httpx.MockTransport(record)
-    monkeypatch.setattr(enrich, "OpenAI", functools.partial(OpenAI, http_client=httpx.Client(transport=transport)))
-    monkeypatch.setattr(enrich, "ENHANCEMENT_MAX_RETRIES", retries)
+    monkeypatch.setattr(summarise, "OpenAI", functools.partial(OpenAI, http_client=httpx.Client(transport=transport)))
+    monkeypatch.setattr(summarise, "SUMMARY_MAX_RETRIES", retries)
     return bodies
 
 
@@ -47,8 +47,8 @@ def _reply(text: str | None, finish_reason: str = "stop") -> httpx.Response:
 
 
 def _summary(images: list[str]) -> str:
-    client = enrich.create_enhancement_client()
-    return create_ai_enhanced_summary(client, "pin 1 GND", ["<table/>"], images)
+    client = summarise.create_summary_client()
+    return write_summary(client, "pin 1 GND", ["<table/>"], images)
 
 
 def test_summary_request_sends_the_model_and_mlx_fields(monkeypatch):
@@ -56,9 +56,9 @@ def test_summary_request_sends_the_model_and_mlx_fields(monkeypatch):
     assert _summary(["AAA", "BBB"]) == "NE555 pinout"
 
     body = bodies[0]
-    assert body["model"] == enrich.LOCAL_ENHANCEMENT_MODEL
-    assert body["max_pixels"] == enrich.LOCAL_ENHANCEMENT_MAX_PIXELS
-    assert body["repetition_penalty"] == enrich.LOCAL_ENHANCEMENT_REPETITION_PENALTY
+    assert body["model"] == summarise.SUMMARY_MODEL
+    assert body["max_pixels"] == summarise.SUMMARY_MAX_PIXELS
+    assert body["repetition_penalty"] == summarise.SUMMARY_REPETITION_PENALTY
     assert body["enable_thinking"] is False
     images = [part for part in body["messages"][0]["content"] if part["type"] == "image_url"]
     assert [part["image_url"]["url"] for part in images] == ["data:image/jpeg;base64,AAA", "data:image/jpeg;base64,BBB"]
@@ -66,7 +66,7 @@ def test_summary_request_sends_the_model_and_mlx_fields(monkeypatch):
 
 def test_image_limit_caps_the_figures_sent(monkeypatch):
     bodies = _server(monkeypatch, lambda r: _reply("summary"))
-    monkeypatch.setattr(enrich, "ENHANCEMENT_MAX_IMAGES", 1)
+    monkeypatch.setattr(summarise, "SUMMARY_MAX_IMAGES", 1)
     _summary(["AAA", "BBB", "CCC"])
     assert sum(part["type"] == "image_url" for part in bodies[0]["messages"][0]["content"]) == 1
 
@@ -93,9 +93,9 @@ def test_cut_off_summary_is_kept(monkeypatch):
 def test_text_only_chunks_make_no_call(monkeypatch):
     bodies = _server(monkeypatch, lambda r: _reply("unused"))
     chunk = SimpleNamespace(text="plain text", metadata=SimpleNamespace(orig_elements=[]))
-    content = enrich.separate_content_types(chunk)
+    content = summarise.separate_content_types(chunk)
     assert content == {"text": "plain text", "tables": [], "images": []}
-    assert enrich.summarise_chunks([content]) == ["plain text"]
+    assert summarise.summarise_chunks([content]) == ["plain text"]
     assert bodies == []
 
 
@@ -105,13 +105,13 @@ def test_unreachable_local_server_names_the_start_command(monkeypatch):
 
     _server(monkeypatch, refuse)
     with pytest.raises(SummaryError, match="python -m mlx_vlm.server --model"):
-        check_enhancement_server()
+        check_summary_server()
 
 
 def test_prompt_names_the_document_and_asks_for_chunk_specific_text(monkeypatch):
     bodies = _server(monkeypatch, lambda r: _reply("summary"))
-    client = enrich.create_enhancement_client()
-    create_ai_enhanced_summary(client, "pin 1 GND", [], [], document="ne555: NE555 SLFS022K")
+    client = summarise.create_summary_client()
+    write_summary(client, "pin 1 GND", [], [], document="ne555: NE555 SLFS022K")
     prompt = bodies[0]["messages"][0]["content"][0]["text"]
     assert "DOCUMENT: ne555: NE555 SLFS022K" in prompt
     assert "Do not repeat facts about the whole document" in prompt
@@ -120,8 +120,8 @@ def test_prompt_names_the_document_and_asks_for_chunk_specific_text(monkeypatch)
 
 def test_prompt_sends_tables_as_markdown(monkeypatch):
     bodies = _server(monkeypatch, lambda r: _reply("summary"))
-    client = enrich.create_enhancement_client()
+    client = summarise.create_summary_client()
     table = "<table><tr><th>Pin</th><th>Name</th></tr><tr><td>1</td><td>GND</td></tr></table>"
-    create_ai_enhanced_summary(client, "pins", [table], [])
+    write_summary(client, "pins", [table], [])
     prompt = bodies[0]["messages"][0]["content"][0]["text"]
     assert "TABLE 1:\n| Pin | Name |\n|---|---|\n| 1 | GND |" in prompt

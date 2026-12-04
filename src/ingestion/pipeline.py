@@ -36,7 +36,7 @@ from src.db.connection import create_db_engine
 from src.db.store import is_stored, write_document
 from src.models.embed import load_embedding_model
 from src.ingestion.chunking import chunk_regions, create_chunks_by_title
-from src.ingestion.enrich import separate_content_types, summarise_chunks
+from src.ingestion.summarise import separate_content_types, summarise_chunks
 from src.ingestion.export import read_export, write_export
 from src.ingestion.extract import document_context, partition_document, remove_page_decoration
 from src.logger import get_logger

@@ -25,7 +25,7 @@ Usage:
 
 PDFs need the local summary server running (``python -m mlx_vlm.server``);
 it is checked before the first PDF. Its tunables (timeout, retries, max
-tokens, image limits) are environment variables; see the enhancement settings
+tokens, image limits) are environment variables; see the summary settings
 in config/settings.py.
 """
 
@@ -37,7 +37,7 @@ import time
 from pathlib import Path
 
 from config.settings import EXPORTS_DIR, IMAGES_DIR
-from src.ingestion.enrich import check_enhancement_server
+from src.ingestion.summarise import check_summary_server
 from src.ingestion.pipeline import run_complete_ingestion_pipeline, store_export
 from src.logger import get_logger
 
@@ -66,7 +66,7 @@ def main() -> int:
 
     inputs = _inputs(args.paths)
     if any(path.suffix.lower() != ".json" for path in inputs):
-        check_enhancement_server()
+        check_summary_server()
     logger.info("Ingesting %d files", len(inputs))
 
     done, skipped, failed = [], [], []
