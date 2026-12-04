@@ -114,6 +114,9 @@ def test_stream_emits_retrieval_tokens_done(client):
     events = parse_sse(response.text)
     assert [name for name, _ in events] == ["retrieval", "token", "token", "done"]
     assert events[0][1]["num_chunks"] == 2
+    assert events[0][1]["chunks"][0]["regions"] == [
+        {"page": 3, "x0": 0.1, "y0": 0.2, "x1": 0.9, "y1": 0.4, "kind": "Table"}
+    ], "the boxes arrive with the chunks, before the answer"
     assert [data["delta"] for name, data in events if name == "token"] == ["Hello", " world"]
     done = events[-1][1]
     assert done["answer"] == "Hello world"

@@ -38,7 +38,10 @@ def test_document_chunks_come_in_reading_order(client):
     assert second["raw_text"] == "Pin 1 ADJ, pin 2 VOUT, pin 3 VIN."
     assert second["tables_html"] == ["<table><tr><td>ADJ</td></tr></table>"]
     assert second["image_urls"] == []
-    assert set(second) == {"chunk_id", "record_id", "source", "enhanced_content", "raw_text", "tables_html", "image_urls"}
+    assert set(second) == {
+        "chunk_id", "record_id", "source", "enhanced_content", "raw_text", "tables_html", "image_urls", "regions",
+    }
+    assert second["regions"] == [{"page": 3, "x0": 0.1, "y0": 0.2, "x1": 0.9, "y1": 0.4, "kind": "Table"}]
 
 def test_document_chunks_carry_figure_urls_that_serve(client):
     chunk = client.get("/v1/documents/tlv1117/chunks").json()["items"][0]

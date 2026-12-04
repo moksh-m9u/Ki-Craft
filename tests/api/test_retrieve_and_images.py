@@ -28,9 +28,13 @@ def test_retrieve_returns_chunks_with_tables_and_images(client):
     assert first["raw_text"] == "Pin 1 ADJ, pin 2 VOUT, pin 3 VIN."
     assert first["tables_html"] and first["image_urls"] == []
     assert first["record_id"] == LM317_ID
-    assert set(first) == {"chunk_id", "record_id", "source", "enhanced_content", "raw_text", "tables_html", "image_urls"}
+    assert set(first) == {
+        "chunk_id", "record_id", "source", "enhanced_content", "raw_text", "tables_html", "image_urls", "regions",
+    }
+    assert first["regions"] == [{"page": 3, "x0": 0.1, "y0": 0.2, "x1": 0.9, "y1": 0.4, "kind": "Table"}], "boxes only: a region's own text stays on the server"
     assert second["record_id"] == TLV1117_ID
     assert second["image_urls"] == [f"/v1/images/{TLV1117_ID}/0"]
+    assert second["regions"] == []
 
 def test_retrieve_rejects_bad_input(client):
     assert client.post("/v1/retrieve", json={"query": ""}).status_code == 422

@@ -24,7 +24,7 @@ import json
 from langchain_core.messages import AIMessageChunk
 
 from src.db.browse import DocumentSummary
-from src.chunk import Chunk
+from src.chunk import Chunk, Region
 from src.db.quota import GuestPass, Reservation, guest_keys, utc_today
 
 # Starts with the JPEG magic bytes so it looks like a real figure.
@@ -47,6 +47,7 @@ def _fake_chunks() -> list[Chunk]:
         summary="LM317 summary: adjustable regulator with ADJ, VOUT, VIN pins.",
         raw_text="Pin 1 ADJ, pin 2 VOUT, pin 3 VIN.",
         tables_html=["<table><tr><td>ADJ</td></tr></table>"],
+        regions=[Region(page=3, x0=0.1, y0=0.2, x1=0.9, y1=0.4, kind="Table", text="ADJ")],
     )
     tlv1117 = Chunk(
         record_id=TLV1117_ID,

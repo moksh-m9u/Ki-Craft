@@ -25,6 +25,7 @@ from api.schemas import (
     DocumentList,
     DocumentSummaryPayload,
     FigurePayload,
+    RegionPayload,
     RetrieveResponse,
     StoredChunk,
 )
@@ -36,12 +37,18 @@ def image_url(record_id: str, position: int) -> str:
 
 
 def _content(chunk: Chunk) -> dict:
-    """The fields every chunk body shares: its summary, text, tables and figure URLs."""
+    """The fields every chunk body shares: its summary, text, tables, figure URLs and page boxes.
+
+    Each region's own text stays on the server: the site needs only the boxes.
+    """
     return {
         "enhanced_content": chunk.summary,
         "raw_text": chunk.raw_text,
         "tables_html": chunk.tables_html,
         "image_urls": [image_url(chunk.record_id, position) for position in range(len(chunk.image_paths))],
+        "regions": [
+            RegionPayload(page=r.page, x0=r.x0, y0=r.y0, x1=r.x1, y1=r.y1, kind=r.kind) for r in chunk.regions
+        ],
     }
 
 

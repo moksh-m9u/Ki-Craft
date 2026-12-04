@@ -178,6 +178,7 @@ minus `answer`, `figures` and `citations`):
       "tables_html": ["<table><tr><th>Pin</th><th>Name</th>...</table>"],
       "image_urls": ["/v1/images/004ca22b-a528-444e-9c0e-27c8b5858ff5/0",
                      "/v1/images/004ca22b-a528-444e-9c0e-27c8b5858ff5/1"],
+      "regions": [{"page": 3, "x0": 0.0914, "y0": 0.0965, "x1": 0.3487, "y1": 0.1113, "kind": "Title"}],
       "source": "lm317"
     }
   ]
@@ -193,6 +194,7 @@ minus `answer`, `figures` and `citations`):
 | `tables_html` | string[] | Each entry is a full `<table>...</table>` HTML string. Inject as HTML (sanitise first) or parse into your own table component. |
 | `record_id` | string | The chunk's id in the database. Stable, and part of its image URLs. |
 | `image_urls` | string[] | Relative HTTP path of each figure. **Prefix with the base URL** (see §5). |
+| `regions` | object[] | Where the chunk sits in its PDF, one box per element: `page` (from 1), `x0`, `y0`, `x1`, `y1` as fractions of the page's width and height from its top-left corner, and `kind` (`Title`, `Table`, `Image`, ...). Multiply by the size you draw the page at to place a highlight. A chunk can span two pages; the list is empty when the position is unknown. |
 | `source` | string | Name of the source document. |
 
 ### The figures the model saw
@@ -279,7 +281,8 @@ chunks in reading order, one page at a time:
       "enhanced_content": "The LM317 is an adjustable ...",
       "raw_text": "LM317 3-Terminal Adjustable Regulator ...",
       "tables_html": [],
-      "image_urls": ["/v1/images/004ca22b-a528-444e-9c0e-27c8b5858ff5/0"]
+      "image_urls": ["/v1/images/004ca22b-a528-444e-9c0e-27c8b5858ff5/0"],
+      "regions": [{"page": 1, "x0": 0.0914, "y0": 0.0712, "x1": 0.5163, "y1": 0.0961, "kind": "Title"}]
     }
   ],
   "total": 51,

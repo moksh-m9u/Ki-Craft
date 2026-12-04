@@ -116,6 +116,25 @@ class ErrorResponse(BaseModel):
     detail: str = Field(..., description="What went wrong.", examples=["The model provider failed: quota exceeded"])
 
 
+class RegionPayload(BaseModel):
+    """Where one element of a chunk sits on its PDF page, for highlighting a citation.
+
+    The box is given as fractions of the page's width and height, measured
+    from the top-left corner, so it scales to whatever size the page is drawn at.
+    """
+
+    page: int = Field(..., ge=1, description="PDF page, counting from 1.", examples=[4])
+    x0: float = Field(..., ge=0, le=1, description="Left edge, as a fraction of the page width.", examples=[0.0911])
+    y0: float = Field(..., ge=0, le=1, description="Top edge, as a fraction of the page height.", examples=[0.1201])
+    x1: float = Field(..., ge=0, le=1, description="Right edge, as a fraction of the page width.", examples=[0.9102])
+    y1: float = Field(..., ge=0, le=1, description="Bottom edge, as a fraction of the page height.", examples=[0.4417])
+    kind: str = Field(
+        ...,
+        description="Element type from the PDF parser: `Title`, `NarrativeText`, `ListItem`, `Table`, `Image`, ...",
+        examples=["Table"],
+    )
+
+
 class ChunkContent(BaseModel):
     """What a chunk holds; a retrieved chunk and a stored chunk both carry it."""
 
@@ -125,6 +144,13 @@ class ChunkContent(BaseModel):
     image_urls: list[str] = Field(
         default_factory=list,
         description="Relative URL of each figure, `/v1/images/{record_id}/{position}`.",
+    )
+    regions: list[RegionPayload] = Field(
+        default_factory=list,
+        description=(
+            "Where the chunk sits in its PDF: one box per element it was built from, in reading order. "
+            "A chunk can span two pages. Empty when its position is unknown."
+        ),
     )
 
 
@@ -158,6 +184,10 @@ class ChunkPayload(ChunkContent):
                 "image_urls": [
                     "/v1/images/004ca22b-a528-444e-9c0e-27c8b5858ff5/0",
                     "/v1/images/004ca22b-a528-444e-9c0e-27c8b5858ff5/1",
+                ],
+                "regions": [
+                    {"page": 3, "x0": 0.0914, "y0": 0.0965, "x1": 0.3487, "y1": 0.1113, "kind": "Title"},
+                    {"page": 3, "x0": 0.0911, "y0": 0.1201, "x1": 0.9102, "y1": 0.4417, "kind": "Table"},
                 ],
                 "source": "lm317",
             }
