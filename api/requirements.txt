@@ -33,3 +33,6 @@ python-dotenv>=1.0
 
 # Verifies the Clerk session token sent with each question (api/auth.py).
 pyjwt[crypto]>=2.10
+
+# Signs short-lived links to the original PDFs in object storage (src/pdfs.py).
+boto3>=1.35

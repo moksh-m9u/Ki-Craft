@@ -20,6 +20,8 @@ dependencies = [
     "pgvector>=0.3",
     # Checks the Clerk session token on the query routes (api/auth.py); crypto adds RS256.
     "pyjwt[crypto]>=2.10",
+    # Signs short-lived links to the original PDFs in the S3-compatible bucket (src/pdfs.py).
+    "boto3>=1.35",
 ]
 
 # Installed by `uv sync` along with the dependencies above.

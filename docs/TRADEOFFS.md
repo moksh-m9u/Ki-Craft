@@ -326,6 +326,7 @@ The API key in the `llm` object travels in the request body over HTTPS. It must 
 | `GET /v1/providers` | the UI importing `config/providers.py` | 4 | Providers and their models, for the model picker |
 | `GET /v1/documents` | the UI reading `exports/` | 4 | Indexed documents with chunk counts |
 | `GET /v1/documents/{document_id}/chunks` | the UI reading `exports/` | 4 | Every chunk of one document, for the chunk explorer |
+| `GET /v1/documents/{document_id}/pdf` | new | 7 | The original PDF, for showing a cited chunk's `regions` on its page; Range requests give 206 |
 | `POST /v1/documents` | new | 7 | Upload a PDF; returns 202 with a document id and status `queued` |
 | `GET /v1/documents/{document_id}` | new | 7 | Ingestion status (`queued`, `processing`, `ready`, `failed`), pages, chunk count |
 | `DELETE /v1/documents/{document_id}` | new | 7 | Remove a document with its chunks and images |
@@ -510,6 +511,7 @@ Clients never notice any of these changes.
 - Removed torch, transformers, and the OpenCV system libraries (Checkpoint 1, done).
 - `.dockerignore` is an allowlist, so the image holds only `api/`, `src/`, `config/`, and `dbv2/`; 1.34 GB down to 1.17 GB (Checkpoint 1, done).
 - Decide image and PDF storage with uploads (Checkpoint 7). Owner asked on 2026-11-23 whether figures should move into Postgres; the answer recorded here stands: bytes go to object storage (Cloudflare R2, S3 or Supabase Storage) when uploads arrive, `images.path` becomes a storage key, and the database never holds the bytes. Until then the shipped figures stay in `dbv2/images`, baked into the image.
+- Original PDFs went to object storage on 2026-12-04, for the PDF viewer (`GET /v1/documents/{document_id}/pdf`). Baking them into the image was rejected because every new document would need a new image and an upload could never be served; loading them from the publishers' sites was rejected because those send no CORS header, so pdf.js cannot read them, and because their links follow the latest revision while the stored `regions` were measured on one exact file (TI's `lm317.pdf` was already 130 KB larger than the ingested copy). The bucket is private Backblaze B2, chosen because its free 10 GB needs no card and it speaks the S3 protocol, so moving to R2 or S3 is a change of the `STORAGE_*` settings. The API redirects to a 15-minute signed link, so the PDF bytes never pass through Render or Vercel.
 - Set the database variables on Render (Checkpoint 9).
 
 ## 14. Testing and evaluation
@@ -655,5 +657,5 @@ What a member has left is shown as a percentage of the day's budget (`GET /v1/al
 1. Database host: decided 2026-11-22, Neon (section 10).
 2. Summarizer for new uploads: research a hosted multimodal model, a local vision model, and multi-vector embeddings (section 3, Checkpoint 7).
 3. Hosted Parse profile, `balanced` or `best`, measured on the evaluation set (section 1, Checkpoint 7).
-4. Storage for uploaded PDFs and figure images: a volume or object storage (Checkpoint 7).
+4. Storage for uploaded PDFs and figure images: object storage (Backblaze B2, S3-compatible), decided for the corpus PDFs on 2026-12-04 (section 13); figures and uploads follow with Checkpoint 7.
 5. Metadata filtering by document type: which fields and how they are set (section 6).

@@ -1,4 +1,4 @@
-"""Offline tests for ``GET /v1/documents`` and ``GET /v1/documents/{document_id}/chunks``.
+"""Offline tests for ``GET /v1/documents``, a document's chunks and its PDF.
 
 The app runs with fakes for the store and the models; see ``conftest.py``.
 """
@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import pytest
 
+import api.service
+from src.pdfs import StorageNotConfiguredError
 from tests.api.fakes import JPEG_BYTES, TLV1117_ID, LM317_FIRST_ID
 
 
@@ -68,3 +70,26 @@ def test_browsing_with_broken_store_is_503(client, backend):
     backend.store_error = "disk gone"
     assert client.get("/v1/documents").status_code == 503
     assert client.get("/v1/documents/lm317/chunks").status_code == 503
+
+
+def test_document_pdf_redirects_to_a_signed_link(client):
+    response = client.get("/v1/documents/lm317/pdf", follow_redirects=False)
+    assert response.status_code == 302
+    assert response.headers["location"] == "https://storage.test/pdfs/lm317.pdf?signature=x"
+    assert response.headers["cache-control"] == "no-store", "the link expires, so the redirect must not be kept"
+
+
+@pytest.mark.parametrize("document_id", ["nonexistent", "..%2Fsecret"])
+def test_document_pdf_is_404_for_a_document_not_stored(client, document_id):
+    response = client.get(f"/v1/documents/{document_id}/pdf", follow_redirects=False)
+    assert response.status_code == 404
+
+
+def test_document_pdf_is_503_without_storage_settings(client, monkeypatch):
+    def unconfigured(source):
+        raise StorageNotConfiguredError("no keys")
+
+    monkeypatch.setattr(api.service, "pdf_link", unconfigured)
+    response = client.get("/v1/documents/lm317/pdf", follow_redirects=False)
+    assert response.status_code == 503
+    assert response.json() == {"detail": "PDF storage is not configured."}

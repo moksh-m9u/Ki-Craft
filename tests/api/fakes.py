@@ -5,8 +5,8 @@ before the app starts (see ``conftest.py:backend``):
 
 * the watsonx embedding client, the Postgres engine and the reads that use
   it (patched in ``api.service``, where ``RAGService`` looks them up): the
-  retriever, ``list_documents``, ``document_chunks`` and ``figure_path``
-  answer from the in-memory records below;
+  retriever, ``list_documents``, ``document_chunks``, ``figure_path`` and
+  ``is_stored`` answer from the in-memory records below;
 * the usage counts of ``src/db/quota.py`` (patched in ``api.limits``, where
   the limits look them up): members' tokens and guests' questions, kept in
   dictionaries by ``FakeQuota``;
@@ -179,6 +179,10 @@ class FakeStore:
         record = self._records().get(record_id)
         paths = record.image_paths if record else []
         return paths[position] if 0 <= position < len(paths) else None
+
+    def is_stored(self, engine, source: str) -> bool:
+        """Mimic ``is_stored``: whether any record belongs to ``source``."""
+        return any(chunk.source == source for chunk in self._records().values())
 
 
 class FakeBackend:

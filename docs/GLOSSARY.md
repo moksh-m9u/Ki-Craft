@@ -196,6 +196,14 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **Swagger UI.** The interactive page at `/docs` that FastAPI builds from the OpenAPI schema, where each endpoint can be tried in the browser. Its Examples dropdown comes from `Body(openapi_examples=...)`; here those examples live in `api/openapi_examples.py`.
 
+**Range request (206 Partial Content).** An HTTP request that asks for only part of a file, with a header such as `Range: bytes=0-65535`. The server answers 206 with those bytes and a `Content-Range` header saying which part of how many it sent, and advertises support with `Accept-Ranges: bytes`. PDF viewers such as pdf.js use it to fetch only the pages on screen instead of the whole file. The object storage that holds the PDFs answers it for the links `GET /v1/documents/{document_id}/pdf` hands out.
+
+**Object storage (S3-compatible).** A service that stores files ("objects") under names ("keys") in a bucket and serves them over HTTP, priced per GB stored and downloaded. Amazon S3 defined the protocol, and Backblaze B2, Cloudflare R2 and others speak it, so one client (`boto3`) and the same code work with any of them; only the `STORAGE_*` settings change. Here the original PDFs are `pdfs/<source>.pdf` in a private Backblaze B2 bucket.
+
+**Signed (presigned) link.** A URL to a private object that carries its own permission: the bucket, the key and an expiry time, plus a signature computed from them with the secret key. The storage service recomputes the signature on each request and refuses a changed or expired link, so a private file can be handed to a browser for a few minutes without sharing the key. Signing happens on our side without any network call. `src/pdfs.py:pdf_link`, valid for `PDF_LINK_SECONDS` (15 minutes).
+
+**CORS (Cross-Origin Resource Sharing).** The browser rule that a page's own code may read a response from another site only if that site allows it with an `Access-Control-Allow-Origin` header. A link that merely opens a PDF needs no permission, but pdf.js reads the file's bytes to draw on it, so the bucket's CORS rules name the site's origins, the `Range` header and the headers it may expose. Publishers' own PDF links send no such header, which is one reason the PDFs are served from our bucket.
+
 **SSE (Server-Sent Events).** A way for a server to send a stream of small messages over one HTTP response. Used to stream the answer token by token from `/v1/query/stream`.
 
 **Event loop.** The single thread that runs all `async` endpoints in FastAPI. Blocking work on it stalls every request, which is why synchronous LangChain calls run in `asyncio.to_thread`.

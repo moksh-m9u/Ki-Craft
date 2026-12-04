@@ -123,6 +123,7 @@ cp .env.example .env
 | `QUERY_DAILY_TOKENS`, `QUERY_TOKEN_RESERVE`, `QUERY_BURST`, `QUERY_REFILL_SECONDS`, `RETRIEVE_BURST`, `RETRIEVE_REFILL_SECONDS`, `SERVER_KEY_MAX_TOP_K`, `SERVER_KEY_MAX_IMAGES`, `GUEST_QUESTIONS_PER_BROWSER`, `GUEST_QUESTIONS_PER_IP`, `GUEST_MAX_QUESTION_CHARS`, `GUEST_MAX_TOP_K`, `GUEST_MAX_IMAGES` | API: request limits (`api/limits.py`) | Defaults in the configuration table below |
 | `RAG_PROXY_SECRET` | API and website | The same random value on both (`openssl rand -hex 32`); lets the site's proxy name the visitor's IP address and a guest's browser. Unset, retrievals are limited per Vercel server address and guests cannot ask |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Website (`frontend/.env.local`) | Clerk's two keys for the site; see [frontend/README.md](frontend/README.md) |
+| `STORAGE_ENDPOINT`, `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY`, `STORAGE_BUCKET` | API: the PDF viewer | The S3-compatible bucket holding each document's original PDF as `pdfs/<source>.pdf` (Backblaze B2 today: the bucket's S3 endpoint, an application key limited to the bucket, and its name). Unset, `GET /v1/documents/{id}/pdf` answers 503 |
 | `LANGSMITH_API_KEY`, `LANGSMITH_TRACING`, `LANGSMITH_PROJECT` | Optional tracing | Leave unset to run without tracing; the langsmith library reads these itself |
 | `UNSTRUCTURED_API_KEY`, `UNSTRUCTURED_URL` | Not used by the code yet | For Unstructured's hosted Parse API, the planned production parser |
 
@@ -420,7 +421,7 @@ The summary settings are environment variables (defaults in `config/settings.py`
 | `LOCAL_ENHANCEMENT_REPETITION_PENALTY` | `1.1` | Discourages repeated lines |
 | `LOCAL_ENHANCEMENT_THINKING` | `false` | Lets the model reason first (spends `ENHANCEMENT_MAX_TOKENS`) |
 
-Uploading a PDF through the API, with a hosted parser in production, is the goal of Checkpoint 7 in [AGENTS.md](AGENTS.md).
+After a new document is stored, upload its PDF to the bucket as `pdfs/<source>.pdf`, the exact file that was ingested, so the viewer can show it; until Checkpoint 7 this is a manual step (the bucket's web page, or any S3 client). Uploading a PDF through the API, with a hosted parser in production, is the goal of Checkpoint 7 in [AGENTS.md](AGENTS.md).
 
 ## Running with Docker
 
@@ -459,7 +460,7 @@ docker buildx build --platform linux/amd64 -t <user>/multimodal-rag-api:latest -
 The API runs on Render from the image above and reads the Neon `production` branch; the website runs on Vercel and reaches the API only through its `/api/rag` proxy. Deploy the API first, so the site never calls an older API than the one it was built against.
 
 1. Build and push the amd64 image (the two commands at the end of [Running with Docker](#running-with-docker)).
-2. On the Render service, choose Manual Deploy, Deploy latest reference. Render pulls the new `:latest` image and keeps the old container serving until the new one passes its health check, which takes a few minutes. The service's environment holds `DATABASE_URL` (the production pooled string), `GEMINI_API_KEY`, `WATSONX_API_KEY`, `WATSONX_PROJECT_ID`, `WATSONX_URL`, and for sign-in `CLERK_ISSUER` (the production Clerk instance), `CLERK_AUTHORIZED_PARTIES=https://kicraft.vercel.app`, optionally `QUERY_UNLIMITED_USERS`, and `RAG_PROXY_SECRET` (the same value as on Vercel).
+2. On the Render service, choose Manual Deploy, Deploy latest reference. Render pulls the new `:latest` image and keeps the old container serving until the new one passes its health check, which takes a few minutes. The service's environment holds `DATABASE_URL` (the production pooled string), `GEMINI_API_KEY`, `WATSONX_API_KEY`, `WATSONX_PROJECT_ID`, `WATSONX_URL`, and for sign-in `CLERK_ISSUER` (the production Clerk instance), `CLERK_AUTHORIZED_PARTIES=https://kicraft.vercel.app`, optionally `QUERY_UNLIMITED_USERS`, `RAG_PROXY_SECRET` (the same value as on Vercel), and the four `STORAGE_*` variables for the PDF bucket.
 3. Check the API (the free service sleeps when idle, so the first request can take a minute):
 
 ```bash

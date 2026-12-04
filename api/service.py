@@ -25,8 +25,10 @@ from config.settings import DATABASE_URL
 from src.db.browse import DocumentSummary, document_chunks, figure_path, list_documents
 from src.chunk import Chunk
 from src.db.connection import create_db_engine, ping
+from src.db.store import is_stored
 from src.models.embed import load_embedding_model
 from src.figures import figure_file
+from src.pdfs import pdf_link
 from src.models.llm import ChosenModel, create_llm, default_llm
 from src.logger import get_logger
 from src.retrieval.generate import StreamEvent, answer_query_stream
@@ -215,6 +217,27 @@ class RAGService:
         await self.ensure_ready()
         stored = await asyncio.to_thread(figure_path, self._engine, record_id, position)
         return figure_file(stored) if stored else None
+
+    async def document_pdf_link(self, document_id: str) -> str | None:
+        """Sign a short-lived link to a stored document's PDF, for ``/v1/documents/{document_id}/pdf``.
+
+        Only a document the database holds gets a link, so the name in the
+        URL never becomes a bucket key unchecked.
+
+        Args:
+            document_id: The document's name, such as ``lm317``.
+
+        Returns:
+            The signed link, or None when no such document is stored.
+
+        Raises:
+            StoreUnavailableError: If the store cannot be loaded.
+            StorageNotConfiguredError: If the ``STORAGE_*`` settings are missing.
+        """
+        await self.ensure_ready()
+        if not await asyncio.to_thread(is_stored, self._engine, document_id):
+            return None
+        return pdf_link(document_id)
 
     async def documents(self) -> list[DocumentSummary]:
         """List every indexed document with its chunk, figure and table counts.

@@ -33,6 +33,7 @@ supporting evidence: the exact document chunks, their tables, and their figures.
 | `/v1/allowance` | GET | What the caller has left to ask today | `{kind, percent_left, questions_left, resets_at}` |
 | `/v1/documents` | GET | List the indexed documents | `DocumentList` |
 | `/v1/documents/{document_id}/chunks` | GET | One page of a document's chunks, in reading order | `ChunkPage` |
+| `/v1/documents/{document_id}/pdf` | GET | Redirect (302) to the document's original PDF, to draw `regions` on its pages | a signed storage link |
 | `/docs` | GET | Swagger UI (try-it-out docs) | HTML |
 
 There are only **three shapes** you need to understand:
@@ -311,6 +312,23 @@ do {
 } while (chunks.length < page.total);
 ```
 
+### The original PDF
+
+`GET /v1/documents/{document_id}/pdf` answers **302** with a `Location` that
+is a signed link to the unmodified PDF the document was ingested from, in
+object storage. The link works for 15 minutes; after that, ask this route
+again. Follow it to get the PDF as `application/pdf` with
+`Content-Disposition: inline`, then open it at a chunk's `regions[].page` and
+draw each box over it: multiply `x0`, `x1` by the drawn page's width and `y0`,
+`y1` by its height. Storage answers `Range: bytes=...` with **206** and only
+those bytes, which lets pdf.js load just the pages it shows, and allows the
+site's origins (`https://kicraft.vercel.app`, `http://localhost:3000` and
+`3001`) to read it from the browser. The redirect is sent with
+`Cache-Control: no-store`, since the link expires. An unknown document is a
+**404**; a server without storage settings answers **503**. The PDFs belong to
+their publishers (see `data/README.md`), so show the publisher next to the
+document.
+
 ---
 
 ## 4. Streaming the answer (`/v1/query/stream`)
@@ -435,4 +453,5 @@ can load them.
 | The chunks an answer cites (`[C2]`) | `chunks` → match `chunk_id` |
 | The providers and models for a model picker | `GET /v1/providers` |
 | What is indexed, and every chunk of one document | `GET /v1/documents` → `GET /v1/documents/{id}/chunks` |
+| A cited chunk on its PDF page | `regions` of the chunk → `GET /v1/documents/{id}/pdf` |
 | Just a health/probe check | `GET /health` |

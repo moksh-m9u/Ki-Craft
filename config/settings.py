@@ -74,6 +74,19 @@ DATABASE_URL_DIRECT: str = os.getenv("DATABASE_URL_DIRECT", "")
 # writes to production, so .env can keep pointing at dev.
 PRODUCTION_DATABASE_URL_DIRECT: str = os.getenv("PRODUCTION_DATABASE_URL_DIRECT", "")
 
+# Object storage for the original PDFs, any S3-compatible service (Backblaze B2
+# today). Each document's PDF is pdfs/<source>.pdf in the bucket; the API hands
+# out short-lived signed links to it (src/pdfs.py) and never carries the bytes.
+# The endpoint may be given without its scheme; https is the only one allowed.
+STORAGE_ENDPOINT: str = os.getenv("STORAGE_ENDPOINT", "").strip().removeprefix("https://")
+STORAGE_ENDPOINT = f"https://{STORAGE_ENDPOINT}" if STORAGE_ENDPOINT else ""
+STORAGE_ACCESS_KEY_ID: str = os.getenv("STORAGE_ACCESS_KEY_ID", "")
+STORAGE_SECRET_ACCESS_KEY: str = os.getenv("STORAGE_SECRET_ACCESS_KEY", "")
+STORAGE_BUCKET: str = os.getenv("STORAGE_BUCKET", "")
+# How long a signed PDF link works. Long enough to open and scroll a PDF; a
+# viewer that comes back later asks the API for a fresh one.
+PDF_LINK_SECONDS: int = 900
+
 # Retrieval settings
 # How chunks are picked for a question:
 #   hybrid                      embedding search and BM25 keyword search, their

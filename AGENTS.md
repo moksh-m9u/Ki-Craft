@@ -113,6 +113,7 @@ src/db/                 Postgres, SQLAlchemy Core
   browse.py               lists stored documents and a document's chunks in order (no search)
   quota.py                usage counts: members' daily tokens (reserve, then settle or give back) and guests' questions per browser and IP
 src/figures.py          a stored figure path -> its file, only inside IMAGES_DIR
+src/pdfs.py             a document's name -> a 15-minute signed link to its PDF in object storage (boto3)
 src/tables.py           an HTML table -> Markdown for prompts (summaries and answers); spans repeated per cell
 src/logger.py           get_logger: one log format, to stdout and logs/pipeline.log
 migrations/             Alembic migrations that create those tables (alembic.ini at the root)
@@ -196,7 +197,7 @@ Notes:
 
 ## Environment variables
 
-`GEMINI_API_KEY`, `HF_TOKEN`, `WATSONX_API_KEY`, `WATSONX_PROJECT_ID`, `WATSONX_URL`, `DATABASE_URL` (Neon, pooled), `DATABASE_URL_DIRECT` (Neon, direct; migrations and bulk copies), `PRODUCTION_DATABASE_URL_DIRECT` (read only by `scripts/copy_document.py`), `API_BASE_URL`, `GENERATION_MAX_TOKENS`, the sign-in settings (`CLERK_ISSUER`, `CLERK_AUTHORIZED_PARTIES`, `QUERY_UNLIMITED_USERS`; the site's own Clerk keys are in `frontend/README.md`), the request limits (`QUERY_DAILY_TOKENS`, `QUERY_TOKEN_RESERVE`, `QUERY_BURST`, `QUERY_REFILL_SECONDS`, `RETRIEVE_BURST`, `RETRIEVE_REFILL_SECONDS`, `SERVER_KEY_MAX_TOP_K`, `SERVER_KEY_MAX_IMAGES`, the guest limits `GUEST_QUESTIONS_PER_BROWSER`, `GUEST_QUESTIONS_PER_IP`, `GUEST_MAX_QUESTION_CHARS`, `GUEST_MAX_TOP_K`, `GUEST_MAX_IMAGES`, and `RAG_PROXY_SECRET`, shared with the site), and the LangSmith variables (`LANGSMITH_API_KEY`, `LANGSMITH_TRACING`, `LANGSMITH_PROJECT`). See `config/settings.py` for defaults. The langsmith library reads the LangSmith variables itself (`config/settings.py` only loads `.env`); `LANGSMITH_TRACING=true` turns tracing on.
+`GEMINI_API_KEY`, `HF_TOKEN`, `WATSONX_API_KEY`, `WATSONX_PROJECT_ID`, `WATSONX_URL`, `DATABASE_URL` (Neon, pooled), `DATABASE_URL_DIRECT` (Neon, direct; migrations and bulk copies), `PRODUCTION_DATABASE_URL_DIRECT` (read only by `scripts/copy_document.py`), `API_BASE_URL`, `GENERATION_MAX_TOKENS`, the sign-in settings (`CLERK_ISSUER`, `CLERK_AUTHORIZED_PARTIES`, `QUERY_UNLIMITED_USERS`; the site's own Clerk keys are in `frontend/README.md`), the request limits (`QUERY_DAILY_TOKENS`, `QUERY_TOKEN_RESERVE`, `QUERY_BURST`, `QUERY_REFILL_SECONDS`, `RETRIEVE_BURST`, `RETRIEVE_REFILL_SECONDS`, `SERVER_KEY_MAX_TOP_K`, `SERVER_KEY_MAX_IMAGES`, the guest limits `GUEST_QUESTIONS_PER_BROWSER`, `GUEST_QUESTIONS_PER_IP`, `GUEST_MAX_QUESTION_CHARS`, `GUEST_MAX_TOP_K`, `GUEST_MAX_IMAGES`, and `RAG_PROXY_SECRET`, shared with the site), the object storage for the original PDFs (`STORAGE_ENDPOINT`, `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY`, `STORAGE_BUCKET`), and the LangSmith variables (`LANGSMITH_API_KEY`, `LANGSMITH_TRACING`, `LANGSMITH_PROJECT`). See `config/settings.py` for defaults. The langsmith library reads the LangSmith variables itself (`config/settings.py` only loads `.env`); `LANGSMITH_TRACING=true` turns tracing on.
 
 Ingestion summaries: `ENHANCEMENT_BACKEND` (`huggingface` or `local`) and the `ENHANCEMENT_*` and `LOCAL_ENHANCEMENT_*` tunables; see the ingestion section of `CONTRIBUTING.md`.
 

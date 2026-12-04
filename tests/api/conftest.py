@@ -24,7 +24,8 @@ def backend(monkeypatch, tmp_path) -> FakeBackend:
     """Patch every heavy dependency with fakes and turn tracing off.
 
     Figure files live under ``tmp_path``, which stands in for the repository
-    root, so no test reads the real ``dbv2/images``.
+    root, so no test reads the real ``dbv2/images``. PDF links are faked, so
+    no test needs storage keys.
     """
     fake = FakeBackend()
     (tmp_path / "dbv2" / "images").mkdir(parents=True)
@@ -39,6 +40,8 @@ def backend(monkeypatch, tmp_path) -> FakeBackend:
     monkeypatch.setattr(api.service, "list_documents", store.list_documents)
     monkeypatch.setattr(api.service, "document_chunks", store.document_chunks)
     monkeypatch.setattr(api.service, "figure_path", store.figure_path)
+    monkeypatch.setattr(api.service, "is_stored", store.is_stored)
+    monkeypatch.setattr(api.service, "pdf_link", lambda source: f"https://storage.test/pdfs/{source}.pdf?signature=x")
     # Sign-in is off unless a test turns it on (tests/api/test_auth.py), whatever .env says.
     monkeypatch.setattr(api.main, "build_verifier", lambda: None)
     # Burst limits high enough never to trip; tests/api/test_limits.py sets its own.
