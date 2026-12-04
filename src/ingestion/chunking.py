@@ -24,7 +24,7 @@ logger = get_logger(__name__)
 
 
 def create_chunks_by_title(elements: list) -> list:
-    """Create intelligent chunks using a title-based strategy.
+    """Group elements into chunks, starting a new chunk at each title.
 
     Args:
         elements: Parsed PDF elements from :func:`partition_document`.
@@ -32,7 +32,7 @@ def create_chunks_by_title(elements: list) -> list:
     Returns:
         List of unstructured chunks grouped by document heading.
     """
-    logger.info("Creating smart chunks...")
+    logger.info("Chunking by title...")
 
     chunks = chunk_by_title(
         elements,

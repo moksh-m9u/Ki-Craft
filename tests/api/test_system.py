@@ -11,11 +11,14 @@ import api.service
 from api.main import app
 
 
-def test_root_lists_endpoints(client):
+def test_root_lists_every_endpoint(client):
+    """The hand-kept list on ``/`` names exactly the routes in the OpenAPI description."""
     body = client.get("/").json()
     assert body["docs"] == "/docs"
-    assert "POST /v1/query" in body["endpoints"]
-    assert "POST /v1/query/stream" in body["endpoints"]
+    paths = client.get("/openapi.json").json()["paths"]
+    routes = {f"{method.upper()} {path}" for path, operations in paths.items() for method in operations if path != "/"}
+    assert set(body["endpoints"]) == routes
+
 
 def test_api_is_versioned_but_root_and_health_are_not(client):
     """Every endpoint but ``/`` and ``/health`` moved under ``/v1``; old paths are gone."""

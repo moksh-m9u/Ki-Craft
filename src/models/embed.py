@@ -1,10 +1,11 @@
 """Embedding model factory.
 
 Provides a single function to build the embedding model used by both the
-ingestion pipeline (when creating the vector store) and the retrieval path
-(when loading it back), guaranteeing both sides use the same configuration.
+ingestion pipeline (to embed each chunk's summary before it is written to
+Postgres) and the retrieval path (to embed the question), so both sides use
+the same configuration.
 
-Embeddings are served by IBM watsonx.ai, so the store must be re-indexed
+Embeddings are served by IBM watsonx.ai, so the corpus must be re-embedded
 whenever ``EMBEDDING_MODEL`` changes: vectors from different models are not
 comparable and usually differ in dimension.
 """
@@ -32,8 +33,8 @@ def load_embedding_model() -> WatsonxEmbeddings:
     service; without this, watsonx rejects the whole request with a 400.
 
     Returns:
-        A configured :class:`WatsonxEmbeddings` instance ready to embed text
-        or load a vector store.
+        A configured :class:`WatsonxEmbeddings` instance ready to embed
+        chunks or questions.
 
     Raises:
         RuntimeError: If ``WATSONX_API_KEY`` or ``WATSONX_PROJECT_ID`` is not

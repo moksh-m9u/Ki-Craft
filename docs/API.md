@@ -414,9 +414,10 @@ can load them.
 
 - **Handle image load errors.** Show a broken-image fallback on a `404`.
 
-- **`raw_text` and `enhanced_content` are different.** `enhanced_content` is
-  the AI-summarised, markdown version (nice to read). `raw_text` is the raw OCR
-  (exact source wording, uglier). Prefer `enhanced_content` for display.
+- **`raw_text` and `enhanced_content` are different.** `raw_text` is the
+  source wording as the parser read it; show this to people. `enhanced_content`
+  is the model-written summary that search embeds; the site does not display
+  it.
 
 - **`tables_html` is raw HTML.** The strings come straight from the PDF
   parser. If you inject them with `innerHTML`, sanitise them first.

@@ -16,9 +16,10 @@ One chunk of a document is spread over three tables:
     chunks.regions                  where the chunk sits in its PDF: page and box per element (JSONB)
     images                          one row per figure: its position and file path
 
-One more table counts usage, not corpus: ``query_usage`` holds how many
-questions each signed-in user asked on each UTC day and how many model tokens
-they spent (``src/db/quota.py``).
+One more table counts usage, not corpus: ``query_usage`` holds, per key and
+UTC day, how many questions were asked and how many model tokens were spent
+(``src/db/quota.py``). A key is a signed-in user, a guest's browser or a
+guest's IP address (hashed).
 
 SQLAlchemy Core is used, not its ORM: each ``Table`` is a plain description
 of columns that queries are written against, with no classes or sessions.
@@ -108,12 +109,15 @@ images = Table(
 query_usage = Table(
     "query_usage",
     metadata,
-    # The Clerk user id (the session token's sub claim, user_...).
+    # Who is counted: a Clerk user id (user_...), a guest's browser
+    # (guest:<cookie id>) or a guest's IP address (guest-ip:<hash>); see
+    # src/db/quota.py:guest_keys.
     Column("user_id", Text, primary_key=True),
     # The UTC day the questions were asked on; a new day starts a new row, so
     # the limit resets without any job clearing old counts.
     Column("day", Date, primary_key=True),
-    # Questions asked that day, kept for the record; nothing limits it.
+    # Questions asked that day: the number guests are limited by; for
+    # signed-in users it is kept for the record only.
     Column("used", Integer, nullable=False),
     # Model tokens spent that day, the number the daily budget limits.
     Column("tokens", BigInteger, nullable=False, server_default="0"),

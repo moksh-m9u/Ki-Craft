@@ -1,7 +1,7 @@
 """Index and health endpoints.
 
-``/`` lists what the API exposes and ``/health`` reports whether the vector
-store loads. Both stay unversioned so uptime probes have a fixed URL.
+``/`` lists what the API exposes and ``/health`` reports whether the
+database answers. Both stay unversioned so uptime probes have a fixed URL.
 """
 
 from __future__ import annotations
@@ -32,6 +32,7 @@ def root(request: Request) -> dict:
             "GET /v1/allowance": "What the caller has left to ask today: a percentage for members, questions for guests",
             "GET /v1/documents": "List the indexed documents with their chunk, figure and table counts",
             "GET /v1/documents/{document_id}/chunks": "One page of a document's chunks, in reading order",
+            "GET /v1/documents/{document_id}/pdf": "Redirect to a short-lived signed link to the document's original PDF",
             "GET /v1/images/{record_id}/{position}": "Fetch one figure of a stored chunk (stable URL)",
             "GET /health": "Service health / database status",
         },

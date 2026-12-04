@@ -11,7 +11,7 @@ header span never spills into the body. A table with no cells becomes an
 empty string.
 
 Used by the summary prompt (``src/ingestion/enrich.py``) and the answer
-prompt (``src/retrieval/generate.py``).
+prompt (``src/retrieval/prompt.py``).
 """
 
 from __future__ import annotations

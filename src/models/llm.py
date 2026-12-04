@@ -4,9 +4,9 @@ Generation asks for a model by provider id and model id, both default
 (:func:`default_llm`, used by ``api/service.py``) and user-chosen (the ``llm``
 object of ``POST /v1/query``, in ``api/routers/query.py``).
 This module looks both up in ``config/providers.py`` and returns a
-:class:`ChosenModel`: the ready chat client with its catalogue ids. The provider's ``protocol``, not the shape of the model's name,
-decides which client class is used, and anything not in the catalogue is
-rejected.
+:class:`ChosenModel`: the ready chat client with its catalogue ids. The
+provider's ``protocol``, not the shape of the model's name, decides which
+client class is used, and anything not in the catalogue is rejected.
 """
 
 from __future__ import annotations

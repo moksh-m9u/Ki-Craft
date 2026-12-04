@@ -5,6 +5,7 @@ Instructions for any coding agent (Claude Code, Codex, Cursor, and others) worki
 - `docs/TRADEOFFS.md`: why each component is built the way it is, the alternatives, and the current recommendation.
 - `docs/PRODUCT_RESEARCH.md`: what users who upload datasheets and PCB documents actually need, and where this project can stand out.
 - `docs/GLOSSARY.md`: plain-language explanations of the technical terms used in the code and the docs.
+- `docs/API.md`: the API guide for callers: every endpoint, its body and errors, and how to use the answers. `/docs` is generated from the code; this file adds the advice around it. Update it in the same change as an API change.
 - `docs/HISTORY.md`: the full log of every finished checkpoint, with the measurements and reasons recorded at the time.
 - `CONTRIBUTING.md`: setup, running each part, ingestion, Docker, configuration, and which dependency file a new package goes in. The README is the product page: the vision (an open-source, AI-assisted PCB design and EDA toolkit next to KiCad), who it is for, status by phase, what works today, and links to `CONTRIBUTING.md`, `docs/TRADEOFFS.md` and `docs/PRODUCT_RESEARCH.md` only; the other docs are internal. Keep its Status table in step with the checkpoints below.
 

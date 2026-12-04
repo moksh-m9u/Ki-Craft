@@ -4,8 +4,9 @@ Generation (``src/retrieval/generate.py``) streams the answer and hands each
 streamed piece to :func:`capture_usage`, which adds up the tokens the provider
 reports; when the stream ends, :func:`estimate_cost` prices those tokens with
 the model's catalogue prices (``config/providers.py``). The totals are kept in
-a :class:`Usage`, which the API sends as the ``usage`` object of ``/v1/query``
-and of the stream's ``done`` event. Nothing here calls a model.
+a :class:`Usage`. Its ``total_tokens`` settles the caller's daily budget
+(``api/limits.py``); the whole object goes only to the LangSmith trace, since
+API responses stopped carrying usage on 2026-12-03. Nothing here calls a model.
 """
 
 from __future__ import annotations
@@ -21,8 +22,7 @@ class Usage:
     """Token counts, timing and prompt size of one answer.
 
     Generation creates it before the model call and fills it in as the
-    answer streams, so it is mutable. The fields match ``UsageMetadata`` in
-    ``api/schemas.py``, which documents each one for the API.
+    answer streams, so it is mutable.
 
     Attributes:
         model: The catalogue id of the model that answered.
