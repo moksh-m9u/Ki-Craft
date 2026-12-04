@@ -125,7 +125,8 @@ async function relay(request: Request, context: Context): Promise<Response> {
     if (request.signal.aborted) return new Response(null, { status: 204 });
     const status = error instanceof RagError ? error.status : 502;
     const detail = error instanceof RagError ? error.message : "Could not read the RAG API response.";
-    return Response.json({ detail }, { status });
+    const code = error instanceof RagError ? error.code : null;
+    return Response.json({ detail, ...(code && { code }) }, { status });
   }
 }
 

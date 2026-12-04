@@ -105,15 +105,27 @@ class ValidationIssue(BaseModel):
 
 
 class ValidationErrorResponse(BaseModel):
-    """The body of a 422 response. The rejected value is never echoed back."""
+    """The body of a 422 for an invalid request. The rejected value is never echoed back."""
 
     detail: list[ValidationIssue]
+    code: Literal["invalid_request"] = "invalid_request"
 
 
 class ErrorResponse(BaseModel):
-    """The body of an error response. A 422 has its own schema."""
+    """The body of an error response; an invalid request (422) has its own schema."""
 
-    detail: str = Field(..., description="What went wrong.", examples=["The model provider failed: quota exceeded"])
+    detail: str = Field(..., description="What went wrong, written for people; the wording may change.")
+    code: str = Field(
+        ...,
+        description=(
+            "What went wrong, for programs; stable across rewording. One of `sign_in_required`, "
+            "`sign_in_unavailable`, `rate_limited`, `daily_budget_spent`, `request_too_large`, "
+            "`unknown_model`, `provider_rate_limited`, `provider_key_rejected`, `provider_unavailable`, "
+            "`provider_timeout`, `output_budget_spent`, `empty_answer`, `provider_failed`, "
+            "`database_unavailable`, `not_found`, `unavailable`, `internal_error`."
+        ),
+        examples=["provider_rate_limited"],
+    )
 
 
 class RegionPayload(BaseModel):

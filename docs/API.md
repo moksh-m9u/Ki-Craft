@@ -45,16 +45,21 @@ There are only **three shapes** you need to understand:
 ### Errors
 
 A failure is a real HTTP error status, never a 200 with an apology in the
-answer. Every error body has the same shape: `{"detail": "..."}`.
+answer. Every error body has the same shape: `{"detail": "...", "code": "..."}`.
+`detail` is written for people and may be reworded; `code` is for programs and
+does not change, so branch on `code`, never on the wording.
 
-| Status | Meaning | Example `detail` |
-|---|---|---|
-| `401` | The query routes got an invalid session token, or none from a caller the site's proxy did not vouch for, or a guest has used their free questions (2 per browser, 10 per network a day). `detail` is written for the visitor | `"Sign in to ask a question."`, `"You have asked your 2 free questions. Sign in to keep asking."` |
-| `422` | The body is invalid (FastAPI's own check, `detail` is a list of `{type, loc, msg}`; the rejected value is never echoed, so an `llm.api_key` cannot come back in it), or `llm` named a provider or model that is not in the catalogue, or a question without `llm` asked for more than the server's model answers with (`top_k` above 10, `max_images` 0 or above 5) | `"Model gpt-9 not found for provider openai"`, `"top_k can be at most 10 with the server's model; use your own API key for more."` |
-| `429` | A burst limit (a few questions or retrievals at once) or a member's daily answer budget. `Retry-After` gives the seconds to wait; the budget resets at 00:00 UTC | `"Too many questions in a short time. Try again in 7 seconds."`, `"You have used today's answers. They come back at 00:00 UTC, or ask with your own API key in Settings."` |
-| `500` | Unexpected server error; the real message is only in the server log | `"Internal server error"` |
-| `502` | The model provider failed, or it returned no answer text. The provider's own message stays in the server log; `detail` names only the kind of failure: rate limit or quota (429), rejected key, unavailable (503), timeout, or other | `"The model provider refused the request: rate limit or quota exceeded (429)."`, `"The model provider rejected the API key."`, or `"The model used its whole output budget (512 tokens, reasoning included) before writing any answer text. Raise max_tokens and try again."` |
-| `503` | The database could not be reached, at startup or during the request (the network went away, Neon closed the connection). The reason, which can name the database host, stays in the server log. Safe to retry | `"Database unavailable; try again shortly."` |
+| Status | Meaning | `code` | Example `detail` |
+|---|---|---|---|
+| `401` | The query routes got an invalid session token, or none from a caller the site's proxy did not vouch for, or a guest has used their free questions (2 per browser, 10 per network a day). `detail` is written for the visitor | `sign_in_required` | `"Sign in to ask a question."`, `"You have asked your 2 free questions. Sign in to keep asking."` |
+| `422` | The body is invalid (FastAPI's own check, `detail` is a list of `{type, loc, msg}`; the rejected value is never echoed, so an `llm.api_key` cannot come back in it), or `llm` named a provider or model that is not in the catalogue, or a question without `llm` asked for more than the server's model answers with (`top_k` above 10, `max_images` 0 or above 5) | `invalid_request`, `unknown_model`, `request_too_large` | `"Model gpt-9 not found for provider openai"`, `"top_k can be at most 10 with the server's model; use your own API key for more."` |
+| `429` | A burst limit (a few questions or retrievals at once) or a member's daily answer budget. `Retry-After` gives the seconds to wait; the budget resets at 00:00 UTC | `rate_limited`, `daily_budget_spent` | `"Too many questions in a short time. Try again in 7 seconds."`, `"You have used today's answers. They come back at 00:00 UTC, or ask with your own API key in Settings."` |
+| `500` | Unexpected server error; the real message is only in the server log | `internal_error` | `"Internal server error"` |
+| `502` | The model provider failed, or it returned no answer text. The provider's own message stays in the server log; `detail` names only the kind of failure: rate limit or quota (429), rejected key, unavailable (503), timeout, or other | `provider_rate_limited`, `provider_key_rejected`, `provider_unavailable`, `provider_timeout`, `output_budget_spent`, `empty_answer`, `provider_failed` | `"The model provider refused the request: rate limit or quota exceeded (429)."`, `"The model provider rejected the API key."`, or `"The model used its whole output budget (512 tokens, reasoning included) before writing any answer text. Raise max_tokens and try again."` |
+| `503` | The database could not be reached, at startup or during the request (the network went away, Neon closed the connection). The reason, which can name the database host, stays in the server log. Safe to retry | `database_unavailable` (also `sign_in_unavailable` when Clerk's keys cannot be read) | `"Database unavailable; try again shortly."` |
+
+An unknown document, figure or path is `404` with `code: "not_found"`; the PDF
+route on a server without storage settings is `503` with `code: "unavailable"`.
 
 **Who may ask.** A signed-in member (Clerk session token in `Authorization:
 Bearer`) spends a daily budget of model tokens on the server's model; with their
@@ -347,7 +352,7 @@ model is still working (that can take tens of seconds).
 | `retrieval` | a full `RetrieveResponse` (the chunks) | first, as soon as retrieval finishes |
 | `token` | `{"delta": "The "}` | many times, one fragment of the answer each |
 | `done` | `{"answer": "...", "num_chunks": 2, "figures": [...], "citations": {...}}` | after the last token; `figures` and `citations` as in `/v1/query` |
-| `error` | `{"status": 502, "message": "..."}` | replaces `done` if the provider fails, before or after the first `token`. Unexpected server errors carry `status: 500` |
+| `error` | `{"status": 502, "code": "provider_rate_limited", "message": "..."}` | replaces `done` if the provider fails, before or after the first `token`; `code` is one of the 502 codes above. Unexpected server errors carry `status: 500` and `code: "internal_error"` |
 
 ```bash
 curl -N http://localhost:8001/v1/query/stream \

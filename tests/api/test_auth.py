@@ -61,7 +61,7 @@ def test_question_without_token_is_401(secure, path):
     response = secure.post(path, json={"query": "LM317 pins"})
     assert response.status_code == 401
     assert response.headers["www-authenticate"] == "Bearer"
-    assert response.json() == {"detail": "Sign in to ask a question."}
+    assert response.json() == {"detail": "Sign in to ask a question.", "code": "sign_in_required"}
 
 
 @pytest.mark.parametrize(
@@ -113,6 +113,7 @@ def test_answers_spend_their_real_tokens_until_the_budget_is_gone(secure, backen
     assert refused.status_code == 429
     assert 0 < int(refused.headers["retry-after"]) <= 86_400
     assert "today's answers" in refused.json()["detail"] and str(BUDGET) not in refused.json()["detail"]
+    assert refused.json()["code"] == "daily_budget_spent"
     assert len(backend.prompts) == 3, "a refused question never reaches the model"
 
 

@@ -48,22 +48,21 @@ def _extract_text(content: Any) -> str:
 # Words that identify a provider failure, checked against the exception's
 # class names, its message and its HTTP status, through its chain of causes.
 # The message itself never reaches the client: it can carry account details,
-# request ids or URLs. Each kind keeps a word the site recognises (429,
-# quota, 503, unavailable).
-_FAILURE_KINDS: list[tuple[re.Pattern[str], str]] = [
-    (re.compile(r"\b(429|quota|rate.?limit|resourceexhausted|too many requests)\b"),
+# request ids or URLs. Each kind has a code clients act on and a sentence.
+_FAILURE_KINDS: list[tuple[re.Pattern[str], str, str]] = [
+    (re.compile(r"\b(429|quota|rate.?limit|resourceexhausted|too many requests)\b"), "provider_rate_limited",
      "The model provider refused the request: rate limit or quota exceeded (429)."),
     (re.compile(r"\b(401|403|api.?key|unauthenticated|permissiondenied|authenticationerror|permission denied)\b"),
-     "The model provider rejected the API key."),
+     "provider_key_rejected", "The model provider rejected the API key."),
     (re.compile(r"\b(500|502|503|overloaded|unavailable|serviceunavailable|internalservererror|high demand)\b"),
-     "The model provider is unavailable or overloaded (503); try again shortly."),
-    (re.compile(r"\b(timeout|timed out|deadlineexceeded|apitimeouterror)\b"),
+     "provider_unavailable", "The model provider is unavailable or overloaded (503); try again shortly."),
+    (re.compile(r"\b(timeout|timed out|deadlineexceeded|apitimeouterror)\b"), "provider_timeout",
      "The model provider timed out; try again shortly."),
 ]
 
 
-def _failure_message(exc: BaseException) -> str:
-    """A safe description of a provider failure: its kind, never its own message."""
+def _provider_failure(exc: BaseException) -> LLMProviderError:
+    """A safe error for a provider failure: its kind's code and sentence, never the provider's own message."""
     clues: list[str] = []
     current: BaseException | None = exc
     while current is not None:
@@ -71,10 +70,10 @@ def _failure_message(exc: BaseException) -> str:
         clues += [type(current).__name__, str(current), str(status) if isinstance(status, int) else ""]
         current = current.__cause__ or current.__context__
     text = " ".join(clues).lower()
-    for pattern, message in _FAILURE_KINDS:
+    for pattern, code, message in _FAILURE_KINDS:
         if pattern.search(text):
-            return message
-    return "The model provider failed."
+            return LLMProviderError(message, code)
+    return LLMProviderError("The model provider failed.")
 
 
 # What providers report when a reply stopped at max_tokens: OpenAI-style
@@ -82,15 +81,18 @@ def _failure_message(exc: BaseException) -> str:
 _OUT_OF_BUDGET = {"length", "MAX_TOKENS"}
 
 
-def _empty_answer_message(finish_reason: str | None, usage: Usage) -> str:
+def _empty_answer_error(finish_reason: str | None, usage: Usage) -> LLMProviderError:
     """Explain why the model returned no answer text."""
     if finish_reason in _OUT_OF_BUDGET:
-        return (
+        return LLMProviderError(
             f"The model used its whole output budget ({usage.output_tokens} "
             "tokens, reasoning included) before writing any answer text. "
-            "Raise max_tokens and try again."
+            "Raise max_tokens and try again.",
+            "output_budget_spent",
         )
-    return f"The model returned no answer text (finish_reason: {finish_reason or 'not reported'})."
+    return LLMProviderError(
+        f"The model returned no answer text (finish_reason: {finish_reason or 'not reported'}).", "empty_answer"
+    )
 
 
 def _record_prompt(messages: list, chunks: list[Chunk], usage: Usage) -> None:
@@ -254,12 +256,12 @@ def generate_answer_stream(
             capture_usage(chunk, usage)
             finish_reason = (chunk.response_metadata or {}).get("finish_reason") or finish_reason
     except Exception as exc:
-        message = _failure_message(exc)
-        logger.warning("Model provider failed (%s): %s", type(exc).__name__, message)
-        raise LLMProviderError(message) from exc
+        error = _provider_failure(exc)
+        logger.warning("Model provider failed (%s): %s", type(exc).__name__, error)
+        raise error from exc
     usage.latency_ms = round((time.perf_counter() - start) * 1000, 1)
     usage.estimated_cost_usd = estimate_cost(model.provider_id, model.model_id, usage)
 
     if not wrote_text:
-        raise LLMProviderError(_empty_answer_message(finish_reason, usage))
+        raise _empty_answer_error(finish_reason, usage)
 

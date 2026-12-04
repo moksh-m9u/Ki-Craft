@@ -39,7 +39,16 @@ class LLMProviderError(RuntimeError):
 
     Raised during generation (``src/retrieval/generate.py``). The API maps it
     to HTTP 502: the provider is the upstream server and it did not deliver.
+
+    Attributes:
+        code: What kind of failure, for clients to act on: ``provider_rate_limited``,
+            ``provider_key_rejected``, ``provider_unavailable``, ``provider_timeout``,
+            ``output_budget_spent``, ``empty_answer`` or ``provider_failed``.
     """
+
+    def __init__(self, message: str, code: str = "provider_failed") -> None:
+        super().__init__(message)
+        self.code = code
 
 
 @dataclass(frozen=True)

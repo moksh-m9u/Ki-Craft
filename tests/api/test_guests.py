@@ -49,7 +49,7 @@ def test_a_guest_asks_two_questions_then_is_asked_to_sign_in(site, backend):
 
     refused = site.post("/v1/query", json=QUESTION, headers=guest())
     assert refused.status_code == 401
-    assert refused.json() == {"detail": "You have asked your 2 free questions. Sign in to keep asking."}
+    assert refused.json() == {"detail": "You have asked your 2 free questions. Sign in to keep asking.", "code": "sign_in_required"}
     assert len(backend.prompts) == 2, "a refused question never reaches the model"
 
 
@@ -71,7 +71,7 @@ def test_one_network_has_a_daily_cap_across_browsers(site, backend, monkeypatch)
 )
 def test_only_the_sites_proxy_can_vouch_for_a_guest(site, backend, headers):
     response = site.post("/v1/query", json=QUESTION, headers=headers)
-    assert response.status_code == 401 and response.json() == {"detail": "Sign in to ask a question."}
+    assert response.status_code == 401 and response.json() == {"detail": "Sign in to ask a question.", "code": "sign_in_required"}
     assert site.get("/v1/allowance", headers=headers).json() == {
         "kind": "guest", "percent_left": None, "questions_left": 0, "resets_at": None,
     }
@@ -90,13 +90,14 @@ def test_only_the_sites_proxy_can_vouch_for_a_guest(site, backend, headers):
 def test_guest_questions_are_smaller(site, backend, body, detail):
     response = site.post("/v1/query", json=body, headers=guest())
     assert response.status_code == 422 and detail in response.json()["detail"]
+    assert response.json()["code"] == "request_too_large"
     assert backend.quota.questions == {}, "a refused question is not counted"
 
 
 def test_guests_cannot_use_their_own_key(site, backend):
     response = site.post("/v1/query", json={**QUESTION, "llm": llm_body()}, headers=guest())
     assert response.status_code == 401
-    assert response.json() == {"detail": "Sign in to ask with your own API key."}
+    assert response.json() == {"detail": "Sign in to ask with your own API key.", "code": "sign_in_required"}
 
 
 def test_a_failed_answer_gives_the_guest_question_back(site, backend):

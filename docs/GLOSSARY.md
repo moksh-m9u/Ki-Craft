@@ -228,7 +228,7 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 <a id="request-validation-error"></a>**Request validation error.** What FastAPI raises when a request body does not match its Pydantic model (a missing field, a number out of range). Its default handler answers 422 and, for each error, includes `input`, the value that failed. For a missing `llm.model` that value is the whole `llm` object, API key included, so `api/main.py:invalid_request` drops `input` and keeps `type`, `loc` (where in the body) and `msg`.
 
-**finish_reason.** Why the model stopped writing, reported with the last streamed chunk: `stop` (done), `length` (OpenAI-style providers) or `MAX_TOKENS` (Gemini) when it hit `max_tokens`, or a safety reason. A reply with no text and `length` means reasoning used up the whole budget. `src/retrieval/generate.py:_empty_answer_message`.
+**finish_reason.** Why the model stopped writing, reported with the last streamed chunk: `stop` (done), `length` (OpenAI-style providers) or `MAX_TOKENS` (Gemini) when it hit `max_tokens`, or a safety reason. A reply with no text and `length` means reasoning used up the whole budget. `src/retrieval/generate.py:_empty_answer_error`.
 
 ## Docker and deployment
 

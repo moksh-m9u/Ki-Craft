@@ -76,7 +76,7 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
   const signInShownFor = useRef<number | null>(null);
   useEffect(() => {
     const last = conversation.turns.at(-1);
-    if (!last || last.errorStatus !== 401 || signInShownFor.current === last.id) return;
+    if (!last || last.error?.status !== 401 || signInShownFor.current === last.id) return;
     signInShownFor.current = last.id;
     // Signed in already, the 401 means the API refused the session (another site origin, or a Clerk outage):
     // the error message stays in the chat, since Clerk will not open sign-in over an active session.

@@ -129,11 +129,11 @@ def _stream_frames(
                     yield _sse("done", {"num_chunks": retrieval.num_chunks, **result.model_dump()})
         except LLMProviderError as exc:
             charge.finish(None)
-            yield _sse("error", {"status": 502, "message": str(exc)})
+            yield _sse("error", {"status": 502, "code": exc.code, "message": str(exc)})
         except Exception:
             logger.exception("Unexpected failure while streaming an answer")
             charge.finish(None)
-            yield _sse("error", {"status": 500, "message": "Internal server error"})
+            yield _sse("error", {"status": 500, "code": "internal_error", "message": "Internal server error"})
 
 
 @router.post(

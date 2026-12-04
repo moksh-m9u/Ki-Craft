@@ -93,7 +93,7 @@ def test_database_lost_mid_request_is_503_without_the_sql(client, monkeypatch):
     monkeypatch.setattr(api.service, "figure_path", lost)
     response = client.get(f"/v1/images/{TLV1117_ID}/0")
     assert response.status_code == 503
-    assert response.json() == {"detail": "Database unavailable; try again shortly."}
+    assert response.json() == {"detail": "Database unavailable; try again shortly.", "code": "database_unavailable"}
     assert "SELECT" not in response.text
 
 

@@ -20,11 +20,8 @@ export type Turn = {
   retrieval: Retrieval | null;
   text: string;
   answer: Answer | null;
-  error: string | null;
-  /** HTTP status of a failed request, or 0 when no response arrived. */
-  errorStatus: number | null;
-  /** When a refused question may be asked again, in epoch milliseconds, from ``Retry-After``. */
-  errorRetryAt: number | null;
+  /** Why the question failed: its status, code, message and when it may be asked again. */
+  error: RagError | null;
   seconds: number | null;
 };
 
@@ -49,7 +46,7 @@ export function useConversation() {
     const controller = new AbortController();
     current.current = controller;
     setTurns((previous) => [...previous, {
-      id, question, mode: settings.mode, stage: "searching", retrieval: null, text: "", answer: null, error: null, errorStatus: null, errorRetryAt: null, seconds: null,
+      id, question, mode: settings.mode, stage: "searching", retrieval: null, text: "", answer: null, error: null, seconds: null,
     }]);
     runningId.current = id;
     void run(id, question, settings, controller);
@@ -62,7 +59,7 @@ export function useConversation() {
     const controller = new AbortController();
     current.current = controller;
     runningId.current = id;
-    update(id, { mode: settings.mode, stage: "searching", retrieval: null, text: "", answer: null, error: null, errorStatus: null, errorRetryAt: null, seconds: null });
+    update(id, { mode: settings.mode, stage: "searching", retrieval: null, text: "", answer: null, error: null, seconds: null });
     void run(id, question, settings, controller);
   }
 
@@ -92,17 +89,15 @@ export function useConversation() {
             update(id, { answer: event.data, text: event.data.answer, stage: "complete", seconds: elapsed() });
             return;
           case "error":
-            throw new RagError(event.data.status, event.data.message);
+            throw new RagError(event.data.status, event.data.message, undefined, event.data.code ?? null);
         }
       }
-      throw new RagError(502, "The answer stream ended early.");
+      throw new RagError(502, "The answer stream ended early.", undefined, "connection_lost");
     } catch (error) {
       if (signal.aborted) return;
       update(id, {
         stage: "error",
-        error: error instanceof RagError ? error.message : "The request was interrupted. Try asking again.",
-        errorStatus: error instanceof RagError ? error.status : 0,
-        errorRetryAt: error instanceof RagError ? error.retryAt : null,
+        error: error instanceof RagError ? error : new RagError(0, "The request was interrupted. Try asking again.", undefined, "connection_lost"),
         seconds: elapsed(),
       });
     } finally {

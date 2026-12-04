@@ -91,7 +91,7 @@ export function ChatTurn({ turn, onOpenCitation, onRetry, onAskAgain, onFollowUp
     (citedSources.length ? citedSources : turn.retrieval?.chunks ?? []).flatMap(({ source }) => source ? [source] : []),
     turn.question,
   ) : [];
-  const failure = turn.error ? friendlyError(turn.errorStatus ?? 0, turn.error, turn.errorRetryAt) : null;
+  const failure = turn.error ? friendlyError(turn.error) : null;
   const targets = new Map<string, CitationTarget>([
     ...(turn.retrieval?.chunks ?? []).map(({ label, source, raw_text }): [string, CitationTarget] =>
       [label, { kind: "chunk", source, text: raw_text || "A figure or table; open it to see it on the page." }]),
@@ -144,7 +144,7 @@ export function ChatTurn({ turn, onOpenCitation, onRetry, onAskAgain, onFollowUp
         {failure && (
           <div className="answer-error" role="alert">
             <p>{failure.message}</p>
-            {failure.message !== turn.error && <details><summary>Details</summary><p>{turn.error}</p></details>}
+            {failure.message !== turn.error?.message && <details><summary>Details</summary><p>{turn.error?.message}</p></details>}
           </div>
         )}
         {unknown.size > 0 && <p className="answer-error">Unmatched citations {Array.from(unknown).join(", ")}.</p>}

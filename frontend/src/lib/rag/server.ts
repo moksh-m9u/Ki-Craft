@@ -21,7 +21,7 @@ export async function fetchRag(path: string, init?: RequestInit, params?: URLSea
     return await fetch(base, { ...init, cache: "no-store", redirect: init?.redirect ?? "error" });
   } catch (error) {
     if (init?.signal?.aborted && init.signal.reason?.name !== "TimeoutError") throw error;
-    throw new RagError(502, "Could not reach the RAG API. Check that the backend is running.");
+    throw new RagError(502, "Could not reach the RAG API. Check that the backend is running.", undefined, "connection_lost");
   }
 }
 

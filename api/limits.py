@@ -48,7 +48,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Literal
 
-from fastapi import HTTPException, Request
+from fastapi import Request
 
 from api.auth import SignInRequiredError
 from api.visitor import identify
@@ -94,11 +94,17 @@ class RateLimitError(Exception):
 
     Attributes:
         retry_after: Whole seconds until a retry can pass, for ``Retry-After``.
+        code: ``rate_limited`` (a burst limit) or ``daily_budget_spent``.
     """
 
-    def __init__(self, message: str, retry_after: int) -> None:
+    def __init__(self, message: str, retry_after: int, code: str = "rate_limited") -> None:
         super().__init__(message)
         self.retry_after = retry_after
+        self.code = code
+
+
+class RequestTooLargeError(ValueError):
+    """A server-key question asks for more than its asker may: ``api/main.py`` maps it to 422."""
 
 
 class TokenBucket:
@@ -191,16 +197,16 @@ def check_size(req: QueryRequest, caps: RequestCaps) -> None:
     """Refuse a server-key question larger than ``caps``; a question with the asker's own key passes.
 
     Raises:
-        HTTPException: 422 naming the limit that was passed.
+        RequestTooLargeError: Naming the limit that was passed.
     """
     if req.llm is not None:
         return
     if caps.question_chars is not None and len(req.query) > caps.question_chars:
-        raise HTTPException(status_code=422, detail=f"Questions can be at most {caps.question_chars} characters; sign in for longer ones.")
+        raise RequestTooLargeError(f"Questions can be at most {caps.question_chars} characters; sign in for longer ones.")
     if req.top_k > caps.top_k:
-        raise HTTPException(status_code=422, detail=f"top_k can be at most {caps.top_k} with the server's model.")
+        raise RequestTooLargeError(f"top_k can be at most {caps.top_k} with the server's model.")
     if req.max_images == 0 or req.max_images > caps.max_images:
-        raise HTTPException(status_code=422, detail=f"max_images must be 1 to {caps.max_images} with the server's model.")
+        raise RequestTooLargeError(f"max_images must be 1 to {caps.max_images} with the server's model.")
 
 
 def seconds_until_utc_midnight(now: datetime | None = None) -> int:
@@ -245,9 +251,23 @@ class Charge:
             self.settle(usage)
 
 
-def _is_unlimited(request: Request, user_id: str | None) -> bool:
-    """Whether nobody is counted (sign-in off) or the user has no limits."""
-    return request.app.state.verifier is None or user_id in QUERY_UNLIMITED_USERS
+Asker = Literal["member", "guest", "unlimited"]
+
+
+def asker_kind(request: Request, user_id: str | None) -> Asker:
+    """Say which limits apply to the caller.
+
+    Args:
+        request: The incoming request; its app holds the sign-in verifier.
+        user_id: The signed-in member, or None.
+
+    Returns:
+        ``unlimited`` when sign-in is off (local development) or the user is in
+        ``QUERY_UNLIMITED_USERS``; ``guest`` without an account; ``member`` otherwise.
+    """
+    if request.app.state.verifier is None or user_id in QUERY_UNLIMITED_USERS:
+        return "unlimited"
+    return "guest" if user_id is None else "member"
 
 
 async def admit_question(request: Request, user_id: str | None, req: QueryRequest) -> Charge:
@@ -262,7 +282,7 @@ async def admit_question(request: Request, user_id: str | None, req: QueryReques
         The charge to finish when the answer ends; an empty one when nothing is counted.
 
     Raises:
-        HTTPException: 422, the question is larger than the asker may send.
+        RequestTooLargeError: The question is larger than the asker may send (422).
         SignInRequiredError: A guest the proxy did not vouch for, a guest
             with their own key, or a guest who has used their questions (401).
         RateLimitError: Too many questions just now, or today's budget is spent (429).
@@ -270,10 +290,11 @@ async def admit_question(request: Request, user_id: str | None, req: QueryReques
     """
     limits: Limits = request.app.state.limits
     service: RAGService = request.app.state.service
-    if user_id is None and request.app.state.verifier is not None:
+    asker = asker_kind(request, user_id)
+    if asker == "guest":
         return await _admit_guest(request, limits, service, req)
     check_size(req, MEMBER_CAPS)
-    if _is_unlimited(request, user_id):
+    if asker == "unlimited":
         return Charge()
     _check_burst(limits.questions, user_id, "questions")
     if req.llm is not None:
@@ -283,6 +304,7 @@ async def admit_question(request: Request, user_id: str | None, req: QueryReques
         raise RateLimitError(
             "You have used today's answers. They come back at 00:00 UTC, or ask with your own API key in Settings.",
             seconds_until_utc_midnight(),
+            "daily_budget_spent",
         )
 
     def settle(usage: Usage | None) -> None:
@@ -333,7 +355,7 @@ class Allowance:
         resets_at: When a member's budget comes back (the next 00:00 UTC).
     """
 
-    kind: Literal["member", "guest", "unlimited"]
+    kind: Asker
     percent_left: int | None = None
     questions_left: int | None = None
     resets_at: datetime | None = None
@@ -347,7 +369,8 @@ async def allowance(request: Request, user_id: str | None) -> Allowance:
     """
     limits: Limits = request.app.state.limits
     service: RAGService = request.app.state.service
-    if user_id is None and request.app.state.verifier is not None:
+    asker = asker_kind(request, user_id)
+    if asker == "guest":
         visitor = identify(request, limits.proxy_secret)
         if visitor.guest_id is None:
             return Allowance("guest", questions_left=0)
@@ -355,7 +378,7 @@ async def allowance(request: Request, user_id: str | None) -> Allowance:
             guest_questions_left, visitor.guest_id, visitor.ip, GUEST_QUESTIONS_PER_BROWSER, GUEST_QUESTIONS_PER_IP
         )
         return Allowance("guest", questions_left=left)
-    if _is_unlimited(request, user_id):
+    if asker == "unlimited":
         return Allowance("unlimited")
     spent = await service.run_db(tokens_spent, user_id)
     percent = math.floor(100 * max(0, QUERY_DAILY_TOKENS - spent) / QUERY_DAILY_TOKENS)

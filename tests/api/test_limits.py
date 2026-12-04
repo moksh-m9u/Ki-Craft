@@ -73,7 +73,7 @@ def test_questions_have_a_burst_limit_per_user(secure, backend):
     assert refused.status_code == 429
     assert refused.headers["retry-after"] == "20"
     assert "x-tokens-remaining" not in refused.headers, "a burst refusal says nothing about the budget"
-    assert "Too many questions" in refused.json()["detail"]
+    assert "Too many questions" in refused.json()["detail"] and refused.json()["code"] == "rate_limited"
     assert len(backend.prompts) == 2
 
     clock.now = 20

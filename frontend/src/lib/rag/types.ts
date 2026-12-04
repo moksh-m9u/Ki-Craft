@@ -75,7 +75,7 @@ export type QueryEvent =
   | { kind: "retrieval"; data: Retrieval }
   | { kind: "token"; data: { delta: string } }
   | { kind: "done"; data: Answer }
-  | { kind: "error"; data: { status: number; message: string } };
+  | { kind: "error"; data: { status: number; code?: string; message: string } };
 
 export type RetrieveRequest = { query: string; top_k: number };
 export type ModelSettings = {

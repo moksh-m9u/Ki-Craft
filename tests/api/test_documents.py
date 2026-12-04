@@ -60,7 +60,7 @@ def test_document_chunks_page_with_offset_and_limit(client):
 def test_unknown_document_is_404(client):
     response = client.get("/v1/documents/nope/chunks")
     assert response.status_code == 404
-    assert response.json() == {"detail": "Document not found: nope"}
+    assert response.json() == {"detail": "Document not found: nope", "code": "not_found"}
 
 @pytest.mark.parametrize("params", [{"limit": 0}, {"limit": 201}, {"offset": -1}])
 def test_document_chunks_reject_bad_paging(client, params):
@@ -92,4 +92,4 @@ def test_document_pdf_is_503_without_storage_settings(client, monkeypatch):
     monkeypatch.setattr(api.service, "pdf_link", unconfigured)
     response = client.get("/v1/documents/lm317/pdf", follow_redirects=False)
     assert response.status_code == 503
-    assert response.json() == {"detail": "PDF storage is not configured."}
+    assert response.json() == {"detail": "PDF storage is not configured.", "code": "unavailable"}

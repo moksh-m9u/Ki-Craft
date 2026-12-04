@@ -56,7 +56,7 @@ def test_unexpected_error_is_500_without_internals(backend, monkeypatch):
     with TestClient(app, raise_server_exceptions=False) as test_client:
         response = test_client.post("/v1/retrieve", json={"query": "LM317 pins"})
     assert response.status_code == 500
-    assert response.json() == {"detail": "Internal server error"}
+    assert response.json() == {"detail": "Internal server error", "code": "internal_error"}
 
 def test_every_route_and_error_is_described(client):
     """Each operation has a summary and description, and each error a schema."""

@@ -20,9 +20,10 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import InterfaceError, OperationalError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from api.auth import SignInRequiredError, SignInUnavailableError, build_verifier
-from api.limits import RateLimitError, build_limits
+from api.limits import RateLimitError, RequestTooLargeError, build_limits
 from api.routers import allowance, documents, images, providers, query, retrieval, system
 from api.service import RAGService, StoreUnavailableError
 from src.models.llm import LLMProviderError, UnknownModelError
@@ -87,6 +88,22 @@ app = FastAPI(
 )
 
 
+def _error(status: int, code: str, detail: object, headers: dict[str, str] | None = None) -> JSONResponse:
+    """An error body: ``detail`` for people and ``code`` for programs, which never changes with the wording."""
+    return JSONResponse(status_code=status, content={"detail": detail, "code": code}, headers=headers)
+
+
+# Codes for errors raised as FastAPI's HTTPException (the routers' 404s, the PDF
+# storage 503, and Starlette's own 404 and 405).
+_HTTP_CODES = {404: "not_found", 405: "method_not_allowed", 503: "unavailable"}
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+    """An ``HTTPException`` from a router or from routing itself, with a code from its status."""
+    return _error(exc.status_code, _HTTP_CODES.get(exc.status_code, "http_error"), exc.detail, exc.headers)
+
+
 @app.exception_handler(RequestValidationError)
 async def invalid_request(request: Request, exc: RequestValidationError) -> JSONResponse:
     """A body that fails validation: 422, without echoing the input.
@@ -97,7 +114,7 @@ async def invalid_request(request: Request, exc: RequestValidationError) -> JSON
     ``type``, ``loc`` and ``msg`` (and ``ctx`` when present) are kept.
     """
     errors = [{k: v for k, v in error.items() if k != "input"} for error in exc.errors()]
-    return JSONResponse(status_code=422, content={"detail": jsonable_encoder(errors)})
+    return _error(422, "invalid_request", jsonable_encoder(errors))
 
 
 @app.exception_handler(SignInRequiredError)
@@ -108,36 +125,38 @@ async def sign_in_required(request: Request, exc: SignInRequiredError) -> JSONRe
     the log; the response shows only the error's public message.
     """
     logger.info("Refused %s %s: %s", request.method, request.url.path, exc)
-    return JSONResponse(
-        status_code=401,
-        content={"detail": exc.public},
-        headers={"WWW-Authenticate": "Bearer"},
-    )
+    return _error(401, "sign_in_required", exc.public, {"WWW-Authenticate": "Bearer"})
 
 
 @app.exception_handler(SignInUnavailableError)
 async def sign_in_unavailable(request: Request, exc: SignInUnavailableError) -> JSONResponse:
     """Clerk's signing keys could not be read: 503, so the client retries."""
     logger.warning("Sign-in check failed on %s %s: %s", request.method, request.url.path, exc)
-    return JSONResponse(status_code=503, content={"detail": "Sign-in is unavailable; try again shortly."})
+    return _error(503, "sign_in_unavailable", "Sign-in is unavailable; try again shortly.")
 
 
 @app.exception_handler(RateLimitError)
 async def rate_limited(request: Request, exc: RateLimitError) -> JSONResponse:
     """A burst limit or the daily token budget refused the request: 429 with ``Retry-After``."""
-    return JSONResponse(status_code=429, content={"detail": str(exc)}, headers={"Retry-After": str(exc.retry_after)})
+    return _error(429, exc.code, str(exc), {"Retry-After": str(exc.retry_after)})
+
+
+@app.exception_handler(RequestTooLargeError)
+async def request_too_large(request: Request, exc: RequestTooLargeError) -> JSONResponse:
+    """A server-key question asks for more than its asker may: 422 naming the limit."""
+    return _error(422, "request_too_large", str(exc))
 
 
 @app.exception_handler(UnknownModelError)
 async def unknown_model(request: Request, exc: UnknownModelError) -> JSONResponse:
     """The request's ``llm`` names a provider or model not in the catalogue: 422."""
-    return JSONResponse(status_code=422, content={"detail": str(exc)})
+    return _error(422, "unknown_model", str(exc))
 
 
 @app.exception_handler(LLMProviderError)
 async def llm_provider_error(request: Request, exc: LLMProviderError) -> JSONResponse:
     """The model provider failed or wrote nothing: 502 Bad Gateway."""
-    return JSONResponse(status_code=502, content={"detail": str(exc)})
+    return _error(502, exc.code, str(exc))
 
 
 @app.exception_handler(StoreUnavailableError)
@@ -148,7 +167,7 @@ async def store_unavailable(request: Request, exc: StoreUnavailableError) -> JSO
     watsonx credential) goes to the log; the response says only what to do.
     """
     logger.warning("Store unavailable on %s %s: %s", request.method, request.url.path, exc)
-    return JSONResponse(status_code=503, content={"detail": "Database unavailable; try again shortly."})
+    return _error(503, "database_unavailable", "Database unavailable; try again shortly.")
 
 
 @app.exception_handler(OperationalError)
@@ -164,14 +183,14 @@ async def database_lost(request: Request, exc: OperationalError | InterfaceError
     goes to the log, not the response.
     """
     logger.warning("Database error on %s %s: %s", request.method, request.url.path, exc.orig)
-    return JSONResponse(status_code=503, content={"detail": "Database unavailable; try again shortly."})
+    return _error(503, "database_unavailable", "Database unavailable; try again shortly.")
 
 
 @app.exception_handler(Exception)
 async def unexpected_error(request: Request, exc: Exception) -> JSONResponse:
     """Any other failure: 500, with the details in the log, not the response."""
     logger.exception("Unhandled error on %s %s", request.method, request.url.path)
-    return JSONResponse(status_code=500, content={"detail": "Internal server error"})
+    return _error(500, "internal_error", "Internal server error")
 
 
 # "/" and "/health" stay unversioned so uptime probes keep a fixed URL; every
