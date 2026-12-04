@@ -46,8 +46,8 @@ RETRIEVAL_SEARCH_TYPE=mmr python -m evals.pipeline --stages grade,report   # the
 
 ## Outside the pipeline
 
-- `experiments/`: the studies behind design decisions. `compare_retrieval.py` compared search methods and query variants and chose hybrid search; `corpus_search.py` is the in-memory search it measured; `select_parts.py` is the spec-card prototype for the selection questions. Their inputs and results are saved beside them.
-- `shared/`: the paired bootstrap interval and Gemini free-tier pacing.
+- `experiments/`: the studies behind design decisions. `compare_retrieval.py` compared search methods and query variants and chose hybrid search; `select_parts.py` is the spec-card prototype for the selection questions. Their inputs and results are saved beside them.
+- `shared/`: code the pipeline and the experiments both use: `corpus_search.py`, the in-memory search (embedding, BM25 and hybrid rankings over every stored chunk) that `compare_retrieval.py` measured and the pipeline's hybrid searches answer with; the paired bootstrap interval; Gemini free-tier pacing.
 - `cache/`: question embeddings, not committed.
 
 The website's evaluation page is built from `results/` and `experiments/` by `publish_site_data.py` (`python -m evals.publish_site_data`). Findings are in `docs/TRADEOFFS.md`, section 14.

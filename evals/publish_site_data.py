@@ -22,7 +22,7 @@ from collections import Counter
 from pathlib import Path
 
 from evals.dataset import load_questions
-from evals.experiments.corpus_search import mentioned_documents
+from evals.shared.corpus_search import mentioned_documents
 from evals.experiments.select_parts import PART_DOCUMENTS, choose, chosen_parts, is_right
 from evals.shared.stats import paired_difference
 from evals.stages.results_folder import RESULTS_DIR

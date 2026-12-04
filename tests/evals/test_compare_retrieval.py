@@ -7,7 +7,7 @@ from collections import Counter
 import numpy as np
 
 from evals.experiments.compare_retrieval import _per_document
-from evals.experiments.corpus_search import Corpus, Search, mentioned_documents, rrf, tokens
+from evals.shared.corpus_search import Corpus, Search, mentioned_documents, rrf, tokens
 
 SOURCES = {"lm317", "tlv1117", "lm555", "ne555", "AN699"}
 

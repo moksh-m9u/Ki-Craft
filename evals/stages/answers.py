@@ -5,7 +5,7 @@ For each golden-set question this runs the same path the API runs
 default Gemini model with up to ``GENERATION_MAX_IMAGES`` figures) and writes
 one JSON line to the run's ``answers.jsonl``. The run's search is the live
 search, or the in-memory hybrid search
-(``evals/experiments/corpus_search.py:HybridRetriever``) over all or the
+(``evals/shared/corpus_search.py:HybridRetriever``) over all or the
 named datasheets, everything else unchanged. Each line holds:
 
 * the question, its type, expected answer and key facts;
@@ -38,7 +38,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from config.settings import DATABASE_URL, GENERATION_MAX_IMAGES, RETRIEVAL_K, RETRIEVAL_SEARCH_TYPE
-from evals.experiments.corpus_search import HybridRetriever, load_corpus
+from evals.shared.corpus_search import HybridRetriever, load_corpus
 from evals.shared.rate_limit import wait_for_next_call
 from evals.stages.results_folder import ROOT, ResultsFolder, record_stage
 from src.db.connection import create_db_engine

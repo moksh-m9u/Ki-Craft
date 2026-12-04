@@ -146,8 +146,8 @@ evals/                  evaluation of the query path; evals/README.md is the gui
   graders/code/           code graders: retrieval hits, key facts
   graders/model/          the LLM judge (local Qwen, MLX)
   results/                one folder per configuration: retrieval, answers, grades, report, manifest
-  experiments/            one-off studies: strategy comparison, in-memory search, part selection
-  shared/                 bootstrap statistics, Gemini pacing
+  experiments/            one-off studies: strategy comparison, part selection
+  shared/                 in-memory corpus search (pipeline and experiments), bootstrap statistics, Gemini pacing
   publish_site_data.py    writes the evaluation page's snapshot into frontend/
 tests/                  pytest suite (no network), one folder per code folder: api, config, db, evals, ingestion, models, retrieval, scripts
 ```

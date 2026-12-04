@@ -19,7 +19,7 @@ from __future__ import annotations
 import numpy as np
 
 from config.settings import DATABASE_URL, RETRIEVAL_FETCH_K, RETRIEVAL_K, RETRIEVAL_SEARCH_TYPE
-from evals.experiments.corpus_search import HybridRetriever, embed_all, load_corpus
+from evals.shared.corpus_search import HybridRetriever, embed_all, load_corpus
 from evals.stages.results_folder import ResultsFolder, record_stage, write_lines
 from src.db.connection import create_db_engine
 from src.retrieval.search import nearest_chunks, search_postgres

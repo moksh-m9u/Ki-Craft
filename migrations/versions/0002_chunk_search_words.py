@@ -11,7 +11,7 @@ and a GIN index on ``search_words``, so a search reads only the chunks that
 share a word with the question. ``src/retrieval/search.py:keyword_chunks``
 scores those chunks with the BM25 formula.
 
-Words follow the evaluation's rule (``evals/experiments/corpus_search.py:tokens``):
+Words follow the evaluation's rule (``evals/shared/corpus_search.py:tokens``):
 lower-case runs of letters and digits, decimals such as ``1.25`` kept whole,
 HTML tags in tables dropped. Postgres's own word splitter would split
 hyphenated part numbers differently and change the rankings the evaluation

@@ -35,7 +35,7 @@ from src.db.chunks import chunk_from_row, stored_chunks_query
 from src.db.connection import create_db_engine
 from src.db.schema import chunks
 from src.models.embed import load_embedding_model
-from src.retrieval.search import reciprocal_rank_fusion
+from src.retrieval.search import BM25_B, BM25_K1, reciprocal_rank_fusion
 
 VECTOR_CACHE = Path(__file__).resolve().parents[1] / "cache" / "vectors.json"
 # How many chunks the model is given, as in the live search.
@@ -90,12 +90,13 @@ class Corpus:
         scores = self.unit @ (vector / np.linalg.norm(vector))
         return [int(i) for i in np.lexsort((self.ids, -scores))]
 
-    def keyword(self, text: str, k1: float = 1.2, b: float = .75) -> list[int]:
+    def keyword(self, text: str, k1: float = BM25_K1, b: float = BM25_B) -> list[int]:
         """Chunk positions by BM25 score for the words of ``text``, best first; chunks sharing no word are left out.
 
         BM25 adds, for each query word a chunk contains, how rare the word is
         across chunks (idf) times how often the chunk uses it, damped so that
-        repeats and long chunks do not dominate (``k1`` and ``b``, the usual values).
+        repeats and long chunks do not dominate (``k1`` and ``b``, the live
+        search's ``BM25_K1`` and ``BM25_B``, so both rank alike).
         """
         lengths = [sum(counts.values()) for counts in self.terms]
         average = sum(lengths) / len(lengths)

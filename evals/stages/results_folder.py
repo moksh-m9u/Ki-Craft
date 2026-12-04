@@ -2,7 +2,7 @@
 
 A configuration is the answer model plus a search (``live``, the search the
 API runs, or ``hybrid`` / ``hybrid-named``, the in-memory hybrid search of
-``evals/experiments/corpus_search.py``). Its results live in
+``evals/shared/corpus_search.py``). Its results live in
 ``evals/results/<model>-<search>/``, and a live configuration names the live
 search type (``gemini-3.5-flash-lite-live-hybrid``), so two searches never
 share a folder. The folder holds the latest results, not one execution:

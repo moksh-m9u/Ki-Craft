@@ -20,7 +20,7 @@ text is saved in ``query_variants.json`` with the prompts that made it and the
 question it was made from; a later run reuses it unless a prompt, the model or
 the question's wording changes, so every strategy sees the same text and
 the numbers can be reproduced. No answer is generated. The search methods
-themselves (embedding, BM25, RRF, hybrid) live in ``corpus_search.py`` and run
+themselves (embedding, BM25, RRF, hybrid) live in ``evals/shared/corpus_search.py`` and run
 in memory over every stored chunk; this script adds the query variants, MMR
 and the per-document variant, and scores everything with the same rules as the
 pipeline (``evals/graders/code/retrieval.py``). Results are saved to
@@ -46,7 +46,7 @@ from langchain_core.messages import HumanMessage
 from langchain_core.vectorstores.utils import maximal_marginal_relevance
 
 from config.settings import GEMINI_API_KEY, GENERATION_MODEL, GENERATION_PROVIDER
-from evals.experiments.corpus_search import (
+from evals.shared.corpus_search import (
     FINAL_K, MERGE_DEPTH, Corpus, Search, embed_all, hybrid_ranking, load_corpus, mentioned_documents, rrf, tokens,
 )
 from evals.shared.rate_limit import wait_for_next_call

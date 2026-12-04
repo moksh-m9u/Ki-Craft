@@ -40,7 +40,7 @@ from pathlib import Path
 from langchain_core.messages import HumanMessage
 
 from config.settings import GEMINI_API_KEY, GENERATION_MODEL, GENERATION_PROVIDER
-from evals.experiments.corpus_search import mentioned_documents
+from evals.shared.corpus_search import mentioned_documents
 from evals.shared.rate_limit import wait_for_next_call
 from evals.dataset import load_questions
 from src.models.llm import ChosenModel, create_llm
