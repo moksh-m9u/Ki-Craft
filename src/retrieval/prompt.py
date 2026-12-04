@@ -5,7 +5,9 @@ the retrieved chunks here and gets back a system message with the answering
 rules and a user message holding every chunk (its document, summary, original
 text and tables as Markdown), each chosen figure right after its chunk, and
 the question last. Nothing here calls a model or the network; figure files
-are read from disk only when the message is built.
+are read from disk only when the message is built. ``says_not_stated`` reads
+a finished answer for the wording the rules ask for when the context lacks
+the answer.
 
 Chunks are labelled ``C1``, ``C2``, ... and images ``IMG1``, ``IMG2``, ..., so
 the answer can cite its evidence as ``[C1]`` or ``[IMG1]``. The image labels
@@ -17,6 +19,7 @@ next to them invites the model to mix the two numberings.
 from __future__ import annotations
 
 import base64
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -54,6 +57,21 @@ def prompt_stats(message_content: list[dict]) -> tuple[int, int]:
     text_characters = sum(len(x["text"]) for x in message_content if x["type"] == "text")
     images = sum(1 for x in message_content if x["type"] == "image_url")
     return text_characters, images
+
+
+# The rule below asks the model to say "the documents provided do not state it"
+# when the context lacks the answer. This pattern recognises that answer, and
+# the looser wordings models use for it, so clients can say the fact is not in
+# the indexed documents. Reword the rule and the pattern together.
+_NOT_STATED = re.compile(
+    r"\b(?:do(?:es)? not (?:state|specify|mention|contain|provide|include)|not (?:stated|specified|mentioned))\b",
+    re.IGNORECASE,
+)
+
+
+def says_not_stated(answer: str) -> bool:
+    """Whether an answer says the documents do not state what was asked, as the prompt's rule asks it to."""
+    return _NOT_STATED.search(answer) is not None
 
 
 _RULES = (

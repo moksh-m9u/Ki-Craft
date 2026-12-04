@@ -55,6 +55,8 @@ export type Citations = {
   chunks: number[];
   figures: string[];
   unknown: string[];
+  /** The answer says the documents do not state (part of) what was asked; the API reads the prompt's wording. */
+  not_stated: boolean;
 };
 
 export type Answer = {

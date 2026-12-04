@@ -168,7 +168,8 @@ minus `answer`, `figures` and `citations`):
      "chunk_id": 1, "source": "lm317"}
   ],
   "citations": {                   // /v1/query only: what the answer cites, checked
-    "chunks": [1, 2], "figures": ["IMG1"], "unknown": []
+    "chunks": [1, 2], "figures": ["IMG1"], "unknown": [],
+    "not_stated": false            // the answer says the documents do not state it
   },
   "chunks": [
     {

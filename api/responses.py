@@ -15,7 +15,7 @@ from collections.abc import Sequence
 from src.db.browse import DocumentSummary
 from src.chunk import Chunk
 from src.retrieval.citations import find_citations
-from src.retrieval.prompt import PromptFigure, chunk_label
+from src.retrieval.prompt import PromptFigure, chunk_label, says_not_stated
 
 from api.schemas import (
     AnswerPayload,
@@ -100,7 +100,8 @@ def answer_payload(answer: str, chunk_count: int, figures: Sequence[PromptFigure
     """Build the answer part of ``/v1/query``, which the stream's ``done`` event also sends.
 
     The answer's ``[C1]`` and ``[IMG1]`` citations are checked here against
-    what the prompt held.
+    what the prompt held, and the answer is read for the prompt's "do not
+    state it" wording.
 
     Args:
         answer: The finished answer text.
@@ -118,7 +119,9 @@ def answer_payload(answer: str, chunk_count: int, figures: Sequence[PromptFigure
     return AnswerPayload(
         answer=answer,
         figures=sent,
-        citations=CitationsPayload(chunks=found.chunks, figures=found.figures, unknown=found.unknown),
+        citations=CitationsPayload(
+            chunks=found.chunks, figures=found.figures, unknown=found.unknown, not_stated=says_not_stated(answer)
+        ),
     )
 
 

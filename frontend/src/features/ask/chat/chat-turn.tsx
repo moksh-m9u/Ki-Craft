@@ -13,15 +13,6 @@ import { WorkspaceIcon } from "../workspace-icons";
 import { Citation, type CitationTarget } from "./citation";
 import { friendlyError } from "./errors";
 
-/** Answers that say the context lacks the fact use this wording, which the answer prompt asks for. */
-const notStated = /\b(?:do(?:es)? not (?:state|specify|mention|contain|provide|include)|not (?:stated|specified|mentioned))\b/i;
-
-/** Report whether an answer says the indexed documents do not state what was asked. */
-function saysNotStated(answer: string): boolean {
-  return notStated.test(answer);
-}
-
-
 type Props = {
   turn: Turn;
   onOpenCitation: (selection: CitationSelection) => void;
@@ -95,7 +86,7 @@ export function ChatTurn({ turn, onOpenCitation, onRetry, onAskAgain, onFollowUp
   const images = new Map(turn.answer?.figures.filter(({ label }) => cited.has(label)).map((item) => [item.label, item]));
   const complete = turn.stage === "complete" && turn.mode === "answer" && turn.text.length > 0;
   const citedSources = turn.retrieval?.chunks.filter(({ chunk_id }) => turn.answer?.citations.chunks.includes(chunk_id)) ?? [];
-  const notStated = complete && saysNotStated(turn.text);
+  const notStated = complete && Boolean(turn.answer?.citations.not_stated);
   const followUps = complete ? followUpQuestions(
     (citedSources.length ? citedSources : turn.retrieval?.chunks ?? []).flatMap(({ source }) => source ? [source] : []),
     turn.question,

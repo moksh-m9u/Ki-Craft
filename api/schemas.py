@@ -265,6 +265,14 @@ class CitationsPayload(BaseModel):
         description="Cited labels that match no chunk or sent figure, such as `IMG4` when three were sent.",
         examples=[[]],
     )
+    not_stated: bool = Field(
+        False,
+        description=(
+            "Whether the answer says the documents do not state (part of) what was asked, "
+            "as the answer prompt tells the model to when the context lacks the answer."
+        ),
+        examples=[False],
+    )
 
 
 class DocumentSummaryPayload(BaseModel):
@@ -365,7 +373,7 @@ class QueryResponse(RetrieveResponse, AnswerPayload):
                         "source": "lm317",
                     }
                 ],
-                "citations": {"chunks": [1, 2], "figures": ["IMG1"], "unknown": []},
+                "citations": {"chunks": [1, 2], "figures": ["IMG1"], "unknown": [], "not_stated": False},
                 "chunks": [],
             }
         }

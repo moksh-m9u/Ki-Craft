@@ -1,6 +1,9 @@
-"""Tests for the citation check in ``src/retrieval/citations.py`` (no network)."""
+"""Tests for the citation check in ``src/retrieval/citations.py`` and the not-stated check in ``src/retrieval/prompt.py`` (no network)."""
+
+import pytest
 
 from src.retrieval.citations import Citations, find_citations
+from src.retrieval.prompt import _RULES, says_not_stated
 
 
 def test_valid_chunks_and_figures_in_first_cited_order():
@@ -39,3 +42,22 @@ def test_semicolons_and_spaces_separate_labels_in_one_group():
 def test_no_figures_sent_makes_every_image_label_unknown():
     """A text-only model was sent no images, so any image citation is invented."""
     assert find_citations("[IMG1] [C1]", 1, []).unknown == ["IMG1"]
+
+
+@pytest.mark.parametrize(
+    ("answer", "expected"),
+    [
+        ("The documents provided do not state the LM317's noise figure.", True),
+        ("The datasheet does not specify a minimum load at 85 C [C2].", True),
+        ("The dropout voltage is not stated for 1.5 A.", True),
+        ("The output is 1.25 V [C1], and the note does not apply here.", False),
+        ("Pin 1 is ADJ [C1].", False),
+    ],
+)
+def test_says_not_stated_recognises_the_prompts_wording(answer, expected):
+    assert says_not_stated(answer) is expected
+
+
+def test_the_prompt_asks_for_the_wording_says_not_stated_recognises():
+    rule = next(sentence for sentence in _RULES.split(". ") if "does not contain the answer" in sentence)
+    assert says_not_stated(rule.split(", say that ")[1])
