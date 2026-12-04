@@ -6,7 +6,7 @@ import { WorkspaceIcon } from "../workspace-icons";
 type Props = {
   /** This chat's questions in the order they were asked. */
   questions: { id: number; question: string }[];
-  /** The question whose evidence is shown, marked in the list. */
+  /** The question whose citations are shown, marked in the list. */
   selected: number | undefined;
   onNewChat: () => void;
   /** Jump to a question in the chat. */

@@ -15,6 +15,11 @@ export const ragPaths = {
   documentPdf: (id: string) => `/v1/documents/${encodeURIComponent(id)}/pdf`,
 };
 
+/** Return the same-origin URL that opens a document's original PDF (a redirect to storage). */
+export function documentPdfSrc(id: string): string {
+  return `/api/rag${ragPaths.documentPdf(id)}`;
+}
+
 /** Whether a path is a document's PDF route, which answers with a redirect to storage. */
 export function isDocumentPdf(path: string): boolean {
   return documentPdfPattern.test(path);

@@ -32,20 +32,20 @@ The percentage beside the composer measures the question limit (2,000 characters
 
 ```text
 Start: src/app/ask/page.tsx                         loads the Ask route
-  -> features/ask/ask-workspace.tsx                lays out the composer, chat and Evidence
+  -> features/ask/ask-workspace.tsx                lays out the composer, chat and Citations
   -> features/ask/chat/use-conversation.ts         keeps independent state for each question
   -> lib/rag/client.ts                             sends QueryRequest and reads QueryEvent
   -> app/api/rag/[...path]/route.ts                  relays the response from FastAPI
   -> lib/rag/sse.ts                                reads one event at a time from the bytes
-  -> features/ask/layout/evidence-panel.tsx        follows C and IMG labels to their sources
-  -> features/evidence/chunk-content.tsx            draws summary, original text, figures and tables
-Data: QueryRequest -> retrieval / token / done events -> turn state -> chat and evidence
-Try: open browser Network and watch the /query/stream EventStream as the Evidence pane fills.
+  -> features/ask/layout/citations-panel.tsx       follows C and IMG labels to their sources
+  -> features/evidence/chunk-content.tsx           draws the original text, figures and tables
+Data: QueryRequest -> retrieval / token / done events -> turn state -> chat and citations
+Try: open browser Network and watch the /query/stream EventStream as the Citations pane fills.
 ```
 
 Next.js uses files under `src/app/` to map URLs to routes. React keeps the browser's interface in sync with the question and result state. The route handler uses the Web `Request`, `Response`, and `ReadableStream` APIs so the browser can read each event as FastAPI sends it. The [project glossary](../docs/GLOSSARY.md) defines the Next.js and streaming terms used here.
 
-The `retrieval` event contains `chunks`, ordered by relevance. `C1` refers to position 1 in that response. The `done` event provides validated citation labels and the figures sent to the model. `IMG1` identifies a prompt image by label. `FigureCard` opens its original file through the API's stable record ID and zero-based figure position. `DatasheetTable` rebuilds text and cell spans from extracted HTML. The answer renderer handles common Markdown blocks, basic inline LaTeX equations, and clickable citation labels.
+The `retrieval` event contains `chunks`, ordered by relevance; each carries its `label` (`C1` is position 1), which the site reads instead of building. The `done` event provides validated citation labels and the figures sent to the model. `IMG1` identifies a prompt image by label. `FigureCard` opens its original file through the API's stable record ID and zero-based figure position. `DatasheetTable` rebuilds text and cell spans from extracted HTML. The answer renderer handles common Markdown blocks, basic inline LaTeX equations, and clickable citation labels.
 
 For browsing, start in `src/app/(site)/library/page.tsx`. The server reads `GET /v1/documents` through `lib/rag/server.ts` and renders the document links into HTML. The document route reads paged `GET /v1/documents/{id}/chunks` results and reuses `ChunkContent`. Its chunk numbers are positions in the original document. The Next.js frontend communicates with FastAPI over HTTP.
 

@@ -28,7 +28,7 @@ export type Turn = {
   seconds: number | null;
 };
 
-/** Expose request state and controls without coupling them to chat or evidence layout. */
+/** Expose request state and controls without coupling them to chat or citations layout. */
 export function useConversation() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const nextId = useRef(0);

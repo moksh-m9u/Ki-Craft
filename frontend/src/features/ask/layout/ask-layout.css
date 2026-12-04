@@ -73,13 +73,13 @@
 }
 .side-pane-content { display: flex; height: 100%; overflow: clip; }
 .side-pane[data-side="left"] > .side-pane-content { justify-content: flex-end; }
-.side-pane-content > :is(.workspace-sidebar, .evidence-panel) { flex: 0 0 var(--current-width); }
+.side-pane-content > :is(.workspace-sidebar, .citations-panel) { flex: 0 0 var(--current-width); }
 .ask-columns[data-expanded] > .side-pane[data-side="right"] { flex-basis: 100%; }
-.ask-columns[data-single] .side-pane-content > :is(.workspace-sidebar, .evidence-panel) {
+.ask-columns[data-single] .side-pane-content > :is(.workspace-sidebar, .citations-panel) {
   flex: 1; border-inline: 0;
 }
-.ask-columns[data-single] .evidence-panel :is(.evidence-header, .evidence-scroll) {
-  width: min(100%, 68rem); margin-inline: auto;
+.ask-columns[data-single] .citations-panel > :is(.citations-header, .citation-dock, .citations-stage) {
+  width: min(calc(100% - 24px), 68rem); margin-inline: auto;
 }
 .side-pane[data-resizing] { transition: none; }
 .ask-columns:has(.side-pane[data-resizing]) { cursor: col-resize; user-select: none; }
@@ -144,7 +144,7 @@
   .workspace-identity .brand { width: 35px; height: 40px; }
   .workspace-identity .brand img { width: 24px; height: 24px; }
   .workspace-tools .workspace-control span { display: none; }
-  /* Four controls are enough on a phone: sidebar, new chat, Evidence, and the brand home link. */
+  /* Four controls are enough on a phone: sidebar, new chat, Citations, and the brand home link. */
   .workspace-tools :is(.allowance-bar, .appearance-control) { display: none; }
   .workspace-sidebar .sidebar-appearance { display: flex; }
 }

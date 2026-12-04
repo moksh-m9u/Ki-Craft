@@ -1,4 +1,4 @@
-/** A citation label in an answer that previews its passage or figure before opening the evidence panel. */
+/** A citation label in an answer that previews its passage or figure before opening the Citations panel. */
 
 "use client";
 
@@ -9,7 +9,7 @@ import { figureSrc } from "@/lib/rag/paths";
 /** What a citation points at: a retrieved passage, or a figure that was sent to the model. */
 export type CitationTarget =
   | { kind: "chunk"; source: string; text: string }
-  | { kind: "figure"; source: string; url: string; chunkId: number };
+  | { kind: "figure"; source: string; url: string; chunkLabel: string };
 
 type Props = {
   label: string;
@@ -29,7 +29,7 @@ function excerpt(text: string): string {
 
 /**
  * Show the preview while the label is hovered or focused, or after a long press on a touch
- * screen; a click or a short tap opens the evidence panel at that citation as before.
+ * screen; a click or a short tap opens the Citations panel at that citation as before.
  */
 export function Citation({ label, target, onOpen }: Props) {
   const [open, setOpen] = useState(false);
@@ -90,11 +90,11 @@ export function Citation({ label, target, onOpen }: Props) {
         }}>{label}</button>
       {open && (
         <span className="citation-preview" role="tooltip" id={id} ref={card} data-below={below || undefined} style={{ translate: `${shift}px 0` }}>
-          <span className="citation-preview-head"><strong>{label}</strong>{documentName}{target.kind === "figure" && ` · figure from C${target.chunkId}`}</span>
+          <span className="citation-preview-head"><strong>{label}</strong>{documentName}{target.kind === "figure" && ` · figure from ${target.chunkLabel}`}</span>
           {target.kind === "chunk"
             ? <span className="citation-preview-text">{excerpt(target.text) || "This passage has no text, only tables or figures."}</span>
             : figureSrc(target.url) && <img src={figureSrc(target.url)!} alt="" loading="lazy" decoding="async" />}
-          <span className="citation-preview-hint">Click to open in Evidence</span>
+          <span className="citation-preview-hint">Click to open in Citations</span>
         </span>
       )}
     </span>

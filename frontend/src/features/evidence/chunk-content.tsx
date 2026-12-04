@@ -1,4 +1,4 @@
-/** One reusable view of the same four chunk fields in Ask and the library. */
+/** One reusable view of a chunk's original content (text, figures, tables) in Ask and the library. */
 
 "use client";
 
@@ -7,14 +7,16 @@ import { Tabs } from "@/components/tabs";
 import type { ChunkContent as Content } from "@/lib/rag/types";
 import { DatasheetTable } from "./datasheet-table";
 import { FigureCard } from "./figure-card";
-import { RichText } from "./rich-text";
 import "./evidence.css";
 
-type Tab = "summary" | "text" | "figures" | "tables";
+type Tab = "text" | "figures" | "tables";
 
-/** Show the summary, original PDF text, figures, or extracted tables. */
+/**
+ * Show the chunk's original PDF text, figures, or extracted tables. The vision summary is
+ * not shown: it is only what search matches against, not what the datasheet says.
+ */
 export function ChunkContent({ chunk }: { chunk: Content }) {
-  const [active, setActive] = useState<Tab>("summary");
+  const [active, setActive] = useState<Tab>("text");
   return (
     <div className="chunk-content">
       <Tabs<Tab>
@@ -22,15 +24,11 @@ export function ChunkContent({ chunk }: { chunk: Content }) {
         active={active}
         onChange={setActive}
         tabs={[
-          { id: "summary", label: "Summary" },
           { id: "text", label: "Original text" },
           { id: "figures", label: `Figures (${chunk.image_urls.length})` },
           { id: "tables", label: `Tables (${chunk.tables_html.length})` },
         ]}
       >
-        {active === "summary" && (chunk.enhanced_content
-          ? <RichText text={chunk.enhanced_content} />
-          : <p className="empty-state">No summary in this chunk.</p>)}
         {active === "text" && (chunk.raw_text
           ? <pre className="original-text" tabIndex={0}>{chunk.raw_text}</pre>
           : <p className="empty-state">No original text in this chunk.</p>)}

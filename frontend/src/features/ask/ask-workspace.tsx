@@ -1,11 +1,11 @@
-/** Compose the chat, evidence inspector, and settings around independent session state. */
+/** Compose the chat, the citations pane, and settings around independent session state. */
 
 "use client";
 
 import { useAuth, useClerk } from "@clerk/nextjs";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Brand } from "@/components/brand";
-import { EvidencePanel, type EvidenceSelection } from "./layout/evidence-panel";
+import { CitationsPanel, type CitationSelection } from "./layout/citations-panel";
 import { useIndexedParts } from "@/lib/use-indexed-parts";
 import { useAppearance } from "./settings/appearance";
 import { AppearanceDialog } from "./settings/appearance-dialog";
@@ -26,12 +26,12 @@ import { WorkspaceIcon } from "./workspace-icons";
 // Order matters: where two rules are equally specific, the later file wins.
 import "./layout/ask-layout.css";
 import "./chat/ask-chat.css";
-import "./layout/ask-evidence.css";
+import "./layout/ask-citations.css";
 import "./settings/ask-dialogs.css";
 
-const firstEvidence: EvidenceSelection = { tab: "chunks" };
+const firstCitation: CitationSelection = { view: "pdf" };
 
-/** Provide a viewport-sized workspace with independently scrolling chat and evidence. */
+/** Provide a viewport-sized workspace with independently scrolling chat and citations. */
 export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
   const conversation = useConversation();
   const indexed = useIndexedParts();
@@ -47,19 +47,18 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
   const [openSettings, setOpenSettings] = useState(false);
   const [openAppearance, setOpenAppearance] = useState(false);
   const [selectedTurn, setSelectedTurn] = useState<number>();
-  const [evidence, setEvidence] = useState<EvidenceSelection>(firstEvidence);
-  const [navigation, setNavigation] = useState<{ label?: string } | null>(null);
+  const [citation, setCitation] = useState<CitationSelection>(firstCitation);
 
   const input = useRef<HTMLTextAreaElement>(null);
-  const evidenceButton = useRef<HTMLButtonElement>(null);
-  /** The control that opened Evidence, so closing it can return focus there. */
-  const evidenceTrigger = useRef<HTMLElement | null>(null);
+  const citationsButton = useRef<HTMLButtonElement>(null);
+  /** The control that opened Citations, so closing it can return focus there. */
+  const citationsTrigger = useRef<HTMLElement | null>(null);
   const log = useRef<HTMLDivElement>(null);
   /** Whether the chat is scrolled to the bottom, so new text keeps it there. */
   const followLatest = useRef(true);
 
   const latest = conversation.turns.at(-1);
-  const inspected = conversation.turns.find((turn) => turn.id === selectedTurn) ?? latest;
+  const shownTurn = conversation.turns.find((turn) => turn.id === selectedTurn) ?? latest;
   const running = latest?.stage === "searching" || latest?.stage === "writing";
   // A guest may ask a few smaller questions before signing in (api/limits.py).
   const guest = auth.isLoaded && !auth.isSignedIn;
@@ -97,31 +96,28 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
     if (id === null) return;
     setDraft("");
     setSelectedTurn(id);
-    setEvidence(firstEvidence);
-    setNavigation(null);
+    setCitation(firstCitation);
     followLatest.current = true;
   }
 
-  function showEvidence(id: number | undefined, selection: EvidenceSelection): void {
-    if (document.activeElement instanceof HTMLElement) evidenceTrigger.current = document.activeElement;
+  function openCitations(id: number | undefined, selection: CitationSelection): void {
+    if (document.activeElement instanceof HTMLElement) citationsTrigger.current = document.activeElement;
     setSelectedTurn(id);
-    setEvidence(selection);
-    layout.openEvidence();
-    setNavigation({ label: selection.label });
+    setCitation(selection);
+    layout.openCitations();
   }
 
-  function closeEvidence(): void {
-    layout.closeEvidence();
+  function closeCitations(): void {
+    layout.closeCitations();
     requestAnimationFrame(() => {
-      const trigger = evidenceTrigger.current;
-      (layout.narrow && trigger?.getClientRects().length ? trigger : evidenceButton.current)?.focus({ preventScroll: true });
+      const trigger = citationsTrigger.current;
+      (layout.narrow && trigger?.getClientRects().length ? trigger : citationsButton.current)?.focus({ preventScroll: true });
     });
   }
 
   function jumpToQuestion(id: number): void {
     setSelectedTurn(id);
-    setEvidence(firstEvidence);
-    setNavigation(null);
+    setCitation(firstCitation);
     layout.showChatPane();
     requestAnimationFrame(() => document.getElementById(`question-${id}`)?.scrollIntoView({ block: "start" }));
   }
@@ -129,15 +125,14 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
   function newChat(): void {
     conversation.clear();
     setSelectedTurn(undefined);
-    setEvidence(firstEvidence);
+    setCitation(firstCitation);
     layout.showChatPane({ leaveExpanded: true });
-    setNavigation(null);
     setDraft("");
     followLatest.current = true;
     requestAnimationFrame(() => input.current?.focus());
   }
 
-  const { narrow, expanded, showSidebar, showEvidence: showInspector, showChat, sidebar, evidence: evidencePane } = layout;
+  const { narrow, expanded, showSidebar, showCitations, showChat, sidebar, citations: citationsPane } = layout;
 
   return (
     <main className="ask-workspace" id="main" tabIndex={-1} data-theme={appearance.theme} data-accent={appearance.accent} data-text-size={appearance.textSize}>
@@ -151,10 +146,10 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
         </div>
         <div className="workspace-tools">
           <AllowanceMeter allowance={allowance} />
-          <button type="button" className="workspace-control open-evidence" aria-label="Evidence" title={showInspector ? "Hide Evidence" : "Show Evidence"}
-            aria-controls="evidence-panel" aria-expanded={showInspector} ref={evidenceButton}
-            onClick={() => showInspector ? closeEvidence() : showEvidence(inspected?.id, evidence)}>
-            <WorkspaceIcon name="evidence" /><span>Evidence</span>
+          <button type="button" className="workspace-control open-citations" aria-label="Citations" title={showCitations ? "Hide Citations" : "Show Citations"}
+            aria-controls="citations-panel" aria-expanded={showCitations} ref={citationsButton}
+            onClick={() => showCitations ? closeCitations() : openCitations(shownTurn?.id, citation)}>
+            <WorkspaceIcon name="citations" /><span>Citations</span>
           </button>
           <button type="button" className="workspace-control appearance-control" aria-label="Appearance" title="Appearance"
             aria-haspopup="dialog" onClick={() => setOpenAppearance(true)}><WorkspaceIcon name="appearance" /><span>Appearance</span></button>
@@ -167,7 +162,7 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
         <div className="side-pane" data-side="left" data-closed={!showSidebar || undefined} inert={!showSidebar}
           style={{ "--pane-width": `${sidebar.width}px` } as CSSProperties}>
           <div className="side-pane-content">
-            <ChatSidebar questions={conversation.turns} selected={inspected?.id} onNewChat={newChat} onSelect={jumpToQuestion} newChatKeys={newChatKeys}
+            <ChatSidebar questions={conversation.turns} selected={shownTurn?.id} onNewChat={newChat} onSelect={jumpToQuestion} newChatKeys={newChatKeys}
               onAppearance={() => setOpenAppearance(true)} />
           </div>
           {!narrow && showSidebar && <PaneDivider side="left" panel="chat-sidebar" label="Resize chat sidebar"
@@ -184,7 +179,7 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
                 {conversation.turns.map((turn) => <ChatTurn
                   key={turn.id}
                   turn={turn}
-                  onEvidence={(selection) => showEvidence(turn.id, selection)}
+                  onOpenCitation={(selection) => openCitations(turn.id, selection)}
                   onRetry={() => fillQuestion(turn.question)}
                   onAskAgain={turn.id === latest?.id && !running ? () => conversation.retry(turn.id, turn.question, settings) : undefined}
                   onFollowUp={fillQuestion}
@@ -209,28 +204,28 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
           />
         </section>
 
-        <div className="side-pane" data-side="right" data-closed={!showInspector || undefined} inert={!showInspector}
-          style={{ "--pane-width": `${evidencePane.width}px` } as CSSProperties}>
+        <div className="side-pane" data-side="right" data-closed={!showCitations || undefined} inert={!showCitations}
+          style={{ "--pane-width": `${citationsPane.width}px` } as CSSProperties}>
           <div className="side-pane-content">
-            <EvidencePanel
-              key={inspected?.id}
-              result={inspected?.retrieval ?? null}
-              answer={inspected?.answer ?? null}
-              waiting={inspected?.stage === "searching"}
-              selected={evidence}
-              onSelect={setEvidence}
+            <CitationsPanel
+              key={shownTurn?.id}
+              result={shownTurn?.retrieval ?? null}
+              answer={shownTurn?.answer ?? null}
+              retrieveOnly={shownTurn?.mode === "retrieve" && shownTurn.stage === "complete"}
+              waiting={shownTurn?.stage === "searching"}
+              selected={citation}
+              onSelect={setCitation}
               actions={narrow
-                ? <button type="button" className="button evidence-close" onClick={closeEvidence}>Back to chat</button>
-                : <button type="button" className="workspace-control" aria-label={expanded ? "Restore split view" : "Expand Evidence"}
-                    title={expanded ? "Restore split view" : "Expand Evidence"}
+                ? <button type="button" className="button citations-close" onClick={closeCitations}>Back to chat</button>
+                : <button type="button" className="workspace-control" aria-label={expanded ? "Restore split view" : "Expand Citations"}
+                    title={expanded ? "Restore split view" : "Expand Citations"}
                     onClick={layout.toggleExpanded}>
                     <WorkspaceIcon name={expanded ? "restore" : "expand"} />
                   </button>}
-              navigation={navigation}
             />
           </div>
-          {!narrow && !expanded && showInspector && <PaneDivider side="right" panel="evidence-panel" label="Resize Evidence"
-            width={evidencePane.width} min={evidencePane.min} max={evidencePane.max} onResize={evidencePane.resize} />}
+          {!narrow && !expanded && showCitations && <PaneDivider side="right" panel="citations-panel" label="Resize Citations"
+            width={citationsPane.width} min={citationsPane.min} max={citationsPane.max} onResize={citationsPane.resize} />}
         </div>
       </div>
       {openSettings && <SettingsDialog value={settings} guest={guest} onClose={() => setOpenSettings(false)} onSave={(value) => { setSettings(value); setOpenSettings(false); }} />}

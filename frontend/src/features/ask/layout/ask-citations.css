@@ -1,0 +1,103 @@
+/* The Citations pane on the Ask page: its header with the PDF and Text switch, the row of citation cards, and the framed stage that holds the PDF or the passage's text. Its component is citations-panel.tsx here; the PDF and the chunk contents are styled in features/evidence. */
+
+.citations-panel {
+  --stage: light-dark(#e8e8eb, #121214);
+  min-width: 0; min-height: 0; display: flex; flex-direction: column;
+  border-inline-start: 1px solid var(--line); background: var(--surface);
+}
+.citations-panel > * { margin-inline: 12px; }
+
+.citations-header {
+  flex: none; min-height: 56px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+.citations-title { display: flex; align-items: center; gap: 8px; min-width: 0; padding-inline-start: 4px; }
+.citations-title h2 { margin: 0; font-weight: 600; font-size: 1rem; letter-spacing: -.01em; }
+.citations-count {
+  min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--raised);
+  color: var(--muted); font-size: .75rem; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums;
+}
+.citations-tools { display: flex; align-items: center; gap: 6px; }
+
+/* Two options in one rounded track; the chosen one is a raised pill. */
+.view-switch { display: inline-flex; padding: 3px; gap: 2px; border-radius: 9px; background: var(--bg); border: 1px solid var(--line); }
+.view-switch button {
+  min-width: 52px; min-height: 30px; padding: 3px 10px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--muted); font-size: .8125rem; font-weight: 500;
+  transition: background-color .15s ease, color .15s ease;
+}
+.view-switch button:hover:not(:disabled) { color: var(--text); }
+.view-switch button[aria-pressed="true"] { background: var(--raised); color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / .25); }
+.view-switch button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Under the PDF: previous and next arrows around one row of cards that scrolls sideways, fading at its edges. */
+.citation-dock { flex: none; display: flex; align-items: center; gap: 6px; padding: 10px 0 12px; }
+.citation-arrow {
+  flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+  border: 1px solid var(--line); border-radius: 50%; background: var(--bg); color: var(--muted);
+  transition: background-color .15s ease, color .15s ease, opacity .15s ease;
+}
+.citation-arrow:hover:not(:disabled) { background: var(--raised); color: var(--text); }
+.citation-arrow:disabled { opacity: .35; cursor: default; }
+.citation-rail {
+  position: relative; flex: 1; min-width: 0; display: flex; gap: 8px; padding: 2px; overflow-x: auto;
+  scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain;
+  mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 24px), transparent);
+}
+.citation-rail::-webkit-scrollbar { display: none; }
+.citation-card {
+  flex: 0 0 216px; display: flex; flex-direction: column; gap: 5px; padding: 9px 11px 10px;
+  scroll-snap-align: start; border: 1px solid var(--line); border-radius: 11px;
+  background: var(--bg); color: var(--text); text-align: start;
+  transition: border-color .15s ease, background-color .15s ease, transform .15s ease;
+}
+.citation-card:hover { border-color: var(--control-line); }
+.citation-card:active { transform: scale(.985); }
+.citation-card[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--bg));
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.citation-card-head { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: .8125rem; }
+.citation-card-head strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.citation-label {
+  flex: none; padding: 1px 6px; border-radius: 5px; background: var(--raised);
+  color: var(--text); font-size: .6875rem; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.citation-card[aria-pressed="true"] .citation-label { background: var(--accent); color: var(--accent-ink); }
+.citation-page { margin-inline-start: auto; flex: none; color: var(--quiet); font-size: .75rem; font-variant-numeric: tabular-nums; }
+.citation-snippet {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  color: var(--muted); font-size: .75rem; line-height: 1.45;
+}
+.citation-card-skeleton { height: 66px; border-color: transparent; background: var(--raised); animation: citations-shimmer 1.4s ease-in-out infinite; }
+
+/* The stage: a recessed frame that the PDF or the text sits in. */
+.citations-stage {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--stage);
+}
+.citations-stage:last-child { margin-block-end: 12px; }
+.citations-stage > .pdf-viewer { flex: 1; }
+.citations-empty {
+  margin: auto; padding: 24px; max-width: 34ch; text-align: center; color: var(--muted); font-size: .875rem; line-height: 1.55;
+}
+.citations-empty p { margin: 0; }
+.citations-empty-title { margin-bottom: 4px !important; color: var(--text); font-weight: 600; font-size: .9375rem; }
+.citations-status { display: inline-flex; align-items: center; gap: 6px; color: var(--quiet); font-size: .75rem; white-space: nowrap; }
+.citations-status > span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: citations-shimmer 1.2s ease-in-out infinite; }
+
+.citations-text { flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 16px; background: var(--bg); scrollbar-width: thin; }
+.citations-text-bar {
+  position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  margin: 0 -16px 4px; padding: 6px 8px 6px 16px; border-bottom: 1px solid var(--line);
+  background: var(--bg); color: var(--muted); font-size: .8125rem;
+}
+.citations-text-bar strong { color: var(--text); }
+.citations-note { margin: 10px 0 0; color: var(--quiet); font-size: .8125rem; }
+.citations-text .chunk-content .tab-panel { font-size: var(--reading-size); }
+
+@keyframes citations-shimmer { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) {
+  .citation-card-skeleton, .citations-status > span { animation: none; }
+  .citation-card { transition: none; }
+}

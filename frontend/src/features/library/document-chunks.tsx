@@ -7,9 +7,9 @@ import type { ChunkPage, StoredChunk } from "@/lib/rag/types";
 import { documentHref } from "@/lib/content/site";
 import "./library.css";
 
-/** The start of a chunk's original text (or its summary when it has none), for the closed row. */
-function preview({ raw_text, enhanced_content }: StoredChunk): string {
-  const text = (raw_text || enhanced_content).replace(/\s+/g, " ").trim();
+/** The start of a chunk's original text, for the closed row; the summary is never shown. */
+function preview({ raw_text }: StoredChunk): string {
+  const text = (raw_text || "A figure or table with no text of its own.").replace(/\s+/g, " ").trim();
   return text.length > 140 ? `${text.slice(0, text.lastIndexOf(" ", 140))}…` : text;
 }
 
