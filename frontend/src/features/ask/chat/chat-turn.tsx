@@ -11,7 +11,17 @@ import { FigureCard } from "@/features/evidence/figure-card";
 import type { CitationSelection } from "../layout/citations-panel";
 import type { Turn } from "./use-conversation";
 import { WorkspaceIcon } from "../workspace-icons";
-import { Citation, type CitationTarget } from "./citation";
+import {
+  answerMarkdown,
+  citationTargets,
+  citedChunks,
+  citedDocuments,
+  citedFigures,
+  labelsByChunk,
+  statusText,
+  validLabels,
+} from "./answer-citations";
+import { Citation } from "./citation";
 import { friendlyError } from "./errors";
 
 type Props = {
@@ -24,44 +34,6 @@ type Props = {
   /** The API has not answered its health check yet, so it is probably starting up. */
   waking: boolean;
 };
-
-/** Each retrieved chunk's label (C1) by its chunk_id, the number citations and figures refer to it by. */
-function labelsByChunk(turn: Turn): Map<number, string> {
-  return new Map((turn.retrieval?.chunks ?? []).map(({ chunk_id, label }) => [chunk_id, label]));
-}
-
-/** Write the answer as Markdown, with each cited label resolved to its document. */
-function answerMarkdown(turn: Turn): string {
-  const chunks = turn.retrieval?.chunks ?? [];
-  const figures = turn.answer?.figures ?? [];
-  const cited = new Set(turn.answer?.citations.chunks);
-  const citedFigures = new Set(turn.answer?.citations.figures);
-  const chunkLabels = labelsByChunk(turn);
-  const sources = [
-    ...chunks.filter(({ chunk_id }) => cited.has(chunk_id)).map(({ label, source }) => `- [${label}] ${source}`),
-    ...figures.filter(({ label }) => citedFigures.has(label))
-      .map(({ label, source, chunk_id }) => `- [${label}] ${source}, figure from ${chunkLabels.get(chunk_id)}`),
-  ];
-  return [`**Question:** ${turn.question}`, "", turn.text.trim(), ...(sources.length ? ["", "Sources:", ...sources] : [])].join("\n");
-}
-
-/**
- * Name the documents a finished answer cites, each with the first citation that opens it.
- * Nothing is named before then, so what retrieval found but the answer ignored stays hidden.
- */
-function citedDocuments(turn: Turn): { id: string; count: number; first: string }[] {
-  const answer = turn.answer;
-  if (!answer || turn.stage !== "complete") return [];
-  const byId = new Map((turn.retrieval?.chunks ?? []).map((chunk) => [chunk.chunk_id, chunk]));
-  const documents = new Map<string, { id: string; count: number; first: string }>();
-  for (const id of answer.citations.chunks) {
-    const chunk = byId.get(id);
-    if (!chunk) continue;
-    const entry = documents.get(chunk.source) ?? { id: chunk.source, count: 0, first: chunk.label };
-    documents.set(chunk.source, { ...entry, count: entry.count + 1 });
-  }
-  return [...documents.values()].sort((a, b) => b.count - a.count);
-}
 
 /** Copy text and briefly confirm it on the button that asked. */
 function useCopied(): [string | null, (key: string, text: string) => void] {
@@ -79,31 +51,20 @@ export function ChatTurn({ turn, onOpenCitation, onRetry, onAskAgain, onFollowUp
   const [copied, copy] = useCopied();
   const documents = useDocuments();
   const chunkLabels = labelsByChunk(turn);
-  const validLabels = new Set([
-    ...turn.retrieval?.chunks.map(({ label }) => label) ?? [],
-    ...turn.answer?.figures.map(({ label }) => label) ?? [],
-  ]);
+  const labels = validLabels(turn);
+  const targets = citationTargets(turn);
+  const images = citedFigures(turn);
   const unknown = new Set(turn.answer?.citations.unknown);
-  const cited = new Set(turn.answer?.citations.figures);
-  const images = new Map(turn.answer?.figures.filter(({ label }) => cited.has(label)).map((item) => [item.label, item]));
   const complete = turn.stage === "complete" && turn.mode === "answer" && turn.text.length > 0;
-  const citedSources = turn.retrieval?.chunks.filter(({ chunk_id }) => turn.answer?.citations.chunks.includes(chunk_id)) ?? [];
+  const citedSources = citedChunks(turn);
   const notStated = complete && Boolean(turn.answer?.citations.not_stated);
   const followUps = complete ? followUpQuestions(
     (citedSources.length ? citedSources : turn.retrieval?.chunks ?? []).flatMap(({ source }) => source ? [source] : []),
     turn.question,
   ) : [];
   const failure = turn.error ? friendlyError(turn.error) : null;
-  const targets = new Map<string, CitationTarget>([
-    ...(turn.retrieval?.chunks ?? []).map(({ label, source, raw_text }): [string, CitationTarget] =>
-      [label, { kind: "chunk", source, text: raw_text || "A figure or table; open it to see it on the page." }]),
-    ...(turn.answer?.figures ?? []).map(({ label, source, url, chunk_id }): [string, CitationTarget] =>
-      [label, { kind: "figure", source, url, chunkLabel: chunkLabels.get(chunk_id) ?? "" }]),
-  ]);
   const sources = citedDocuments(turn);
-  const status = turn.stage === "searching" ? waking ? "Waking the server. The first answer can take up to a minute." : "Searching datasheets…" :
-    turn.stage === "writing" ? turn.text ? "Writing answer…" : "Sources found. Waiting for the model…" :
-    turn.stage === "stopped" ? "Stopped." : null;
+  const status = statusText(turn, waking);
 
   return (
     <article className="chat-turn" id={`question-${turn.id}`}>
@@ -120,8 +81,14 @@ export function ChatTurn({ turn, onOpenCitation, onRetry, onAskAgain, onFollowUp
           <p className="answer-sources">
             <span>From</span>
             {sources.map(({ id, count, first }) => (
-              <button key={id} type="button" className="source-chip" onClick={() => onOpenCitation({ label: first, view: "pdf" })}>
-                {documentName(documents?.find((document) => document.id === id), id)}<span>{count} {count === 1 ? "citation" : "citations"}</span>
+              <button
+                key={id}
+                type="button"
+                className="source-chip"
+                onClick={() => onOpenCitation({ label: first, view: "pdf" })}
+              >
+                {documentName(documents?.find((document) => document.id === id), id)}
+                <span>{count} {count === 1 ? "citation" : "citations"}</span>
               </button>
             ))}
           </p>
@@ -132,21 +99,31 @@ export function ChatTurn({ turn, onOpenCitation, onRetry, onAskAgain, onFollowUp
             <span>KiCraft says so instead of guessing. <Link href="/library" prefetch={false}>See what is indexed</Link></span>
           </p>
         )}
-        {turn.text && <RichText text={turn.text} cite={(label) => validLabels.has(label) && targets.has(label)
+        {turn.text && <RichText text={turn.text} cite={(label) => labels.has(label) && targets.has(label)
           ? <Citation label={label} target={targets.get(label)!} onOpen={() => onOpenCitation({ label, view: "pdf" })} />
           : unknown.has(label) ? <span className="unknown-citation">[{label}]</span> : null}
           figure={images.size ? (label) => {
             const image = images.get(label);
             return image && {
               url: image.url,
-              element: <FigureCard path={image.url} label={label} caption={`${image.source} · ${chunkLabels.get(image.chunk_id)}`} />,
+              element: (
+                <FigureCard
+                  path={image.url}
+                  label={label}
+                  caption={`${image.source} · ${chunkLabels.get(image.chunk_id)}`}
+                />
+              ),
             };
           } : undefined} />}
-        {turn.stage === "complete" && turn.mode === "retrieve" && <p>Retrieved {itemCount(turn.retrieval?.num_chunks ?? 0, "source chunk")}.</p>}
+        {turn.stage === "complete" && turn.mode === "retrieve" && (
+          <p>Retrieved {itemCount(turn.retrieval?.num_chunks ?? 0, "source chunk")}.</p>
+        )}
         {failure && (
           <div className="answer-error" role="alert">
             <p>{failure.message}</p>
-            {failure.message !== turn.error?.message && <details><summary>Details</summary><p>{turn.error?.message}</p></details>}
+            {failure.message !== turn.error?.message && (
+              <details><summary>Details</summary><p>{turn.error?.message}</p></details>
+            )}
           </div>
         )}
         {unknown.size > 0 && <p className="answer-error">Unmatched citations {Array.from(unknown).join(", ")}.</p>}
@@ -156,22 +133,44 @@ export function ChatTurn({ turn, onOpenCitation, onRetry, onAskAgain, onFollowUp
               {turn.mode === "retrieve" ? "View sources" : "View citations"} <span aria-hidden="true">↗</span>
             </button>
           )}
-          {onAskAgain && (turn.stage === "stopped" || (turn.stage === "error" && failure?.retry)) && <button type="button" className="button retry-button" onClick={onAskAgain}>Retry</button>}
-          {(turn.stage === "error" || turn.stage === "stopped") && <button type="button" className="button" onClick={onRetry}>Edit question</button>}
+          {onAskAgain && (turn.stage === "stopped" || (turn.stage === "error" && failure?.retry)) && (
+            <button type="button" className="button retry-button" onClick={onAskAgain}>Retry</button>
+          )}
+          {(turn.stage === "error" || turn.stage === "stopped") && (
+            <button type="button" className="button" onClick={onRetry}>Edit question</button>
+          )}
         </div>
         {complete && (
           <div className="message-actions">
-            <button type="button" className="icon-action" aria-label="Copy answer" data-done={copied === "answer" || undefined} title={copied === "answer" ? "Copied" : "Copy answer"}
-              onClick={() => copy("answer", answerMarkdown(turn))}><WorkspaceIcon name={copied === "answer" ? "check" : "copy"} /></button>
-            <button type="button" className="icon-action" aria-label="Copy a link to this question" data-done={copied === "link" || undefined} title={copied === "link" ? "Link copied" : "Share question"}
-              onClick={() => copy("link", new URL(questionHref(turn.question), location.origin).href)}><WorkspaceIcon name={copied === "link" ? "check" : "share"} /></button>
+            <button
+              type="button"
+              className="icon-action"
+              aria-label="Copy answer"
+              data-done={copied === "answer" || undefined}
+              title={copied === "answer" ? "Copied" : "Copy answer"}
+              onClick={() => copy("answer", answerMarkdown(turn))}
+            >
+              <WorkspaceIcon name={copied === "answer" ? "check" : "copy"} />
+            </button>
+            <button
+              type="button"
+              className="icon-action"
+              aria-label="Copy a link to this question"
+              data-done={copied === "link" || undefined}
+              title={copied === "link" ? "Link copied" : "Share question"}
+              onClick={() => copy("link", new URL(questionHref(turn.question), location.origin).href)}
+            >
+              <WorkspaceIcon name={copied === "link" ? "check" : "share"} />
+            </button>
           </div>
         )}
         {copied && <span className="sr-only" role="status">{copied === "answer" ? "Answer copied" : "Link copied"}</span>}
         {followUps.length > 0 && (
           <div className="follow-ups" aria-label="Follow-up questions">
             <span>Ask next</span>
-            {followUps.map((question) => <button key={question} type="button" onClick={() => onFollowUp(question)}>{question}</button>)}
+            {followUps.map((question) => (
+              <button key={question} type="button" onClick={() => onFollowUp(question)}>{question}</button>
+            ))}
           </div>
         )}
       </div>
