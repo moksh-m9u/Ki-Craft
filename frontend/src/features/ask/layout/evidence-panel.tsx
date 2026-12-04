@@ -1,4 +1,4 @@
-/** The Ask inspector presents chunks as soon as retrieval finishes, then marks final citations. */
+/** The Ask inspector presents chunks as soon as retrieval finishes, then keeps only the cited ones. */
 
 "use client";
 
@@ -50,12 +50,23 @@ function makeFigureGroups(answer: Answer | null): { cited: FigureEntry[]; other:
   return { cited, other };
 }
 
+/**
+ * The chunks to list: every retrieved one until the answer arrives (and in retrieve-only mode),
+ * then only those the answer cites, in the order it first cites them.
+ */
+function listedChunks(result: Retrieval | null, answer: Answer | null): Retrieval["chunks"] {
+  const chunks = result?.chunks ?? [];
+  if (!answer) return chunks;
+  const byId = new Map(chunks.map((chunk) => [chunk.chunk_id, chunk]));
+  return answer.citations.chunks.flatMap((id) => byId.get(id) ?? []);
+}
+
 /** Follow a source citation without losing the question or the answers in the chat. */
 export function EvidencePanel({ result, answer, waiting, selected, onSelect, actions, navigation }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   const items = useRef<HTMLDivElement>(null);
-  const chunks = result?.chunks ?? [];
-  const citedChunks = new Set(answer?.citations.chunks);
+  const retrieved = result?.chunks.length ?? 0;
+  const chunks = listedChunks(result, answer);
   const figures = makeFigureGroups(answer);
 
   useEffect(() => {
@@ -76,7 +87,7 @@ export function EvidencePanel({ result, answer, waiting, selected, onSelect, act
       <header className="evidence-header">
         <div>
           <h2 id="evidence-title" tabIndex={-1} ref={heading}>Evidence</h2>
-          {result && <p>{chunks.length} retrieved · {citedChunks.size} cited</p>}
+          {result && <p>{retrieved} retrieved{answer && ` · ${chunks.length} cited`}</p>}
         </div>
         {actions}
       </header>
@@ -110,14 +121,13 @@ export function EvidencePanel({ result, answer, waiting, selected, onSelect, act
                         <strong>{chunk.source}</strong>
                         <small>{itemCount(chunk.image_urls.length, "figure")} · {itemCount(chunk.tables_html.length, "table")}</small>
                       </span>
-                      {citedChunks.has(chunk.chunk_id) && <span className="cited-mark">Cited</span>}
                       <span className="chunk-caret" aria-hidden="true">{open ? "−" : "+"}</span>
                     </button>
                     <div id={`evidence-chunk-${chunk.chunk_id}`} hidden={!open}>{open && <ChunkContent chunk={chunk} />}</div>
                   </article>
                 );
               })}
-            </div> : <p className="empty-state evidence-empty">{result ? "The search returned no chunks." : waiting ? "Searching the indexed documents…" : "Retrieved passages appear here when you ask a question."}</p>
+            </div> : <p className="empty-state evidence-empty">{answer ? "The answer cites no passage." : result ? "The search returned no chunks." : waiting ? "Searching the indexed documents…" : "Retrieved passages appear here when you ask a question."}</p>
           ) : (
             answer?.figures.length ? <div className="evidence-figures">
               {([{ title: "Cited figures", items: figures.cited }, { title: "Other figures the model saw", items: figures.other }]).map(({ title, items: list }) => list.length > 0 && (

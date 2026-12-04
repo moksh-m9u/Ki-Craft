@@ -34,7 +34,6 @@
 .chunk-trigger-copy { display: grid; gap: 2px; flex: 1; min-width: 0; }
 .chunk-trigger-copy strong { font-size: 1rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 .chunk-trigger-copy small { color: var(--muted); font-size: .8125rem; }
-.cited-mark { font-size: .8125rem; color: var(--green); }
 .chunk-caret { color: var(--quiet); font-size: 1rem; }
 .evidence-chunk .chunk-content { padding: 0 10px 12px; }
 .evidence-figures section { margin-top: 16px; }

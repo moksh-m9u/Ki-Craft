@@ -1,10 +1,24 @@
 /** Data the FastAPI endpoints send across the frontend boundary. */
 
+/** Where one element of a chunk sits on its PDF page, as fractions of the page from its top-left corner. */
+export type Region = {
+  /** PDF page, counting from 1. */
+  page: number;
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  /** Element type from the PDF parser: Title, NarrativeText, Table, Image, ... */
+  kind: string;
+};
+
 export type ChunkContent = {
   enhanced_content: string;
   raw_text: string;
   tables_html: string[];
   image_urls: string[];
+  /** One box per element the chunk was built from; empty when its position is unknown. */
+  regions: Region[];
 };
 
 type RetrievedChunk = ChunkContent & {
