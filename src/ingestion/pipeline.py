@@ -3,7 +3,7 @@
 Ingestion passes chunks in one shape, :class:`src.chunk.Chunk`, from the
 summaries to the database:
 
-    PDF -> elements -> unstructured chunks -> each chunk's text, tables, figures
+    PDF -> elements -> unstructured chunks -> each chunk's text, tables, figures, regions
         -> summaries -> Chunk objects (figure files written) -> exports/<source>.json
         -> embed the summaries -> chunks and images rows
 
@@ -32,11 +32,11 @@ from config.settings import (
     IMAGES_DIR,
     EXPORTS_DIR,
 )
-from src.chunk import Chunk
+from src.chunk import Chunk, Region
 from src.db.connection import create_db_engine
 from src.db.store import is_stored, write_document
 from src.models.embed import load_embedding_model
-from src.ingestion.chunking import create_chunks_by_title
+from src.ingestion.chunking import chunk_regions, create_chunks_by_title
 from src.ingestion.enrich import separate_content_types, summarise_chunks
 from src.ingestion.export import read_export, write_export
 from src.ingestion.extract import document_context, partition_document, remove_page_decoration
@@ -45,7 +45,13 @@ from src.logger import get_logger
 logger = get_logger(__name__)
 
 
-def save_figures(source: str, contents: list[dict], summaries: list[str], images_dir: str | Path) -> list[Chunk]:
+def save_figures(
+    source: str,
+    contents: list[dict],
+    summaries: list[str],
+    regions: list[list[Region]],
+    images_dir: str | Path,
+) -> list[Chunk]:
     """Write each chunk's figures to files and build the document's chunks.
 
     Figure ``n`` of chunk ``c`` goes to ``<images_dir>/<source>_c<c>_img<n>.jpg``,
@@ -58,6 +64,7 @@ def save_figures(source: str, contents: list[dict], summaries: list[str], images
         contents: Each chunk's text, tables and base64 figures, from
             ``separate_content_types``, in reading order.
         summaries: One summary per chunk, in the same order.
+        regions: Each chunk's regions, from ``chunk_regions``, in the same order.
         images_dir: Folder the figure files are written to.
 
     Returns:
@@ -67,7 +74,7 @@ def save_figures(source: str, contents: list[dict], summaries: list[str], images
     images_dir.mkdir(parents=True, exist_ok=True)
     old_files = set(images_dir.glob(f"{source}_c*_img*.jpg"))
     chunks: list[Chunk] = []
-    for chunk_id, (content, summary) in enumerate(zip(contents, summaries, strict=True), start=1):
+    for chunk_id, (content, summary, located) in enumerate(zip(contents, summaries, regions, strict=True), start=1):
         paths = []
         for position, b64 in enumerate(content["images"]):
             path = images_dir / f"{source}_c{chunk_id}_img{position}.jpg"
@@ -82,6 +89,7 @@ def save_figures(source: str, contents: list[dict], summaries: list[str], images
                 raw_text=content["text"],
                 tables_html=list(content["tables"]),
                 image_paths=[str(path) for path in paths],
+                regions=located,
             )
         )
     written = {Path(path) for chunk in chunks for path in chunk.image_paths}
@@ -204,9 +212,11 @@ def run_complete_ingestion_pipeline(
 
     elements = partition_document(pdf_path)
     document = document_context(elements, source)
-    contents = [separate_content_types(chunk) for chunk in create_chunks_by_title(remove_page_decoration(elements))]
+    unstructured_chunks = create_chunks_by_title(remove_page_decoration(elements))
+    contents = [separate_content_types(chunk) for chunk in unstructured_chunks]
+    regions = [chunk_regions(chunk) for chunk in unstructured_chunks]
     summaries = summarise_chunks(contents, backend, document)
-    chunks = save_figures(source, contents, summaries, images_dir)
+    chunks = save_figures(source, contents, summaries, regions, images_dir)
     export_path.parent.mkdir(parents=True, exist_ok=True)
     write_export(chunks, export_path)
     return store_export(export_path, engine=engine)

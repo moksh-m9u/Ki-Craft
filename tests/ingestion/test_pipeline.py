@@ -7,7 +7,6 @@ checked live (see docs/HISTORY.md, Checkpoint 6)."""
 import base64
 import json
 import uuid
-from dataclasses import replace
 
 import langsmith
 import pytest
@@ -37,9 +36,12 @@ def _contents() -> list[dict]:
     ]
 
 
+_REGION = Region(page=4, x0=0.1, y0=0.2, x1=0.9, y1=0.3, kind="Table", text="Device Comparison Table")
+
+
 def _chunks(images_dir) -> list[Chunk]:
-    """The two chunks with their figures written to ``images_dir``."""
-    return save_figures("ne555", _contents(), ["summary one", "summary two"], images_dir)
+    """The two chunks with their figures written to ``images_dir``; the second has a region."""
+    return save_figures("ne555", _contents(), ["summary one", "summary two"], [[], [_REGION]], images_dir)
 
 
 def test_save_figures_writes_files_and_builds_chunks(tmp_path):
@@ -49,8 +51,9 @@ def test_save_figures_writes_files_and_builds_chunks(tmp_path):
         record_id=None, source="ne555", chunk_id=2, summary="summary two", raw_text="text two",
         tables_html=["<table/>"],
         image_paths=[str(images_dir / "ne555_c2_img0.jpg"), str(images_dir / "ne555_c2_img1.jpg")],
+        regions=[_REGION],
     )
-    assert chunks[0].chunk_id == 1 and chunks[0].image_paths == []
+    assert chunks[0].chunk_id == 1 and chunks[0].image_paths == [] and chunks[0].regions == []
     assert (images_dir / "ne555_c2_img0.jpg").read_bytes() == JPEG
 
 
@@ -68,12 +71,8 @@ def test_stored_paths_keep_the_images_dir_as_given(tmp_path, monkeypatch):
     assert _chunks("dbv2/images")[1].image_paths[0] == "dbv2/images/ne555_c2_img0.jpg"
 
 
-_REGION = Region(page=4, x0=0.1, y0=0.2, x1=0.9, y1=0.3, kind="Table", text="Device Comparison Table")
-
-
 def test_export_round_trip_holds_paths_and_regions_not_bytes(tmp_path):
-    first, second = _chunks(tmp_path / "img")
-    chunks = [first, replace(second, regions=[_REGION])]
+    chunks = _chunks(tmp_path / "img")
     write_export(chunks, tmp_path / "ne555.json")
     entries = json.loads((tmp_path / "ne555.json").read_text())
     assert set(entries[1]) == {"source", "chunk_id", "summary", "raw_text", "tables_html", "image_paths", "regions"}
@@ -129,6 +128,7 @@ def test_pipeline_writes_figures_and_export_then_stores_it(tmp_path, monkeypatch
     monkeypatch.setattr(pipeline, "remove_page_decoration", lambda elements: elements)
     contents = iter(_contents())
     monkeypatch.setattr(pipeline, "separate_content_types", lambda chunk: next(contents))
+    monkeypatch.setattr(pipeline, "chunk_regions", lambda chunk: [_REGION] if chunk == "chunk two" else [])
     monkeypatch.setattr(
         pipeline, "summarise_chunks",
         lambda contents, backend, document: seen.update(document=document) or ["summary one", "summary two"],
@@ -139,7 +139,9 @@ def test_pipeline_writes_figures_and_export_then_stores_it(tmp_path, monkeypatch
         "data/ne555.pdf", images_dir=tmp_path / "img", export_dir=tmp_path / "exports", engine="fake-engine"
     )
     assert seen["document"] == "ne555: header"
-    assert [c.summary for c in read_export(tmp_path / "exports" / "ne555.json")] == ["summary one", "summary two"]
+    exported = read_export(tmp_path / "exports" / "ne555.json")
+    assert [c.summary for c in exported] == ["summary one", "summary two"]
+    assert [c.regions for c in exported] == [[], [_REGION]]
     assert [r["summary"] for r in database.documents["ne555"]["chunks"]] == ["summary one", "summary two"]
     assert (tmp_path / "img" / "ne555_c2_img0.jpg").read_bytes() == JPEG
 
@@ -150,6 +152,7 @@ def test_failed_summary_writes_no_figures(tmp_path, monkeypatch, database):
     monkeypatch.setattr(pipeline, "document_context", lambda elements, source: "")
     monkeypatch.setattr(pipeline, "remove_page_decoration", lambda elements: elements)
     monkeypatch.setattr(pipeline, "separate_content_types", lambda chunk: _contents()[1])
+    monkeypatch.setattr(pipeline, "chunk_regions", lambda chunk: [])
 
     def failing(*args):
         raise RuntimeError("summary model down")
