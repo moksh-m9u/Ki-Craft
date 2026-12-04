@@ -7,11 +7,12 @@ checked live (see docs/HISTORY.md, Checkpoint 6)."""
 import base64
 import json
 import uuid
+from dataclasses import replace
 
 import langsmith
 import pytest
 
-from src.chunk import Chunk
+from src.chunk import Chunk, Region
 from src.ingestion import pipeline
 from src.ingestion.export import read_export, write_export
 from src.ingestion.pipeline import rows_from_chunks, run_complete_ingestion_pipeline, save_figures
@@ -67,12 +68,28 @@ def test_stored_paths_keep_the_images_dir_as_given(tmp_path, monkeypatch):
     assert _chunks("dbv2/images")[1].image_paths[0] == "dbv2/images/ne555_c2_img0.jpg"
 
 
-def test_export_round_trip_holds_paths_not_bytes(tmp_path):
-    chunks = _chunks(tmp_path / "img")
+_REGION = Region(page=4, x0=0.1, y0=0.2, x1=0.9, y1=0.3, kind="Table", text="Device Comparison Table")
+
+
+def test_export_round_trip_holds_paths_and_regions_not_bytes(tmp_path):
+    first, second = _chunks(tmp_path / "img")
+    chunks = [first, replace(second, regions=[_REGION])]
     write_export(chunks, tmp_path / "ne555.json")
     entries = json.loads((tmp_path / "ne555.json").read_text())
-    assert set(entries[1]) == {"source", "chunk_id", "summary", "raw_text", "tables_html", "image_paths"}
+    assert set(entries[1]) == {"source", "chunk_id", "summary", "raw_text", "tables_html", "image_paths", "regions"}
+    assert entries[1]["regions"] == [{"page": 4, "x0": 0.1, "y0": 0.2, "x1": 0.9, "y1": 0.3, "kind": "Table",
+                                      "text": "Device Comparison Table"}]
     assert read_export(tmp_path / "ne555.json") == chunks
+
+
+def test_an_export_without_regions_reads_as_no_regions(tmp_path):
+    """Exports written before chunks kept their positions still read."""
+    write_export(_chunks(tmp_path / "img"), tmp_path / "ne555.json")
+    entries = json.loads((tmp_path / "ne555.json").read_text())
+    for entry in entries:
+        del entry["regions"]
+    (tmp_path / "ne555.json").write_text(json.dumps(entries))
+    assert [chunk.regions for chunk in read_export(tmp_path / "ne555.json")] == [[], []]
 
 
 def test_rows_carry_the_chunks_and_figure_paths(tmp_path):
@@ -241,6 +258,7 @@ def test_failed_embedding_leaves_the_stored_document_as_it_was(tmp_path, monkeyp
         (lambda e: e[1].update(source="lm555"), "belongs to lm555"),
         (lambda e: e[1].update(image_paths=["dbv2/images/missing.jpg"]), "missing figure"),
         (lambda e: e[0].update(images_base64=[]), "exactly the fields"),
+        (lambda e: e[0].update(regions=[{"page": 1}]), "malformed region"),
     ],
 )
 def test_a_broken_export_is_rejected_before_any_change(tmp_path, monkeypatch, database, broken, message):

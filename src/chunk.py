@@ -12,11 +12,43 @@ Ingestion uses the same shape: summarising builds chunks without a
 each one its id (``src/ingestion/``). LangChain's ``Document`` appears only
 in the LangSmith trace, which records chunks in that layout so its UI can
 show them.
+
+A chunk also records where it sits in its PDF: one :class:`Region` per
+element it was built from, so the site can open the PDF at a cited chunk and
+draw a box over it.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+
+
+@dataclass(frozen=True)
+class Region:
+    """One element of a chunk, located on its PDF page.
+
+    The box is given as fractions of the page's width and height, from its
+    top-left corner, so it scales to whatever size the page is drawn at.
+
+    Attributes:
+        page: The PDF page, counted from 1.
+        x0: Left edge, 0 to 1 of the page's width.
+        y0: Top edge, 0 to 1 of the page's height.
+        x1: Right edge.
+        y1: Bottom edge.
+        kind: The element's type from ``unstructured`` (``NarrativeText``,
+            ``Table``, ``Image``, ...).
+        text: The element's own text, which a citation's sentence is compared
+            with to find the line it came from.
+    """
+
+    page: int
+    x0: float
+    y0: float
+    x1: float
+    y1: float
+    kind: str
+    text: str
 
 
 @dataclass(frozen=True)
@@ -35,6 +67,9 @@ class Chunk:
         tables_html: The chunk's tables, as HTML.
         image_paths: The chunk's figure files, relative to the repository
             root, in position order. Nothing here reads them.
+        regions: Where the chunk's elements sit in the PDF, in reading
+            order; a chunk can span two pages. Empty for a chunk ingested
+            before positions were kept.
     """
 
     record_id: str | None
@@ -44,3 +79,4 @@ class Chunk:
     raw_text: str = ""
     tables_html: list[str] = field(default_factory=list)
     image_paths: list[str] = field(default_factory=list)
+    regions: list[Region] = field(default_factory=list)

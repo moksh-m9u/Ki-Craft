@@ -3,7 +3,8 @@
 An export (``exports/<source>.json``) is a list with one entry per chunk, holding
 the fields of :class:`src.chunk.Chunk` except ``record_id``, which a chunk gets
 only when it is stored: ``source``, ``chunk_id``, ``summary``, ``raw_text``,
-``tables_html`` and ``image_paths``. Figures are not inside the export;
+``tables_html``, ``image_paths`` and ``regions``. An export written before
+chunks kept their positions has no ``regions``; it reads as an empty list. Figures are not inside the export;
 ``image_paths`` names their files under the images folder.
 
 Summarising is the slow, paid step, so the export keeps its result: the
@@ -18,7 +19,7 @@ import json
 from dataclasses import asdict, fields
 from pathlib import Path
 
-from src.chunk import Chunk
+from src.chunk import Chunk, Region
 from src.logger import get_logger
 
 logger = get_logger(__name__)
@@ -52,7 +53,7 @@ def read_export(path: str | Path) -> list[Chunk]:
 
     Raises:
         ValueError: If the export is empty, an entry has other fields or
-            another ``source``, the chunk ids are not 1 to n in order, a
+            another ``source``, a region has other fields, the chunk ids are not 1 to n in order, a
             summary is empty, or a figure file is missing.
     """
     source = Path(path).stem
@@ -61,9 +62,13 @@ def read_export(path: str | Path) -> list[Chunk]:
         raise ValueError(f"{source}: the export holds no chunks")
     chunks: list[Chunk] = []
     for entry in entries:
-        if not isinstance(entry, dict) or set(entry) != _FIELDS:
+        if not isinstance(entry, dict) or set(entry) not in (_FIELDS, _FIELDS - {"regions"}):
             raise ValueError(f"{source}: an entry does not have exactly the fields {sorted(_FIELDS)}")
-        chunks.append(Chunk(record_id=None, **entry))
+        try:
+            regions = [Region(**region) for region in entry.get("regions", [])]
+        except TypeError as error:
+            raise ValueError(f"{source}: chunk {entry.get('chunk_id')} has a malformed region: {error}") from error
+        chunks.append(Chunk(record_id=None, **{**entry, "regions": regions}))
     if [chunk.chunk_id for chunk in chunks] != list(range(1, len(chunks) + 1)):
         raise ValueError(f"{source}: chunk ids are not 1..{len(chunks)} in order")
     for chunk in chunks:
