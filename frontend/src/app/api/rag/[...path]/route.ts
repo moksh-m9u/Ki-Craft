@@ -1,5 +1,6 @@
 /**
- * Same-origin relay for query streams and original datasheet figures.
+ * Same-origin relay for query streams, original datasheet figures, and the
+ * redirect to a datasheet's PDF.
  *
  * A question, and the allowance check beside the question box, carry who is
  * asking. A signed-in member's Clerk session token goes as
@@ -18,7 +19,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { guestCookie, guestId } from "@/lib/rag/guest";
 import { RagError } from "@/lib/rag/http";
-import { proxyPath, ragPaths } from "@/lib/rag/paths";
+import { isDocumentPdf, proxyPath, ragPaths } from "@/lib/rag/paths";
 import { fetchRag } from "@/lib/rag/server";
 
 type Context = { params: Promise<{ path: string[] }> };
@@ -29,6 +30,7 @@ async function relay(request: Request, context: Context): Promise<Response> {
   if (!path) return Response.json({ detail: "Unknown API route." }, { status: 404 });
 
   const isFigure = path.startsWith("/v1/images/");
+  const isPdf = isDocumentPdf(path);
   const isStream = path === ragPaths.stream;
   const asks = isStream || path === ragPaths.allowance;
   const isPost = request.method === "POST";
@@ -72,7 +74,22 @@ async function relay(request: Request, context: Context): Promise<Response> {
       body: isPost ? await request.text() : undefined,
       headers,
       signal: request.signal,
+      // The API answers with a short-lived signed link to storage. Hand that redirect to the
+      // browser rather than following it here, so the PDF goes from storage to the browser
+      // and never through this server.
+      redirect: isPdf ? "manual" : undefined,
     });
+    if (isPdf && upstream.status === 302) {
+      const location = upstream.headers.get("location") || "";
+      await upstream.body?.cancel();
+      if (!location.startsWith("https://")) {
+        return Response.json({ detail: "Unexpected response from the RAG API." }, { status: 502 });
+      }
+      return new Response(null, {
+        status: 302,
+        headers: { Location: location, "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
+      });
+    }
     const type = upstream.headers.get("content-type") || "";
     // A figure URL is also opened directly from the evidence viewer.
     if (isFigure && upstream.ok && !/^image\/(?:jpeg|png|gif|webp|bmp|tiff|avif)(?:;|$)/i.test(type)) {
@@ -112,7 +129,7 @@ async function relay(request: Request, context: Context): Promise<Response> {
   }
 }
 
-/** Read the health check, the document list, the provider catalogue, or one image. */
+/** Read the health check, the document list, the provider catalogue, one image, or a PDF's redirect. */
 export async function GET(request: Request, context: Context): Promise<Response> {
   return relay(request, context);
 }

@@ -17,7 +17,8 @@ export async function fetchRag(path: string, init?: RequestInit, params?: URLSea
     }
     base.pathname = base.pathname.replace(/\/$/, "") + path;
     base.search = params?.toString() ?? "";
-    return await fetch(base, { ...init, cache: "no-store", redirect: "error" });
+    // Redirects are refused unless the caller asks to see them (the PDF route answers with one).
+    return await fetch(base, { ...init, cache: "no-store", redirect: init?.redirect ?? "error" });
   } catch (error) {
     if (init?.signal?.aborted && init.signal.reason?.name !== "TimeoutError") throw error;
     throw new RagError(502, "Could not reach the RAG API. Check that the backend is running.");

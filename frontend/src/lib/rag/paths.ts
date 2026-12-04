@@ -1,6 +1,8 @@
 /** Keep API routing and figure addressing independent of view components. */
 
 const figurePathPattern = /^\/v1\/images\/[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}\/\d+$/i;
+/** A document id is its PDF's file name without ``.pdf``: letters, digits, ``_`` and ``-``. */
+const documentPdfPattern = /^\/v1\/documents\/[\w-]+\/pdf$/;
 
 export const ragPaths = {
   health: "/health",
@@ -10,7 +12,13 @@ export const ragPaths = {
   stream: "/v1/query/stream",
   allowance: "/v1/allowance",
   documentChunks: (id: string) => `/v1/documents/${encodeURIComponent(id)}/chunks`,
+  documentPdf: (id: string) => `/v1/documents/${encodeURIComponent(id)}/pdf`,
 };
+
+/** Whether a path is a document's PDF route, which answers with a redirect to storage. */
+export function isDocumentPdf(path: string): boolean {
+  return documentPdfPattern.test(path);
+}
 
 /** Return a same-origin figure URL for a stable path from the API. */
 export function figureSrc(path: string): string | null {
@@ -27,5 +35,6 @@ export function proxyPath(method: string, parts: string[]): string | null {
   if (method !== "GET") return null;
   if (path === ragPaths.health && parts.length === 1) return path;
   if ((path === ragPaths.providers || path === ragPaths.documents || path === ragPaths.allowance) && parts.length === 2) return path;
+  if (parts.length === 4 && isDocumentPdf(path)) return path;
   return parts.length === 4 && figureSrc(path) ? path : null;
 }
