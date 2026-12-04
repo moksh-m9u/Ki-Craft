@@ -17,7 +17,9 @@ export function DocumentList({ documents }: { documents: IndexedDocument[] }) {
           <li key={document.id} className="document-card">
             <div className="document-name">
               {/* The card's whole area opens the document through this link's stretched ::after. */}
-              <Link href={documentHref(document.id)} prefetch={false} className="document-link"><strong>{document.name ?? document.id}</strong></Link>
+              <Link href={documentHref(document.id)} prefetch={false} className="document-link">
+                <strong>{document.name ?? document.id}</strong>
+              </Link>
               <span aria-hidden="true">↗</span>
             </div>
             {info && (

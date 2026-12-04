@@ -100,7 +100,11 @@ function block(lines: string[], index: number, cite?: Citation, figure?: Citatio
     if (lines.length > 1 && first.includes("|") && splitRow(lines[1]).every((cell) => /^:?-{3,}:?$/.test(cell))) {
       return <div className="table-scroll"><table>
         <thead><tr>{splitRow(first).map((cell, column) => <th key={column} scope="col">{inline(cell, link)}</th>)}</tr></thead>
-        <tbody>{lines.slice(2).map((line, row) => <tr key={row}>{splitRow(line).map((cell, column) => <td key={column}>{inline(cell, link)}</td>)}</tr>)}</tbody>
+        <tbody>
+          {lines.slice(2).map((line, row) => (
+            <tr key={row}>{splitRow(line).map((cell, column) => <td key={column}>{inline(cell, link)}</td>)}</tr>
+          ))}
+        </tbody>
       </table></div>;
     }
     return <p>{inline(lines.join("\n"), link)}</p>;

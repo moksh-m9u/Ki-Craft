@@ -84,7 +84,14 @@ export function BoardInspector({ children }: { children: ReactNode }) {
             </div>
             <div className="board-stage" data-inspecting={(ready && progress >= 31) || undefined}>
               <div className="board-art">
-                <img className="board-poster" src="/kicraft/feather-poster.png" alt="An angled view of the assembled Feather RP2040 circuit board" width="617" height="547" fetchPriority="high" />
+                <img
+                  className="board-poster"
+                  src="/kicraft/feather-poster.png"
+                  alt="An angled view of the assembled Feather RP2040 circuit board"
+                  width="617"
+                  height="547"
+                  fetchPriority="high"
+                />
                 <canvas ref={canvas} aria-hidden="true" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag}
                   onPointerCancel={() => { cancelDrag(); controls.current?.hover(null); }}
                   onPointerLeave={() => { if (!drag.current) controls.current?.hover(null); }} />
@@ -110,7 +117,9 @@ export function BoardInspector({ children }: { children: ReactNode }) {
             {wideLayout && status !== "loading" && (
               <figcaption className="board-caption">
                 <div className="board-controls">
-                  <p className="board-note" aria-live="polite">{status === "stills" ? "Interactive view unavailable. Showing the assembled board." : boardInstructions}</p>
+                  <p className="board-note" aria-live="polite">
+                    {status === "stills" ? "Interactive view unavailable. Showing the assembled board." : boardInstructions}
+                  </p>
                 </div>
               </figcaption>
             )}

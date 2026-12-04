@@ -19,4 +19,12 @@ export type Section = {
   numbers?: ReactNode;
 };
 
-export const groups = ["Start here", "Search methods", "Query variants", "Answers", "Choosing parts", "Tried and dropped", "Where it leads"];
+export const groups = [
+  "Start here",
+  "Search methods",
+  "Query variants",
+  "Answers",
+  "Choosing parts",
+  "Tried and dropped",
+  "Where it leads",
+];

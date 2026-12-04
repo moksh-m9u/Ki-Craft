@@ -125,7 +125,17 @@ export function PdfViewer({ source, target, status }: Props) {
         <div className="pdf-toolbar-end">
           <a className="pdf-open" href={documentPdfSrc(source)} target="_blank" rel="noreferrer" title="Open the PDF in a new tab">
             Open
-            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              aria-hidden="true"
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M9 3h4v4M13 3 7.5 8.5M12 9.5V13H3V4h3.5" />
             </svg>
           </a>

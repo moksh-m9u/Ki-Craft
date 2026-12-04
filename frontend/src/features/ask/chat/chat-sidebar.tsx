@@ -21,10 +21,20 @@ type Props = {
 export function ChatSidebar({ questions, selected, onNewChat, onSelect, newChatKeys, onAppearance }: Props) {
   return (
     <aside className="workspace-sidebar" id="chat-sidebar" aria-label="Workspace navigation">
-      <button className="button new-chat" type="button" title={`New chat (${newChatKeys})`} aria-keyshortcuts="Control+Shift+O Meta+Shift+O" onClick={onNewChat}><span aria-hidden="true">+</span> New chat</button>
+      <button
+        className="button new-chat"
+        type="button"
+        title={`New chat (${newChatKeys})`}
+        aria-keyshortcuts="Control+Shift+O Meta+Shift+O"
+        onClick={onNewChat}
+      >
+        <span aria-hidden="true">+</span> New chat
+      </button>
       <Link className="library-nav" href="/library" prefetch={false}>
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.25">
-          <rect x="2.75" y="3.25" width="4" height="11.5" rx=".7" /><rect x="7" y="3.25" width="3.75" height="11.5" rx=".7" /><path d="m11 4 3.2-.65 2.2 10.5-3.2.65z" />
+          <rect x="2.75" y="3.25" width="4" height="11.5" rx=".7" />
+          <rect x="7" y="3.25" width="3.75" height="11.5" rx=".7" />
+          <path d="m11 4 3.2-.65 2.2 10.5-3.2.65z" />
         </svg>
         Document library
       </Link>

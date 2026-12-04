@@ -34,7 +34,16 @@ export type EvaluationData = {
     }[];
     example: {
       id: string; question: string; expected: string; key_facts: string[];
-      runs: { run: string; label: string; answer: string; chunks: string[]; retrieval_hit: boolean; grade: string; reason: string; key_facts_found: number | null }[];
+      runs: {
+        run: string;
+        label: string;
+        answer: string;
+        chunks: string[];
+        retrieval_hit: boolean;
+        grade: string;
+        reason: string;
+        key_facts_found: number | null;
+      }[];
     };
   };
   selection: {

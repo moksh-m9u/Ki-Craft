@@ -3,7 +3,18 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { chunkName, data, formatInterval, methodLabel, methods, questionTypes, strategy, variantLabel, variants, type QuestionType } from "../data";
+import {
+  chunkName,
+  data,
+  formatInterval,
+  methodLabel,
+  methods,
+  questionTypes,
+  strategy,
+  variantLabel,
+  variants,
+  type QuestionType,
+} from "../data";
 import { methodTone, ToneLegend, Bars } from "./shared";
 
 /** Shade a percentage cell on a five-step blue scale (evaluation.css, --heat-1 to --heat-5), so the best strategies stand out. */
@@ -53,8 +64,10 @@ export function StrategyGrid() {
         </table>
       </div>
       <figcaption>
-        Share of questions whose answer chunks are among the {data.retrieval.final_k} the model receives. Outlined: MMR, the old live search, and the best with no
-        model call. &ldquo;Similarity, 8 chunks&rdquo; gives the model 8 chunks, so it is not a fair match for the others. Not stated and selection have 13 and 6
+        Share of questions whose answer chunks are among the {data.retrieval.final_k} the model receives. Outlined: MMR, the old live
+                search, and the best with no
+        model call. &ldquo;Similarity, 8 chunks&rdquo; gives the model 8 chunks, so it is not a fair match for the others. Not stated
+                and selection have 13 and 6
         questions, so one question moves them by 8 and 17 points.
       </figcaption>
     </figure>
@@ -71,7 +84,10 @@ export function MethodOverview() {
       <h3>Retrieval hit rate at 5, by search method</h3>
       <ToneLegend tones={[["hybrid", "Hybrid search"], ["baseline", "MMR, the old live search"], ["other", "Other methods"]]} />
       <Bars rows={rows} />
-      <figcaption>Share of the {data.golden_set.questions} questions whose answer chunk is among the {data.retrieval.final_k} chunks the model receives, searching with the question as typed.</figcaption>
+      <figcaption>
+              Share of the {data.golden_set.questions} questions whose answer chunk is among the {data.retrieval.final_k} chunks
+              the model receives, searching with the question as typed.
+            </figcaption>
     </figure>
   );
 }
@@ -98,7 +114,14 @@ export function VariantNumbers({ variant }: { variant: string }) {
     <div className="eval-numbers">
       <h3>{variantLabel(variant)} against the question as typed</h3>
       <table className="eval-table">
-        <thead><tr><th scope="col">Method</th><th scope="col">Question</th><th scope="col">{variantLabel(variant)}</th><th scope="col">Change</th></tr></thead>
+        <thead>
+                  <tr>
+                    <th scope="col">Method</th>
+                    <th scope="col">Question</th>
+                    <th scope="col">{variantLabel(variant)}</th>
+                    <th scope="col">Change</th>
+                  </tr>
+                </thead>
         <tbody>
           {methods.map((m) => {
             const base = strategy(m.key, "question").all;
@@ -122,7 +145,13 @@ export function IntervalList() {
   const heldOut = new Map(data.retrieval.held_out.against_live.map((row) => [`${row.method}/${row.variant}`, row]));
   return (
     <table className="eval-table">
-      <thead><tr><th scope="col">Against MMR (old live search)</th><th scope="col">All {data.golden_set.questions}</th><th scope="col">Held out ({data.retrieval.held_out.questions})</th></tr></thead>
+      <thead>
+                <tr>
+                  <th scope="col">Against MMR (old live search)</th>
+                  <th scope="col">All {data.golden_set.questions}</th>
+                  <th scope="col">Held out ({data.retrieval.held_out.questions})</th>
+                </tr>
+              </thead>
       <tbody>
         {data.retrieval.against_live.map((row) => {
           const other = heldOut.get(`${row.method}/${row.variant}`);
@@ -146,7 +175,14 @@ export function RankedLists() {
     <div className="eval-rankings">
       <section>
         <h4>Embedding search (meaning)</h4>
-        <ol>{dense.map((c) => <li key={chunkName(c)} data-relevant={c.relevant || undefined}><span>{chunkName(c)}</span><small>{c.similarity.toFixed(3)}</small></li>)}</ol>
+        <ol>
+                  {dense.map((c) => (
+                    <li key={chunkName(c)} data-relevant={c.relevant || undefined}>
+                      <span>{chunkName(c)}</span>
+                      <small>{c.similarity.toFixed(3)}</small>
+                    </li>
+                  ))}
+                </ol>
         <p>Cosine similarity. The answer chunk is 6th, one place too low.</p>
       </section>
       <section>
@@ -188,13 +224,21 @@ export function WordWeights() {
 export function RrfArithmetic() {
   return (
     <table className="eval-table">
-      <thead><tr><th scope="col">Chunk</th><th scope="col">Embedding rank</th><th scope="col">BM25 rank</th><th scope="col">Score</th></tr></thead>
+      <thead>
+              <tr>
+                <th scope="col">Chunk</th>
+                <th scope="col">Embedding rank</th>
+                <th scope="col">BM25 rank</th>
+                <th scope="col">Score</th>
+              </tr>
+            </thead>
       <tbody>
         {data.retrieval.example.hybrid.map((c) => (
           <tr key={chunkName(c)} data-relevant={c.relevant || undefined}>
             <th scope="row">{chunkName(c)}</th><td>{c.dense_rank ?? "-"}</td><td>{c.keyword_rank ?? "-"}</td>
             <td>
-              {[c.dense_rank, c.keyword_rank].filter((r): r is number => r !== null).map((r) => `1/(60+${r})`).join(" + ")} = {c.rrf.toFixed(4)}
+              {[c.dense_rank, c.keyword_rank].filter((r): r is number => r !== null).map((r) => `1/(60+${r})`).join(" + ")}{" "}
+                            = {c.rrf.toFixed(4)}
             </td>
           </tr>
         ))}

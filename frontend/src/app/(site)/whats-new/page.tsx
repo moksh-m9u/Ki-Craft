@@ -6,7 +6,11 @@ import { changelog } from "@/lib/content/changelog";
 import { publicMetadata } from "@/lib/content/site";
 import "./whats-new.css";
 
-export const metadata = publicMetadata("/whats-new", "What's new", "Recent changes to KiCraft, the PCB design copilot that answers from electronics datasheets.");
+export const metadata = publicMetadata(
+  "/whats-new",
+  "What's new",
+  "Recent changes to KiCraft, the PCB design copilot that answers from electronics datasheets.",
+);
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 

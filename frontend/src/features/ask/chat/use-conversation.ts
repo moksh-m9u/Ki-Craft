@@ -97,7 +97,10 @@ export function useConversation() {
       if (signal.aborted) return;
       update(id, {
         stage: "error",
-        error: error instanceof RagError ? error : new RagError(0, "The request was interrupted. Try asking again.", undefined, "connection_lost"),
+        error:
+          error instanceof RagError
+            ? error
+            : new RagError(0, "The request was interrupted. Try asking again.", undefined, "connection_lost"),
         seconds: elapsed(),
       });
     } finally {

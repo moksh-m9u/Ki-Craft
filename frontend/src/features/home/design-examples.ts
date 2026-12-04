@@ -26,7 +26,8 @@ export const designExamples: Example[] = [
     part: "LM2596",
     document: "lm2596",
     question: questions.referenceCircuit,
-    answer: "The Texas Instruments reference circuit converts an unregulated 12 V input to a 5 V, 3 A output. It uses the fixed 5 V version of the regulator.",
+    answer: "The Texas Instruments reference circuit converts an unregulated 12 V input to a 5 V, 3 A output. " +
+          "It uses the fixed 5 V version of the regulator.",
     facts: [
       ["Inductor", "33 µH"],
       ["Catch diode", "1N5824"],
@@ -48,8 +49,10 @@ export const designExamples: Example[] = [
     part: "LM555",
     document: "lm555",
     question: questions.loadCurve,
-    answer: "The plot shows the difference between the supply voltage and the high output voltage. That drop increases as the timer sources more current.",
-    note: "Choose the curve for your temperature before reading across to the voltage axis. Figure 3 plots three temperatures for supplies from 5 V to 15 V.",
+    answer: "The plot shows the difference between the supply voltage and the high output voltage. " +
+          "That drop increases as the timer sources more current.",
+    note: "Choose the curve for your temperature before reading across to the voltage axis. " +
+          "Figure 3 plots three temperatures for supplies from 5 V to 15 V.",
     source: "LM555 datasheet, Figure 3",
     evidence: {
       image: "/kicraft/lm555-characteristic-3.jpg",
@@ -78,7 +81,8 @@ export const designExamples: Example[] = [
     part: "LM2596",
     document: "lm2596",
     question: questions.packageDimensions,
-    answer: "The datasheet lists nominal body sizes for the five-pin TO-220 and TO-263 versions. Use the package code to match the drawing to the part you’ll order.",
+    answer: "The datasheet lists nominal body sizes for the five-pin TO-220 and TO-263 versions. " +
+          "Use the package code to match the drawing to the part you’ll order.",
     note: "For land pattern and clearance checks, use the detailed package drawing.",
     source: "LM2596 datasheet, package information",
     evidence: {

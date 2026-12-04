@@ -20,7 +20,9 @@ export function FeatureRail({ children }: { children: ReactNode }) {
     const rail = viewport.current!;
     const range = slider.current!;
     const cards = Array.from(rail.querySelectorAll("li"));
-    const spacious = matchMedia("(min-width: 960px) and (min-height: 680px) and (hover: hover) and (prefers-reduced-motion: no-preference)");
+    const spacious = matchMedia(
+      "(min-width: 960px) and (min-height: 680px) and (hover: hover) and (prefers-reduced-motion: no-preference)",
+    );
     let pinned = false;
     let distance = 0;
     let travel = 0;

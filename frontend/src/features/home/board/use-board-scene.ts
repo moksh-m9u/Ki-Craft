@@ -66,7 +66,13 @@ function placeChapterText(texts: NodeListOf<HTMLElement>, pose: number, current:
 }
 
 /** Draw the lit route along the projected trace, revealed up to ``reveal``, or hide it. */
-function drawRoute(route: SVGPathElement, trace: NonNullable<Projection>["trace"] | null, reveal: number, opacity: number, reduced: boolean): void {
+function drawRoute(
+  route: SVGPathElement,
+  trace: NonNullable<Projection>["trace"] | null,
+  reveal: number,
+  opacity: number,
+  reduced: boolean,
+): void {
   if (!trace?.length) {
     route.setAttribute("opacity", "0");
     return;

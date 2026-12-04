@@ -9,7 +9,8 @@ export const metadata = publicMetadata(
   "Every search and answering approach KiCraft tried on 82 datasheet questions, what each one means, a worked example, and what it scored.",
   {
     url: "/kicraft/evaluation-share-card.jpg",
-    alt: "The KiCraft evaluation page: answer correctness 62% to 79%, retrieval hit rate at 5 from 63% to 85%, and the hit rate of every search method.",
+    alt: "The KiCraft evaluation page: answer correctness 62% to 79%, retrieval hit rate at 5 from 63% to 85%, and the " +
+          "hit rate of every search method.",
   },
 );
 

@@ -89,8 +89,19 @@ export function Citation({ label, target, onOpen }: Props) {
           onOpen();
         }}>{label}</button>
       {open && (
-        <span className="citation-preview" role="tooltip" id={id} ref={card} data-below={below || undefined} style={{ translate: `${shift}px 0` }}>
-          <span className="citation-preview-head"><strong>{label}</strong>{name}{target.kind === "figure" && ` · figure from ${target.chunkLabel}`}</span>
+        <span
+          className="citation-preview"
+          role="tooltip"
+          id={id}
+          ref={card}
+          data-below={below || undefined}
+          style={{ translate: `${shift}px 0` }}
+        >
+          <span className="citation-preview-head">
+            <strong>{label}</strong>
+            {name}
+            {target.kind === "figure" && ` · figure from ${target.chunkLabel}`}
+          </span>
           {target.kind === "chunk"
             ? <span className="citation-preview-text">{excerpt(target.text) || "This passage has no text, only tables or figures."}</span>
             : figureSrc(target.url) && <img src={figureSrc(target.url)!} alt="" loading="lazy" decoding="async" />}

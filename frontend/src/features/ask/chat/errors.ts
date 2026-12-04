@@ -44,12 +44,21 @@ export function friendlyError(error: RagError): FriendlyError {
     case "provider_timeout":
       return { message: "The model is busy right now. Try again in a few seconds.", retry: true };
     case "output_budget_spent":
-      return { message: "The model ran out of room before finishing. Try a narrower question, or raise Max output tokens if you use your own model.", retry: false };
+      return {
+        message:
+          "The model ran out of room before finishing. Try a narrower question, or raise Max output tokens if you use your own model.",
+        retry: false,
+      };
     case "connection_lost":
       return { message: "The connection to KiCraft dropped. The server may be waking up; try again in a moment.", retry: true };
   }
   if (status === 401) return { message: detail || "Sign in to ask a question.", retry: false };
-  if (status === 0) return { message: "The connection to KiCraft dropped. The server may be waking up; try again in a moment.", retry: true };
+  if (status === 0) {
+    return {
+      message: "The connection to KiCraft dropped. The server may be waking up; try again in a moment.",
+      retry: true,
+    };
+  }
   if (status === 422) return { message: detail, retry: false };
   if (status >= 500) return { message: "Something went wrong while answering. Try again.", retry: true };
   return { message: detail, retry: false };

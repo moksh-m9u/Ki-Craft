@@ -65,7 +65,10 @@ export function CircuitBackdrop({ variant = "routes", layer = "base" }: {
         )}
         {board && (
           <g className="circuit-parts">
-            {!lit && board.pours.map((pour) => <rect key={`pour-${pour.x},${pour.y}`} className="circuit-pour" {...pour} rx="10" fill={`url(#${hatch})`} />)}
+            {!lit &&
+              board.pours.map((pour) => (
+                <rect key={`pour-${pour.x},${pour.y}`} className="circuit-pour" {...pour} rx="10" fill={`url(#${hatch})`} />
+              ))}
             {!lit && board.outlines.map((box) => <rect key={`outline-${box.x},${box.y}`} className="circuit-silk" {...box} rx="3" />)}
             {board.pads.map((pad) => <rect key={`pad-${pad.x},${pad.y}`} className="circuit-pad" {...pad} rx="2" />)}
             {board.vias.map(({ x, y }) => <circle key={`via-${x},${y}`} className="circuit-via" cx={x} cy={y} r="6" />)}

@@ -52,7 +52,9 @@ export function Composer({ draft, onChange, onSubmit, onStop, onSettings, mode, 
           placeholder="Ask about a part or circuit…"
           aria-describedby={[questionLimit && "question-limit", missing.length && "missing-parts"].filter(Boolean).join(" ") || undefined}
           aria-keyshortcuts="/"
-          onChange={(event) => onChange(questionLimit ? Array.from(event.target.value).slice(0, questionLimit).join("") : event.target.value)}
+          onChange={(event) =>
+            onChange(questionLimit ? Array.from(event.target.value).slice(0, questionLimit).join("") : event.target.value)
+          }
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
               event.preventDefault();
@@ -69,20 +71,50 @@ export function Composer({ draft, onChange, onSubmit, onStop, onSettings, mode, 
           </button>
           <div className="composer-send">
             {questionLimit && (
-              <span id="question-limit" title={`${count} of ${questionLimit} characters`} className="char-meter" data-near-limit={count >= questionLimit * .9}>
+              <span
+                id="question-limit"
+                title={`${count} of ${questionLimit} characters`}
+                className="char-meter"
+                data-near-limit={count >= questionLimit * .9}
+              >
                 <span className="sr-only">Question character limit used </span>{Math.round(count / questionLimit * 100)}%
               </span>
             )}
             {running
-              ? <button type="button" className="send-button" aria-label="Stop response" title="Stop (Esc)" aria-keyshortcuts="Escape" onClick={onStop}><span aria-hidden="true">■</span></button>
-              : <button type="submit" className="send-button" aria-label={mode === "answer" ? "Send question" : "Retrieve sources"} disabled={!draft.trim()}><span aria-hidden="true">↑</span></button>}
+              ? (
+                <button
+                  type="button"
+                  className="send-button"
+                  aria-label="Stop response"
+                  title="Stop (Esc)"
+                  aria-keyshortcuts="Escape"
+                  onClick={onStop}
+                >
+                  <span aria-hidden="true">■</span>
+                </button>
+              )
+              : (
+                <button
+                  type="submit"
+                  className="send-button"
+                  aria-label={mode === "answer" ? "Send question" : "Retrieve sources"}
+                  disabled={!draft.trim()}
+                >
+                  <span aria-hidden="true">↑</span>
+                </button>
+              )}
           </div>
         </div>
       </form>
       {missing.length > 0 && (
         <p className="missing-parts" id="missing-parts">
-          {listParts(missing)} {missing.length > 1 ? "aren’t" : "isn’t"} in the library yet, so the answer will likely say the datasheets do not state it.
-          {" "}You can still ask, or <a href={datasheetRequestHref(missing[0])} target="_blank" rel="noreferrer">request {missing.length > 1 ? "a datasheet" : "its datasheet"}</a>.
+          {listParts(missing)} {missing.length > 1 ? "aren’t" : "isn’t"} in the library yet, so the answer will likely say the
+          datasheets do not state it.
+          {" "}
+          You can still ask, or{" "}
+          <a href={datasheetRequestHref(missing[0])} target="_blank" rel="noreferrer">
+            request {missing.length > 1 ? "a datasheet" : "its datasheet"}
+          </a>.
         </p>
       )}
     </div>

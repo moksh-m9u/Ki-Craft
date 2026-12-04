@@ -73,7 +73,10 @@ export function createPcbScene(canvas: HTMLCanvasElement, data: BoardData, label
   const parts = data.parts.map(([reference, kind, x, y, angle, size], index) => {
     const cx = x - boardWidth / 2, cy = y - boardHeight / 2;
     const delay = .26 + .24 * Math.hypot(x - originX, y - originY) / diagonal;
-    return { reference, mesh: meshes[kind], cx, cy, angle: angle * Math.PI / 180, size, motion: partMotion(reference, cx, cy, index, delay) };
+    return {
+      reference, mesh: meshes[kind], cx, cy, angle: angle * Math.PI / 180, size,
+      motion: partMotion(reference, cx, cy, index, delay),
+    };
   });
   const shadow = createShadowTarget(gl);
   const lightView = rotationMatrix(-.43, 0, .52);

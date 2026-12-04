@@ -4,7 +4,9 @@ import type { Metadata } from "next";
 
 export const siteName = "KiCraft";
 export const repositoryUrl = "https://github.com/moksh-m9u/Ki-Craft";
-export const siteDescription = "A PCB design copilot that answers from electronics datasheets. Check part specs, reference circuits, and the figures and tables behind each answer.";
+export const siteDescription =
+  "A PCB design copilot that answers from electronics datasheets. Check part specs, reference circuits, and the figures " +
+  "and tables behind each answer.";
 /** A link preview image, 1200 x 630 (the size chat apps and social sites expect), and its alt text. */
 export type ShareImage = { url: string; alt: string };
 

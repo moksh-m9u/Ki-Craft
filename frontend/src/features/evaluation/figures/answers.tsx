@@ -1,4 +1,7 @@
-/** Figures for the answer sections: the answer overview, one question's answers compared, the runs' numbers, and the reference-free judge's ROC. */
+/**
+ * Figures for the answer sections: the answer overview, one question's answers compared, the runs' numbers, and the
+ * reference-free judge's ROC.
+ */
 
 "use client";
 
@@ -25,7 +28,10 @@ export function AnswerOverview() {
           }))} />
         </div>
       ))}
-      <figcaption>Real answers graded correct against the expected answer by {data.answers.grader}, with each search over the whole library.</figcaption>
+      <figcaption>
+              Real answers graded correct against the expected answer by {data.answers.grader}, with each search over the whole
+              library.
+            </figcaption>
     </figure>
   );
 }
@@ -65,8 +71,20 @@ export function AnswerNumbers() {
         <tbody>
           <tr><th scope="row">Answer chunks reached the model</th>{runs.map((r) => <td key={r.run}>{r.retrieval}%</td>)}</tr>
           <tr><th scope="row">Key facts found</th>{runs.map((r) => <td key={r.run}>{r.key_facts}%</td>)}</tr>
-          <tr><th scope="row">Grader agrees with fact check</th>{runs.map((r) => <td key={r.run}>{r.agreement.agree} of {r.agreement.decisive}</td>)}</tr>
-          <tr><th scope="row">Input tokens per answer</th>{runs.map((r) => <td key={r.run}>{r.input_tokens.toLocaleString("en-US")}</td>)}</tr>
+          <tr>
+                      <th scope="row">Grader agrees with fact check</th>
+                      {runs.map((r) => (
+                        <td key={r.run}>
+                          {r.agreement.agree} of {r.agreement.decisive}
+                        </td>
+                      ))}
+                    </tr>
+          <tr>
+                      <th scope="row">Input tokens per answer</th>
+                      {runs.map((r) => (
+                        <td key={r.run}>{r.input_tokens.toLocaleString("en-US")}</td>
+                      ))}
+                    </tr>
           <tr><th scope="row">Figures sent, cited</th>{runs.map((r) => <td key={r.run}>{r.figures_sent}, {r.figures_cited}</td>)}</tr>
         </tbody>
       </table>
@@ -75,14 +93,23 @@ export function AnswerNumbers() {
 }
 
 /**
- * ROC points of the reference-free judge (kaushik-harsh-99/Qwen3.5-2B-RAG-Decision, revision bd32c68), as [false positive rate, true positive rate].
+ * ROC points of the reference-free judge (kaushik-harsh-99/Qwen3.5-2B-RAG-Decision, revision bd32c68), as
+ * [false positive rate, true positive rate].
  *
  * Its scores of the 81 recorded MMR answers (results file removed in commit 1357b31, still in 009f313) against labels made
  * on 3 December 2026: each answer re-graded by the current reference-based grader, and each retrieval hit recomputed with today's rules.
  */
 const judgeRoc = {
-  relevance: [[0, 0], [0, 0.098], [0.133, 0.471], [0.167, 0.569], [0.2, 0.667], [0.3, 0.765], [0.3, 0.863], [0.333, 0.902], [0.367, 0.922], [0.467, 0.941], [0.9, 0.98], [0.967, 1], [1, 1]],
-  correctness: [[0, 0], [0, 0.08], [0.032, 0.1], [0.065, 0.14], [0.065, 0.24], [0.097, 0.3], [0.097, 0.32], [0.129, 0.34], [0.226, 0.36], [0.226, 0.4], [0.258, 0.42], [0.258, 0.5], [0.29, 0.5], [0.29, 0.52], [0.355, 0.66], [0.419, 0.72], [0.452, 0.74], [0.516, 0.76], [0.548, 0.8], [0.742, 0.86], [0.774, 0.88], [0.806, 0.88], [0.968, 0.96], [1, 0.96], [1, 1]],
+  relevance: [
+    [0, 0], [0, 0.098], [0.133, 0.471], [0.167, 0.569], [0.2, 0.667], [0.3, 0.765], [0.3, 0.863], [0.333, 0.902],
+    [0.367, 0.922], [0.467, 0.941], [0.9, 0.98], [0.967, 1], [1, 1],
+  ],
+  correctness: [
+    [0, 0], [0, 0.08], [0.032, 0.1], [0.065, 0.14], [0.065, 0.24], [0.097, 0.3], [0.097, 0.32], [0.129, 0.34],
+    [0.226, 0.36], [0.226, 0.4], [0.258, 0.42], [0.258, 0.5], [0.29, 0.5], [0.29, 0.52], [0.355, 0.66], [0.419, 0.72],
+    [0.452, 0.74], [0.516, 0.76], [0.548, 0.8], [0.742, 0.86], [0.774, 0.88], [0.806, 0.88], [0.968, 0.96], [1, 0.96],
+    [1, 1],
+  ],
 };
 
 /** The judge's two ROC curves: how well its context-relevance and answer-correctness scores separate what they should. */
@@ -100,7 +127,10 @@ export function JudgeRoc() {
         <li data-line="chance">Chance: AUC 0.50</li>
       </ul>
       <svg className="eval-roc" viewBox={`0 0 ${left + size + 16} ${top + size + 44}`} role="img"
-        aria-label="ROC curves: the context relevance score separates retrieval hits from misses with AUC 0.82; the answer correctness score separates right from wrong answers with AUC 0.67; chance is 0.50.">
+        aria-label={
+                  "ROC curves: the context relevance score separates retrieval hits from misses with AUC 0.82; the answer correctness " +
+                  "score separates right from wrong answers with AUC 0.67; chance is 0.50."
+                }>
         {ticks.map((t) => <g key={t}>
           <line className="eval-roc-grid" x1={left} x2={left + size} y1={top + (1 - t) * size} y2={top + (1 - t) * size} />
           <line className="eval-roc-grid" x1={left + t * size} x2={left + t * size} y1={top} y2={top + size} />
@@ -111,11 +141,16 @@ export function JudgeRoc() {
         <line className="eval-roc-chance" x1={left} y1={top + size} x2={left + size} y2={top} />
         <polyline className="eval-roc-correctness" points={line(judgeRoc.correctness)} />
         <polyline className="eval-roc-relevance" points={line(judgeRoc.relevance)} />
-        <text className="eval-roc-axis" x={left + size / 2} y={top + size + 36} textAnchor="middle">False positive rate: bad cases it passes</text>
-        <text className="eval-roc-axis" transform={`translate(12 ${top + size / 2}) rotate(-90)`} textAnchor="middle">True positive rate: good cases it passes</text>
+        <text className="eval-roc-axis" x={left + size / 2} y={top + size + 36} textAnchor="middle">
+                  False positive rate: bad cases it passes
+                </text>
+        <text className="eval-roc-axis" transform={`translate(12 ${top + size / 2}) rotate(-90)`} textAnchor="middle">
+                  True positive rate: good cases it passes
+                </text>
       </svg>
       <figcaption>
-        Each curve moves the judge&rsquo;s cutoff from strict (bottom left) to lenient (top right). The shaded area under the blue curve is its
+        Each curve moves the judge&rsquo;s cutoff from strict (bottom left) to lenient (top right). The shaded area under the
+                blue curve is its
         AUC: the chance that a random good case scores above a random bad one. 81 answers from the old MMR search; labels from the current
         grader and today&rsquo;s hit rule.
       </figcaption>

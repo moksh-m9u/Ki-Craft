@@ -142,10 +142,29 @@ function Introduction() {
 
       <h2>Words used on this page</h2>
       <dl className="doc-terms">
-        <div><dt>Chunk</dt><dd>One passage of a datasheet: a section of text, a table or a figure with its caption. The library holds 310 of them across six datasheets. Each was summarised by a vision model when it was added.</dd></div>
-        <div><dt>Golden set</dt><dd>{data.golden_set.questions} questions written for this evaluation ({counts.text} about text, {counts.table} about tables, {counts.figure} about figures, {counts.not_stated} whose honest answer is &ldquo;not stated&rdquo;, {counts.selection} asking which part to choose). Each has its expected answer, the key values a correct answer must contain, and the chunks that hold it. The owner reviewed every one.</dd></div>
+        <div>
+          <dt>Chunk</dt>
+          <dd>
+            One passage of a datasheet: a section of text, a table or a figure with its caption. The library holds 310 of them
+            across six datasheets. Each was summarised by a vision model when it was added.
+          </dd>
+        </div>
+        <div>
+          <dt>Golden set</dt>
+          <dd>
+            {data.golden_set.questions} questions written for this evaluation ({counts.text} about text, {counts.table} about
+            tables, {counts.figure} about figures, {counts.not_stated} whose honest answer is &ldquo;not stated&rdquo;,{" "}
+            {counts.selection} asking which part to choose). Each has its expected answer, the key values a correct answer must
+            contain, and the chunks that hold it. The owner reviewed every one.
+          </dd>
+        </div>
         <div><dt>Search method</dt><dd><em>How</em> the library is searched: by meaning (embeddings), by words (BM25), or both.</dd></div>
-        <div><dt>Query variant</dt><dd><em>What</em> is searched for: the question as typed, or a version of it a model rewrote first.</dd></div>
+        <div>
+          <dt>Query variant</dt>
+          <dd>
+            <em>What</em> is searched for: the question as typed, or a version of it a model rewrote first.
+          </dd>
+        </div>
       </dl>
 
       <h2>What we measure</h2>
@@ -168,15 +187,18 @@ function Introduction() {
         <Measure name="Hit rate by question type"
           asks="Where does a method win or fail?"
           scored="The same hit rate, counted separately for text, table, figure, not-stated and selection questions."
-          example={<>MMR finds the answer for {strategy("mmr 0.5 (live)", "question").by_type.table}% of table questions; hybrid search for{" "}
+          example={<>MMR finds the answer for {strategy("mmr 0.5 (live)", "question").by_type.table}% of table questions;{" "}
+                      hybrid search for{" "}
             {strategy("hybrid", "question").by_type.table}%.</>}
           why="An overall number can hide a method that is good at text and bad at tables." />
         <Measure name="Mean reciprocal rank (MRR)"
           asks="How high does the evidence rank, not just whether it made the top 5?"
-          scored={<>A question scores 1 when the first sufficient chunk is ranked 1st, &frac12; when 2nd, &#8531; when 3rd, and 0 when it is not
+          scored={<>A question scores 1 when the first sufficient chunk is ranked 1st, &frac12; when 2nd, &#8531; when
+                      3rd, and 0 when it is not
             in the top 20. The scores are averaged. 1.0 would mean always first.</>}
           example={<>By embedding similarity chunk 8 is 6th, so &#8537; &asymp; 0.17; hybrid search puts it 1st, so 1.</>}
-          result={`${strategy("similarity", "question").mrr.toFixed(2)} for embedding search, ${strategy("hybrid", "question").mrr.toFixed(2)} for hybrid search`}
+          result={`${strategy("similarity", "question").mrr.toFixed(2)} for embedding search, ` +
+                      `${strategy("hybrid", "question").mrr.toFixed(2)} for hybrid search`}
           why="Earlier chunks get the first figure slots and the model's closest attention." />
       </div>
 
@@ -189,22 +211,30 @@ function Introduction() {
         <Measure name="Answer correctness" headline
           asks="Does the answer agree with the expected answer?"
           scored={<>A small model on a laptop ({data.answers.grader}) reads the question, the expected answer and the key values, and grades
-            the answer correct, partial or incorrect with a one-sentence reason. Only &ldquo;correct&rdquo; counts. For a not-stated question,
+            the answer correct, partial or incorrect with a one-sentence reason. Only &ldquo;correct&rdquo; counts. For a
+                        not-stated question,
             correct means saying so and inventing no value.</>}
-          example={<>MMR&rsquo;s answer said the value is not stated and quoted 10&nbsp;M&Omega; from a graph: incorrect. Hybrid&rsquo;s answer
+          example={<>MMR&rsquo;s answer said the value is not stated and quoted 10&nbsp;M&Omega; from a graph: incorrect.
+                      Hybrid&rsquo;s answer
             said 20&nbsp;M&Omega; for 15&nbsp;V operation: correct.</>}
           result={`${mmr.correct}% for MMR, ${hybrid.correct}% for hybrid search`}
           why="It is what a user experiences: was the answer right?" />
         <Measure name="Key facts found"
           asks="Does the answer contain the values it must?"
-          scored={<>Plain code, no model. Each question lists its key values; the check finds them after normalising units, LaTeX and spacing,
+          scored={<>Plain code, no model. Each question lists its key values; the check finds them after normalising units,
+                      LaTeX and spacing,
             matches whole values only (24 is not found in 240), and accepts 0.8&nbsp;A as 800&nbsp;mA. It reports the share found.</>}
-          example={<>The key value is &ldquo;{data.answers.example.key_facts.join("”, “")}&rdquo;: found in hybrid&rsquo;s answer, not in MMR&rsquo;s.</>}
+          example={<>The key value is &ldquo;{data.answers.example.key_facts.join("”, “")}&rdquo;: found in hybrid&rsquo;s answer,
+                      not in MMR&rsquo;s.</>}
           why="It is exact and cannot be talked round, but it cannot tell a value that belongs to the wrong part." />
         <Measure name="Agreement"
           asks="Do the grader and the fact check agree?"
-          scored="Where every key value is found the grade should be correct, and where none is found it should be incorrect. Each disagreement means one of the two is wrong, so a person reads those."
-          example={<>On hybrid&rsquo;s answers the two agree on {hybrid.agreement.agree} of the {hybrid.agreement.decisive} answers where the fact check is decisive.</>}
+          scored={
+                      "Where every key value is found the grade should be correct, and where none is found it should be incorrect. " +
+                      "Each disagreement means one of the two is wrong, so a person reads those."
+                    }
+          example={<>On hybrid&rsquo;s answers the two agree on {hybrid.agreement.agree} of the{" "}
+                      {hybrid.agreement.decisive} answers where the fact check is decisive.</>}
           why="Neither check is trusted alone; together they leave only a short list to read by hand." />
         <Measure name="Figure sent"
           asks="For a figure question, did the right figure actually reach the model?"
@@ -224,7 +254,8 @@ function Introduction() {
 
       <h3 className="doc-stage"><span>+</span>Comparing two approaches</h3>
       <p>
-        A gain such as <strong>+22 points [+12, +33]</strong> has two parts. The first number is the gain on these {data.golden_set.questions}{" "}
+        A gain such as <strong>+22 points [+12, +33]</strong> has two parts. The first number is the gain on these{" "}
+                {data.golden_set.questions}{" "}
         questions: the share of questions one approach gets right minus the share the other does. The range in brackets is a 95% interval:
         how far that gain could move if the set held other, similar questions. It is found by redrawing the questions at random thousands of
         times (a bootstrap) and keeping the middle 95% of the gains. When the whole range stays above zero, the gain is very unlikely to be
@@ -234,11 +265,20 @@ function Introduction() {
       <h2>How to read this page</h2>
       <p>Each section explains an approach and its result. The label beside the title shows its status.</p>
       <ul className="doc-legend">
-        <li><span className="eval-status" data-status="live">Live today</span> the search KiCraft runs now: hybrid search, since 3 December 2026.</li>
-        <li><span className="eval-status" data-status="baseline">Old live search</span> MMR, the search KiCraft ran before, which everything is measured against.</li>
+        <li>
+                  <span className="eval-status" data-status="live">Live today</span> the search KiCraft runs now: hybrid search,
+                  since 3 December 2026.
+                </li>
+        <li>
+                  <span className="eval-status" data-status="baseline">Old live search</span> MMR, the search KiCraft ran before,
+                  which everything is measured against.
+                </li>
         <li><span className="eval-status" data-status="kept">Kept</span> it earned its place and is part of what ships next.</li>
         <li><span className="eval-status" data-status="dropped">Dropped</span> tried and measured, but not worth its cost.</li>
-        <li><span className="eval-status" data-status="method">Method</span> a building block or a way of measuring, explained so the rest makes sense.</li>
+        <li>
+                  <span className="eval-status" data-status="method">Method</span> a building block or a way of measuring,
+                  explained so the rest makes sense.
+                </li>
       </ul>
       <p>
         One question is followed all the way through: <em>{data.retrieval.example.question}</em> MMR misses its answer, hybrid search

@@ -1,4 +1,7 @@
-/** The site-wide appearance (theme, accent, text size), stored separately from questions and model credentials; Ask and the evaluation page both use it. */
+/**
+ * The site-wide appearance (theme, accent, text size), stored separately from questions and model
+ * credentials; Ask and the evaluation page both use it.
+ */
 
 import { useEffect, useState } from "react";
 

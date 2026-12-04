@@ -16,7 +16,13 @@ export function FigureCard({ path, label, caption, active }: Props) {
     <figure className="source-figure" data-active={active || undefined}>
       {src && !failed ? (
         <a className="figure-preview" href={src} target="_blank" rel="noreferrer" aria-label={`Open ${label} at full size`}>
-          <img src={src} alt={`${label}${caption ? ` · ${caption}` : ""}`} loading="lazy" decoding="async" onError={() => setFailed(true)} />
+          <img
+            src={src}
+            alt={`${label}${caption ? ` · ${caption}` : ""}`}
+            loading="lazy"
+            decoding="async"
+            onError={() => setFailed(true)}
+          />
         </a>
       ) : <p className="empty-state figure-missing">Figure unavailable.</p>}
       <figcaption>

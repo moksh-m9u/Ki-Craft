@@ -29,7 +29,11 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const listed = await getDocument(document);
   const name = listed?.name ?? document;
   const documentKind = info?.kind === "Application note" ? "application note" : "datasheet";
-  const title = !info ? `${name} document` : documentKind === "datasheet" ? `${name} datasheet: ${info.kind.toLowerCase()}` : `${name} application note`;
+  const title = !info
+      ? `${name} document`
+      : documentKind === "datasheet"
+        ? `${name} datasheet: ${info.kind.toLowerCase()}`
+        : `${name} application note`;
   const maker = listed?.maker ? `${listed.maker} ` : "";
   const description = info
     ? `${info.description} Read the ${maker}${name} ${documentKind}'s original text, figures and tables, and ask KiCraft about it.`
@@ -63,7 +67,9 @@ export default async function DocumentPage({ params, searchParams }: Props) {
         {info && <p className="document-eyebrow">{info.kind}{listed?.maker && <span>{listed.maker}</span>}</p>}
         <h1>{listed?.name ?? document}</h1>
         {info && <p>{info.description}</p>}
-        <Link className="button" href={questionHref(starterQuestion(document))}>Ask about this part <span aria-hidden="true">↗</span></Link>
+        <Link className="button" href={questionHref(starterQuestion(document))}>
+          Ask about this part <span aria-hidden="true">↗</span>
+        </Link>
       </header>
       {result ? <DocumentChunks document={document} page={page} data={result} /> : (
         <div className="library-message">

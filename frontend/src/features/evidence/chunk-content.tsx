@@ -33,7 +33,11 @@ export function ChunkContent({ chunk }: { chunk: Content }) {
           ? <pre className="original-text" tabIndex={0}>{chunk.raw_text}</pre>
           : <p className="empty-state">No original text in this chunk.</p>)}
         {active === "figures" && (chunk.image_urls.length
-          ? <div className="source-figures">{chunk.image_urls.map((url, index) => <FigureCard key={url} path={url} label={`Figure ${index + 1}`} />)}</div>
+          ? <div className="source-figures">
+            {chunk.image_urls.map((url, index) => (
+              <FigureCard key={url} path={url} label={`Figure ${index + 1}`} />
+            ))}
+          </div>
           : <p className="empty-state">No figures in this chunk.</p>)}
         {active === "tables" && (chunk.tables_html.length
           ? chunk.tables_html.map((table, index) => <DatasheetTable key={index} html={table} number={index + 1} />)

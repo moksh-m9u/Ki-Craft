@@ -34,7 +34,11 @@ export function AllowanceMeter({ allowance }: { allowance: Allowance | null }) {
   }
   const percent = allowance.percent_left;
   return (
-    <span className="allowance" data-empty={percent === 0 || undefined} title={`Today's answers reset at ${localTime(allowance.resets_at)}`}>
+    <span
+      className="allowance"
+      data-empty={percent === 0 || undefined}
+      title={`Today's answers reset at ${localTime(allowance.resets_at)}`}
+    >
       <span className="allowance-bar" aria-hidden="true"><span style={{ width: `${percent}%` }} /></span>
       {percent}% <span>left today</span>
     </span>

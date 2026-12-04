@@ -24,26 +24,30 @@ export const componentChapters: (BoardChapter & { reference: string })[] = [
   {
     reference: "X6", name: "USB-C", start: .55, side: "left",
     feature: "Check a package against its footprint",
-    note: "Look at the mounting pads under the USB-C shell. When you’re checking fit, KiCraft can find the package dimensions and the datasheet table they came from.",
+    note: "Look at the mounting pads under the USB-C shell. When you’re checking fit, KiCraft can find the package " +
+          "dimensions and the datasheet table they came from.",
     action: "Compare two LM2596 packages", href: questionHref(questions.packageDimensions),
   },
   {
     reference: "IC1", name: "RP2040", start: .71, side: "right",
     feature: "Find out what a pin does",
-    note: "Every trace leaving this chip starts at a pin. Ask about a pin by name, then open the cited passage to read the manufacturer’s description in context.",
+    note: "Every trace leaving this chip starts at a pin. Ask about a pin by name, then open the cited passage to read the " +
+          "manufacturer’s description in context.",
     action: "Look up the LM317 adjust pin", href: questionHref(questions.pinFunctions),
   },
   {
     reference: "JP1", name: "Pin header", start: .86, side: "left",
     feature: "Read an output curve under load",
-    note: "What happens to the output voltage when a device on the header draws current? Try that question with the LM555 and inspect the cited curve alongside the answer.",
+    note: "What happens to the output voltage when a device on the header draws current? Try that question with the LM555 " +
+          "and inspect the cited curve alongside the answer.",
     action: "Ask about the LM555 load curve", href: questionHref(questions.loadCurve),
   },
 ];
 
 const routingChapter: BoardChapter = {
   reference: null, name: "Copper routing", start: .34, side: "right", feature: "Find a reference circuit",
-  note: "The lit trace carries data from the RP2040 to the onboard LED. For a power-rail design, KiCraft can pull up the manufacturer’s circuit and point out which connections to keep short.",
+  note: "The lit trace carries data from the RP2040 to the onboard LED. For a power-rail design, KiCraft can pull up the " +
+      "manufacturer’s circuit and point out which connections to keep short.",
   href: "#how-it-works", action: "Inspect the LM2596 reference circuit",
 };
 

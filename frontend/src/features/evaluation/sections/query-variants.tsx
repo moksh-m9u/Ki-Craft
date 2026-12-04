@@ -26,7 +26,8 @@ export const queryVariants: Section[] = [
   {
     id: "rewrite", group: "Query variants", title: "Rewrite and Q + rewrite", status: "dropped",
     ask: "Does rewriting the question into a search query help?",
-    verdict: `No. Replacing the question drifts: hybrid falls from ${pct("hybrid")} to ${pct("hybrid", "rewrite")}. Keeping the question and adding the rewrite recovers it (${pct("hybrid", "q + rewrite")}), but no better.`,
+    verdict: `No. Replacing the question drifts: hybrid falls from ${pct("hybrid")} to ${pct("hybrid", "rewrite")}. Keeping the ` +
+      `question and adding the rewrite recovers it (${pct("hybrid", "q + rewrite")}), but no better.`,
     body: <>
       <p>
         <strong>Rewrite</strong> asks the model to turn the question into a keyword query with the parameter names, synonyms and units a
@@ -34,8 +35,10 @@ export const queryVariants: Section[] = [
       </p>
       <SearchText label="Rewrite" text={example.variants.rewrite} />
       <p>
-        It added the missing &ldquo;maximum&rdquo;, but also a spread of other terms, which pull the search toward several topics at once. Table
-        questions with the live search fall from {strategy("mmr 0.5 (live)", "question").by_type.table}% to {strategy("mmr 0.5 (live)", "rewrite").by_type.table}%.
+        It added the missing &ldquo;maximum&rdquo;, but also a spread of other terms, which pull the search toward several topics
+                at once. Table
+        questions with the live search fall from {strategy("mmr 0.5 (live)", "question").by_type.table}% to{" "}
+                {strategy("mmr 0.5 (live)", "rewrite").by_type.table}%.
       </p>
       <p>
         <strong>Q + rewrite</strong> keeps the question and adds the rewrite after it (the Query2doc approach), so the question&rsquo;s own
@@ -48,7 +51,8 @@ export const queryVariants: Section[] = [
   {
     id: "hyde", group: "Query variants", title: "HyDE and Q + HyDE", status: "dropped",
     ask: "What is HyDE, and is it worth a model call per question?",
-    verdict: `It helps the weaker methods (MMR 0.9: ${pct("mmr 0.9")} to ${pct("mmr 0.9", "hyde")}), not hybrid: ${pct("hybrid", "hyde")} against ${pct("hybrid")}, within noise, for a model call every time.`,
+    verdict: `It helps the weaker methods (MMR 0.9: ${pct("mmr 0.9")} to ${pct("mmr 0.9", "hyde")}), not hybrid: ` +
+      `${pct("hybrid", "hyde")} against ${pct("hybrid")}, within noise, for a model call every time.`,
     body: <>
       <p>
         <strong>HyDE</strong> (hypothetical document embeddings) asks the model to write the passage a datasheet might contain to answer the
@@ -57,8 +61,10 @@ export const queryVariants: Section[] = [
       </p>
       <SearchText label="HyDE" text={example.variants.hyde} />
       <p>
-        <strong>Q + HyDE</strong> searches with the question followed by that passage. On hybrid search it scores {pct("hybrid", "q + hyde")},
-        but on the datasheets the user chose, where hybrid is at its best, it adds nothing ({pct("hybrid, chosen docs", "q + hyde")} against{" "}
+        <strong>Q + HyDE</strong> searches with the question followed by that passage. On hybrid search it scores{" "}
+                {pct("hybrid", "q + hyde")},
+        but on the datasheets the user chose, where hybrid is at its best, it adds nothing{" "}
+                ({pct("hybrid, chosen docs", "q + hyde")} against{" "}
         {pct("hybrid, chosen docs")}). HyDE also invents parts the question never named, such as an LMC555 for &ldquo;a 555 timer&rdquo;.
       </p>
     </>,
@@ -67,18 +73,22 @@ export const queryVariants: Section[] = [
   {
     id: "summary-hyde", group: "Query variants", title: "Summary HyDE", status: "dropped",
     ask: "What is summary HyDE, and why did it do worse?",
-    verdict: `Worse with hybrid search: ${pct("hybrid", "summary hyde")} against ${pct("hybrid")}. The shared template of the summaries drowns out the content.`,
+    verdict: `Worse with hybrid search: ${pct("hybrid", "summary hyde")} against ${pct("hybrid")}. The shared template of the ` +
+      `summaries drowns out the content.`,
     body: <>
       <p>
         The index does not embed datasheet text; it embeds the vision model&rsquo;s summary of each chunk, and those summaries follow one
-        template: &ldquo;This chunk details &hellip; Questions this chunk answers: 1. &hellip; 2. &hellip;&rdquo;. Summary HyDE asks the model to write
+        template: &ldquo;This chunk details &hellip; Questions this chunk answers: 1. &hellip; 2. &hellip;&rdquo;. Summary HyDE asks
+                the model to write
         a fake summary in that same form, on the theory that a query shaped like the stored items should match them best:
       </p>
       <SearchText label="Summary HyDE" text={example.variants.summary_hyde} />
       <p>
         It does the opposite. 212 of the 310 summaries begin &ldquo;This chunk details&rdquo;, so a query in that template matches every
-        chunk&rsquo;s template rather than the right chunk&rsquo;s content. <strong>Q + summary HyDE</strong> (the question followed by the fake
-        summary) softens the loss but does not remove it ({pct("hybrid", "q + summary hyde")}). The same template sits in every stored vector,
+        chunk&rsquo;s template rather than the right chunk&rsquo;s content. <strong>Q + summary HyDE</strong> (the question followed
+                by the fake
+        summary) softens the loss but does not remove it ({pct("hybrid", "q + summary hyde")}). The same template sits in every
+                stored vector,
         which may blur all embedding search; testing that would mean re-embedding the library.
       </p>
     </>,
@@ -87,7 +97,8 @@ export const queryVariants: Section[] = [
   {
     id: "fusion", group: "Query variants", title: "Fusion", status: "dropped",
     ask: "What if every phrasing is searched and the results are merged?",
-    verdict: `It ties the plain question on hybrid (${pct("hybrid", "fusion")}) for three model calls and four searches per question. It does help keyword search alone (${pct("keyword", "fusion")}).`,
+    verdict: `It ties the plain question on hybrid (${pct("hybrid", "fusion")}) for three model calls and four searches per ` +
+      `question. It does help keyword search alone (${pct("keyword", "fusion")}).`,
     body: <>
       <p>
         Fusion merges result lists, not texts. The question, the rewrite, the HyDE passage and the summary HyDE are each searched on their

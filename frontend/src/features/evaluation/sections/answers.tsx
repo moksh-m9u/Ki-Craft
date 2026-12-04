@@ -11,12 +11,15 @@ export const answers: Section[] = [
   {
     id: "recording", group: "Answers", title: "Recording answers", status: "method",
     ask: "Does better search actually give better answers?",
-    verdict: `Yes. On the same ${data.answers.questions} questions, answers graded correct rose from ${live.correct}% to ${hybridRun.correct}%: ${formatInterval(hybridRun.gain!)}.`,
+    verdict: `Yes. On the same ${data.answers.questions} questions, answers graded correct rose from ${live.correct}% to ` +
+      `${hybridRun.correct}%: ${formatInterval(hybridRun.gain!)}.`,
     body: <>
       <p>
         Finding the right chunk is only useful if the answer improves, so every question was answered three times through the real answer
-        path: MMR (then the live search), hybrid search, and hybrid search on the named datasheets, with Gemini 3.5 Flash-Lite writing each answer from
-        the 5 chunks and up to 3 of their figures. Every answer is saved with the chunks and figures the model saw, its citations and its token
+        path: MMR (then the live search), hybrid search, and hybrid search on the named datasheets, with Gemini 3.5 Flash-Lite
+                writing each answer from
+        the 5 chunks and up to 3 of their figures. Every answer is saved with the chunks and figures the model saw, its
+                citations and its token
         counts.
       </p>
       <p>The example question, answered both ways:</p>
@@ -33,7 +36,8 @@ export const answers: Section[] = [
   {
     id: "grading", group: "Answers", title: "Grading answers", status: "method",
     ask: "Who decides whether an answer is correct?",
-    verdict: "A small local model grades each answer against the expected one, a plain code check looks for the key values, and a person reads every case where they disagree.",
+    verdict: "A small local model grades each answer against the expected one, a plain code check looks for the key values, " +
+        "and a person reads every case where they disagree.",
     body: <>
       <p>
         Two checks run on every answer. Neither is trusted alone:
@@ -46,17 +50,20 @@ export const answers: Section[] = [
         </li>
         <li>
           <strong>A key-fact check</strong> in plain code. Each question lists the values a correct answer must contain, such as
-          {data.answers.example.key_facts.map((fact) => `“${fact}”`).join(", ")}. The check normalises units, LaTeX and spacing, matches only whole
+          {data.answers.example.key_facts.map((fact) => `“${fact}”`).join(", ")}. The check normalises units, LaTeX and spacing,
+                    matches only whole
           values (24 is not found inside 240), and accepts 0.8 A as 800 mA.
         </li>
       </ul>
       <p>
         Where the fact check is decisive (all facts found, or none), the two agree on {hybridRun.agreement.agree} of{" "}
         {hybridRun.agreement.decisive} hybrid answers. Each catches mistakes the other cannot: string matching cannot tell that a value
-        belongs to the wrong part, and the model sometimes credits a value the answer never states. The disagreements are what a person reads.
+        belongs to the wrong part, and the model sometimes credits a value the answer never states. The disagreements are
+                what a person reads.
       </p>
       <p>
-        Every saved grade carries a fingerprint of its exact prompt and grader, so a grade is redone whenever the answer, the question or the
+        Every saved grade carries a fingerprint of its exact prompt and grader, so a grade is redone whenever the answer, the
+                question or the
         grader changes, and every recorded answer carries a fingerprint of the whole library, so a corrected datasheet means the answers
         are recorded again.
       </p>

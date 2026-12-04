@@ -25,17 +25,29 @@ export function AppearanceDialog({ value, onChange, onClose }: Props) {
       </header>
       <div className="settings-fields">
         <label>Theme
-          <select name="theme" value={value.theme} onChange={(event) => onChange({ ...value, theme: event.target.value as Appearance["theme"] })}>
+          <select
+            name="theme"
+            value={value.theme}
+            onChange={(event) => onChange({ ...value, theme: event.target.value as Appearance["theme"] })}
+          >
             {Object.entries(themes).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
           </select>
         </label>
         <label>Accent
-          <select name="accent" value={value.accent} onChange={(event) => onChange({ ...value, accent: event.target.value as Appearance["accent"] })}>
+          <select
+            name="accent"
+            value={value.accent}
+            onChange={(event) => onChange({ ...value, accent: event.target.value as Appearance["accent"] })}
+          >
             {Object.entries(accents).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
           </select>
         </label>
         <label>Reading size
-          <select name="textSize" value={value.textSize} onChange={(event) => onChange({ ...value, textSize: event.target.value as Appearance["textSize"] })}>
+          <select
+            name="textSize"
+            value={value.textSize}
+            onChange={(event) => onChange({ ...value, textSize: event.target.value as Appearance["textSize"] })}
+          >
             {Object.entries(textSizes).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
           </select>
         </label>

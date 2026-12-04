@@ -59,7 +59,14 @@ function ModelFields({ saved }: { saved?: ModelSettings }) {
           <input name="temperature" type="number" min={0} max={2} step={0.1} required defaultValue={saved?.temperature ?? 0} />
         </label>}
         <label>Max output tokens
-          <input name="max_tokens" type="number" min={1} max={8192} placeholder={String(model.default_max_tokens)} defaultValue={saved?.max_tokens} />
+          <input
+            name="max_tokens"
+            type="number"
+            min={1}
+            max={8192}
+            placeholder={String(model.default_max_tokens)}
+            defaultValue={saved?.max_tokens}
+          />
           <small>Leave blank for the selected model’s default.</small>
         </label>
       </div>
@@ -126,7 +133,15 @@ export function SettingsDialog({ value, onSave, onClose, guest, caps }: Props) {
   }
 
   return (
-    <dialog ref={dialog} className="settings-dialog" aria-labelledby="settings-title" onCancel={(event) => { event.preventDefault(); onClose(); }}>
+    <dialog
+      ref={dialog}
+      className="settings-dialog"
+      aria-labelledby="settings-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+    >
       <form onSubmit={save}>
         <header>
           <h2 id="settings-title">Question settings</h2>
@@ -145,12 +160,32 @@ export function SettingsDialog({ value, onSave, onClose, guest, caps }: Props) {
               <small>Up to {maxChunks}.</small>
             </label>
             <label>Max images
-              <input name="max_images" type="number" min={ownKey ? 0 : 1} max={ownKey ? requestLimits.images : serverKeyLimits.images} required defaultValue={value.maxImages} disabled={mode === "retrieve"} />
-              <small>{ownKey ? "0 sends all available figures." : `1 to ${serverKeyLimits.images} with KiCraft's model${guest ? "; sign in for more." : "; more with your own."}`}</small>
+              <input
+                name="max_images"
+                type="number"
+                min={ownKey ? 0 : 1}
+                max={ownKey ? requestLimits.images : serverKeyLimits.images}
+                required
+                defaultValue={value.maxImages}
+                disabled={mode === "retrieve"}
+              />
+              <small>
+                {ownKey
+                  ? "0 sends all available figures."
+                  : `1 to ${serverKeyLimits.images} with KiCraft's model${guest ? "; sign in for more." : "; more with your own."}`}
+              </small>
             </label>
           </div>
           <label className="settings-check">
-            <input type="checkbox" checked={custom} onChange={(event) => { setCustom(event.target.checked); setMessage(""); }} disabled={mode === "retrieve" || guest} />
+            <input
+              type="checkbox"
+              checked={custom}
+              onChange={(event) => {
+                setCustom(event.target.checked);
+                setMessage("");
+              }}
+              disabled={mode === "retrieve" || guest}
+            />
             {guest ? "Use my own model (sign in first)" : "Use my own model"}
           </label>
           {custom && mode === "answer" && <ModelFields saved={value.llm} />}

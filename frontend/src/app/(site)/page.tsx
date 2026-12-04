@@ -24,7 +24,10 @@ export default function HomePage() {
       <BoardInspector>
         <div className="hero-copy">
           <h1>What does the datasheet say?</h1>
-          <p>Ask KiCraft about a part while you design your PCB. Check the answer against the original datasheet passage, figure, or table.</p>
+          <p>
+            Ask KiCraft about a part while you design your PCB. Check the answer against the original datasheet passage,
+            figure, or table.
+          </p>
           <div className="hero-actions">
             <Link href="/ask" className="button primary">Ask KiCraft</Link>
             <a href="#how-it-works" className="button">Explore examples</a>
@@ -74,7 +77,10 @@ export default function HomePage() {
         <div className="page-width">
           <div className="story-copy">
             <h2 id="design-example-title">Try a datasheet question</h2>
-            <p>Pick a worked example to see what the answer draws from. Open any question in Ask to change the conditions or run it yourself.</p>
+            <p>
+              Pick a worked example to see what the answer draws from. Open any question in Ask to change the conditions or run
+              it yourself.
+            </p>
           </div>
           <DesignExample />
         </div>
@@ -84,7 +90,10 @@ export default function HomePage() {
         <div className="page-width">
           <div className="story-copy">
             <h2 id="checks-title">How every answer is checked</h2>
-            <p>A datasheet answer is only useful if you can trace it. KiCraft shows where each statement came from, and tells you when it cannot.</p>
+            <p>
+              A datasheet answer is only useful if you can trace it. KiCraft shows where each statement came from, and tells you
+              when it cannot.
+            </p>
           </div>
           <ol className="check-steps">
             {answerChecks.map(({ step, title, text }) => (
@@ -101,7 +110,10 @@ export default function HomePage() {
               between 1.2 V and 1.3 V over the full temperature range <span className="check-tag">C2</span>.
               Its noise is 0.003 % of the output <span className="check-tag" data-unknown>C9</span>
             </p>
-            <figcaption><span className="check-tag">C1</span> opens the source passage. <span className="check-tag" data-unknown>C9</span> was never sent to the model, so it is marked unmatched.</figcaption>
+            <figcaption>
+              <span className="check-tag">C1</span> opens the source passage.{" "}
+              <span className="check-tag" data-unknown>C9</span> was never sent to the model, so it is marked unmatched.
+            </figcaption>
           </figure>
         </div>
       </section>

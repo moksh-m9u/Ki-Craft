@@ -135,8 +135,22 @@ export function CitationsPanel({ result, answer, retrieveOnly, waiting, selected
         <div className="citations-tools">
           {source && (
             <div className="view-switch" role="group" aria-label="Citation view">
-              <button type="button" aria-pressed={view === "pdf"} disabled={!placeKnown} onClick={() => select(current?.label, "pdf")}>PDF</button>
-              <button type="button" aria-pressed={view === "text"} disabled={!current} onClick={() => select(current?.label, "text")}>Text</button>
+              <button
+                type="button"
+                aria-pressed={view === "pdf"}
+                disabled={!placeKnown}
+                onClick={() => select(current?.label, "pdf")}
+              >
+                PDF
+              </button>
+              <button
+                type="button"
+                aria-pressed={view === "text"}
+                disabled={!current}
+                onClick={() => select(current?.label, "text")}
+              >
+                Text
+              </button>
             </div>
           )}
           {actions}
@@ -180,12 +194,24 @@ export function CitationsPanel({ result, answer, retrieveOnly, waiting, selected
 
       {cited.length > 0 ? (
         <div className="citation-dock">
-          <button type="button" className="citation-arrow" aria-label="Previous citation" disabled={index === 0} onClick={() => select(cited[index - 1]?.label)}>
+          <button
+            type="button"
+            className="citation-arrow"
+            aria-label="Previous citation"
+            disabled={index === 0}
+            onClick={() => select(cited[index - 1]?.label)}
+          >
             <Chevron direction="left" />
           </button>
           <div className="citation-rail" ref={rail} role="group" aria-label="Cited passages">
             {cited.map(({ label, labels, chunk }) => (
-              <button key={label} type="button" className="citation-card" aria-pressed={label === current?.label} onClick={() => select(label)}>
+              <button
+                key={label}
+                type="button"
+                className="citation-card"
+                aria-pressed={label === current?.label}
+                onClick={() => select(label)}
+              >
                 <span className="citation-card-head">
                   {labels.map((name) => <span key={name} className="citation-label">{name}</span>)}
                   <strong>{nameOf(chunk.source)}</strong>
@@ -195,7 +221,13 @@ export function CitationsPanel({ result, answer, retrieveOnly, waiting, selected
               </button>
             ))}
           </div>
-          <button type="button" className="citation-arrow" aria-label="Next citation" disabled={index === cited.length - 1} onClick={() => select(cited[index + 1]?.label)}>
+          <button
+            type="button"
+            className="citation-arrow"
+            aria-label="Next citation"
+            disabled={index === cited.length - 1}
+            onClick={() => select(cited[index + 1]?.label)}
+          >
             <Chevron direction="right" />
           </button>
         </div>
@@ -213,7 +245,17 @@ export function CitationsPanel({ result, answer, retrieveOnly, waiting, selected
 /** A small arrow for the previous and next buttons. */
 function Chevron({ direction }: { direction: "left" | "right" }) {
   return (
-    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden="true"
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d={direction === "left" ? "M10 3.5 5.5 8l4.5 4.5" : "M6 3.5 10.5 8 6 12.5"} />
     </svg>
   );

@@ -45,7 +45,13 @@ export function DesignExample() {
           </div>
           <figure className="example-source">
             {"image" in evidence ? (
-              <a className="example-sheet" href={evidence.image} target="_blank" rel="noreferrer" aria-label={`Open ${example.label.toLowerCase()} at full size in a new tab`}>
+              <a
+                className="example-sheet"
+                href={evidence.image}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Open ${example.label.toLowerCase()} at full size in a new tab`}
+              >
                 <img src={evidence.image} width={evidence.width} height={evidence.height} alt={evidence.alt} />
               </a>
             ) : (

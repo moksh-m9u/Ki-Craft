@@ -19,8 +19,10 @@ export const changelog: ChangelogEntry[] = [
   {
     date: "2026-12-02", title: "How we test search",
     changes: [
-      "A new Evaluation page explains every search and answering approach we tried on 82 datasheet questions, with a worked example and its score.",
-      "It shows why hybrid search, which combines meaning and exact words, finds the evidence for 89% of questions against 63% for today's search.",
+      "A new Evaluation page explains every search and answering approach we tried on 82 datasheet questions, with a worked " +
+            "example and its score.",
+      "It shows why hybrid search, which combines meaning and exact words, finds the evidence for 89% of questions " +
+            "against 63% for today's search.",
     ],
   },
   {
@@ -47,7 +49,8 @@ export const changelog: ChangelogEntry[] = [
   {
     date: "2026-11-24", title: "A new database behind every answer",
     changes: [
-      "Search moved to Postgres with pgvector. Before the switch, the old and new search returned the same top passages for all 76 test questions.",
+      "Search moved to Postgres with pgvector. Before the switch, the old and new search returned the same top passages " +
+            "for all 76 test questions.",
     ],
   },
   {

@@ -75,7 +75,10 @@ export function SelectionNumbers() {
           </li>
         ))}
       </ul>
-      <p className="eval-note">Hybrid search on the chosen datasheets gets every candidate&rsquo;s deciding chunk into the top 5 on only {strategy("hybrid, chosen docs", "question").by_type.selection}% of these.</p>
+      <p className="eval-note">
+              Hybrid search on the chosen datasheets gets every candidate&rsquo;s deciding chunk into the top 5 on only{" "}
+              {strategy("hybrid, chosen docs", "question").by_type.selection}% of these.
+            </p>
     </div>
   );
 }
