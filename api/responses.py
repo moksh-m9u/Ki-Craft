@@ -15,7 +15,7 @@ from collections.abc import Sequence
 from src.db.browse import DocumentSummary
 from src.chunk import Chunk
 from src.retrieval.citations import find_citations
-from src.retrieval.prompt import PromptFigure
+from src.retrieval.prompt import PromptFigure, chunk_label
 
 from api.schemas import (
     AnswerPayload,
@@ -42,6 +42,7 @@ def _content(chunk: Chunk) -> dict:
     Each region's own text stays on the server: the site needs only the boxes.
     """
     return {
+        # The API's older name for the summary, kept so clients do not break.
         "enhanced_content": chunk.summary,
         "raw_text": chunk.raw_text,
         "tables_html": chunk.tables_html,
@@ -56,8 +57,9 @@ def retrieve_response(query: str, chunks: Sequence[Chunk]) -> RetrieveResponse:
     """Build the response for a set of retrieved chunks.
 
     Each chunk's ``chunk_id`` in the response is its 1-based position in the
-    list, the number the prompt's ``C1``, ``C2``, ... labels use. No image
-    file is read: the response carries URLs, not bytes.
+    list, and its ``label`` is the prompt's label for it (``C1``, ``C2``, ...),
+    built by the same function the prompt uses, so clients never assemble one.
+    No image file is read: the response carries URLs, not bytes.
 
     Args:
         query: The question the chunks were retrieved for.
@@ -67,7 +69,9 @@ def retrieve_response(query: str, chunks: Sequence[Chunk]) -> RetrieveResponse:
         The response body for ``/v1/retrieve`` and the start of ``/v1/query``.
     """
     payloads = [
-        ChunkPayload(chunk_id=position, record_id=chunk.record_id, source=chunk.source, **_content(chunk))
+        ChunkPayload(
+            chunk_id=position, label=chunk_label(position), record_id=chunk.record_id, source=chunk.source, **_content(chunk)
+        )
         for position, chunk in enumerate(chunks, start=1)
     ]
     return RetrieveResponse(query=query, num_chunks=len(payloads), chunks=payloads)

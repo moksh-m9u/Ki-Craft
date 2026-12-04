@@ -22,14 +22,16 @@ export type ChunkContent = {
 };
 
 type RetrievedChunk = ChunkContent & {
-  /** Position in this query, used by answer citations such as C1. */
+  /** Position in this query: the number the answer's citations list (citations.chunks). */
   chunk_id: number;
+  /** How the answer cites this chunk, such as C1; written by the API, never built here. */
+  label: string;
   record_id: string;
   source: string;
 };
 
 export type StoredChunk = ChunkContent & {
-  /** Position in the document, used by the library. */
+  /** Reading order in the document, used by the library; unrelated to the C labels. */
   chunk_id: number;
   record_id: string;
   source: string;
@@ -44,6 +46,7 @@ export type Retrieval = {
 export type Figure = {
   label: string;
   url: string;
+  /** The chunk_id of the retrieved chunk the figure belongs to. */
   chunk_id: number;
   source: string;
 };

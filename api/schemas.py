@@ -158,6 +158,7 @@ class ChunkPayload(ChunkContent):
     """One retrieved chunk: its summary, original text, tables and figure URLs."""
 
     chunk_id: int = Field(..., description="1-based position of the chunk in this response.")
+    label: str = Field(..., description="The label the answer cites this chunk by, such as C1.")
     record_id: str = Field(..., description="Stable ID of the chunk in the store; part of its figure URLs.")
     source: str = Field(..., description="Name of the source document.")
 
@@ -165,6 +166,7 @@ class ChunkPayload(ChunkContent):
         json_schema_extra={
             "example": {
                 "chunk_id": 1,
+                "label": "C1",
                 "record_id": "004ca22b-a528-444e-9c0e-27c8b5858ff5",
                 "enhanced_content": (
                     "The LM317 is an adjustable linear voltage regulator. "

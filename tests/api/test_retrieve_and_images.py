@@ -23,13 +23,13 @@ def test_retrieve_returns_chunks_with_tables_and_images(client):
     assert "response_id" not in body
 
     first, second = body["chunks"]
-    assert first["chunk_id"] == 1
+    assert (first["chunk_id"], first["label"], second["label"]) == (1, "C1", "C2")
     assert first["source"] == "lm317"
     assert first["raw_text"] == "Pin 1 ADJ, pin 2 VOUT, pin 3 VIN."
     assert first["tables_html"] and first["image_urls"] == []
     assert first["record_id"] == LM317_ID
     assert set(first) == {
-        "chunk_id", "record_id", "source", "enhanced_content", "raw_text", "tables_html", "image_urls", "regions",
+        "chunk_id", "label", "record_id", "source", "enhanced_content", "raw_text", "tables_html", "image_urls", "regions",
     }
     assert first["regions"] == [{"page": 3, "x0": 0.1, "y0": 0.2, "x1": 0.9, "y1": 0.4, "kind": "Table"}], "boxes only: a region's own text stays on the server"
     assert second["record_id"] == TLV1117_ID

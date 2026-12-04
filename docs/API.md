@@ -173,6 +173,7 @@ minus `answer`, `figures` and `citations`):
   "chunks": [
     {
       "chunk_id": 1,               // 1-based position within this response
+      "label": "C1",               // how the answer cites this chunk
       "record_id": "004ca22b-a528-444e-9c0e-27c8b5858ff5", // stable id in the store
       "enhanced_content": "**SEARCHABLE DESCRIPTION: LM317 Voltage Regulator...", // markdown
       "raw_text": "Pin 1 (ADJ): adjustment pin...", // plain OCR text
@@ -190,7 +191,8 @@ minus `answer`, `figures` and `citations`):
 
 | Field | Type | How to render it |
 |---|---|---|
-| `enhanced_content` | string | Markdown text. Render with a markdown parser (it uses `**bold**`, headings, lists). This is the search-friendly summary. |
+| `label` | string | Retrieved chunks only: the label the answer cites the chunk by (`C1`, `C2`, ...). Match `[C1]` in the answer against it rather than building labels from `chunk_id`. |
+| `enhanced_content` | string | The chunk's summary, written by a vision model at ingestion and embedded for search; Markdown. The code calls it the summary; the field keeps its older name so clients do not break. |
 | `raw_text` | string | Plain OCR text from the PDF. Use for a "raw source" toggle. |
 | `tables_html` | string[] | Each entry is a full `<table>...</table>` HTML string. Inject as HTML (sanitise first) or parse into your own table component. |
 | `record_id` | string | The chunk's id in the database. Stable, and part of its image URLs. |
