@@ -90,6 +90,7 @@ def percent_left(client) -> int:
     """The member's allowance as the site reads it."""
     body = client.get("/v1/allowance", headers=signed_in()).json()
     assert body["kind"] == "member" and body["resets_at"] is not None
+    assert (body["max_question_chars"], body["max_top_k"], body["max_images"]) == (2000, 10, 5)
     return body["percent_left"]
 
 

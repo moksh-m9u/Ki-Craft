@@ -16,10 +16,9 @@ import { Composer } from "./chat/composer";
 import { PaneDivider } from "./layout/pane-divider";
 import { AccountControl } from "./settings/account-control";
 import { AllowanceMeter, useAllowance } from "./settings/allowance";
-import { guestQuestionLimit, questionLimit } from "@/lib/content/questions";
 import { SettingsDialog } from "./settings/settings-dialog";
 import { useAskShortcuts } from "./layout/use-ask-shortcuts";
-import { defaultSettings, useConversation } from "./chat/use-conversation";
+import { defaultSettings, useConversation, type Settings } from "./chat/use-conversation";
 import { usePaneLayout } from "./layout/use-pane-layout";
 import { useServerWaking } from "./chat/use-server-waking";
 import { WorkspaceIcon } from "./workspace-icons";
@@ -85,6 +84,15 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
     clerk.openSignIn({ forceRedirectUrl: back, signUpForceRedirectUrl: back });
   }, [conversation.turns, clerk, auth.isSignedIn]);
 
+  /**
+   * The settings a question is sent with: on KiCraft's model, the starting chunk and figure
+   * counts are lowered to what the allowance says this visitor may ask for.
+   */
+  function withinAllowance(value: Settings): Settings {
+    if (!allowance || value.mode !== "answer" || value.llm) return value;
+    return { ...value, topK: Math.min(value.topK, allowance.max_top_k), maxImages: Math.min(value.maxImages, allowance.max_images) };
+  }
+
   /** Put a question in the box for the visitor to send or edit. */
   function fillQuestion(question: string): void {
     setDraft(question);
@@ -92,7 +100,7 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
   }
 
   function startQuestion(): void {
-    const id = conversation.submit(draft.trim(), settings);
+    const id = conversation.submit(draft.trim(), withinAllowance(settings));
     if (id === null) return;
     setDraft("");
     setSelectedTurn(id);
@@ -181,7 +189,7 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
                   turn={turn}
                   onOpenCitation={(selection) => openCitations(turn.id, selection)}
                   onRetry={() => fillQuestion(turn.question)}
-                  onAskAgain={turn.id === latest?.id && !running ? () => conversation.retry(turn.id, turn.question, settings) : undefined}
+                  onAskAgain={turn.id === latest?.id && !running ? () => conversation.retry(turn.id, turn.question, withinAllowance(settings)) : undefined}
                   onFollowUp={fillQuestion}
                   waking={waking}
                 />)}
@@ -200,7 +208,7 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
             running={running}
             inputRef={input}
             indexed={indexed}
-            questionLimit={guest ? guestQuestionLimit : questionLimit}
+            questionLimit={allowance?.max_question_chars ?? null}
           />
         </section>
 
@@ -228,7 +236,7 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
             width={citationsPane.width} min={citationsPane.min} max={citationsPane.max} onResize={citationsPane.resize} />}
         </div>
       </div>
-      {openSettings && <SettingsDialog value={settings} guest={guest} onClose={() => setOpenSettings(false)} onSave={(value) => { setSettings(value); setOpenSettings(false); }} />}
+      {openSettings && <SettingsDialog value={withinAllowance(settings)} guest={guest} caps={allowance} onClose={() => setOpenSettings(false)} onSave={(value) => { setSettings(value); setOpenSettings(false); }} />}
       {openAppearance && <AppearanceDialog value={appearance} onChange={changeAppearance} onClose={() => setOpenAppearance(false)} />}
     </main>
   );

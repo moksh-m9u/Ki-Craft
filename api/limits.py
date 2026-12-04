@@ -58,6 +58,7 @@ from config.settings import (
     GUEST_MAX_TOP_K,
     GUEST_QUESTIONS_PER_BROWSER,
     GUEST_QUESTIONS_PER_IP,
+    QUESTION_MAX_CHARS,
     QUERY_BURST,
     QUERY_DAILY_TOKENS,
     QUERY_REFILL_SECONDS,
@@ -181,12 +182,12 @@ class RequestCaps:
     Attributes:
         top_k: Most chunks.
         max_images: Most figures (``max_images=0``, every figure, is above any cap).
-        question_chars: Longest question, or None for the request model's own limit.
+        question_chars: Longest question; members get the request model's own limit.
     """
 
     top_k: int
     max_images: int
-    question_chars: int | None = None
+    question_chars: int = QUESTION_MAX_CHARS
 
 
 MEMBER_CAPS = RequestCaps(SERVER_KEY_MAX_TOP_K, SERVER_KEY_MAX_IMAGES)
@@ -201,7 +202,7 @@ def check_size(req: QueryRequest, caps: RequestCaps) -> None:
     """
     if req.llm is not None:
         return
-    if caps.question_chars is not None and len(req.query) > caps.question_chars:
+    if len(req.query) > caps.question_chars:
         raise RequestTooLargeError(f"Questions can be at most {caps.question_chars} characters; sign in for longer ones.")
     if req.top_k > caps.top_k:
         raise RequestTooLargeError(f"top_k can be at most {caps.top_k} with the server's model.")
@@ -350,12 +351,14 @@ class Allowance:
 
     Attributes:
         kind: ``member``, ``guest`` or ``unlimited``.
+        caps: The largest question this asker may send with the server's model.
         percent_left: For a member, the share of today's budget left, 0 to 100.
         questions_left: For a guest, the free questions left.
         resets_at: When a member's budget comes back (the next 00:00 UTC).
     """
 
     kind: Asker
+    caps: RequestCaps
     percent_left: int | None = None
     questions_left: int | None = None
     resets_at: datetime | None = None
@@ -373,14 +376,14 @@ async def allowance(request: Request, user_id: str | None) -> Allowance:
     if asker == "guest":
         visitor = identify(request, limits.proxy_secret)
         if visitor.guest_id is None:
-            return Allowance("guest", questions_left=0)
+            return Allowance("guest", GUEST_CAPS, questions_left=0)
         left = await service.run_db(
             guest_questions_left, visitor.guest_id, visitor.ip, GUEST_QUESTIONS_PER_BROWSER, GUEST_QUESTIONS_PER_IP
         )
-        return Allowance("guest", questions_left=left)
+        return Allowance("guest", GUEST_CAPS, questions_left=left)
     if asker == "unlimited":
-        return Allowance("unlimited")
+        return Allowance("unlimited", MEMBER_CAPS)
     spent = await service.run_db(tokens_spent, user_id)
     percent = math.floor(100 * max(0, QUERY_DAILY_TOKENS - spent) / QUERY_DAILY_TOKENS)
     resets_at = datetime.now(UTC) + timedelta(seconds=seconds_until_utc_midnight())
-    return Allowance("member", percent_left=percent, resets_at=resets_at.replace(microsecond=0))
+    return Allowance("member", MEMBER_CAPS, percent_left=percent, resets_at=resets_at.replace(microsecond=0))

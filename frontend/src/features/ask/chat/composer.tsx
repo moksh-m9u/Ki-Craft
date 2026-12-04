@@ -18,8 +18,8 @@ type Props = {
   inputRef: React.RefObject<HTMLTextAreaElement | null>;
   /** Ids of the indexed documents, to flag part numbers the library does not cover. */
   indexed: string[];
-  /** The longest question the API takes from this visitor, in characters. */
-  questionLimit: number;
+  /** The longest question the API takes from this visitor, in characters, from ``/v1/allowance``; null until it answers. */
+  questionLimit: number | null;
 };
 
 /** Join part numbers as "A", "A and B" or "A, B and C". */
@@ -50,9 +50,9 @@ export function Composer({ draft, onChange, onSubmit, onStop, onSettings, mode, 
           ref={inputRef}
           value={draft}
           placeholder="Ask about a part or circuit…"
-          aria-describedby={missing.length ? "question-limit missing-parts" : "question-limit"}
+          aria-describedby={[questionLimit && "question-limit", missing.length && "missing-parts"].filter(Boolean).join(" ") || undefined}
           aria-keyshortcuts="/"
-          onChange={(event) => onChange(Array.from(event.target.value).slice(0, questionLimit).join(""))}
+          onChange={(event) => onChange(questionLimit ? Array.from(event.target.value).slice(0, questionLimit).join("") : event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
               event.preventDefault();
@@ -68,9 +68,11 @@ export function Composer({ draft, onChange, onSubmit, onStop, onSettings, mode, 
             <span>{mode === "answer" ? "Question settings" : "Sources only"}</span>
           </button>
           <div className="composer-send">
-            <span id="question-limit" title={`${count} of ${questionLimit} characters`} className="char-meter" data-near-limit={count >= questionLimit * .9}>
-              <span className="sr-only">Question character limit used </span>{Math.round(count / questionLimit * 100)}%
-            </span>
+            {questionLimit && (
+              <span id="question-limit" title={`${count} of ${questionLimit} characters`} className="char-meter" data-near-limit={count >= questionLimit * .9}>
+                <span className="sr-only">Question character limit used </span>{Math.round(count / questionLimit * 100)}%
+              </span>
+            )}
             {running
               ? <button type="button" className="send-button" aria-label="Stop response" title="Stop (Esc)" aria-keyshortcuts="Escape" onClick={onStop}><span aria-hidden="true">■</span></button>
               : <button type="submit" className="send-button" aria-label={mode === "answer" ? "Send question" : "Retrieve sources"} disabled={!draft.trim()}><span aria-hidden="true">↑</span></button>}

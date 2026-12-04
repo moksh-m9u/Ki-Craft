@@ -74,6 +74,7 @@ def test_only_the_sites_proxy_can_vouch_for_a_guest(site, backend, headers):
     assert response.status_code == 401 and response.json() == {"detail": "Sign in to ask a question.", "code": "sign_in_required"}
     assert site.get("/v1/allowance", headers=headers).json() == {
         "kind": "guest", "percent_left": None, "questions_left": 0, "resets_at": None,
+        "max_question_chars": 500, "max_top_k": 5, "max_images": 3,
     }
     assert backend.quota.questions == {}
 

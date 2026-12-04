@@ -20,10 +20,6 @@ export const suggestedQuestions = [
   { part: "LM317", label: "Look up pin functions", question: questions.pinFunctions },
 ];
 
-/** The longest question the API takes from a member, and from a guest (GUEST_MAX_QUESTION_CHARS in config/settings.py). */
-export const questionLimit = 2000;
-export const guestQuestionLimit = 500;
-
 /** Prefill the workspace without submitting a model request. */
 export function questionHref(question: string): string {
   return `/ask?${new URLSearchParams({ q: question })}`;

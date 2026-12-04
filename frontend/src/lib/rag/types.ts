@@ -65,11 +65,15 @@ export type Answer = {
   citations: Citations;
 };
 
+/** The largest question this visitor may send with KiCraft's model; larger ones are refused with 422. */
+export type QuestionCaps = { max_question_chars: number; max_top_k: number; max_images: number };
+
 /** What the visitor has left to ask today: a member's share of the budget, or a guest's free questions. */
-export type Allowance =
+export type Allowance = QuestionCaps & (
   | { kind: "member"; percent_left: number; resets_at: string }
   | { kind: "guest"; questions_left: number }
-  | { kind: "unlimited" };
+  | { kind: "unlimited" }
+);
 
 export type QueryEvent =
   | { kind: "retrieval"; data: Retrieval }

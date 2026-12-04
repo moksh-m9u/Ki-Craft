@@ -174,6 +174,8 @@ RETRIEVE_REFILL_SECONDS: float = float(os.getenv("RETRIEVE_REFILL_SECONDS", "1")
 # Questions with the user's own key may ask for more (up to the request
 # limits in api/schemas.py). max_images=0, which means every figure, is
 # refused on the server key.
+# The longest question anyone may send (api/schemas.py); guests get less.
+QUESTION_MAX_CHARS: int = 2000
 SERVER_KEY_MAX_TOP_K: int = int(os.getenv("SERVER_KEY_MAX_TOP_K", "10"))
 SERVER_KEY_MAX_IMAGES: int = int(os.getenv("SERVER_KEY_MAX_IMAGES", "5"))
 # Guests (no account) may try a few questions before signing in. They are

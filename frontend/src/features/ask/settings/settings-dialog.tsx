@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getProviders } from "@/lib/rag/client";
-import type { ModelSettings, Provider } from "@/lib/rag/types";
+import type { ModelSettings, Provider, QuestionCaps } from "@/lib/rag/types";
 import type { Mode, Settings } from "../chat/use-conversation";
 
 function ModelFields({ saved }: { saved?: ModelSettings }) {
@@ -73,26 +73,25 @@ type Props = {
   onClose: () => void;
   /** A visitor who is not signed in: smaller questions, and never their own key. */
   guest: boolean;
+  /** The most KiCraft's model answers with for this visitor, from ``/v1/allowance``; null until it answers. */
+  caps: QuestionCaps | null;
 };
 
 /**
- * The most the server's own model answers with: the API's SERVER_KEY_MAX_TOP_K and
- * SERVER_KEY_MAX_IMAGES for members, GUEST_MAX_TOP_K and GUEST_MAX_IMAGES for guests
- * (config/settings.py); it refuses larger requests with 422. A member's own key, and
- * retrieval alone, may use the request limits instead.
+ * The request model's own bounds (``top_k`` and ``max_images`` in api/schemas.py), which a member's own
+ * key and retrieval alone may use. KiCraft's model takes less, as ``caps`` says; until the allowance
+ * is known these bounds are offered, and the API refuses a larger question with 422.
  */
-const memberLimits = { chunks: 10, images: 5 };
-const guestLimits = { chunks: 5, images: 3 };
 const requestLimits = { chunks: 30, images: 50 };
 
 /** Open native dialog controls for one workspace's question settings. */
-export function SettingsDialog({ value, onSave, onClose, guest }: Props) {
+export function SettingsDialog({ value, onSave, onClose, guest, caps }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [mode, setMode] = useState(value.mode);
   const [custom, setCustom] = useState(Boolean(value.llm) && !guest);
   const [message, setMessage] = useState("");
   const ownKey = custom && mode === "answer";
-  const serverKeyLimits = guest ? guestLimits : memberLimits;
+  const serverKeyLimits = caps ? { chunks: caps.max_top_k, images: caps.max_images } : requestLimits;
   const maxChunks = ownKey || mode === "retrieve" ? requestLimits.chunks : serverKeyLimits.chunks;
 
   useEffect(() => {

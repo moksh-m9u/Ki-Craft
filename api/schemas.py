@@ -12,7 +12,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
-from config.settings import GENERATION_MAX_IMAGES, RETRIEVAL_K
+from config.settings import GENERATION_MAX_IMAGES, QUESTION_MAX_CHARS, RETRIEVAL_K
 
 
 class RetrieveRequest(BaseModel):
@@ -21,7 +21,7 @@ class RetrieveRequest(BaseModel):
     query: str = Field(
         ...,
         min_length=1,
-        max_length=2000,
+        max_length=QUESTION_MAX_CHARS,
         description="The question to answer from the indexed documents.",
         examples=["Tell me about the pin configuration of the LM317."],
     )
@@ -403,7 +403,15 @@ class AllowanceResponse(BaseModel):
     )
     questions_left: int | None = Field(None, ge=0, description="For a guest: the free questions left before signing in.")
     resets_at: datetime | None = Field(None, description="For a member: when the budget comes back (00:00 UTC).")
+    max_question_chars: int = Field(..., ge=1, description="The longest question this caller may send.")
+    max_top_k: int = Field(..., ge=1, description="Most chunks per question with the server's model.")
+    max_images: int = Field(..., ge=1, description="Most figures per question with the server's model.")
 
     model_config = ConfigDict(
-        json_schema_extra={"example": {"kind": "member", "percent_left": 72, "questions_left": None, "resets_at": "2026-12-04T00:00:00Z"}}
+        json_schema_extra={
+            "example": {
+                "kind": "member", "percent_left": 72, "questions_left": None, "resets_at": "2026-12-04T00:00:00Z",
+                "max_question_chars": 2000, "max_top_k": 10, "max_images": 5,
+            }
+        }
     )

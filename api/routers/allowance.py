@@ -27,7 +27,8 @@ router = APIRouter(tags=["allowance"])
     description=(
         "With a Clerk session token: `member` and the percentage of today's answer "
         "budget left, with when it resets, or `unlimited`. Without one: `guest` and the "
-        "free questions left, which is 0 unless the site's proxy names the guest's browser."
+        "free questions left, which is 0 unless the site's proxy names the guest's browser. "
+        "Every caller also gets the largest question they may send with the server's model."
     ),
     response_description="The caller's allowance.",
     responses=error_responses(401, 503),
@@ -38,5 +39,11 @@ async def get_allowance(
     """Report the caller's allowance."""
     left = await allowance(request, user_id)
     return AllowanceResponse(
-        kind=left.kind, percent_left=left.percent_left, questions_left=left.questions_left, resets_at=left.resets_at
+        kind=left.kind,
+        percent_left=left.percent_left,
+        questions_left=left.questions_left,
+        resets_at=left.resets_at,
+        max_question_chars=left.caps.question_chars,
+        max_top_k=left.caps.top_k,
+        max_images=left.caps.max_images,
     )

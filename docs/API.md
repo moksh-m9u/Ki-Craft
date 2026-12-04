@@ -30,7 +30,7 @@ supporting evidence: the exact document chunks, their tables, and their figures.
 | `/v1/query/stream` | POST | Same body as `/v1/query`, with a streamed answer | Server-Sent Events |
 | `/v1/images/{record_id}/{position}` | GET | Fetch one figure as an image (stable URL) | raw JPEG bytes |
 | `/v1/providers` | GET | The providers and models the `llm` object accepts | `ProviderList` |
-| `/v1/allowance` | GET | What the caller has left to ask today | `{kind, percent_left, questions_left, resets_at}` |
+| `/v1/allowance` | GET | What the caller has left to ask today, and the largest question they may send | `{kind, percent_left, questions_left, resets_at, max_question_chars, max_top_k, max_images}` |
 | `/v1/documents` | GET | List the indexed documents | `DocumentList` |
 | `/v1/documents/{document_id}/chunks` | GET | One page of a document's chunks, in reading order | `ChunkPage` |
 | `/v1/documents/{document_id}/pdf` | GET | Redirect (302) to the document's original PDF, to draw `regions` on its pages | a signed storage link |
@@ -68,7 +68,9 @@ site's `/api/rag` proxy may ask 2 questions per browser and 10 per network a
 day, each at most 500 characters with up to 5 chunks and 3 figures, and never
 with their own key. `GET /v1/allowance` reports what is left: `member` with
 `percent_left` and `resets_at`, `guest` with `questions_left`, or `unlimited`.
-Token counts are never sent.
+Every caller also gets `max_question_chars`, `max_top_k` and `max_images`, the
+largest question they may send with the server's model, so a client can set its
+limits from the API instead of copying them. Token counts are never sent.
 
 `/health` returns 503 with its usual body (`status: "error"` plus `detail`),
 so an uptime probe can rely on the status code alone.
