@@ -38,8 +38,9 @@ class Region:
         y1: Bottom edge.
         kind: The element's type from ``unstructured`` (``NarrativeText``,
             ``Table``, ``Image``, ...).
-        text: The element's own text, which a citation's sentence is compared
-            with to find the line it came from.
+        text: The element's own text. Stored, but nothing reads it yet and the
+            API leaves it out; it is kept so a citation could later be
+            narrowed to the line it came from without re-extracting the PDF.
     """
 
     page: int
@@ -68,8 +69,8 @@ class Chunk:
         image_paths: The chunk's figure files, relative to the repository
             root, in position order. Nothing here reads them.
         regions: Where the chunk's elements sit in the PDF, in reading
-            order; a chunk can span two pages. Empty for a chunk ingested
-            before positions were kept.
+            order; a chunk can span two pages. Empty when the parser gave no
+            box for any of its elements.
     """
 
     record_id: str | None

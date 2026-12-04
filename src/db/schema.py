@@ -1,9 +1,9 @@
-"""Postgres tables that hold the corpus (Checkpoint 6).
+"""Postgres tables that hold the corpus, and the usage counts.
 
 Where it sits: ingestion writes these tables (``src/ingestion/pipeline.py``),
 retrieval searches ``chunks.embedding`` with pgvector and
 ``chunks.search_words`` with BM25 (``src/retrieval/search.py``), and ``src/db/browse.py`` lists documents and
-chunks from them. The migration in ``migrations/versions/`` creates them.
+chunks from them. The migrations in ``migrations/versions/`` create them.
 
 One chunk of a document is spread over three tables:
 

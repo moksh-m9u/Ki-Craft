@@ -48,12 +48,6 @@ def pool(monkeypatch):
     return SimpleNamespace(rows=rows, calls=calls)
 
 
-def test_similarity_returns_the_k_nearest(pool):
-    found = search.search_postgres(None, "question", [1.0, 0.0, 0.0], "similarity", 2)
-    assert [d.chunk_id for d in found] == [1, 2]
-    assert pool.calls == [2]
-
-
 def test_mmr_skips_the_near_duplicate_and_keeps_nearest_first_order(pool, monkeypatch):
     monkeypatch.setattr(search, "RETRIEVAL_FETCH_K", 4)
     monkeypatch.setattr(search, "RETRIEVAL_LAMBDA_MULT", 0.3)
@@ -71,15 +65,9 @@ def test_mmr_pool_is_never_smaller_than_k(pool, monkeypatch):
     assert pool.calls == [3]
 
 
-def test_score_threshold_drops_chunks_below_it(pool, monkeypatch):
-    monkeypatch.setattr(search, "RETRIEVAL_SCORE_THRESHOLD", 0.55)
-    found = search.search_postgres(None, "question", [1.0, 0.0, 0.0], "similarity_score_threshold", 4)
-    assert [d.chunk_id for d in found] == [1, 2, 3]
-
-
 def test_unknown_search_type_is_rejected(pool):
-    with pytest.raises(ValueError, match="Unknown search type 'bm25'"):
-        search.search_postgres(None, "question", [1.0], "bm25", 2)
+    with pytest.raises(ValueError, match="Unknown search type 'similarity'"):
+        search.search_postgres(None, "question", [1.0], "similarity", 2)
 
 
 def test_rrf_puts_a_chunk_good_in_both_rankings_first():
@@ -120,7 +108,7 @@ def test_hybrid_merges_both_searches_and_returns_k(monkeypatch):
     assert calls == {"nearest": 50, "keyword": ("max RB?", 50)}
 
 
-def test_retriever_embeds_the_question_once(pool):
+def test_retriever_embeds_the_question_once(pool, monkeypatch):
     class FakeEmbeddings:
         """Records the questions it embeds."""
 
@@ -132,7 +120,8 @@ def test_retriever_embeds_the_question_once(pool):
             return [1.0, 0.0, 0.0]
 
     embeddings = FakeEmbeddings()
-    retriever = search.PostgresRetriever(engine=None, embedding_model=embeddings, k=1, search_type="similarity")
+    monkeypatch.setattr(search, "RETRIEVAL_FETCH_K", 1)
+    retriever = search.PostgresRetriever(engine=None, embedding_model=embeddings, k=1, search_type="mmr")
     assert [d.chunk_id for d in retriever.invoke("dropout?")] == [1]
     assert embeddings.queries == ["dropout?"]
 

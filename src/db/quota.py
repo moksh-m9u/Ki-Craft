@@ -49,13 +49,11 @@ class Reservation:
         day: The UTC day they were reserved on; settling uses the same day,
             even when the answer ends after midnight.
         reserved: The tokens set aside.
-        remaining: Tokens left that day after this reservation, never below 0.
     """
 
     user_id: str
     day: date
     reserved: int
-    remaining: int
 
 
 def utc_today() -> date:
@@ -90,7 +88,7 @@ def reserve_tokens(engine: Engine, user_id: str, budget: int, reserve: int, day:
     )
     with engine.begin() as connection:
         tokens = connection.execute(statement).scalar_one_or_none()
-    return None if tokens is None else Reservation(user_id, day, reserve, max(0, budget - tokens))
+    return None if tokens is None else Reservation(user_id, day, reserve)
 
 
 def settle_tokens(engine: Engine, reservation: Reservation, spent: int) -> None:

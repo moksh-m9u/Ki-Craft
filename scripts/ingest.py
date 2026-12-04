@@ -18,13 +18,15 @@ A file that fails is logged and the batch moves on; nothing of it is stored.
 
 Usage:
     python -m scripts.ingest data/ne555.pdf
-    python -m scripts.ingest data/ --backend local
-    python -m scripts.ingest data/ne555.pdf --backend local --images /tmp/images --exports /tmp/json
+    python -m scripts.ingest data/
+    python -m scripts.ingest data/ne555.pdf --images /tmp/images --exports /tmp/json
     python -m scripts.ingest exports/ne555.json
     python -m scripts.ingest exports/lm317.json exports/AN699.json --replace
 
-The summary backend's tunables (timeout, retries, max tokens, image limits)
-are environment variables; see the enhancement settings in config/settings.py.
+PDFs need the local summary server running (``python -m mlx_vlm.server``);
+it is checked before the first PDF. Its tunables (timeout, retries, max
+tokens, image limits) are environment variables; see the enhancement settings
+in config/settings.py.
 """
 
 from __future__ import annotations
@@ -34,13 +36,8 @@ import sys
 import time
 from pathlib import Path
 
-from config.settings import (
-    ENHANCEMENT_BACKEND,
-    ENHANCEMENT_BACKENDS,
-    IMAGES_DIR,
-    EXPORTS_DIR,
-)
-from src.ingestion.enrich import check_enhancement_backend
+from config.settings import EXPORTS_DIR, IMAGES_DIR
+from src.ingestion.enrich import check_enhancement_server
 from src.ingestion.pipeline import run_complete_ingestion_pipeline, store_export
 from src.logger import get_logger
 
@@ -60,8 +57,6 @@ def main() -> int:
     """Parse arguments, ingest each PDF, and return the process exit code."""
     parser = argparse.ArgumentParser(description="Ingest PDFs or chunk exports into Postgres.")
     parser.add_argument("paths", nargs="+", help="PDF files, folders of PDFs, or .json chunk exports")
-    parser.add_argument("--backend", choices=sorted(ENHANCEMENT_BACKENDS), default=ENHANCEMENT_BACKEND,
-                        help="summary model backend (default: ENHANCEMENT_BACKEND, %(default)s)")
     parser.add_argument("--images", default=IMAGES_DIR,
                         help="for PDFs: folder the figure files are written to (default: %(default)s)")
     parser.add_argument("--exports", default=EXPORTS_DIR, help="chunk exports folder (default: %(default)s)")
@@ -71,8 +66,8 @@ def main() -> int:
 
     inputs = _inputs(args.paths)
     if any(path.suffix.lower() != ".json" for path in inputs):
-        check_enhancement_backend(args.backend)
-    logger.info("Ingesting %d files with the %s backend", len(inputs), args.backend)
+        check_enhancement_server()
+    logger.info("Ingesting %d files", len(inputs))
 
     done, skipped, failed = [], [], []
     for n, pdf in enumerate(inputs, start=1):
@@ -82,7 +77,7 @@ def main() -> int:
             if pdf.suffix.lower() == ".json":
                 store_export(pdf, replace=args.replace)
             else:
-                run_complete_ingestion_pipeline(pdf, args.images, args.exports, args.backend)
+                run_complete_ingestion_pipeline(pdf, args.images, args.exports)
         except FileExistsError as exc:
             logger.info("  Skipped: %s", exc)
             skipped.append(pdf)

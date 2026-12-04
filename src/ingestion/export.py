@@ -3,9 +3,8 @@
 An export (``exports/<source>.json``) is a list with one entry per chunk, holding
 the fields of :class:`src.chunk.Chunk` except ``record_id``, which a chunk gets
 only when it is stored: ``source``, ``chunk_id``, ``summary``, ``raw_text``,
-``tables_html``, ``image_paths`` and ``regions``. An export written before
-chunks kept their positions has no ``regions``; it reads as an empty list. Figures are not inside the export;
-``image_paths`` names their files under the images folder.
+``tables_html``, ``image_paths`` and ``regions``. Figures are not inside the
+export; ``image_paths`` names their files under the images folder.
 
 Summarising is the slow, paid step, so the export keeps its result: the
 pipeline writes it before storing (``src/ingestion/pipeline.py``), and it can
@@ -62,10 +61,10 @@ def read_export(path: str | Path) -> list[Chunk]:
         raise ValueError(f"{source}: the export holds no chunks")
     chunks: list[Chunk] = []
     for entry in entries:
-        if not isinstance(entry, dict) or set(entry) not in (_FIELDS, _FIELDS - {"regions"}):
+        if not isinstance(entry, dict) or set(entry) != _FIELDS:
             raise ValueError(f"{source}: an entry does not have exactly the fields {sorted(_FIELDS)}")
         try:
-            regions = [Region(**region) for region in entry.get("regions", [])]
+            regions = [Region(**region) for region in entry["regions"]]
         except TypeError as error:
             raise ValueError(f"{source}: chunk {entry.get('chunk_id')} has a malformed region: {error}") from error
         chunks.append(Chunk(record_id=None, **{**entry, "regions": regions}))

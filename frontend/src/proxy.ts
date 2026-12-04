@@ -15,7 +15,7 @@ export const config = {
     // Every page, skipping Next.js internals and static files.
     "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
     // Always the API routes, where the session token is read.
-    "/(api|trpc)(.*)",
+    "/api(.*)",
     // Clerk's own frontend API routes.
     "/__clerk/(.*)",
   ],

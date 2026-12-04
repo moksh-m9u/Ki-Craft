@@ -1,16 +1,14 @@
 """Content-type separation and AI-enhanced summary generation.
 
 Each unstructured chunk is split into its text, tables and images, and a
-vision model writes a searchable summary of all three. The model is served
-over the OpenAI chat protocol by one of two backends, chosen by
-``ENHANCEMENT_BACKEND``: the Hugging Face router, or a local
-``mlx_vlm.server``. The pipeline (``src/ingestion/pipeline.py``) pairs each
+vision model writes a searchable summary of all three. The model runs on this
+machine in ``mlx_vlm.server``, which speaks the OpenAI chat protocol, so the
+OpenAI client talks to it. The pipeline (``src/ingestion/pipeline.py``) pairs each
 summary with the chunk's text, tables and figures to build a ``Chunk``.
 """
 
 from __future__ import annotations
 
-import os
 import time
 from typing import Any
 
@@ -19,15 +17,15 @@ from langsmith.wrappers import wrap_openai
 from openai import APIConnectionError, OpenAI, OpenAIError
 
 from config.settings import (
-    ENHANCEMENT_BACKEND,
-    ENHANCEMENT_BACKENDS,
     ENHANCEMENT_MAX_IMAGES,
     ENHANCEMENT_MAX_RETRIES,
     ENHANCEMENT_MAX_TOKENS,
     ENHANCEMENT_TEMPERATURE,
     ENHANCEMENT_TIMEOUT_SECONDS,
-    HF_TOKEN,
+    LOCAL_ENHANCEMENT_API_KEY,
+    LOCAL_ENHANCEMENT_BASE_URL,
     LOCAL_ENHANCEMENT_MAX_PIXELS,
+    LOCAL_ENHANCEMENT_MODEL,
     LOCAL_ENHANCEMENT_REPETITION_PENALTY,
     LOCAL_ENHANCEMENT_THINKING,
 )
@@ -75,67 +73,50 @@ class SummaryError(RuntimeError):
     """The summary model failed or returned no text for a chunk."""
 
 
-def create_enhancement_client(backend: str = ENHANCEMENT_BACKEND) -> OpenAI:
-    """Create the OpenAI-protocol client for one summary backend.
+def create_enhancement_client() -> OpenAI:
+    """Create the OpenAI-protocol client for the local summary server.
 
     The client retries timeouts, connection errors, 429 and 5xx responses with
     exponential backoff, and is wrapped with ``wrap_openai`` so LangSmith
     records each call with its images.
 
-    Args:
-        backend: A key of ``ENHANCEMENT_BACKENDS``: ``huggingface`` or ``local``.
-
     Returns:
         The wrapped client.
-
-    Raises:
-        KeyError: If ``backend`` is not a known backend.
     """
-    config = ENHANCEMENT_BACKENDS[backend]
-    # mlx_vlm.server checks a key only when MLX_VLM_SERVER_API_KEY is set for it;
-    # the client still needs a non-empty value.
-    api_key = HF_TOKEN if backend == "huggingface" else os.getenv("MLX_VLM_SERVER_API_KEY", "local")
     raw = OpenAI(
-        api_key=api_key,
-        base_url=config["base_url"],
+        api_key=LOCAL_ENHANCEMENT_API_KEY,
+        base_url=LOCAL_ENHANCEMENT_BASE_URL,
         timeout=ENHANCEMENT_TIMEOUT_SECONDS,
         max_retries=ENHANCEMENT_MAX_RETRIES,
     )
     return wrap_openai(raw, chat_name="EnhancementVisionLLM")
 
 
-def check_enhancement_backend(backend: str = ENHANCEMENT_BACKEND) -> None:
-    """Fail fast, before any PDF is parsed, if the backend cannot be reached.
+def check_enhancement_server() -> None:
+    """Fail fast, before any PDF is parsed, if the summary server cannot be reached.
 
     Raises:
-        SummaryError: If the server does not answer, or the local server does
-            not serve the configured model.
+        SummaryError: If no server answers at ``LOCAL_ENHANCEMENT_BASE_URL``.
+            A server that answers but lists another model only logs a
+            warning: mlx_vlm loads the requested model on the first call.
     """
-    config = ENHANCEMENT_BACKENDS[backend]
-    if backend == "huggingface":
-        if not HF_TOKEN:
-            raise SummaryError("HF_TOKEN is not set; the huggingface backend needs it")
-        return
     try:
-        served = [m.id for m in create_enhancement_client(backend).models.list()]
+        served = [m.id for m in create_enhancement_client().models.list()]
     except APIConnectionError as exc:
         raise SummaryError(
-            f"No mlx_vlm server at {config['base_url']}. Start one with: "
-            f"python -m mlx_vlm.server --model {config['model']} --port 8080"
+            f"No mlx_vlm server at {LOCAL_ENHANCEMENT_BASE_URL}. Start one with: "
+            f"python -m mlx_vlm.server --model {LOCAL_ENHANCEMENT_MODEL} --port 8080"
         ) from exc
-    if served and config["model"] not in served:
-        logger.warning("The local server lists %s, not %s; it will load the model on first call", served, config["model"])
+    if served and LOCAL_ENHANCEMENT_MODEL not in served:
+        logger.warning("The local server lists %s, not %s; it will load the model on first call", served, LOCAL_ENHANCEMENT_MODEL)
 
 
-def _extra_request_fields(backend: str) -> dict:
-    """Request fields only mlx_vlm.server understands; none for Hugging Face."""
-    if backend != "local":
-        return {}
-    return {
-        "max_pixels": LOCAL_ENHANCEMENT_MAX_PIXELS,
-        "repetition_penalty": LOCAL_ENHANCEMENT_REPETITION_PENALTY,
-        "enable_thinking": LOCAL_ENHANCEMENT_THINKING,
-    }
+# Request fields only mlx_vlm.server understands, sent beside the standard ones.
+_MLX_FIELDS = {
+    "max_pixels": LOCAL_ENHANCEMENT_MAX_PIXELS,
+    "repetition_penalty": LOCAL_ENHANCEMENT_REPETITION_PENALTY,
+    "enable_thinking": LOCAL_ENHANCEMENT_THINKING,
+}
 
 
 def _build_enhancement_prompt(text: str, tables: list[str], document: str = "") -> str:
@@ -166,18 +147,16 @@ def create_ai_enhanced_summary(
     text: str,
     tables: list[str],
     images: list[str],
-    backend: str = ENHANCEMENT_BACKEND,
     document: str = "",
 ) -> str:
     """Ask the summary model for a searchable description of one chunk.
 
     Args:
-        client: From :func:`create_enhancement_client` for the same ``backend``.
+        client: From :func:`create_enhancement_client`.
         text: Raw OCR text of the chunk.
         tables: HTML tables of the chunk; the prompt carries them as Markdown.
         images: Base64 JPEG figures of the chunk; at most
             ``ENHANCEMENT_MAX_IMAGES`` are sent (0 = all).
-        backend: Which entry of ``ENHANCEMENT_BACKENDS`` names the model.
         document: What the chunk belongs to, from
             :func:`src.ingestion.extract.document_context`.
 
@@ -196,11 +175,11 @@ def create_ai_enhanced_summary(
     )
     try:
         response = client.chat.completions.create(
-            model=ENHANCEMENT_BACKENDS[backend]["model"],
+            model=LOCAL_ENHANCEMENT_MODEL,
             messages=[{"role": "user", "content": content}],
             temperature=ENHANCEMENT_TEMPERATURE,
             max_tokens=ENHANCEMENT_MAX_TOKENS,
-            extra_body=_extra_request_fields(backend) or None,
+            extra_body=_MLX_FIELDS,
         )
     except OpenAIError as exc:
         raise SummaryError(f"summary call failed: {type(exc).__name__}: {exc}") from exc
@@ -215,7 +194,7 @@ def create_ai_enhanced_summary(
 
 
 @traceable(run_type="chain", name="SummariseChunks")
-def summarise_chunks(contents: list[dict], backend: str = ENHANCEMENT_BACKEND, document: str = "") -> list[str]:
+def summarise_chunks(contents: list[dict], document: str = "") -> list[str]:
     """Write a searchable summary for every chunk.
 
     A chunk with tables or images gets a model summary; a text-only chunk
@@ -224,7 +203,6 @@ def summarise_chunks(contents: list[dict], backend: str = ENHANCEMENT_BACKEND, d
     Args:
         contents: Each chunk's content, from :func:`separate_content_types`,
             in document order.
-        backend: ``huggingface`` or ``local``; see ``ENHANCEMENT_BACKENDS``.
         document: What the chunks belong to; named in every summary prompt.
 
     Returns:
@@ -233,7 +211,7 @@ def summarise_chunks(contents: list[dict], backend: str = ENHANCEMENT_BACKEND, d
     Raises:
         SummaryError: If any chunk's summary fails; no partial list is returned.
     """
-    client = create_enhancement_client(backend)
+    client = create_enhancement_client()
     summaries: list[str] = []
     started = time.monotonic()
 
@@ -241,7 +219,7 @@ def summarise_chunks(contents: list[dict], backend: str = ENHANCEMENT_BACKEND, d
         if content["tables"] or content["images"]:
             t0 = time.monotonic()
             summary = create_ai_enhanced_summary(
-                client, content["text"], content["tables"], content["images"], backend, document
+                client, content["text"], content["tables"], content["images"], document
             )
             logger.info(
                 "  Chunk %d/%d: summarised (%d tables, %d images) in %.1fs",
@@ -252,5 +230,5 @@ def summarise_chunks(contents: list[dict], backend: str = ENHANCEMENT_BACKEND, d
             logger.info("  Chunk %d/%d: text only, kept as is", i, len(contents))
         summaries.append(summary)
 
-    logger.info("Summarised %d chunks with %s in %.0fs", len(summaries), backend, time.monotonic() - started)
+    logger.info("Summarised %d chunks with %s in %.0fs", len(summaries), LOCAL_ENHANCEMENT_MODEL, time.monotonic() - started)
     return summaries

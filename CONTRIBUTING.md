@@ -114,7 +114,6 @@ cp .env.example .env
 | `DATABASE_URL` | Postgres (Neon), pooled | From the branch's Connect dialog with connection pooling on; the host contains `-pooler` |
 | `DATABASE_URL_DIRECT` | Migrations and bulk copies | The same string with `-pooler` removed from the host |
 | `PRODUCTION_DATABASE_URL_DIRECT` | Maintainers only: copying documents to production | The `production` branch's direct string; only `scripts/copy_document.py` reads it |
-| `HF_TOKEN` | Ingestion only (chunk summaries) | Create one at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens) |
 | `API_BASE_URL` | Website (`frontend/`) | Where the site's `/api/rag` proxy finds the API |
 | `GENERATION_MAX_TOKENS` | API | Output token limit per answer; defaults to 512 |
 | `CLERK_ISSUER` | API: sign-in on the query routes | The Clerk Frontend API URL (Clerk dashboard, API keys). Unset turns sign-in off, for local development only |
@@ -342,7 +341,7 @@ Migration `0002` adds each chunk's keyword-search words (`search_words`, `search
 
 Ingestion of PDFs is not needed to use the six documents that ship with the repository (see [Database](#database)). Read this section before running it:
 
-- It calls a vision model once for every chunk with tables or figures. `--backend huggingface` (the default) uses GLM-4.5V on the Hugging Face router, which needs `HF_TOKEN` and credit. `--backend local` uses a model on your Mac through `mlx_vlm.server`; see below.
+- It calls a vision model once for every chunk with tables or figures: Qwen3.5-4B on your Mac through `mlx_vlm.server`, which must be running first; see below.
 - It calls watsonx once per chunk for the embedding.
 - It writes to the database at `DATABASE_URL_DIRECT`, and figure files to `dbv2/images`.
 - One script, `scripts/ingest.py`, takes either input. Both are stored by the same function, `src/ingestion/pipeline.py:store_export`: a PDF is first turned into an export, then stored like any other. Each figure becomes a file in `dbv2/images` once every summary has succeeded; the export lists each chunk's figure paths (`image_paths`), and the `images` table stores them. The `documents` table holds the `source` name.
@@ -388,13 +387,13 @@ python -m mlx_vlm.server --model mlx-community/Qwen3.5-4B-MLX-4bit --host 127.0.
 Then ingest one PDF, or every PDF in a folder:
 
 ```bash
-python -m scripts.ingest data/ --backend local
+python -m scripts.ingest data/
 ```
 
 To check the summaries before they reach the shared database, send the chunks to a scratch database (for example a throwaway Neon branch, by pointing `DATABASE_URL_DIRECT` at it for this one command). The figures still go to `dbv2/images` and the export to `exports/`, since the export names the figure files where they were written:
 
 ```bash
-DATABASE_URL_DIRECT=<scratch database URL> python -m scripts.ingest data/ne555.pdf --backend local
+DATABASE_URL_DIRECT=<scratch database URL> python -m scripts.ingest data/ne555.pdf
 ```
 
 Once the summaries look right, store that export as it is, with no summary model call (it is refused if the database already holds that document):
@@ -409,7 +408,6 @@ The summary settings are environment variables (defaults in `config/settings.py`
 
 | Variable | Default | What it does |
 |---|---|---|
-| `ENHANCEMENT_BACKEND` | `huggingface` | `huggingface` or `local`; `--backend` overrides it |
 | `LOCAL_ENHANCEMENT_BASE_URL` | `http://127.0.0.1:8080/v1` | Where `mlx_vlm.server` listens |
 | `LOCAL_ENHANCEMENT_MODEL` | `mlx-community/Qwen3.5-4B-MLX-4bit` | Model id sent to the server |
 | `ENHANCEMENT_MAX_TOKENS` | `512` | Longest summary; the embedder reads only the first 512 tokens |
@@ -490,7 +488,7 @@ Every tunable lives in `config/settings.py`.
 | `GENERATION_MODEL` | `gemini-3.5-flash-lite` | Default answer model |
 | `GENERATION_MAX_TOKENS` | `512` | Output limit per answer (environment variable) |
 | `GENERATION_MAX_IMAGES` | `3` | Most figures sent to the model, in chunk order; 0 sends all (environment variable) |
-| `RETRIEVAL_SEARCH_TYPE` | `hybrid` | `hybrid`, `similarity`, `mmr`, or `similarity_score_threshold` (environment variable; anything else stops startup) |
+| `RETRIEVAL_SEARCH_TYPE` | `hybrid` | `hybrid`, or `mmr` to re-run the evaluation's old baseline (environment variable; anything else stops startup) |
 | `RETRIEVAL_K` | `5` | Chunks returned; all of them go to the model (environment variable) |
 | `RETRIEVAL_MERGE_DEPTH` | `50` | Hybrid only: how many results of the embedding and the BM25 rankings the merge looks at (environment variable) |
 | `RETRIEVAL_RRF_K` | `60` | Hybrid only: RRF's constant; each chunk scores `1 / (k + rank)` per ranking (environment variable) |
@@ -501,13 +499,11 @@ Every tunable lives in `config/settings.py`.
 | `GUEST_QUESTIONS_PER_BROWSER`, `GUEST_QUESTIONS_PER_IP` | `2`, `10` | Free questions a visitor without an account may ask: per browser (a cookie id) over all days, and per IP address per UTC day; past either, the site asks them to sign in (environment variables) |
 | `GUEST_MAX_QUESTION_CHARS`, `GUEST_MAX_TOP_K`, `GUEST_MAX_IMAGES` | `500`, `5`, `3` | The size of a guest question; above it is a 422 (environment variables) |
 | `SERVER_KEY_MAX_TOP_K`, `SERVER_KEY_MAX_IMAGES` | `10`, `5` | Largest `top_k` and `max_images` a question without `llm` may ask for; above them, or `max_images=0`, is a 422. The site's settings dialog mirrors them (environment variables) |
-| `RETRIEVAL_FETCH_K` | `20` | MMR only: candidates fetched before MMR picks `RETRIEVAL_K` (environment variable) |
+| `RETRIEVAL_FETCH_K` | `20` | MMR: candidates fetched before MMR picks `RETRIEVAL_K`; the evaluation's retrieval stage records this many as each question's pool (environment variable) |
 | `RETRIEVAL_LAMBDA_MULT` | `0.5` | MMR only: 1 is pure relevance, 0 is pure diversity (environment variable) |
-| `RETRIEVAL_SCORE_THRESHOLD` | `0.5` | `similarity_score_threshold` only: minimum relevance score (environment variable) |
 | `IMAGES_DIR` | `dbv2/images` | Figure files |
 | `PDF_STRATEGY` | `hi_res` | `unstructured` parsing mode |
 | `CHUNK_MAX_CHARACTERS` | `3000` | Largest chunk |
-| `ENHANCEMENT_MODEL` | `zai-org/GLM-4.5V` | Vision model that writes the chunk summaries |
 
 The providers and models the `llm` object accepts are listed in `config/providers.py`, and served by `GET /v1/providers`.
 

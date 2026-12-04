@@ -96,7 +96,7 @@ class FakeQuota:
         if spent >= budget:
             return None
         self.tokens[(user_id, day)] = spent + reserve
-        return Reservation(user_id, day, reserve, max(0, budget - spent - reserve))
+        return Reservation(user_id, day, reserve)
 
     def settle_tokens(self, engine, reservation: Reservation, spent: int) -> None:
         """Mimic ``settle_tokens``: swap the reservation for the real count."""

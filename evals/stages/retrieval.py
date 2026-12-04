@@ -33,14 +33,13 @@ def _live_search(questions: list[dict], vectors: dict[str, np.ndarray]) -> list[
         text = question["question"]
         vector = vectors[text].tolist()
         if RETRIEVAL_SEARCH_TYPE == "mmr":
+            # MMR picks its final chunks from the nearest ones, so those are its pool.
             pool = [(str(row.id), row.source) for row in nearest_chunks(engine, vector, RETRIEVAL_FETCH_K)]
+            final = [(c.record_id, c.source) for c in search_postgres(engine, text, vector, "mmr", RETRIEVAL_K)]
         else:
+            # Hybrid ranks once and cuts, so the final chunks are the pool's first ones: one search instead of two.
             pool = [(c.record_id, c.source) for c in search_postgres(engine, text, vector, RETRIEVAL_SEARCH_TYPE, RETRIEVAL_FETCH_K)]
-        if RETRIEVAL_SEARCH_TYPE in ("hybrid", "similarity"):
-            # These rank once and cut, so the final chunks are the pool's first ones: one search instead of two.
             final = pool[:RETRIEVAL_K]
-        else:
-            final = [(c.record_id, c.source) for c in search_postgres(engine, text, vector, RETRIEVAL_SEARCH_TYPE, RETRIEVAL_K)]
         found.append((final, pool))
     return found
 

@@ -116,7 +116,7 @@ None of these is used today. `PostgresRetriever` is our own and returns `Chunk` 
 
 ## 3. Enrichment (chunk summaries)
 
-**Today:** for every chunk with tables or figures, a vision model receives the text, the tables, and the images and writes a summary (`src/ingestion/enrich.py`). The summary becomes the embedded `page_content`. `ENHANCEMENT_BACKEND` (or `scripts/ingest.py --backend`) picks the model: `huggingface` (GLM-4.5V on the Hugging Face router; the free credit is gone) or `local` (Qwen3.5-4B, 4-bit, served on the owner's Mac by `mlx_vlm.server`; added 2026-11-16).
+**Today:** for every chunk with tables or figures, a vision model receives the text, the tables, and the images and writes a summary (`src/ingestion/enrich.py`). The summary becomes the embedded `page_content`. The model is Qwen3.5-4B, 4-bit, served on the owner's Mac by `mlx_vlm.server` (added 2026-11-16). A second backend, GLM-4.5V on the Hugging Face router, was removed on 2026-12-04 once its free credit was gone.
 
 Why summarise at all: a raw chunk might be a table of numbers that embeds poorly against a question like "what is the dropout voltage at 1 A". A summary written in words ("dropout voltage versus load current, 1.2 V typical at 800 mA") matches questions far better, and it describes figures that would otherwise be invisible to a text embedder.
 
@@ -132,13 +132,13 @@ Why summarise at all: a raw chunk might be a table of numbers that embeds poorly
 
 A summary can hallucinate. That is acceptable only because the answer is generated from the original content, not the summary. The summary's job is just to be found.
 
-Both backends speak the OpenAI chat protocol, so one client serves both; only the base URL, the model id and three extra request fields differ (`ENHANCEMENT_BACKENDS` in `config/settings.py`). Any other OpenAI-compatible server (Ollama serves one at `http://localhost:11434/v1`) is one more entry.
+`mlx_vlm.server` speaks the OpenAI chat protocol, so the OpenAI client talks to it; only the base URL, the model id and three extra request fields (`_MLX_FIELDS` in `src/ingestion/enrich.py`) are specific to it. Any other OpenAI-compatible server (Ollama serves one at `http://localhost:11434/v1`, Gemini has one too) could take its place by changing those.
 
 The local backend is built for long unattended runs (for example a folder of PDFs overnight), so its failure modes are handled explicitly:
 
 | Failure | Handling |
 |---|---|
-| Server not started | `check_enhancement_backend` fails before any PDF is parsed and prints the start command |
+| Server not started | `check_enhancement_server` fails before any PDF is parsed and prints the start command |
 | Slow or hung call | `ENHANCEMENT_TIMEOUT_SECONDS` (300), then retried |
 | Timeout, connection error, 429, 5xx | the OpenAI client retries `ENHANCEMENT_MAX_RETRIES` times (2) with exponential backoff |
 | Still failing, or no text returned | `SummaryError`; that PDF writes nothing and the batch moves on. Re-running the same command skips PDFs whose export exists, so it resumes |
@@ -234,7 +234,7 @@ Verification, done 2026-11-23:
 
 ## 6. Retrieval
 
-**Today:** hybrid search with `k=5` (`src/retrieval/search.py`, since 2026-12-03): the 50 nearest chunks by cosine distance and the 50 best by BM25, merged with RRF (`k=60`). BM25 runs in SQL over a generated `tsvector` column with a GIN index (migration 0002), using the evaluation's word rule, so it ranks exactly as the measured in-memory version did. The search type is a setting (`RETRIEVAL_SEARCH_TYPE`: `hybrid`, `similarity`, `mmr`, or `similarity_score_threshold`), and each type's parameters are environment variables, so the evaluation set can compare them without code changes. Every retrieved chunk's text and tables reach the prompt, so `top_k` (default 5) is the context size, and at most `max_images` figures (default 3) are sent, in chunk order. Until 2026-11-15 the prompt silently used the text of only the first 5 of 10 chunks but the images of all 10.
+**Today:** hybrid search with `k=5` (`src/retrieval/search.py`, since 2026-12-03): the 50 nearest chunks by cosine distance and the 50 best by BM25, merged with RRF (`k=60`). BM25 runs in SQL over a generated `tsvector` column with a GIN index (migration 0002), using the evaluation's word rule, so it ranks exactly as the measured in-memory version did. The search type is a setting (`RETRIEVAL_SEARCH_TYPE`: `hybrid`, or `mmr` to re-run the old baseline; `similarity` and `similarity_score_threshold` were removed on 2026-12-04, unused), and each type's parameters are environment variables, so the evaluation set can compare them without code changes. Every retrieved chunk's text and tables reach the prompt, so `top_k` (default 5) is the context size, and at most `max_images` figures (default 3) are sent, in chunk order. Until 2026-11-15 the prompt silently used the text of only the first 5 of 10 chunks but the images of all 10.
 
 | Option | Strengths | Weaknesses |
 |---|---|---|

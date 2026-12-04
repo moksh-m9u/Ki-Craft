@@ -13,8 +13,7 @@ the one way new chunks reach the database. An export already on disk is
 stored the same way, so the database can be rebuilt without summarising.
 
 The figure bytes stay files on disk (``IMAGES_DIR``); the export and the
-database hold their paths. Object storage replaces the folder when uploads
-arrive (Checkpoint 7).
+database hold their paths.
 """
 
 from __future__ import annotations
@@ -29,7 +28,6 @@ from sqlalchemy import Engine
 
 from config.settings import (
     DATABASE_URL_DIRECT,
-    ENHANCEMENT_BACKEND,
     IMAGES_DIR,
     EXPORTS_DIR,
 )
@@ -176,7 +174,6 @@ def run_complete_ingestion_pipeline(
     pdf_path: str | Path,
     images_dir: str | Path = IMAGES_DIR,
     export_dir: str | Path = EXPORTS_DIR,
-    backend: str = ENHANCEMENT_BACKEND,
     engine: Engine | None = None,
 ) -> int:
     """Ingest one PDF: partition, drop page decoration, chunk, summarise, export, store.
@@ -192,7 +189,6 @@ def run_complete_ingestion_pipeline(
         pdf_path: The PDF to ingest.
         images_dir: Folder the figure files are written to.
         export_dir: Folder the chunk export ``<source>.json`` is written to.
-        backend: Summary backend, ``huggingface`` or ``local``.
         engine: The database to write to; ``DATABASE_URL_DIRECT`` when omitted.
 
     Returns:
@@ -217,7 +213,7 @@ def run_complete_ingestion_pipeline(
     unstructured_chunks = create_chunks_by_title(remove_page_decoration(elements))
     contents = [separate_content_types(chunk) for chunk in unstructured_chunks]
     regions = [chunk_regions(chunk) for chunk in unstructured_chunks]
-    summaries = summarise_chunks(contents, backend, document)
+    summaries = summarise_chunks(contents, document)
     chunks = save_figures(source, contents, summaries, regions, images_dir)
     export_path.parent.mkdir(parents=True, exist_ok=True)
     write_export(chunks, export_path)

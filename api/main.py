@@ -15,7 +15,6 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 
-import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
@@ -185,7 +184,3 @@ app.include_router(providers.router, prefix="/v1")
 app.include_router(documents.router, prefix="/v1")
 app.include_router(images.router, prefix="/v1")
 app.include_router(allowance.router, prefix="/v1")
-
-
-if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8001)

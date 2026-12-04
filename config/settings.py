@@ -41,7 +41,6 @@ def _https_url(value: str) -> str:
 
 # API credentials
 GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
-HF_TOKEN: str = os.getenv("HF_TOKEN", "")
 WATSONX_API_KEY: str = os.getenv("WATSONX_API_KEY", "")
 WATSONX_PROJECT_ID: str = os.getenv("WATSONX_PROJECT_ID", "")
 # Regional watsonx.ai endpoint; must be the region the project lives in.
@@ -89,22 +88,17 @@ PDF_LINK_SECONDS: int = 900
 
 # Retrieval settings
 # How chunks are picked for a question:
-#   hybrid                      embedding search and BM25 keyword search, their
-#                               rankings merged with Reciprocal Rank Fusion; the
-#                               default since 2026-12-03, when the evaluation
-#                               found it gives the model the answer's chunk for
-#                               85% of golden-set questions against 63% for mmr
-#                               (docs/TRADEOFFS.md, section 14)
-# and the three search types LangChain's ``as_retriever`` accepts:
-#   similarity                  the k nearest chunks by cosine similarity
-#   mmr                         fetch RETRIEVAL_FETCH_K nearest, keep k that are
-#                               relevant and different from each other
-#   similarity_score_threshold  the nearest chunks scoring at least
-#                               RETRIEVAL_SCORE_THRESHOLD, at most k; can
-#                               return none
+#   hybrid  embedding search and BM25 keyword search, their rankings merged
+#           with Reciprocal Rank Fusion; the default since 2026-12-03, when the
+#           evaluation found it gives the model the answer's chunk for 85% of
+#           golden-set questions against 63% for mmr (docs/TRADEOFFS.md,
+#           section 14)
+#   mmr     the search before that, kept so the evaluation's baseline can be
+#           re-run: fetch RETRIEVAL_FETCH_K nearest, keep k that are relevant
+#           and different from each other
 # Every value below can be overridden by an environment variable of the same
 # name, so an evaluation run can compare them without editing code.
-RetrievalSearchType = Literal["hybrid", "similarity", "mmr", "similarity_score_threshold"]
+RetrievalSearchType = Literal["hybrid", "mmr"]
 RETRIEVAL_SEARCH_TYPES: tuple[str, ...] = get_args(RetrievalSearchType)
 RETRIEVAL_SEARCH_TYPE: RetrievalSearchType = _env_choice(  # type: ignore[assignment]
     "RETRIEVAL_SEARCH_TYPE", "hybrid", RETRIEVAL_SEARCH_TYPES
@@ -118,14 +112,12 @@ RETRIEVAL_K: int = int(os.getenv("RETRIEVAL_K", "5"))
 # from the original RRF paper and the one the evaluation measured).
 RETRIEVAL_MERGE_DEPTH: int = int(os.getenv("RETRIEVAL_MERGE_DEPTH", "50"))
 RETRIEVAL_RRF_K: int = int(os.getenv("RETRIEVAL_RRF_K", "60"))
-# mmr only: candidate pool the k chunks are chosen from.
+# mmr only: candidate pool the k chunks are chosen from. The evaluation's
+# retrieval stage also records this many chunks as each question's pool.
 RETRIEVAL_FETCH_K: int = int(os.getenv("RETRIEVAL_FETCH_K", "20"))
 # mmr only: 1 ranks purely by relevance, 0 purely by diversity. 0.5 is
 # LangChain's default, so setting it here changes nothing until overridden.
 RETRIEVAL_LAMBDA_MULT: float = float(os.getenv("RETRIEVAL_LAMBDA_MULT", "0.5"))
-# similarity_score_threshold only: minimum relevance score (0 to 1; with
-# cosine distance the score is 1 - distance).
-RETRIEVAL_SCORE_THRESHOLD: float = float(os.getenv("RETRIEVAL_SCORE_THRESHOLD", "0.5"))
 
 # Generation settings
 # Sent only to models whose catalogue entry accepts a temperature. The
@@ -227,21 +219,15 @@ CHUNK_COMBINE_UNDER_N_CHARS: int = 500
 CHUNK_ISOLATE_TABLES: bool = False
 
 # Enhancement (AI summary) settings
-# Which vision model writes the chunk summaries during ingestion. Both speak
-# the OpenAI chat protocol:
-#   huggingface: GLM-4.5V through the Hugging Face router (needs HF_TOKEN and credit);
-#   local: a model served on this machine by `python -m mlx_vlm.server`.
-ENHANCEMENT_BACKEND: str = _env_choice("ENHANCEMENT_BACKEND", "huggingface", ("huggingface", "local"))
-ENHANCEMENT_BACKENDS: dict[str, dict[str, str]] = {
-    "huggingface": {
-        "base_url": "https://router.huggingface.co/v1",
-        "model": "zai-org/GLM-4.5V",
-    },
-    "local": {
-        "base_url": os.getenv("LOCAL_ENHANCEMENT_BASE_URL", "http://127.0.0.1:8080/v1"),
-        "model": os.getenv("LOCAL_ENHANCEMENT_MODEL", "mlx-community/Qwen3.5-4B-MLX-4bit"),
-    },
-}
+# The vision model that writes the chunk summaries during ingestion, served on
+# this machine by `python -m mlx_vlm.server`, which speaks the OpenAI chat
+# protocol. (A Hugging Face router backend was removed on 2026-12-04, once its
+# free credit was gone; docs/TRADEOFFS.md, section 3.)
+LOCAL_ENHANCEMENT_BASE_URL: str = os.getenv("LOCAL_ENHANCEMENT_BASE_URL", "http://127.0.0.1:8080/v1")
+LOCAL_ENHANCEMENT_MODEL: str = os.getenv("LOCAL_ENHANCEMENT_MODEL", "mlx-community/Qwen3.5-4B-MLX-4bit")
+# mlx_vlm.server checks a key only when MLX_VLM_SERVER_API_KEY is set for it;
+# the OpenAI client still needs a non-empty value.
+LOCAL_ENHANCEMENT_API_KEY: str = os.getenv("MLX_VLM_SERVER_API_KEY", "local")
 ENHANCEMENT_TEMPERATURE: float = float(os.getenv("ENHANCEMENT_TEMPERATURE", "0.0"))
 # The embedder reads only the first EMBEDDING_MAX_INPUT_TOKENS (512) of a
 # summary, so a longer one costs generation time and is never searched.
@@ -255,7 +241,7 @@ ENHANCEMENT_MAX_RETRIES: int = int(os.getenv("ENHANCEMENT_MAX_RETRIES", "2"))
 # Most figures sent with one chunk's summary call (0 = all). Each figure costs
 # prompt tokens and, on a local model, memory.
 ENHANCEMENT_MAX_IMAGES: int = int(os.getenv("ENHANCEMENT_MAX_IMAGES", "0"))
-# Local backend only; sent as extra request fields that mlx_vlm.server reads.
+# Sent as extra request fields that mlx_vlm.server reads.
 # Largest image area in pixels; bigger figures are downscaled before encoding.
 # 1280 * 28 * 28 is the cap Qwen-VL models are commonly run with.
 LOCAL_ENHANCEMENT_MAX_PIXELS: int = int(os.getenv("LOCAL_ENHANCEMENT_MAX_PIXELS", str(1280 * 28 * 28)))

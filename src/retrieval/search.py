@@ -7,8 +7,8 @@ chunk (``keyword_chunks``). Hybrid search, the default, merges the two
 rankings with Reciprocal Rank Fusion (``reciprocal_rank_fusion``).
 
 ``PostgresRetriever`` is what the API builds per request, ``search_postgres``
-applies the search type (hybrid, similarity, MMR, or score threshold, with
-parameters from ``config/settings.py``), and ``retrieve_chunks`` is a traced
+applies the search type (hybrid, or MMR for the evaluation's old baseline,
+with parameters from ``config/settings.py``), and ``retrieve_chunks`` is a traced
 run so retrieval shows up as its own child run inside the ``AnswerQuery``
 trace.
 """
@@ -32,7 +32,6 @@ from config.settings import (
     RETRIEVAL_LAMBDA_MULT,
     RETRIEVAL_MERGE_DEPTH,
     RETRIEVAL_RRF_K,
-    RETRIEVAL_SCORE_THRESHOLD,
     RETRIEVAL_SEARCH_TYPE,
 )
 from src.chunk import Chunk
@@ -165,23 +164,18 @@ def search_postgres(engine: Engine, question: str, vector: list[float], search_t
       ``RETRIEVAL_MERGE_DEPTH`` best by BM25, merged with
       ``reciprocal_rank_fusion``; the first ``k`` are returned, best first.
 
-    The other types are the search types of LangChain's vector store
-    retrievers, and use only the embedding:
-
-    * ``similarity``: the ``k`` nearest chunks.
-    * ``mmr``: the ``RETRIEVAL_FETCH_K`` nearest (at least ``k``), then
+    * ``mmr``, the search before hybrid, kept to re-run the evaluation's
+      baseline: the ``RETRIEVAL_FETCH_K`` nearest (at least ``k``), then
       LangChain's ``maximal_marginal_relevance`` keeps ``k`` that are
       relevant and unlike each other (``RETRIEVAL_LAMBDA_MULT``), returned
-      nearest first.
-    * ``similarity_score_threshold``: the ``k`` nearest whose score,
-      1 minus the cosine distance, is at least ``RETRIEVAL_SCORE_THRESHOLD``.
+      nearest first. It uses only the embedding.
 
     Args:
         engine: The Postgres engine.
         question: The user's question, as typed (keyword search reads its words).
         vector: The question's embedding.
         search_type: One of ``RETRIEVAL_SEARCH_TYPES``.
-        k: How many chunks to return (fewer for the threshold type).
+        k: How many chunks to return.
 
     Returns:
         The chunks, best first.
@@ -195,8 +189,6 @@ def search_postgres(engine: Engine, question: str, vector: list[float], search_t
         rows_by_id = {str(row.id): row for row in [*nearest, *best_words]}
         merged = reciprocal_rank_fusion([[str(row.id) for row in nearest], [str(row.id) for row in best_words]])
         rows = [rows_by_id[record_id] for record_id in merged[:k]]
-    elif search_type == "similarity":
-        rows = nearest_chunks(engine, vector, k)
     elif search_type == "mmr":
         pool = nearest_chunks(engine, vector, max(k, RETRIEVAL_FETCH_K))
         picked = maximal_marginal_relevance(
@@ -205,8 +197,6 @@ def search_postgres(engine: Engine, question: str, vector: list[float], search_t
         # Nearest first, not in the order MMR picked them: the order sets the
         # C1..C5 labels and which figures fit under the image cap.
         rows = [pool[i] for i in sorted(picked)]
-    elif search_type == "similarity_score_threshold":
-        rows = [row for row in nearest_chunks(engine, vector, k) if 1 - row.distance >= RETRIEVAL_SCORE_THRESHOLD]
     else:
         raise ValueError(f"Unknown search type {search_type!r}")
     return [chunk_from_row(row) for row in rows]

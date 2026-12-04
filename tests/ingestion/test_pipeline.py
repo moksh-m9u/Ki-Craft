@@ -81,16 +81,6 @@ def test_export_round_trip_holds_paths_and_regions_not_bytes(tmp_path):
     assert read_export(tmp_path / "ne555.json") == chunks
 
 
-def test_an_export_without_regions_reads_as_no_regions(tmp_path):
-    """Exports written before chunks kept their positions still read."""
-    write_export(_chunks(tmp_path / "img"), tmp_path / "ne555.json")
-    entries = json.loads((tmp_path / "ne555.json").read_text())
-    for entry in entries:
-        del entry["regions"]
-    (tmp_path / "ne555.json").write_text(json.dumps(entries))
-    assert [chunk.regions for chunk in read_export(tmp_path / "ne555.json")] == [[], []]
-
-
 def test_rows_carry_the_chunks_and_figure_paths(tmp_path):
     chunks = _chunks(tmp_path)
     chunk_rows, image_rows = rows_from_chunks(chunks, [[1.0], [2.0]])
@@ -134,7 +124,7 @@ def test_pipeline_writes_figures_and_export_then_stores_it(tmp_path, monkeypatch
     monkeypatch.setattr(pipeline, "chunk_regions", lambda chunk: [_REGION] if chunk == "chunk two" else [])
     monkeypatch.setattr(
         pipeline, "summarise_chunks",
-        lambda contents, backend, document: seen.update(document=document) or ["summary one", "summary two"],
+        lambda contents, document: seen.update(document=document) or ["summary one", "summary two"],
     )
     monkeypatch.setattr(pipeline, "load_embedding_model", _Embedder)
 
@@ -265,6 +255,7 @@ def test_failed_embedding_leaves_the_stored_document_as_it_was(tmp_path, monkeyp
         (lambda e: e[1].update(image_paths=["dbv2/images/missing.jpg"]), "missing figure"),
         (lambda e: e[0].update(images_base64=[]), "exactly the fields"),
         (lambda e: e[0].update(regions=[{"page": 1}]), "malformed region"),
+        (lambda e: e[0].pop("regions"), "exactly the fields"),
     ],
 )
 def test_a_broken_export_is_rejected_before_any_change(tmp_path, monkeypatch, database, broken, message):

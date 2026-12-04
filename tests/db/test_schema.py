@@ -145,15 +145,14 @@ def test_daily_tokens_are_checked_and_reserved_in_one_statement():
 
     engine = Recorder(tokens=48_000)
     reservation = reserve_tokens(engine, "user_a", budget=50_000, reserve=8_000)
-    assert reservation is not None and (reservation.reserved, reservation.remaining) == (8_000, 2_000)
+    assert reservation is not None and reservation.reserved == 8_000
     assert "on conflict (user_id, day) do update set used=(query_usage.used +" in engine.sql[0]
     assert "tokens=(query_usage.tokens +" in engine.sql[0]
     assert "where query_usage.tokens <" in engine.sql[0] and "returning query_usage.tokens" in engine.sql[0]
     assert reserve_tokens(Recorder(tokens=None), "user_a", budget=50_000, reserve=8_000) is None
-    assert reserve_tokens(Recorder(tokens=60_000), "user_a", budget=50_000, reserve=8_000).remaining == 0
 
-    settle_tokens(engine, Reservation("user_a", reservation.day, 8_000, 2_000), spent=7_000)
-    release_tokens(engine, Reservation("user_a", reservation.day, 8_000, 2_000))
+    settle_tokens(engine, Reservation("user_a", reservation.day, 8_000), spent=7_000)
+    release_tokens(engine, Reservation("user_a", reservation.day, 8_000))
     for sql in engine.sql[1:]:
         assert "tokens=greatest(query_usage.tokens +" in sql and "used=greatest(query_usage.used +" in sql
 
