@@ -101,7 +101,7 @@ def _save(saved: dict) -> None:
 
 def _card_input(document: str) -> str:
     """The text a document's card is made from: every chunk's summary and original text, labelled by chunk id."""
-    chunks = json.loads((ROOT / "exports" / f"{document}.json").read_text())
+    chunks = json.loads((ROOT / "exports" / f"{document}.json").read_text())["chunks"]
     return "\n\n".join(f"[chunk {c['chunk_id']}]\n{c['summary']}\n{c['raw_text']}" for c in chunks)
 
 
@@ -212,7 +212,7 @@ def verify_card(card: dict, chunks: dict[int, str]) -> list[tuple[str, str, obje
 
 def document_text(document: str) -> dict[int, str]:
     """Each chunk's summary, original text and tables, by chunk id, from ``exports/<document>.json``."""
-    chunks = json.loads((ROOT / "exports" / f"{document}.json").read_text())
+    chunks = json.loads((ROOT / "exports" / f"{document}.json").read_text())["chunks"]
     return {c["chunk_id"]: "\n".join([c["summary"], c["raw_text"], *c["tables_html"]]) for c in chunks}
 
 

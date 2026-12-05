@@ -353,7 +353,7 @@ Ingestion of PDFs is not needed to use the six documents that ship with the repo
 - It calls watsonx once per chunk for the embedding.
 - It writes to the database at `DATABASE_URL_DIRECT`, and figure files to `dbv2/images`.
 - One script, `scripts/ingest.py`, takes either input. Both are stored by the same function, `src/ingestion/pipeline.py:store_export`: a PDF is first turned into an export, then stored like any other. Each figure becomes a file in `dbv2/images` once every summary has succeeded; the export lists each chunk's figure paths (`image_paths`), and the `images` table stores them. The `documents` table holds the `source` name and, when given, the document's printed name, maker and literature number; replacing a document keeps its row and swaps only its chunks.
-- An export (`exports/<name>.json`) holds one entry per chunk with the fields of `src/chunk.py:Chunk` except the record id: `source`, `chunk_id`, `summary`, `raw_text`, `tables_html` and `image_paths`. Figures are files, never inside the export.
+- An export (`exports/<name>.json`) is an object with two keys: `document`, what people call it (`name`, `maker`, `literature`, each null when unknown), and `chunks`, one entry per chunk with the fields of `src/chunk.py:Chunk` except the record id: `source`, `chunk_id`, `summary`, `raw_text`, `tables_html`, `image_paths` and `regions`. Figures are files, never inside the export.
 
 | Input | What it does |
 |---|---|
@@ -384,7 +384,7 @@ For one document, `--name`, `--maker` and `--literature` record what people call
 python -m scripts.ingest data/lm7805.pdf --name LM7805 --maker "Texas Instruments" --literature SLVS056Q
 ```
 
-Replacing a document keeps these unless new values are given, and `scripts/copy_document.py` copies them to production. Exports do not carry them: migration 0006 filled them in for the six documents already stored, so a database built from `exports/` alone shows file names until each is given.
+The export keeps them too (its `document` object), so a database built from `exports/` alone shows the same names. Given for an existing export, they replace its values and are saved back into it. Replacing a document keeps a field no one gave, and `scripts/copy_document.py` copies them to production.
 
 ### Summarising with a local model
 

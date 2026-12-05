@@ -14,7 +14,7 @@ import pytest
 from src import figures
 from src.chunk import Chunk, Region
 from src.ingestion import pipeline
-from src.ingestion.export import read_export, write_export
+from src.ingestion.export import Export, read_export, write_export
 from src.db.store import DocumentInfo
 from src.ingestion.pipeline import ParsedChunk, rows_from_chunks, run_complete_ingestion_pipeline, save_figures
 from src.ingestion.summarise import ChunkContent
@@ -80,14 +80,17 @@ def test_stored_paths_keep_the_images_dir_as_given(tmp_path, monkeypatch):
     assert _chunks("dbv2/images")[1].image_paths[0] == "dbv2/images/ne555_c2_img0.jpg"
 
 
-def test_export_round_trip_holds_paths_and_regions_not_bytes(tmp_path):
+def test_export_round_trip_holds_paths_regions_and_names_not_bytes(tmp_path):
     chunks = _chunks(tmp_path / "img")
-    write_export(chunks, tmp_path / "ne555.json")
-    entries = json.loads((tmp_path / "ne555.json").read_text())
+    info = DocumentInfo("NE555", "Texas Instruments", None)
+    write_export(chunks, tmp_path / "ne555.json", info)
+    export = json.loads((tmp_path / "ne555.json").read_text())
+    assert export["document"] == {"name": "NE555", "maker": "Texas Instruments", "literature": None}
+    entries = export["chunks"]
     assert set(entries[1]) == {"source", "chunk_id", "summary", "raw_text", "tables_html", "image_paths", "regions"}
     assert entries[1]["regions"] == [{"page": 4, "x0": 0.1, "y0": 0.2, "x1": 0.9, "y1": 0.3, "kind": "Table",
                                       "text": "Device Comparison Table"}]
-    assert read_export(tmp_path / "ne555.json") == chunks
+    assert read_export(tmp_path / "ne555.json") == Export(info, chunks)
 
 
 def test_rows_carry_the_chunks_and_figure_paths(tmp_path):
@@ -137,11 +140,14 @@ def test_pipeline_writes_figures_and_export_then_stores_it(tmp_path, monkeypatch
     )
     monkeypatch.setattr(pipeline, "load_embedding_model", _Embedder)
 
+    info = DocumentInfo("NE555", "Texas Instruments", "SLFS022K")
     run_complete_ingestion_pipeline(
-        "data/ne555.pdf", images_dir=tmp_path / "img", export_dir=tmp_path / "exports", engine="fake-engine"
+        "data/ne555.pdf", images_dir=tmp_path / "img", export_dir=tmp_path / "exports", engine="fake-engine", info=info
     )
     assert seen["document"] == "ne555: header"
-    exported = read_export(tmp_path / "exports" / "ne555.json")
+    export = read_export(tmp_path / "exports" / "ne555.json")
+    assert export.info == database.documents["ne555"]["info"] == info, "the names reach the export and the database"
+    exported = export.chunks
     assert [c.summary for c in exported] == ["summary one", "summary two"]
     assert [c.regions for c in exported] == [[], [_REGION]]
     assert [r["summary"] for r in database.documents["ne555"]["chunks"]] == ["summary one", "summary two"]
@@ -220,8 +226,26 @@ def _put(
 
 def test_store_export_stores_what_people_call_the_document(tmp_path, monkeypatch, database):
     info = DocumentInfo("NE555", "Texas Instruments", "SLFS022K")
-    _put(tmp_path, monkeypatch, info=info)
+    write_export(_chunks(tmp_path / "img"), tmp_path / "ne555.json", info)
+    _put(tmp_path, monkeypatch)
     assert database.documents["ne555"]["info"] == info
+
+
+def test_given_names_correct_the_export_and_stay_in_it(tmp_path, monkeypatch, database):
+    """Names given for an export replace its own and are written back, so a rebuild from exports keeps them."""
+    write_export(_chunks(tmp_path / "img"), tmp_path / "ne555.json", DocumentInfo("NE555", None, "SLFS022J"))
+    _put(tmp_path, monkeypatch, info=DocumentInfo(maker="Texas Instruments", literature="SLFS022K"))
+    expected = DocumentInfo("NE555", "Texas Instruments", "SLFS022K")
+    assert database.documents["ne555"]["info"] == expected
+    assert read_export(tmp_path / "ne555.json").info == expected
+
+
+def test_a_refused_export_is_not_rewritten(tmp_path, monkeypatch, database):
+    _put(tmp_path, monkeypatch)
+    before = (tmp_path / "ne555.json").read_text()
+    with pytest.raises(FileExistsError):
+        _put(tmp_path, monkeypatch, info=DocumentInfo(name="NE555"))
+    assert (tmp_path / "ne555.json").read_text() == before
 
 
 def test_store_export_adds_its_chunks_without_summarising(tmp_path, monkeypatch, database):
@@ -275,11 +299,11 @@ def test_failed_embedding_leaves_the_stored_document_as_it_was(tmp_path, monkeyp
         (lambda e: e[0].pop("regions"), "exactly the fields"),
     ],
 )
-def test_a_broken_export_is_rejected_before_any_change(tmp_path, monkeypatch, database, broken, message):
+def test_a_broken_chunk_is_rejected_before_any_change(tmp_path, monkeypatch, database, broken, message):
     write_export(_chunks(tmp_path / "img"), tmp_path / "ne555.json")
-    entries = json.loads((tmp_path / "ne555.json").read_text())
-    broken(entries)
-    (tmp_path / "ne555.json").write_text(json.dumps(entries))
+    export = json.loads((tmp_path / "ne555.json").read_text())
+    broken(export["chunks"])
+    (tmp_path / "ne555.json").write_text(json.dumps(export))
     embedder = _Embedder()
     monkeypatch.setattr(pipeline, "load_embedding_model", lambda: embedder)
     with pytest.raises(ValueError, match=message):
@@ -298,4 +322,20 @@ def test_export_figures_are_found_from_the_repository_root_wherever_it_runs(tmp_
     elsewhere = tmp_path / "elsewhere"
     elsewhere.mkdir()
     monkeypatch.chdir(elsewhere)
-    assert read_export(tmp_path / "ne555.json") == [chunk]
+    assert read_export(tmp_path / "ne555.json").chunks == [chunk]
+
+
+@pytest.mark.parametrize(
+    "export, message",
+    [
+        ([], "exactly the keys"),
+        ({"chunks": []}, "exactly the keys"),
+        ({"document": {"name": "NE555"}, "chunks": []}, "document does not have exactly"),
+        ({"document": {"name": 555, "maker": None, "literature": None}, "chunks": []}, "text or null"),
+        ({"document": {"name": None, "maker": None, "literature": None}, "chunks": []}, "no chunks"),
+    ],
+)
+def test_a_malformed_export_is_rejected(tmp_path, export, message):
+    (tmp_path / "ne555.json").write_text(json.dumps(export))
+    with pytest.raises(ValueError, match=message):
+        read_export(tmp_path / "ne555.json")

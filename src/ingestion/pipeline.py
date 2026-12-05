@@ -4,7 +4,7 @@ Ingestion passes chunks in one shape, :class:`src.chunk.Chunk`, from the
 summaries to the database:
 
     PDF -> elements -> unstructured chunks -> each chunk's text, tables, figures, regions
-        -> summaries -> Chunk objects (figure files written) -> exports/<source>.json
+        -> summaries -> Chunk objects (figure files written) -> exports/<source>.json (with its name, maker, literature)
         -> embed the summaries -> chunks and images rows
 
 :func:`run_complete_ingestion_pipeline` turns one PDF into an export (written
@@ -21,6 +21,7 @@ from __future__ import annotations
 import base64
 import uuid
 from dataclasses import asdict, dataclass
+from dataclasses import replace as replace_fields
 from pathlib import Path
 
 from langsmith import traceable
@@ -149,13 +150,18 @@ def store_export(
     replaced in one transaction, so a failure leaves the stored document as
     it was. Figure files are not touched: the export names files already on disk.
 
+    What people call the document comes from the export. Fields given in
+    ``info`` replace the export's, and are written back into the export once
+    the document is stored, so a later rebuild from ``exports/`` keeps them.
+
     Args:
         export_path: A ``<source>.json`` export, as ``write_export`` writes it.
         replace: Replace the document if the database already holds it. Its
             chunks get new record ids, so its old figure URLs return 404.
         engine: The database to write to; ``DATABASE_URL_DIRECT`` when omitted.
-        info: The document's name, maker and literature number; fields left
-            None keep what the database already holds.
+        info: Corrections to the export's name, maker and literature number;
+            fields left None keep the export's value. A field that is None in
+            both keeps what the database already holds.
 
     Returns:
         The number of chunks stored.
@@ -166,7 +172,9 @@ def store_export(
             ``replace`` is false; nothing is changed.
     """
     source = Path(export_path).stem
-    chunks = read_export(export_path)
+    export = read_export(export_path)
+    chunks = export.chunks
+    merged = replace_fields(export.info, **info.given())
 
     engine = engine or create_db_engine(DATABASE_URL_DIRECT, "DATABASE_URL_DIRECT")
     if is_stored(engine, source) and not replace:
@@ -174,7 +182,9 @@ def store_export(
 
     vectors = load_embedding_model().embed_documents([chunk.summary for chunk in chunks])
     chunk_rows, image_rows = rows_from_chunks(chunks, vectors)
-    write_document(engine, source, chunk_rows, image_rows, info)
+    write_document(engine, source, chunk_rows, image_rows, merged)
+    if merged != export.info:
+        write_export(chunks, export_path, merged)
     logger.info("Stored %d chunks and %d figures from %s", len(chunk_rows), len(image_rows), export_path)
     return len(chunk_rows)
 
@@ -201,7 +211,7 @@ def run_complete_ingestion_pipeline(
         images_dir: Folder the figure files are written to.
         export_dir: Folder the chunk export ``<source>.json`` is written to.
         engine: The database to write to; ``DATABASE_URL_DIRECT`` when omitted.
-        info: The document's name, maker and literature number, stored with it.
+        info: The document's name, maker and literature number, written into the export and stored.
 
     Returns:
         The number of chunks stored.
@@ -230,5 +240,5 @@ def run_complete_ingestion_pipeline(
     parsed = [ParsedChunk(*parts) for parts in zip(contents, summaries, regions, strict=True)]
     chunks = save_figures(source, parsed, images_dir)
     export_path.parent.mkdir(parents=True, exist_ok=True)
-    write_export(chunks, export_path)
-    return store_export(export_path, engine=engine, info=info)
+    write_export(chunks, export_path, info)
+    return store_export(export_path, engine=engine)

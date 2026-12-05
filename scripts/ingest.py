@@ -18,9 +18,11 @@ A file that fails is logged and the batch moves on; nothing of it is stored.
 
 For one document, ``--name``, ``--maker`` and ``--literature`` record what
 people call it (``documents.name``, ``maker``, ``literature``), which the site
-shows; without them a new document shows its file name, and a replaced one
-keeps what it had. Exports do not carry these, so a database filled from
-``exports/`` alone needs them given per document.
+shows. They are kept in the export's ``document`` object as well as the
+database, so a database filled from ``exports/`` alone shows the same names.
+For a PDF they are written into its new export; for an export they replace
+the values it holds and are saved back into it. A field no one ever gave is
+null, and the site shows the file name.
 
 Usage:
     python -m scripts.ingest data/ne555.pdf
