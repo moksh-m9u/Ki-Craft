@@ -81,8 +81,8 @@ def figure_payloads(figures: Sequence[PromptFigure]) -> list[FigurePayload]:
     """Describe the figures sent to the model by label, URL, chunk and source.
 
     A figure's ``chunk_id`` is its chunk's 1-based position, the same number
-    the response's ``chunks`` use. A figure without a record id has no URL
-    and is left out.
+    the response's ``chunks`` use. Every figure here comes from a stored
+    chunk, so it has a record id and a URL.
     """
     return [
         FigurePayload(
@@ -92,7 +92,6 @@ def figure_payloads(figures: Sequence[PromptFigure]) -> list[FigurePayload]:
             source=figure.source,
         )
         for figure in figures
-        if figure.record_id
     ]
 
 
@@ -106,8 +105,7 @@ def answer_payload(answer: str, chunk_count: int, figures: Sequence[PromptFigure
     Args:
         answer: The finished answer text.
         chunk_count: Chunks in the response; ``C1`` to ``C<chunk_count>`` exist.
-        figures: The figures sent to the model; only those with a URL are
-            listed, and only their labels count as sent.
+        figures: The figures sent to the model; only their labels count as sent.
 
     Returns:
         The answer, the figures and the checked citations. The answer's token
@@ -144,7 +142,7 @@ def chunk_page(chunks: Sequence[Chunk], total: int, offset: int, limit: int) -> 
         The page body; each chunk keeps its stored ``chunk_id``.
     """
     items = [
-        StoredChunk(record_id=chunk.record_id, chunk_id=chunk.chunk_id or 0, source=chunk.source, **_content(chunk))
+        StoredChunk(record_id=chunk.record_id, chunk_id=chunk.chunk_id, source=chunk.source, **_content(chunk))
         for chunk in chunks
     ]
     return ChunkPage(items=items, total=total, offset=offset, limit=limit)

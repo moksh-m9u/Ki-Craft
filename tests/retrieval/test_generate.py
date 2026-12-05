@@ -73,7 +73,7 @@ def _figures_root(monkeypatch, tmp_path):
 def _chunk(
     summary: str,
     images: list[str],
-    source: str | None = None,
+    source: str = "lm317",
     record_id: str | None = None,
     raw_text: str = "",
     tables: list[str] | None = None,
@@ -88,7 +88,7 @@ def _chunk(
         paths.append(path)
     return Chunk(
         record_id=record_id,
-        source=source or "",
+        source=source,
         chunk_id=1,
         summary=summary,
         raw_text=raw_text,
@@ -115,7 +115,7 @@ def test_every_retrieved_chunk_reaches_the_prompt():
     """No hidden limit: the prompt holds as many chunks as were retrieved."""
     chunks = [_chunk(f"summary {i}", []) for i in range(1, 8)]
     prompt = _text(_build_message_content(chunks, "q", []))
-    assert "[C7] Document: unknown document" in prompt and "summary 7" in prompt
+    assert "[C7] Document: lm317" in prompt and "summary 7" in prompt
     assert "[C8]" not in prompt
 
 
@@ -211,7 +211,7 @@ def test_unreadable_figure_takes_no_label_or_slot(_figures_root):
     chunk = _chunk("a", ["A1", "A2"])
     (_figures_root / "dbv2" / "images" / "A1.jpg").unlink()
     blocks = _image_blocks(select_figures([chunk], 1))
-    assert _labels(blocks) == ["[IMG1] Image from unknown document, chunk C1"]
+    assert _labels(blocks) == ["[IMG1] Image from lm317, chunk C1"]
     assert _images(blocks) == [f"data:image/jpeg;base64,{_b64('A2')}"]
 
 

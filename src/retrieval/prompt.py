@@ -117,10 +117,9 @@ def _chunk_text(chunk: Chunk, chunk_number: int) -> str:
     A chunk with no tables or figures was stored with its original text as
     its summary, so the text is written once.
     """
-    source = chunk.source or "unknown document"
-    summary = (chunk.summary or "").strip()
-    raw_text = (chunk.raw_text or "").strip()
-    lines = [f"[{chunk_label(chunk_number)}] Document: {source}"]
+    summary = chunk.summary.strip()
+    raw_text = chunk.raw_text.strip()
+    lines = [f"[{chunk_label(chunk_number)}] Document: {chunk.source}"]
     if summary and summary != raw_text:
         lines.append(f"Summary:\n{summary}")
     if raw_text:
@@ -147,13 +146,12 @@ def select_figures(chunks: list[Chunk], max_images: int) -> list[PromptFigure]:
     """
     figures: list[PromptFigure] = []
     for chunk_number, chunk in enumerate(chunks, start=1):
-        source = chunk.source or "unknown document"
         for position in range(len(chunk.image_paths)):
             path = chunk_figure_file(chunk, position)
             if path is None:
                 continue
             figures.append(
-                PromptFigure(figure_label(len(figures) + 1), chunk_number, position, chunk.record_id, source, path)
+                PromptFigure(figure_label(len(figures) + 1), chunk_number, position, chunk.record_id, chunk.source, path)
             )
             if len(figures) == max_images:
                 return figures
