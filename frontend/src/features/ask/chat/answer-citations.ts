@@ -88,7 +88,7 @@ export function statusText(turn: Turn, waking: boolean): string | null {
   if (turn.stage === "searching") {
     return waking ? "Waking the server. The first answer can take up to a minute." : "Searching datasheets…";
   }
-  if (turn.stage === "writing") return turn.text ? "Writing answer…" : "Sources found. Waiting for the model…";
+  if (turn.stage === "writing") return turn.text ? "Writing answer…" : "Waiting for the model…";
   if (turn.stage === "stopped") return "Stopped.";
   return null;
 }

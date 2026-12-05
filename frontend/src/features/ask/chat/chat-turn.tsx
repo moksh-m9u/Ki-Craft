@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { followUpQuestions } from "@/lib/content/parts";
-import { documentName, useDocuments } from "@/lib/documents";
+import { documentName, documentsByPassages, useDocuments } from "@/lib/documents";
 import { itemCount } from "@/lib/format";
 import { questionHref } from "@/lib/content/questions";
 import { RichText } from "@/features/evidence/rich-text";
@@ -22,6 +22,7 @@ import {
   validLabels,
 } from "./answer-citations";
 import { Citation } from "./citation";
+import { DocumentBadge } from "./document-badge";
 import { friendlyError } from "./errors";
 
 type Props = {
@@ -65,6 +66,8 @@ export function ChatTurn({ turn, onOpenCitation, onRetry, onAskAgain, onFollowUp
   const failure = turn.error ? friendlyError(turn.error) : null;
   const sources = citedDocuments(turn);
   const status = statusText(turn, waking);
+  // While the answer is written, name the PDFs the retrieved passages come from, most passages first.
+  const found = turn.stage === "writing" ? documentsByPassages(turn.retrieval?.chunks ?? []) : [];
 
   return (
     <article className="chat-turn" id={`question-${turn.id}`}>
@@ -76,7 +79,17 @@ export function ChatTurn({ turn, onOpenCitation, onRetry, onAskAgain, onFollowUp
           <strong>KiCraft</strong>
           {turn.stage === "complete" && turn.seconds !== null && <span>{turn.seconds.toFixed(1)} s</span>}
         </div>
-        {status && <p className="request-status" role="status">{status}</p>}
+        {status && (
+          <p className="request-status" role="status">
+            {found.length > 0 && (
+              <span className="found-in">
+                Found in {found.map((source) => <DocumentBadge key={source} source={source} />)}
+                <span className="sr-only">.</span>
+              </span>
+            )}
+            {status}
+          </p>
+        )}
         {sources.length > 0 && (
           <p className="answer-sources">
             <span>From</span>

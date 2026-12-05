@@ -48,3 +48,13 @@ export function useDocument(id: string): IndexedDocument | undefined {
 export function documentName(document: IndexedDocument | undefined, id: string): string {
   return document?.name ?? id;
 }
+
+/**
+ * The documents a list of retrieved chunks comes from, the one with the most chunks first. Chunks
+ * arrive best-ranked first and the sort is stable, so a tie goes to the document of the better hit.
+ */
+export function documentsByPassages(chunks: readonly { source: string }[]): string[] {
+  const counts = new Map<string, number>();
+  for (const { source } of chunks) counts.set(source, (counts.get(source) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1]).map(([source]) => source);
+}

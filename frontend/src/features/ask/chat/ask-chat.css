@@ -63,7 +63,15 @@
 .assistant-message { font-size: var(--reading-size); line-height: 1.66; }
 .assistant-name { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 1rem; }
 .assistant-name span { margin-left: auto; color: var(--quiet); font-size: .875rem; font-variant-numeric: tabular-nums; }
-.request-status { color: var(--muted); font-size: .9375rem; margin: 8px 0; }
+.request-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--muted); font-size: .9375rem; margin: 8px 0; }
+.found-in { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+/* A datasheet named by its part, after a PDF icon (document-badge.tsx). */
+.document-badge {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 22px; padding: 1px 7px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  color: var(--text); font-family: var(--mono); font-size: .75rem; font-weight: 600; line-height: 1.4;
+}
+.document-badge svg { flex: none; color: var(--copper); }
 .answer-error { color: var(--red); padding: 10px 14px; border: 1px solid color-mix(in srgb, var(--red) 60%, var(--line)); border-radius: 12px; background: var(--surface); font-size: .9375rem; }
 .citation-group { white-space: normal; }
 .ask-workspace .source-tag {

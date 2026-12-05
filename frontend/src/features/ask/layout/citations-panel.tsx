@@ -13,7 +13,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
-import { documentName, useDocuments } from "@/lib/documents";
+import { documentName, documentsByPassages, useDocuments } from "@/lib/documents";
 import type { Answer, Retrieval } from "@/lib/rag/types";
 import { ChunkContent } from "@/features/evidence/chunk-content";
 import { loadPdf } from "@/features/evidence/pdf-store";
@@ -43,13 +43,6 @@ type Props = {
   onSelect: (selection: CitationSelection) => void;
   actions: ReactNode;
 };
-
-/** The documents of the retrieved passages, the one most of them come from first. */
-function documentsByPassages(result: Retrieval | null): string[] {
-  const counts = new Map<string, number>();
-  for (const { source } of result?.chunks ?? []) counts.set(source, (counts.get(source) ?? 0) + 1);
-  return [...counts].sort((a, b) => b[1] - a[1]).map(([source]) => source);
-}
 
 /**
  * The answer's cited passages in the order it first cites them, one per chunk: a figure citation
@@ -86,7 +79,7 @@ function snippet(chunk: Chunk): string {
 
 /** Show each cited passage on its PDF page, or as its original text. */
 export function CitationsPanel({ result, answer, retrieveOnly, waiting, selected, onSelect, actions }: Props) {
-  const documents = useMemo(() => documentsByPassages(result), [result]);
+  const documents = useMemo(() => documentsByPassages(result?.chunks ?? []), [result]);
   const indexed = useDocuments();
   /** The name printed on a document, from the API's list. */
   const nameOf = (id: string): string => documentName(indexed?.find((document) => document.id === id), id);
