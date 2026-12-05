@@ -33,7 +33,8 @@ from api.schemas import QueryRequest, QueryResponse
 from api.service import RAGService
 from src.models.llm import ChosenModel, LLMProviderError
 from src.logger import get_logger
-from src.retrieval.generate import Finished, Token
+from src.retrieval.generate import ChunksFound, FiguresChosen, Finished, Token
+from src.retrieval.prompt import PromptFigure
 
 logger = get_logger(__name__)
 router = APIRouter(tags=["query"])
@@ -114,14 +115,21 @@ def _stream_frames(
     """
     events = service.stream_answer(req.query, req.top_k, req.max_images, model)
     with closing(events):
-        found, chosen = next(events), next(events)
-        retrieval = retrieve_response(req.query, found.chunks)
-        figures = chosen.figures
+        # Retrieval runs before the try below, so its failures stay HTTP errors.
+        for event in events:
+            if isinstance(event, ChunksFound):
+                retrieval = retrieve_response(req.query, event.chunks)
+                break
+        else:
+            raise RuntimeError("The answer stream ended before retrieval finished.")
         yield _sse("retrieval", retrieval.model_dump())
+        figures: list[PromptFigure] = []
         tokens: list[str] = []
         try:
             for event in events:
                 match event:
+                    case FiguresChosen(figures=chosen):
+                        figures = chosen
                     case Token(text=text):
                         tokens.append(text)
                         yield _sse("token", {"delta": text})
