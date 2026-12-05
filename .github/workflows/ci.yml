@@ -88,3 +88,8 @@ jobs:
 
       - name: Build the API image
         run: docker build -t multimodal-rag-api .
+
+      # A build succeeds even when the image lacks a package the app imports,
+      # so start Python inside it and import the app as uvicorn would.
+      - name: Import the app inside the image
+        run: docker run --rm multimodal-rag-api python -c "import api.main"
