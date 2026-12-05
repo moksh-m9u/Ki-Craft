@@ -52,10 +52,18 @@ class PromptFigure:
     path: Path
 
 
-def prompt_stats(message_content: list[dict]) -> tuple[int, int]:
-    """Return ``(text_characters, image_count)`` of a message content list."""
-    text_characters = sum(len(x["text"]) for x in message_content if x["type"] == "text")
-    images = sum(1 for x in message_content if x["type"] == "image_url")
+def prompt_stats(messages: list[BaseMessage]) -> tuple[int, int]:
+    """Return ``(text_characters, image_count)`` over every message, whether its content is text or a list of parts."""
+    text_characters = images = 0
+    for message in messages:
+        if isinstance(message.content, str):
+            text_characters += len(message.content)
+            continue
+        for part in message.content:
+            if part["type"] == "text":
+                text_characters += len(part["text"])
+            elif part["type"] == "image_url":
+                images += 1
     return text_characters, images
 
 

@@ -93,8 +93,7 @@ def _empty_answer_error(finish_reason: str | None, usage: Usage) -> LLMProviderE
 
 def _record_prompt(messages: list, chunks: list[Chunk], usage: Usage) -> None:
     """Record the prompt's size on ``usage`` and log it."""
-    prompt_chars, prompt_images = prompt_stats(messages[1].content)
-    prompt_chars += len(messages[0].content)
+    prompt_chars, prompt_images = prompt_stats(messages)
     usage.prompt_chars, usage.prompt_images, usage.chunks_used = prompt_chars, prompt_images, len(chunks)
     logger.info("Prompt: %d chunks, %d figures, %d characters of text", len(chunks), prompt_images, prompt_chars)
 

@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+from langchain_core.messages import HumanMessage, SystemMessage
 
 from src.chunk import Chunk
 from src.retrieval.generate import _extract_text, _trace_inputs
@@ -29,14 +30,17 @@ def test_extract_text_other():
     assert _extract_text(None) == "None"
 
 
-def test_prompt_stats_counts_text_and_images():
-    content = [
-        {"type": "text", "text": "hello"},
-        {"type": "image_url", "image_url": {"url": "x"}},
-        {"type": "image_url", "image_url": {"url": "y"}},
+def test_prompt_stats_counts_text_and_images_in_every_message():
+    messages = [
+        SystemMessage(content="rules"),
+        HumanMessage(content=[
+            {"type": "text", "text": "hello"},
+            {"type": "image_url", "image_url": {"url": "x"}},
+            {"type": "image_url", "image_url": {"url": "y"}},
+        ]),
     ]
-    chars, images = prompt_stats(content)
-    assert chars == 5
+    chars, images = prompt_stats(messages)
+    assert chars == 10
     assert images == 2
 
 
