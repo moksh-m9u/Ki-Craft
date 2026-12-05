@@ -43,18 +43,18 @@ from evals.shared.rate_limit import wait_for_next_call
 from evals.stages.results_folder import ROOT, ResultsFolder, record_stage
 from src.db.connection import create_db_engine
 from src.models.embed import load_embedding_model
-from src.models.llm import LLMProviderError, default_llm
+from src.models.llm import ChosenModel, LLMProviderError, default_llm
 from src.retrieval.citations import find_citations
-from src.retrieval.generate import answer_query_stream
+from src.retrieval.generate import ChunksFound, FiguresChosen, Finished, Token, answer_query_stream
 from src.retrieval.prompt import chunk_label
-from src.retrieval.search import PostgresRetriever
+from src.retrieval.search import PostgresRetriever, Retriever
 from src.tables import table_to_markdown
 
 RATE_LIMIT_WAIT = 60
 ATTEMPTS = 3
 
 
-def record(question: dict, retriever: PostgresRetriever, model, corpus: str) -> dict:
+def record(question: dict, retriever: Retriever, model: ChosenModel, corpus: str) -> dict:
     """Answer one question through the live path and return its record (``error`` set if it failed)."""
     relevant = set(question["relevant_record_ids"])
     entry = {
@@ -63,15 +63,16 @@ def record(question: dict, retriever: PostgresRetriever, model, corpus: str) -> 
     } | {"corpus": corpus}
     chunks, figures, tokens, usage = [], [], [], None
     started = time.monotonic()
-    for kind, value in answer_query_stream(retriever, question["question"], model):
-        if kind == "chunks":
-            chunks = value
-        elif kind == "figures":
-            figures = value
-        elif kind == "token":
-            tokens.append(value)
-        elif kind == "usage":
-            usage = value
+    for event in answer_query_stream(retriever, question["question"], model):
+        match event:
+            case ChunksFound(chunks=found):
+                chunks = found
+            case FiguresChosen(figures=chosen):
+                figures = chosen
+            case Token(text=text):
+                tokens.append(text)
+            case Finished(usage=final):
+                usage = final
     answer = "".join(tokens)
     citations = find_citations(answer, len(chunks), [figure.label for figure in figures])
     entry.update(
@@ -154,7 +155,7 @@ def run_answers(results: ResultsFolder, golden: list[dict], limit: int | None = 
                 entry = record(question, retriever, model, corpus)
                 break
             except LLMProviderError as exc:
-                if "429" in str(exc) and attempt < ATTEMPTS:
+                if exc.code == "provider_rate_limited" and attempt < ATTEMPTS:
                     print(f"  {question['id']}: rate limited, waiting {RATE_LIMIT_WAIT} s")
                     time.sleep(RATE_LIMIT_WAIT)
                     continue
