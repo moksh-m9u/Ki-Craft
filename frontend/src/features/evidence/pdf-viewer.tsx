@@ -8,17 +8,25 @@
  * a citation is selected, the same document stays open and the view glides to the chunk and
  * centres it (or the page most of it is on, when it is taller than the view) instead of
  * reopening; ``regions.ts`` works out that place and leaves page headers and footers unhighlighted.
+ *
+ * Each drawn page also carries pdf.js's text layer (transparent text over the drawing), so text
+ * can be selected and copied. The toolbar zooms (as does Ctrl or Cmd with the wheel, or a pinch),
+ * and a hand button switches a drag from selecting text to moving the page.
  */
 
 "use client";
 
-import { memo, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import {
+  memo, useEffect, useLayoutEffect, useMemo, useRef, useState,
+  type CSSProperties, type PointerEvent, type ReactNode, type RefObject,
+} from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import { documentName, useDocument } from "@/lib/documents";
 import { documentPdfSrc } from "@/lib/rag/paths";
 import type { Region } from "@/lib/rag/types";
 import { forgetPdf, usePdfFile } from "./pdf-store";
 import { bodyRegions, focusOf, type Span } from "./regions";
+import "react-pdf/dist/Page/TextLayer.css";
 import "./pdf-viewer.css";
 
 // pdf.js parses PDFs in a web worker so the page stays responsive; the bundler serves this
@@ -27,15 +35,60 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.m
 
 // Draw a page once it is within this distance of the visible area.
 const drawAhead = "500px 0px";
-// Width changes smaller than this (a scrollbar appearing) do not redraw the pages.
-const widthStep = 16;
-// Gap between pages, matching .pdf-page's margin in pdf-viewer.css.
-const pageGap = 12;
-
-// Space above the first page, matching .pdf-pages's top padding in pdf-viewer.css.
-const pagesPadding = 14;
 // Room kept around a passage that is too tall to centre, so its first line is not at the very edge.
 const edgeRoom = 24;
+// How long the width or zoom must stay still before the pages are drawn again at the new size.
+const settleMs = 160;
+// Zoom limits and steps; 1 fits the page to the pane's width.
+const minZoom = 0.5;
+const maxZoom = 3;
+const zoomStep = 1.25;
+// The largest wheel step counted at once when zooming with Ctrl and the wheel or a pinch.
+const wheelCap = 60;
+// The widest canvas drawn, in device pixels, so a zoomed page cannot exhaust the GPU's memory.
+const maxCanvasWidth = 3200;
+
+/** A point on a page, as fractions of its width and height, and where in the view it should stay. */
+type Anchor = { page: number; fx: number; fy: number; vx: number; vy: number };
+
+/** Clamp the zoom into its limits, rounded so the percentage reads cleanly. */
+function clampZoom(value: number): number {
+  return Math.round(Math.min(maxZoom, Math.max(minZoom, value)) * 100) / 100;
+}
+
+/** The page frames in the scroll, in page order. */
+function pageFrames(scroller: HTMLElement): HTMLElement[] {
+  return [...scroller.querySelectorAll<HTMLElement>(".pdf-page")];
+}
+
+/** The page point under ``(vx, vy)``, a position inside the visible area; null before pages exist. */
+function anchorAt(scroller: HTMLElement, vx: number, vy: number): Anchor | null {
+  const frames = pageFrames(scroller);
+  if (!frames.length) return null;
+  const y = scroller.scrollTop + vy;
+  // The last page starting above the point; a point in the gap below a page stays with that page.
+  let index = 0;
+  while (index + 1 < frames.length && frames[index + 1].offsetTop <= y) index += 1;
+  const frame = frames[index];
+  return {
+    page: index,
+    fx: (scroller.scrollLeft + vx - frame.offsetLeft) / frame.offsetWidth,
+    fy: (y - frame.offsetTop) / frame.offsetHeight,
+    vx,
+    vy,
+  };
+}
+
+/** Scroll so the anchored page point is back where it was in the view, after pages changed size. */
+function restore(scroller: HTMLElement, anchor: Anchor): void {
+  const frame = pageFrames(scroller)[anchor.page];
+  if (!frame) return;
+  scroller.scrollTo({
+    left: frame.offsetLeft + anchor.fx * frame.offsetWidth - anchor.vx,
+    top: frame.offsetTop + anchor.fy * frame.offsetHeight - anchor.vy,
+    behavior: "auto",
+  });
+}
 
 /**
  * What to show: a cited chunk's regions. Each selection, even of the same citation again, passes a
@@ -52,10 +105,22 @@ type Props = {
   status?: ReactNode;
 };
 
-/** Show a whole PDF and glide to where most of the target sits whenever a target is given. */
+/**
+ * Show a whole PDF and glide to where most of the target sits whenever a target is given.
+ *
+ * Sizes work in two steps so resizing and zooming stay smooth. Every page frame follows the pane's
+ * width and the zoom at once (``pageWidth``), and the drawing inside it is stretched by CSS to fit.
+ * Only once the size has stayed still for ``settleMs`` are the pages drawn again at that size
+ * (``drawWidth``), and each page keeps its old drawing until the new one is ready, so nothing goes
+ * blank. Highlights are placed in fractions of the page frame, so they stay on their passage.
+ */
 export function PdfViewer({ source, target, status }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
+  /** The width the pages may fill at 100%: the scroll's content width. */
+  const [available, setAvailable] = useState(0);
+  const [zoom, setZoom] = useState(1);
+  const [drawWidth, setDrawWidth] = useState(0);
+  const [hand, setHand] = useState(false);
   const [aspects, setAspects] = useState<number[]>([]);
   const [failed, setFailed] = useState(false);
   /** Counts the pans, so the highlight pulses again each time. */
@@ -68,51 +133,121 @@ export function PdfViewer({ source, target, status }: Props) {
     for (const region of regions) pages.set(region.page, [...(pages.get(region.page) ?? []), region]);
     return pages;
   }, [regions]);
-  /** The target and width last panned to. */
-  const pannedTo = useRef<{ target: PdfTarget; width: number } | null>(null);
+  /** The target last panned to. */
+  const pannedTo = useRef<PdfTarget | null>(null);
+  /** The page point to keep in place across the next change of page size. */
+  const anchor = useRef<Anchor | null>(null);
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
   const info = useDocument(source);
+  const pageWidth = Math.round(available * zoom);
+  /** The page frames exist, so where a passage sits can be read from them. */
+  const ready = drawWidth > 0 && aspects.length > 0;
 
-  // Follow the panel's width in steps, so a scrollbar appearing does not redraw every page.
+  // Follow the pane's width on every frame of a drag, keeping the middle of the view on the same spot of the same page.
   useEffect(() => {
     const element = scroller.current;
     if (!element) return;
     const observer = new ResizeObserver(([entry]) => {
-      const next = Math.floor(entry.contentRect.width / widthStep) * widthStep;
-      setWidth((current) => (Math.abs(next - current) >= widthStep ? next : current));
+      anchor.current = anchorAt(element, element.clientWidth / 2, element.clientHeight / 2);
+      setAvailable(entry.contentRect.width);
     });
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
 
-  // Page sizes are known before any page is drawn, so where the chunk sits can be computed. Its
-  // span on its main page is centred in view, or its top shown first when it is taller than the
-  // view. A new selection glides there; the first one, and the same one after the pane changes
-  // width (pages grow or shrink, so the passage moves), jump.
+  // Put the anchored point back before the browser paints the resized pages.
+  useLayoutEffect(() => {
+    const element = scroller.current;
+    if (!element || !anchor.current) return;
+    restore(element, anchor.current);
+    anchor.current = null;
+  }, [pageWidth]);
+
+  // Draw the pages again only once the size settles; the first size is drawn at once.
+  useEffect(() => {
+    if (!pageWidth || pageWidth === drawWidth) return;
+    if (!drawWidth) return setDrawWidth(pageWidth);
+    const timer = setTimeout(() => setDrawWidth(pageWidth), settleMs);
+    return () => clearTimeout(timer);
+  }, [pageWidth, drawWidth]);
+
+  /** Change the zoom, keeping the page point at ``(vx, vy)`` in the view (the middle by default) where it is. */
+  function zoomTo(next: number, vx?: number, vy?: number): void {
+    const element = scroller.current;
+    const value = clampZoom(next);
+    if (!element || value === zoomRef.current) return;
+    anchor.current = anchorAt(element, vx ?? element.clientWidth / 2, vy ?? element.clientHeight / 2);
+    zoomRef.current = value;
+    setZoom(value);
+  }
+
+  // Ctrl or Cmd with the wheel, and a trackpad pinch (which browsers report as Ctrl and the wheel),
+  // zoom around the pointer instead of zooming the whole site. React's wheel handler cannot
+  // cancel the browser's zoom, since it listens passively, so this listener is added by hand.
   useEffect(() => {
     const element = scroller.current;
-    const last = pannedTo.current;
-    if (!element || !target || !focus || !aspects.length || !width) return;
-    if (last?.target === target && last.width === width) return;
-    /** Where a page starts in the scroll, in pixels. */
-    const pageTop = (number: number): number => {
-      let top = pagesPadding;
-      for (let page = 1; page < number; page += 1) top += Math.round(width * aspects[page - 1]) + pageGap;
-      return top;
+    if (!element) return;
+    const wheel = (event: WheelEvent): void => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      const box = element.getBoundingClientRect();
+      // A pinch sends many small steps and a mouse wheel few large ones; capping each step keeps a wheel notch near 25%.
+      const step = Math.max(-wheelCap, Math.min(wheelCap, event.deltaY));
+      zoomTo(zoomRef.current * Math.exp(-step * 0.005), event.clientX - box.left, event.clientY - box.top);
     };
+    element.addEventListener("wheel", wheel, { passive: false });
+    return () => element.removeEventListener("wheel", wheel);
+  }, []);
+
+  // Drag the pages to pan them while the hand is chosen; otherwise a drag selects text.
+  const panning = useRef<{ pointer: number; x: number; y: number; left: number; top: number } | null>(null);
+  function startPan(event: PointerEvent<HTMLDivElement>): void {
+    if (!hand || event.button !== 0) return;
+    const element = event.currentTarget;
+    panning.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY, left: element.scrollLeft, top: element.scrollTop };
+    element.setPointerCapture(event.pointerId);
+    element.dataset.panning = "";
+  }
+  function pan(event: PointerEvent<HTMLDivElement>): void {
+    const current = panning.current;
+    if (!current || current.pointer !== event.pointerId) return;
+    event.currentTarget.scrollTo({ left: current.left - (event.clientX - current.x), top: current.top - (event.clientY - current.y) });
+  }
+  function endPan(event: PointerEvent<HTMLDivElement>): void {
+    if (panning.current?.pointer !== event.pointerId) return;
+    panning.current = null;
+    delete event.currentTarget.dataset.panning;
+  }
+
+  // Page sizes are known before any page is drawn, so where the chunk sits can be read from the
+  // page frames. Its span on its main page is centred in view, or its top shown first when it is
+  // taller than the view; when the page is wider than the view, the passage is centred sideways
+  // too. A new selection glides there; the first one jumps. A later resize or zoom keeps the view
+  // on the same spot (the anchor above) instead of panning again.
+  useEffect(() => {
+    const element = scroller.current;
+    if (!element || !target || !focus || !ready || pannedTo.current === target) return;
+    const frames = pageFrames(element);
     const pixels = ({ startPage, top, endPage, bottom }: Span): [number, number] => [
-      pageTop(startPage) + top * Math.round(width * aspects[startPage - 1]),
-      pageTop(endPage) + bottom * Math.round(width * aspects[endPage - 1]),
+      frames[startPage - 1].offsetTop + top * frames[startPage - 1].offsetHeight,
+      frames[endPage - 1].offsetTop + bottom * frames[endPage - 1].offsetHeight,
     ];
+    if (!frames[focus.whole.endPage - 1]) return;
     const view = element.clientHeight;
     const room = view - 2 * edgeRoom;
     // The whole passage if it fits, else the page holding most of it; centred, or from its top when taller than the view.
     const whole = pixels(focus.whole);
     const [top, bottom] = whole[1] - whole[0] <= room ? whole : pixels(focus.main);
     const scrollTop = bottom - top <= room ? (top + bottom - view) / 2 : top - edgeRoom;
-    element.scrollTo({ top: Math.max(0, scrollTop), behavior: last && last.width === width ? "smooth" : "auto" });
-    if (last?.target !== target) setVisit((count) => count + 1);
-    pannedTo.current = { target, width };
-  }, [target, focus, aspects, width]);
+    const main = frames[focus.main.startPage - 1];
+    const onMain = regions.filter((region) => region.page === focus.main.startPage);
+    const middle = (Math.min(...onMain.map((r) => r.x0)) + Math.max(...onMain.map((r) => r.x1))) / 2;
+    const scrollLeft = main.offsetLeft + middle * main.offsetWidth - element.clientWidth / 2;
+    element.scrollTo({ top: Math.max(0, scrollTop), left: Math.max(0, scrollLeft), behavior: pannedTo.current ? "smooth" : "auto" });
+    setVisit((count) => count + 1);
+    pannedTo.current = target;
+  }, [target, focus, regions, ready]);
 
   return (
     <div className="pdf-viewer">
@@ -123,25 +258,41 @@ export function PdfViewer({ source, target, status }: Props) {
         </p>
         {status}
         <div className="pdf-toolbar-end">
+          <div className="pdf-zoom" role="group" aria-label="Zoom">
+            <button type="button" className="pdf-tool" aria-label="Zoom out" title="Zoom out"
+              disabled={zoom <= minZoom} onClick={() => zoomTo(zoom / zoomStep)}>
+              <ToolIcon path="M4 8h8" />
+            </button>
+            <button type="button" className="pdf-zoom-level" title="Fit to width" aria-label={`Zoom ${Math.round(zoom * 100)}%, fit to width`}
+              onClick={() => zoomTo(1)}>
+              {Math.round(zoom * 100)}%
+            </button>
+            <button type="button" className="pdf-tool" aria-label="Zoom in" title="Zoom in"
+              disabled={zoom >= maxZoom} onClick={() => zoomTo(zoom * zoomStep)}>
+              <ToolIcon path="M4 8h8M8 4v8" />
+            </button>
+          </div>
+          <button type="button" className="pdf-tool" aria-pressed={hand} onClick={() => setHand((on) => !on)}
+            title={hand ? "Drag to pan (click to select text instead)" : "Select text (click to drag the page instead)"}
+            aria-label="Drag to pan">
+            <ToolIcon path="M5.5 8.5V4.25a1 1 0 0 1 2 0V8M7.5 7.5V3.25a1 1 0 0 1 2 0V7.5M9.5 7.5V4a1 1 0 0 1 2 0v5c0 2.5-1.5 4.5-4 4.5-1.6 0-2.6-.8-3.4-2L2.6 8.9a1 1 0 0 1 1.6-1.2l1.3 1.3" />
+          </button>
           <a className="pdf-open" href={documentPdfSrc(source)} target="_blank" rel="noreferrer" title="Open the PDF in a new tab">
             Open
-            <svg
-              aria-hidden="true"
-              width="14"
-              height="14"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M9 3h4v4M13 3 7.5 8.5M12 9.5V13H3V4h3.5" />
-            </svg>
+            <ToolIcon path="M9 3h4v4M13 3 7.5 8.5M12 9.5V13H3V4h3.5" />
           </a>
         </div>
       </div>
-      <div className="pdf-pages" ref={scroller}>
+      <div
+        className="pdf-pages"
+        ref={scroller}
+        data-hand={hand || undefined}
+        // The pages' drawings stretch to this width (see PdfPage), unitless so CSS can divide by it.
+        style={{ "--page-px": pageWidth } as CSSProperties}
+        onPointerDown={startPan}
+        onPointerMove={pan}
+        onLostPointerCapture={endPan}
+      >
         {failed || downloadFailed ? (
           <p className="pdf-message">The PDF could not be loaded. The Text view still shows the passage.</p>
         ) : !file ? (
@@ -170,11 +321,12 @@ export function PdfViewer({ source, target, status }: Props) {
               }));
             }}
           >
-            {width > 0 && aspects.map((aspect, index) => (
+            {ready && aspects.map((aspect, index) => (
               <PdfPage
                 key={index + 1}
                 number={index + 1}
-                width={width}
+                width={pageWidth}
+                drawWidth={drawWidth}
                 aspect={aspect}
                 regions={byPage.get(index + 1)}
                 highlightKey={`${target?.key}-${visit}`}
@@ -188,9 +340,22 @@ export function PdfViewer({ source, target, status }: Props) {
   );
 }
 
+/** A 16-pixel line icon for the toolbar's buttons. */
+function ToolIcon({ path }: { path: string }) {
+  return (
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+      strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d={path} />
+    </svg>
+  );
+}
+
 type PageProps = {
   number: number;
+  /** The width the page shows at, following the pane and the zoom as they change. */
   width: number;
+  /** The width the page is drawn at, which catches up with ``width`` once it stops changing. */
+  drawWidth: number;
   /** Height over width, read from the PDF. */
   aspect: number;
   regions?: Region[];
@@ -199,11 +364,18 @@ type PageProps = {
   root: RefObject<HTMLDivElement | null>;
 };
 
-/** One page at its exact size: blank until it nears the visible area, then drawn once, with its boxes. */
-const PdfPage = memo(function PdfPage({ number, width, aspect, regions, highlightKey, root }: PageProps) {
+/**
+ * One page at its exact size: blank until it nears the visible area, then drawn, with its boxes.
+ *
+ * A page drawn at one width and redrawn at another keeps the old drawing underneath until the new
+ * one is ready (react-pdf hides a canvas while it draws), so a resize never flashes white. Each
+ * drawing is stretched to the frame by CSS, dividing ``--page-px`` by the width it was drawn at.
+ */
+const PdfPage = memo(function PdfPage({ number, width, drawWidth, aspect, regions, highlightKey, root }: PageProps) {
   const frame = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
-  const height = Math.round(width * aspect);
+  /** The last width this page finished drawing at. */
+  const [drawn, setDrawn] = useState<number | null>(null);
 
   useEffect(() => {
     const element = frame.current;
@@ -215,18 +387,24 @@ const PdfPage = memo(function PdfPage({ number, width, aspect, regions, highligh
     return () => observer.disconnect();
   }, [near, root]);
 
+  const layers = drawn !== null && drawn !== drawWidth ? [drawn, drawWidth] : [drawWidth];
+  const pixelRatio = Math.min(2, window.devicePixelRatio || 1, maxCanvasWidth / drawWidth);
+
   return (
-    <div className="pdf-page" ref={frame} style={{ height }}>
-      {near && (
-        <Page
-          pageNumber={number}
-          width={width}
-          devicePixelRatio={Math.min(2, window.devicePixelRatio || 1)}
-          renderTextLayer={false}
-          renderAnnotationLayer={false}
-          loading={null}
-        />
-      )}
+    <div className="pdf-page" ref={frame} style={{ width, height: Math.round(width * aspect) }}>
+      {near && layers.map((layer) => (
+        <div key={layer} className="pdf-page-layer" style={{ width: layer, transform: `scale(calc(var(--page-px) / ${layer}))` }}>
+          <Page
+            pageNumber={number}
+            width={layer}
+            devicePixelRatio={pixelRatio}
+            renderTextLayer={layer === drawWidth}
+            renderAnnotationLayer={false}
+            loading={null}
+            onRenderSuccess={() => { if (layer === drawWidth) setDrawn(layer); }}
+          />
+        </div>
+      ))}
       {regions?.map((region, index) => (
         <span
           key={`${highlightKey}-${index}`}

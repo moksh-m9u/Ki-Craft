@@ -10,28 +10,46 @@
 .pdf-credit strong { flex: none; font-weight: 600; }
 .pdf-credit span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--quiet); font-size: .75rem; }
 .pdf-toolbar-end { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }
+.pdf-zoom { display: inline-flex; align-items: center; }
+.pdf-tool, .pdf-zoom-level {
+  display: inline-grid; place-items: center; min-width: 28px; min-height: 28px; padding: 0 4px;
+  border: 0; border-radius: 7px; background: transparent; color: var(--muted);
+}
+.pdf-zoom-level { min-width: 44px; font-size: .75rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.pdf-tool:hover:not(:disabled), .pdf-zoom-level:hover { background: var(--raised); color: var(--text); }
+.pdf-tool:disabled { opacity: .4; cursor: default; }
+.pdf-tool[aria-pressed="true"] { background: var(--raised); color: var(--text); box-shadow: inset 0 0 0 1px var(--control-line); }
 .pdf-open {
   display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 8px; border-radius: 7px;
   color: var(--muted); font-size: .75rem; font-weight: 500; text-decoration: none; white-space: nowrap;
 }
 .pdf-open:hover { background: var(--raised); color: var(--text); }
 
-/* A stable gutter keeps the width the same whether or not the scrollbar shows, so pages do not redraw. */
+/* A stable gutter keeps the width the same whether or not the scrollbar shows, so pages do not
+   redraw. Positioned, so each page's offsetTop (pdf-viewer.tsx reads it to pan) is measured from here. */
 .pdf-pages {
-  overflow-y: auto; scrollbar-gutter: stable; padding: 14px 6px 14px 14px;
+  position: relative; overflow: auto; scrollbar-gutter: stable; padding: 14px 6px 14px 14px;
   scrollbar-width: thin; overscroll-behavior: contain;
 }
+.pdf-pages[data-hand] { cursor: grab; user-select: none; }
+.pdf-pages[data-panning] { cursor: grabbing; }
+.pdf-pages[data-hand] .textLayer { pointer-events: none; }
+/* Centred when zoomed out; when zoomed in it is wider than the view and scrolls sideways. */
 .pdf-page {
-  position: relative; margin: 0 0 12px; overflow: hidden; border-radius: 4px; background: #fff;
+  position: relative; margin: 0 auto 12px; overflow: hidden; border-radius: 4px; background: #fff;
   box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 6px 18px -6px rgb(0 0 0 / .28);
 }
+/* One drawing of the page at the width it was drawn at, stretched to the frame. The newer drawing
+   sits on top; react-pdf paints each page white, which would hide the older one while it draws. */
+.pdf-page-layer { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+.pdf-page-layer .react-pdf__Page { background: transparent !important; }
 .pdf-page:not(:has(canvas))::before {
   content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, #fff 30%, #f0f0f2 50%, #fff 70%);
   background-size: 200% 100%; animation: pdf-shimmer 1.4s linear infinite;
 }
 .pdf-page canvas { display: block; }
 .pdf-page-number {
-  position: absolute; z-index: 2; right: 8px; bottom: 8px; padding: 2px 7px; border-radius: 6px;
+  position: absolute; z-index: 3; right: 8px; bottom: 8px; padding: 2px 7px; border-radius: 6px;
   background: rgb(20 20 22 / .72); color: #fff; font-size: .6875rem; font-variant-numeric: tabular-nums;
   backdrop-filter: blur(4px);
 }
@@ -44,7 +62,7 @@
 
 /* Each element of the cited chunk is marked like a highlighter pen: a flash of a ring to draw the eye, then a soft tint that stays. */
 .pdf-highlight {
-  position: absolute; z-index: 1; border-radius: 3px; pointer-events: none;
+  position: absolute; z-index: 2; border-radius: 3px; pointer-events: none;
   background: rgb(255 196 0 / .26); mix-blend-mode: multiply;
   box-shadow: 0 0 0 1.5px rgb(232 145 0 / .7);
   animation: pdf-ring 1.1s ease-out 2;
