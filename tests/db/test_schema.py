@@ -9,6 +9,7 @@ from alembic.operations import Operations
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.schema import CreateColumn, CreateTable
 
+import config.settings
 from src.db import schema
 
 VERSIONS = Path(__file__).resolve().parents[2] / "migrations" / "versions"
@@ -57,7 +58,7 @@ def test_tables_and_columns():
 
 
 def test_embedding_matches_the_watsonx_model():
-    assert schema.chunks.c.embedding.type.dim == 768 == schema.EMBEDDING_DIMENSIONS
+    assert schema.chunks.c.embedding.type.dim == 768 == config.settings.EMBEDDING_DIMENSIONS
 
 
 def test_chunk_ids_come_from_ingestion_not_the_database():

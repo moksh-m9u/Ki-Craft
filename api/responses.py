@@ -125,7 +125,18 @@ def answer_payload(answer: str, chunk_count: int, figures: Sequence[PromptFigure
 
 def document_list(summaries: Sequence[DocumentSummary]) -> DocumentList:
     """Build the ``/v1/documents`` body from the stored documents' counts."""
-    items = [DocumentSummaryPayload(**vars(summary)) for summary in summaries]
+    items = [
+        DocumentSummaryPayload(
+            id=summary.id,
+            chunk_count=summary.chunk_count,
+            image_count=summary.image_count,
+            table_count=summary.table_count,
+            name=summary.name,
+            maker=summary.maker,
+            literature=summary.literature,
+        )
+        for summary in summaries
+    ]
     return DocumentList(items=items, total=len(items))
 
 

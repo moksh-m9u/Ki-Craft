@@ -36,6 +36,10 @@ WATSONX_URL: str = os.getenv("WATSONX_URL", "https://eu-de.ml.cloud.ibm.com")
 # Embedding model (served by watsonx.ai) for chunk summaries and questions.
 # Changing it means re-embedding every chunk.
 EMBEDDING_MODEL: str = "ibm/granite-embedding-278m-multilingual"
+# The model's output size: chunks.embedding is a vector of this many numbers
+# (src/db/schema.py). A model of another size needs a migration for that
+# column as well as re-embedding every chunk.
+EMBEDDING_DIMENSIONS: int = 768
 # The model's context limit; longer inputs are truncated by watsonx.
 EMBEDDING_MAX_INPUT_TOKENS: int = 512
 # Default provider and model for answers. Both must be listed in

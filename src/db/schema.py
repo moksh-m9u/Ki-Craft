@@ -49,9 +49,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR, UUID
 
-# The watsonx Granite embedding model's output size (src/models/embed.py). A
-# different embedding model means a new column and re-embedding every chunk.
-EMBEDDING_DIMENSIONS = 768
+from config.settings import EMBEDDING_DIMENSIONS
 
 metadata = MetaData()
 
