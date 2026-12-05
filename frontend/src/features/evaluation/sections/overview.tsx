@@ -14,7 +14,7 @@ export const startHere: Section[] = [
     id: "overview", group: "Start here", title: "What we measured", status: "method",
     ask: "How do you know which search works best?",
     verdict: `Across the full library, hybrid search raised answer correctness from ${live.correct}% to ${hybridRun.correct}% ` +
-      `and retrieval hit rate at 5 from ${pct("mmr 0.5 (live)")} to ${pct("hybrid")}.`,
+      `and retrieval hit rate at 5 from ${pct("mmr 0.5")} to ${pct("hybrid")}.`,
     body: <>
       <p>
         Every idea on this page was measured on the same <strong>golden set</strong>: {data.golden_set.questions} questions about the six

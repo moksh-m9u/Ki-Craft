@@ -52,7 +52,7 @@ export function StrategyGrid() {
                 <th scope="row">{m.label}</th>
                 {variants.map((v) => {
                   const cell = value(m.key, v.key);
-                  const marked = v.key === "question" && (m.key === "mmr 0.5 (live)" || m.key === "hybrid, chosen docs");
+                  const marked = v.key === "question" && (m.key === "mmr 0.5" || m.key === "hybrid, chosen docs");
                   return (
                     <td key={v.key} style={cell === undefined ? undefined : shade(cell)} data-marked={marked || undefined}
                       title={`${m.label}, ${v.label}: ${cell ?? "-"}%`}>{cell ?? "-"}</td>
@@ -95,7 +95,7 @@ export function MethodOverview() {
 /** One method's hit rate per question type, searched with the question as typed. */
 export function MethodNumbers({ method }: { method: string }) {
   const row = strategy(method, "question");
-  const baseline = strategy("mmr 0.5 (live)", "question");
+  const baseline = strategy("mmr 0.5", "question");
   return (
     <div className="eval-numbers">
       <h3>Answer chunk reaches the model</h3>
@@ -103,7 +103,7 @@ export function MethodNumbers({ method }: { method: string }) {
         { label: "All questions", value: row.all, strong: true },
         ...questionTypes.map(({ key, label }) => ({ label, value: row.by_type[key] ?? 0 })),
       ]} />
-      {method !== "mmr 0.5 (live)" && <p className="eval-note">MMR baseline hit rate is {baseline.all}% on all questions.</p>}
+      {method !== "mmr 0.5" && <p className="eval-note">MMR baseline hit rate is {baseline.all}% on all questions.</p>}
     </div>
   );
 }
@@ -142,7 +142,7 @@ export function VariantNumbers({ variant }: { variant: string }) {
 
 /** The highlighted strategies against the live search, with paired 95% intervals, on all and held-out questions. */
 export function IntervalList() {
-  const heldOut = new Map(data.retrieval.held_out.against_live.map((row) => [`${row.method}/${row.variant}`, row]));
+  const heldOut = new Map(data.retrieval.held_out.against_baseline.map((row) => [`${row.method}/${row.variant}`, row]));
   return (
     <table className="eval-table">
       <thead>
@@ -153,7 +153,7 @@ export function IntervalList() {
                 </tr>
               </thead>
       <tbody>
-        {data.retrieval.against_live.map((row) => {
+        {data.retrieval.against_baseline.map((row) => {
           const other = heldOut.get(`${row.method}/${row.variant}`);
           return (
             <tr key={`${row.method}/${row.variant}`}>

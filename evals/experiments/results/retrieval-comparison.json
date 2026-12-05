@@ -954,7 +954,7 @@
    ]
   },
   {
-   "method": "mmr 0.5 (live)",
+   "method": "mmr 0.5",
    "variant": "question",
    "final_hit": 0.6341463414634146,
    "by_type": {
@@ -1052,7 +1052,7 @@
    ]
   },
   {
-   "method": "mmr 0.5 (live)",
+   "method": "mmr 0.5",
    "variant": "rewrite",
    "final_hit": 0.5609756097560976,
    "by_type": {
@@ -1150,7 +1150,7 @@
    ]
   },
   {
-   "method": "mmr 0.5 (live)",
+   "method": "mmr 0.5",
    "variant": "hyde",
    "final_hit": 0.6585365853658537,
    "by_type": {
@@ -1248,7 +1248,7 @@
    ]
   },
   {
-   "method": "mmr 0.5 (live)",
+   "method": "mmr 0.5",
    "variant": "summary hyde",
    "final_hit": 0.6829268292682927,
    "by_type": {
@@ -1346,7 +1346,7 @@
    ]
   },
   {
-   "method": "mmr 0.5 (live)",
+   "method": "mmr 0.5",
    "variant": "q + rewrite",
    "final_hit": 0.5975609756097561,
    "by_type": {
@@ -1444,7 +1444,7 @@
    ]
   },
   {
-   "method": "mmr 0.5 (live)",
+   "method": "mmr 0.5",
    "variant": "q + hyde",
    "final_hit": 0.6707317073170732,
    "by_type": {
@@ -1542,7 +1542,7 @@
    ]
   },
   {
-   "method": "mmr 0.5 (live)",
+   "method": "mmr 0.5",
    "variant": "q + summary hyde",
    "final_hit": 0.6707317073170732,
    "by_type": {
@@ -1640,7 +1640,7 @@
    ]
   },
   {
-   "method": "mmr 0.5 (live)",
+   "method": "mmr 0.5",
    "variant": "fusion",
    "final_hit": 0.6463414634146342,
    "by_type": {

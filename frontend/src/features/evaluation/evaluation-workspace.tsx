@@ -112,7 +112,7 @@ function Introduction() {
         </div>
         <div>
           <dt>Retrieval hit rate at 5</dt>
-          <dd><strong>{search("mmr 0.5 (live)")}% → {search("hybrid")}%</strong><span>MMR → hybrid search</span></dd>
+          <dd><strong>{search("mmr 0.5")}% → {search("hybrid")}%</strong><span>MMR → hybrid search</span></dd>
         </div>
         <div>
           <dt>Part-selection accuracy</dt>
@@ -182,12 +182,12 @@ function Introduction() {
           scored={<>Each question scores 1 or 0, then the scores are averaged. Usually one chunk holding the answer is enough. When the
             answer is split across chunks, all of them must be there; for a part-selection question, one from every candidate datasheet.</>}
           example={<>MMR returned {exampleChunks(mmrRun.chunks)}: no chunk 8, so 0. Hybrid search returned chunk 8 first, so 1.</>}
-          result={`${search("mmr 0.5 (live)")}% for MMR, ${search("hybrid")}% for hybrid search`}
+          result={`${search("mmr 0.5")}% for MMR, ${search("hybrid")}% for hybrid search`}
           why="The model can only answer from what it is given, so this is the main search number." />
         <Measure name="Hit rate by question type"
           asks="Where does a method win or fail?"
           scored="The same hit rate, counted separately for text, table, figure, not-stated and selection questions."
-          example={<>MMR finds the answer for {strategy("mmr 0.5 (live)", "question").by_type.table}% of table questions;{" "}
+          example={<>MMR finds the answer for {strategy("mmr 0.5", "question").by_type.table}% of table questions;{" "}
                       hybrid search for{" "}
             {strategy("hybrid", "question").by_type.table}%.</>}
           why="An overall number can hide a method that is good at text and bad at tables." />

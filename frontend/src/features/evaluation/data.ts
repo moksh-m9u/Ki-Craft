@@ -12,8 +12,8 @@ export type EvaluationData = {
   retrieval: {
     final_k: number;
     rows: StrategyRow[];
-    against_live: ({ method: string; variant: string } & Interval)[];
-    held_out: { questions: number; against_live: ({ method: string; variant: string } & Interval)[] };
+    against_baseline: ({ method: string; variant: string } & Interval)[];
+    held_out: { questions: number; against_baseline: ({ method: string; variant: string } & Interval)[] };
     example: {
       id: string;
       question: string;
@@ -68,7 +68,7 @@ export const questionTypes: { key: QuestionType; label: string }[] = [
 
 /** Search methods in the order the page shows them, weakest idea first. */
 export const methods: { key: string; label: string }[] = [
-  { key: "mmr 0.5 (live)", label: "MMR 0.5 (old live search)" },
+  { key: "mmr 0.5", label: "MMR 0.5 (old live search)" },
   { key: "mmr 0.9", label: "MMR 0.9" },
   { key: "similarity", label: "Similarity" },
   { key: "similarity, 8 chunks", label: "Similarity, 8 chunks" },

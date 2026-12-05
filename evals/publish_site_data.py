@@ -42,7 +42,7 @@ HIGHLIGHTS = [
     ("hybrid", "question"), ("hybrid, named docs", "question"), ("hybrid, chosen docs", "question"),
     ("hybrid", "q + hyde"), ("keyword", "question"), ("similarity", "question"),
 ]
-LIVE = ("mmr 0.5 (live)", "question")
+BASELINE = ("mmr 0.5", "question")
 # The selection question the page walks through.
 SELECTION_EXAMPLE = "selection-02"
 
@@ -66,9 +66,9 @@ def retrieval() -> dict:
     def find(rows: list[dict], key: tuple[str, str]) -> dict:
         return next(row for row in rows if (row["method"], row["variant"]) == key)
 
-    def against_live(rows: list[dict]) -> list[dict]:
-        live = find(rows, LIVE)["hits"]
-        return [{"method": m, "variant": v} | interval(live, find(rows, (m, v))["hits"]) for m, v in HIGHLIGHTS]
+    def against_baseline(rows: list[dict]) -> list[dict]:
+        baseline = find(rows, BASELINE)["hits"]
+        return [{"method": m, "variant": v} | interval(baseline, find(rows, (m, v))["hits"]) for m, v in HIGHLIGHTS]
 
     return {
         "final_k": data["final_k"],
@@ -80,8 +80,8 @@ def retrieval() -> dict:
             }
             for row in data["rows"]
         ],
-        "against_live": against_live(data["rows"]),
-        "held_out": {"questions": len(held_out["question_ids"]), "against_live": against_live(held_out["rows"])},
+        "against_baseline": against_baseline(data["rows"]),
+        "held_out": {"questions": len(held_out["question_ids"]), "against_baseline": against_baseline(held_out["rows"])},
         "example": data["example"],
     }
 

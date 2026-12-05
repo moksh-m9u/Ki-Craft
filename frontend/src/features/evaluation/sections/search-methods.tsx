@@ -38,7 +38,7 @@ export const searchMethods: Section[] = [
   {
     id: "mmr", group: "Search methods", title: "MMR (old live search)", status: "baseline",
     ask: "Why did the old live search, MMR, score lowest?",
-    verdict: `${pct("mmr 0.5 (live)")} of questions, the lowest of all methods. Less variety (λ 0.9) gives ${pct("mmr 0.9")}.`,
+    verdict: `${pct("mmr 0.5")} of questions, the lowest of all methods. Less variety (λ 0.9) gives ${pct("mmr 0.9")}.`,
     body: <>
       <p>
         Maximal Marginal Relevance takes the 20 nearest chunks and picks 5 of them one at a time, each time balancing how relevant a chunk
@@ -48,11 +48,11 @@ export const searchMethods: Section[] = [
       <p>
         Datasheets are the wrong shape for it. Each one has 29 to 77 chunks about the same part, so the answer chunk usually has close
         neighbours, and pushing for variety swaps it for a neighbour that says something else. Tables suffer most: MMR
-        finds the answer for {strategy("mmr 0.5 (live)", "question").by_type.table}% of table questions, against{" "}
+        finds the answer for {strategy("mmr 0.5", "question").by_type.table}% of table questions, against{" "}
         {strategy("similarity", "question").by_type.table}% for plain similarity.
       </p>
     </>,
-    numbers: <MethodNumbers method="mmr 0.5 (live)" />,
+    numbers: <MethodNumbers method="mmr 0.5" />,
   },
   {
     id: "keyword", group: "Search methods", title: "Keyword (BM25)", status: "method",
@@ -89,7 +89,7 @@ export const searchMethods: Section[] = [
   {
     id: "hybrid", group: "Search methods", title: "Hybrid (RRF)", status: "live",
     ask: "What does hybrid search combine, and how?",
-    verdict: `${pct("hybrid")} of questions with no model call: ${formatInterval(data.retrieval.against_live[0])} over MMR, ` +
+    verdict: `${pct("hybrid")} of questions with no model call: ${formatInterval(data.retrieval.against_baseline[0])} over MMR, ` +
       `the old live search. Live in KiCraft since 3 December 2026.`,
     body: <>
       <p>

@@ -37,8 +37,8 @@ export const queryVariants: Section[] = [
       <p>
         It added the missing &ldquo;maximum&rdquo;, but also a spread of other terms, which pull the search toward several topics
                 at once. Table
-        questions with the live search fall from {strategy("mmr 0.5 (live)", "question").by_type.table}% to{" "}
-                {strategy("mmr 0.5 (live)", "rewrite").by_type.table}%.
+        questions with MMR, the old live search, fall from {strategy("mmr 0.5", "question").by_type.table}% to{" "}
+                {strategy("mmr 0.5", "rewrite").by_type.table}%.
       </p>
       <p>
         <strong>Q + rewrite</strong> keeps the question and adds the rewrite after it (the Query2doc approach), so the question&rsquo;s own

@@ -149,7 +149,7 @@ def _per_document(search: Search, corpus: Corpus) -> list[int]:
 
 METHODS: dict[str, Method] = {
     "similarity": lambda s, c: (s.dense[:FINAL_K], s.dense[:POOL_K]),
-    "mmr 0.5 (live)": lambda s, c: (_mmr(s, c, s.dense[:POOL_K], .5), s.dense[:POOL_K]),
+    "mmr 0.5": lambda s, c: (_mmr(s, c, s.dense[:POOL_K], .5), s.dense[:POOL_K]),
     "mmr 0.9": lambda s, c: (_mmr(s, c, s.dense[:POOL_K], .9), s.dense[:POOL_K]),
     "similarity, 8 chunks": lambda s, c: (s.dense[:8], s.dense[:POOL_K]),
     "keyword": lambda s, c: (s.words[:FINAL_K], s.words[:POOL_K]),
@@ -184,7 +184,7 @@ def query_texts(question: str, variants: dict[str, str]) -> dict[str, tuple[str,
 
 # Questions the prompts were tried on while they were written; --held-out leaves them out.
 PROMPT_TRIAL_QUESTIONS = {"lm317-08", "lm317-10", "lm317-14", "an699-11", "selection-02", "selection-05"}
-LIVE = ("mmr 0.5 (live)", "question")
+BASELINE = ("mmr 0.5", "question")
 
 VARIANTS = [
     "question", "rewrite", "hyde", "summary hyde", "q + rewrite", "q + hyde", "q + summary hyde", "fusion",
@@ -321,10 +321,10 @@ def report(results: dict[tuple[str, str], list[QuestionScore]]) -> str:
 
 
 def significance(results: dict[tuple[str, str], list[QuestionScore]], best: int = 10) -> str:
-    """The ``best`` strategies against the live setting, and against the best one that needs no LLM call."""
+    """The ``best`` strategies against the old live search (MMR), and against the best one that needs no LLM call."""
     no_llm = max((key for key in results if key[1] == "question"), key=lambda key: summarise(results[key])["final_hit"])
     lines = []
-    for label, base in [("live setting", LIVE), (f"{no_llm[0]} / question (no LLM call)", no_llm)]:
+    for label, base in [("old live search (MMR)", BASELINE), (f"{no_llm[0]} / question (no LLM call)", no_llm)]:
         lines.append(f"Against the {label}, paired, 95% interval:")
         ranked = sorted(results, key=lambda key: -summarise(results[key])["final_hit"])[:best]
         for key in ranked:
