@@ -29,7 +29,7 @@ class QuestionScore:
         type: Where the answer lives: text, table, figure or not_stated.
         final_hit: The final chunks hold a relevant chunk (from every
             document, for a selection question).
-        pool_hit: The nearest ``RETRIEVAL_FETCH_K`` do.
+        pool_hit: The pool (``POOL_K`` chunks, ``evals/shared/corpus_search.py``) does.
         rank: The 1-based rank in the pool at which the question is first a
             hit, or None.
         own_document: Every final chunk comes from the question's documents.

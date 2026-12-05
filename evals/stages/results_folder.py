@@ -1,11 +1,13 @@
 """One configuration's results folder: its name, its files, and the manifest that says how each stage made them.
 
-A configuration is the answer model plus a search (``live``, the search the
-API runs, or ``hybrid`` / ``hybrid-named``, the in-memory hybrid search of
-``evals/shared/corpus_search.py``). Its results live in
-``evals/results/<model>-<search>/``, and a live configuration names the live
-search type (``gemini-3.5-flash-lite-live-hybrid``), so two searches never
-share a folder. The folder holds the latest results, not one execution:
+A configuration is the answer model plus a search: ``live``, the hybrid
+search the API runs; ``mmr``, the live search before it
+(``evals/shared/mmr_search.py``); or ``hybrid`` / ``hybrid-named``, the
+in-memory hybrid search of ``evals/shared/corpus_search.py``. Its results live
+in ``evals/results/<model>-<label>/``, where ``FOLDER_LABELS`` gives each
+search's label; the two database searches keep the names their results were
+first saved under (``live-hybrid``, ``live-mmr``), so two searches never share
+a folder. The folder holds the latest results, not one execution:
 running a stage again updates it in place and reuses what is still current,
 so a rerun costs only what changed.
 
@@ -28,12 +30,14 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
-from config.settings import GENERATION_MODEL, RETRIEVAL_SEARCH_TYPE
+from config.settings import GENERATION_MODEL
 from evals.dataset import golden_set_version, load_questions
 
 RESULTS_DIR = Path(__file__).resolve().parents[1] / "results"
 ROOT = RESULTS_DIR.parents[1]
-SEARCHES = ("live", "hybrid", "hybrid-named")
+# Each search and the label its results folder carries.
+FOLDER_LABELS = {"live": "live-hybrid", "mmr": "live-mmr", "hybrid": "hybrid", "hybrid-named": "hybrid-named"}
+SEARCHES = tuple(FOLDER_LABELS)
 
 
 @dataclass(frozen=True)
@@ -41,7 +45,7 @@ class ResultsFolder:
     """One configuration's results folder.
 
     Attributes:
-        search: ``live``, ``hybrid`` or ``hybrid-named``.
+        search: One of ``SEARCHES``.
         model: The answer model's id.
         folder: Where its files are.
     """
@@ -68,8 +72,7 @@ def open_results(search: str, model: str = GENERATION_MODEL, results_dir: Path =
     """
     if search not in SEARCHES:
         raise ValueError(f"Unknown search {search!r}; choose one of {', '.join(SEARCHES)}")
-    label = f"live-{RETRIEVAL_SEARCH_TYPE}" if search == "live" else search
-    folder = results_dir / f"{model}-{label}"
+    folder = results_dir / f"{model}-{FOLDER_LABELS[search]}"
     folder.mkdir(parents=True, exist_ok=True)
     return ResultsFolder(search, model, folder)
 

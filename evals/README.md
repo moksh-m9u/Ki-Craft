@@ -23,7 +23,7 @@ stages/grade.py      -> results/<model>-<search>/grades.jsonl      every score, 
 stages/report.py     -> results/<model>-<search>/report.md         one table per grader, compared with a baseline
 ```
 
-A **configuration** is the answer model plus a search (`live`, or the in-memory `hybrid` / `hybrid-named`). Its latest results live in `results/<model>-<search>/`, and a live configuration names the live search type (`gemini-3.5-flash-lite-live-hybrid`). Each stage updates the folder in place and reuses what is still current, so a rerun pays only for what changed. `manifest.json` records, per stage, when it ran, the commit, the golden set's version and the corpus fingerprint.
+A **configuration** is the answer model plus a search (`live`, the API's hybrid search; `mmr`, the live search before it, kept only here in `shared/mmr_search.py`; or the in-memory `hybrid` / `hybrid-named`). Its latest results live in `results/<model>-<search>/`, and a live configuration names the live search type (`gemini-3.5-flash-lite-live-hybrid`). Each stage updates the folder in place and reuses what is still current, so a rerun pays only for what changed. `manifest.json` records, per stage, when it ran, the commit, the golden set's version and the corpus fingerprint.
 
 ## Who judges what
 
@@ -41,7 +41,7 @@ The model judge can be wrong, so the grade stage compares it with the key-fact c
 python -m evals.pipeline                                   # all four stages, live search
 python -m evals.pipeline --stages retrieval,grade,report   # retrieval only: no Gemini calls
 python -m evals.pipeline --search hybrid-named --stages grade,report --baseline gemini-3.5-flash-lite-live-mmr
-RETRIEVAL_SEARCH_TYPE=mmr python -m evals.pipeline --stages grade,report   # the old MMR results
+python -m evals.pipeline --search mmr --stages grade,report              # the old MMR results
 ```
 
 ## Outside the pipeline

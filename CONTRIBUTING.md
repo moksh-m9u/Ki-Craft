@@ -258,7 +258,7 @@ python -m evals.pipeline --search hybrid-named --stages grade,report --baseline 
 python -m evals.pipeline --stages retrieval,grade,report
 ```
 
-The results recorded with the old MMR search are graded again with `RETRIEVAL_SEARCH_TYPE=mmr python -m evals.pipeline --stages grade,report`.
+The results recorded with the old MMR search are graded again with `python -m evals.pipeline --search mmr --stages grade,report`. MMR is no longer in the API; it lives in `evals/shared/mmr_search.py`.
 
 **The rest of the folder.**
 
@@ -504,7 +504,6 @@ Every tunable lives in `config/settings.py`.
 | `GENERATION_MODEL` | `gemini-3.5-flash-lite` | Default answer model |
 | `GENERATION_MAX_TOKENS` | `512` | Output limit per answer (environment variable) |
 | `GENERATION_MAX_IMAGES` | `3` | Most figures sent to the model, in chunk order; 0 sends all (environment variable) |
-| `RETRIEVAL_SEARCH_TYPE` | `hybrid` | `hybrid`, or `mmr` to re-run the evaluation's old baseline (environment variable; anything else stops startup) |
 | `RETRIEVAL_K` | `5` | Chunks returned; all of them go to the model (environment variable) |
 | `RETRIEVAL_MERGE_DEPTH` | `50` | Hybrid only: how many results of the embedding and the BM25 rankings the merge looks at (environment variable) |
 | `RETRIEVAL_RRF_K` | `60` | Hybrid only: RRF's constant; each chunk scores `1 / (k + rank)` per ranking (environment variable) |
@@ -515,8 +514,6 @@ Every tunable lives in `config/settings.py`.
 | `GUEST_QUESTIONS_PER_BROWSER`, `GUEST_QUESTIONS_PER_IP` | `2`, `10` | Free questions a visitor without an account may ask: per browser (a cookie id) over all days, and per IP address per UTC day; past either, the site asks them to sign in (environment variables) |
 | `GUEST_MAX_QUESTION_CHARS`, `GUEST_MAX_TOP_K`, `GUEST_MAX_IMAGES` | `500`, `5`, `3` | The size of a guest question; above it is a 422 (environment variables) |
 | `SERVER_KEY_MAX_TOP_K`, `SERVER_KEY_MAX_IMAGES` | `10`, `5` | Largest `top_k` and `max_images` a question without `llm` may ask for; above them, or `max_images=0`, is a 422. The site's settings dialog mirrors them (environment variables) |
-| `RETRIEVAL_FETCH_K` | `20` | MMR: candidates fetched before MMR picks `RETRIEVAL_K`; the evaluation's retrieval stage records this many as each question's pool (environment variable) |
-| `RETRIEVAL_LAMBDA_MULT` | `0.5` | MMR only: 1 is pure relevance, 0 is pure diversity (environment variable) |
 | `IMAGES_DIR` | `dbv2/images` | Figure files |
 | `PDF_STRATEGY` | `hi_res` | `unstructured` parsing mode |
 | `CHUNK_MAX_CHARACTERS` | `3000` | Largest chunk |

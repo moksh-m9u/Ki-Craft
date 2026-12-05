@@ -19,9 +19,9 @@ def test_stages_run_in_pipeline_order_whatever_order_they_are_given() -> None:
         _stages("grade,judge")
 
 
-def test_a_live_run_is_named_after_the_live_search_so_searches_never_share_a_folder(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setattr(results_folder, "RETRIEVAL_SEARCH_TYPE", "hybrid")
+def test_each_search_has_its_own_folder_and_the_database_searches_keep_their_names(tmp_path: Path) -> None:
     assert open_results("live", "gemini", tmp_path).name == "gemini-live-hybrid"
+    assert open_results("mmr", "gemini", tmp_path).name == "gemini-live-mmr"
     assert open_results("hybrid", "gemini", tmp_path).name == "gemini-hybrid"
     with pytest.raises(ValueError):
         open_results("bm25", "gemini", tmp_path)

@@ -6,7 +6,6 @@ import uuid
 from types import SimpleNamespace
 
 import numpy as np
-import pytest
 
 import src.retrieval.search as search
 from src.chunk import Chunk, Region
@@ -27,47 +26,6 @@ def _row(n: int, embedding: list[float], distance: float, images: list[str] | No
         embedding=np.array(embedding, dtype=np.float32),
         distance=distance,
     )
-
-
-@pytest.fixture
-def pool(monkeypatch):
-    """Four chunks, nearest first: 1 and 2 are near-duplicates, 3 and 4 point elsewhere."""
-    rows = [
-        _row(1, [1.0, 0.0, 0.0], 0.00),
-        _row(2, [0.99, 0.01, 0.0], 0.01),
-        _row(3, [0.6, 0.8, 0.0], 0.40),
-        _row(4, [0.5, 0.0, 0.86], 0.50),
-    ]
-    calls = []
-
-    def fake_nearest(engine, vector, n):
-        calls.append(n)
-        return rows[:n]
-
-    monkeypatch.setattr(search, "nearest_chunks", fake_nearest)
-    return SimpleNamespace(rows=rows, calls=calls)
-
-
-def test_mmr_skips_the_near_duplicate_and_keeps_nearest_first_order(pool, monkeypatch):
-    monkeypatch.setattr(search, "RETRIEVAL_FETCH_K", 4)
-    monkeypatch.setattr(search, "RETRIEVAL_LAMBDA_MULT", 0.3)
-    found = search.search_postgres(None, "question", [1.0, 0.0, 0.0], "mmr", 2)
-    assert pool.calls == [4]
-    # MMR picks chunk 1, then a chunk unlike it; chunk 2 is nearly a copy of 1.
-    ids = [d.chunk_id for d in found]
-    assert 1 in ids and 2 not in ids
-    assert ids == sorted(ids)
-
-
-def test_mmr_pool_is_never_smaller_than_k(pool, monkeypatch):
-    monkeypatch.setattr(search, "RETRIEVAL_FETCH_K", 1)
-    search.search_postgres(None, "question", [1.0, 0.0, 0.0], "mmr", 3)
-    assert pool.calls == [3]
-
-
-def test_unknown_search_type_is_rejected(pool):
-    with pytest.raises(ValueError, match="Unknown search type 'similarity'"):
-        search.search_postgres(None, "question", [1.0], "similarity", 2)
 
 
 def test_rrf_puts_a_chunk_good_in_both_rankings_first():
@@ -102,13 +60,13 @@ def test_hybrid_merges_both_searches_and_returns_k(monkeypatch):
     monkeypatch.setattr(search, "nearest_chunks", fake_nearest)
     monkeypatch.setattr(search, "keyword_chunks", fake_keyword)
     monkeypatch.setattr(search, "RETRIEVAL_MERGE_DEPTH", 50)
-    found = search.search_postgres(None, "max RB?", [1.0, 0.0, 0.0], "hybrid", 3)
+    found = search.search_postgres(None, "max RB?", [1.0, 0.0, 0.0], 3)
     # Chunk 3 is in both lists, so it leads; then the two first places (1 before 4, seen first).
     assert [chunk.chunk_id for chunk in found] == [3, 1, 4]
     assert calls == {"nearest": 50, "keyword": ("max RB?", 50)}
 
 
-def test_retriever_embeds_the_question_once(pool, monkeypatch):
+def test_retriever_embeds_the_question_once(monkeypatch):
     class FakeEmbeddings:
         """Records the questions it embeds."""
 
@@ -120,8 +78,9 @@ def test_retriever_embeds_the_question_once(pool, monkeypatch):
             return [1.0, 0.0, 0.0]
 
     embeddings = FakeEmbeddings()
-    monkeypatch.setattr(search, "RETRIEVAL_FETCH_K", 1)
-    retriever = search.PostgresRetriever(engine=None, embedding_model=embeddings, k=1, search_type="mmr")
+    monkeypatch.setattr(search, "nearest_chunks", lambda engine, vector, n: [_row(1, [1.0, 0.0, 0.0], 0.0)])
+    monkeypatch.setattr(search, "keyword_chunks", lambda engine, question, n: [])
+    retriever = search.PostgresRetriever(engine=None, embedding_model=embeddings, k=1)
     assert [d.chunk_id for d in retriever.invoke("dropout?")] == [1]
     assert embeddings.queries == ["dropout?"]
 

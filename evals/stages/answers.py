@@ -4,9 +4,9 @@ For each golden-set question this runs the same path the API runs
 (``src/retrieval/generate.py:answer_query_stream``: the search, then the
 default Gemini model with up to ``GENERATION_MAX_IMAGES`` figures) and writes
 one JSON line to the run's ``answers.jsonl``. The run's search is the live
-search, or the in-memory hybrid search
-(``evals/shared/corpus_search.py:HybridRetriever``) over all or the
-named datasheets, everything else unchanged. Each line holds:
+search, the old MMR search (``evals/shared/mmr_search.py:MMRRetriever``), or
+the in-memory hybrid search (``evals/shared/corpus_search.py:HybridRetriever``)
+over all or the named datasheets, everything else unchanged. Each line holds:
 
 * the question, its type, expected answer and key facts;
 * every retrieved chunk as the prompt labelled it (``C1``...), with its text,
@@ -37,8 +37,9 @@ import time
 from dataclasses import asdict
 from pathlib import Path
 
-from config.settings import DATABASE_URL, GENERATION_MAX_IMAGES, RETRIEVAL_K, RETRIEVAL_SEARCH_TYPE
+from config.settings import DATABASE_URL, GENERATION_MAX_IMAGES, RETRIEVAL_K
 from evals.shared.corpus_search import HybridRetriever, load_corpus
+from evals.shared.mmr_search import MMRRetriever
 from evals.shared.rate_limit import wait_for_next_call
 from evals.stages.results_folder import ROOT, ResultsFolder, record_stage
 from src.db.connection import create_db_engine
@@ -140,6 +141,9 @@ def run_answers(results: ResultsFolder, golden: list[dict], limit: int | None = 
     if results.search == "live":
         retriever = PostgresRetriever(create_db_engine(DATABASE_URL), load_embedding_model())
         corpus = load_corpus().fingerprint()
+    elif results.search == "mmr":
+        retriever = MMRRetriever()
+        corpus = load_corpus().fingerprint()
     else:
         retriever = HybridRetriever(named_only=results.search == "hybrid-named")
         corpus = retriever.corpus.fingerprint()
@@ -166,5 +170,5 @@ def run_answers(results: ResultsFolder, golden: list[dict], limit: int | None = 
         status = "ERROR" if entry.get("error") else f"{len(entry['answer'])} chars, cites {entry['citations']['chunks'] + entry['citations']['figures']}"
         print(f"[{number}/{len(questions)}] {question['id']}: {status}")
         wait_for_next_call(started)
-    settings = {"search_type": RETRIEVAL_SEARCH_TYPE if results.search == "live" else results.search, "k": RETRIEVAL_K, "max_images": GENERATION_MAX_IMAGES}
+    settings = {"search_type": "hybrid" if results.search == "live" else results.search, "k": RETRIEVAL_K, "max_images": GENERATION_MAX_IMAGES}
     record_stage(results, "answers", corpus=corpus, model=model.model_id, settings=settings, answered=len(questions))

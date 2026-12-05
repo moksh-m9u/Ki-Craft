@@ -22,7 +22,7 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **Image cap (`max_images`).** The most figures sent to the model per question, taken in chunk order. Images cost far more input tokens than text, so this is the main cost control. Default `GENERATION_MAX_IMAGES` = 3; 0 sends every image.
 
-**Search type.** How chunks are picked for one question, set by `RETRIEVAL_SEARCH_TYPE`. `hybrid` (the default) merges an embedding ranking and a BM25 keyword ranking with RRF; `mmr` returns k relevant but varied chunks from the nearest ones, and is kept only to re-run the old evaluation baseline. `src/retrieval/search.py`.
+**Search type.** How chunks are picked for one question. The API runs one, `hybrid`, which merges an embedding ranking and a BM25 keyword ranking with RRF (`src/retrieval/search.py`). The evaluation can also run `mmr`, the live search before it, which returns k relevant but varied chunks from the nearest ones (`evals/shared/mmr_search.py`).
 
 **lambda_mult.** MMR's balance between relevance and variety: 1 ranks by relevance alone, 0 by difference from the chunks already picked. LangChain's default is 0.5.
 

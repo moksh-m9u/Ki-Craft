@@ -2,10 +2,9 @@
 
 For each question it writes one line to the run's ``retrieval.jsonl``: the
 final chunks the model would see (``RETRIEVAL_K``, normally 5) and the pool
-they were picked from (``RETRIEVAL_FETCH_K``, normally 20), each as
-``[record_id, source]``, best first. The pool is the same search asked for
-more chunks; for MMR, which picks from the nearest chunks, it is those
-nearest chunks. Nothing is scored here: the grade stage applies
+they were picked from (``POOL_K``, 20), each as ``[record_id, source]``, best
+first. The pool is the same search asked for more chunks; for MMR, which
+picks from the nearest chunks, it is those nearest chunks. Nothing is scored here: the grade stage applies
 ``evals/graders/code/retrieval.py``.
 
 It reads the ``dev`` database and no chat model. Question embeddings come
@@ -18,29 +17,35 @@ from __future__ import annotations
 
 import numpy as np
 
-from config.settings import DATABASE_URL, RETRIEVAL_FETCH_K, RETRIEVAL_K, RETRIEVAL_SEARCH_TYPE
-from evals.shared.corpus_search import HybridRetriever, embed_all, load_corpus
+from config.settings import DATABASE_URL, RETRIEVAL_K
+from evals.shared.corpus_search import POOL_K, HybridRetriever, embed_all, load_corpus
+from evals.shared.mmr_search import mmr_search
 from evals.stages.results_folder import ResultsFolder, record_stage, write_lines
+from src.chunk import Chunk
 from src.db.connection import create_db_engine
-from src.retrieval.search import nearest_chunks, search_postgres
+from src.retrieval.search import search_postgres
 
 
-def _live_search(questions: list[dict], vectors: dict[str, np.ndarray]) -> list[tuple[list, list]]:
-    """The live Postgres search's final chunks and pool for each question."""
+def _pairs(chunks: list[Chunk]) -> list[tuple[str, str]]:
+    """Chunks as the ``[record_id, source]`` pairs the records hold."""
+    return [(chunk.record_id, chunk.source) for chunk in chunks]
+
+
+def _database_search(questions: list[dict], vectors: dict[str, np.ndarray], mmr: bool) -> list[tuple[list, list]]:
+    """The final chunks and pool of the live hybrid search, or of MMR, for each question."""
     engine = create_db_engine(DATABASE_URL)
     found = []
     for question in questions:
         text = question["question"]
         vector = vectors[text].tolist()
-        if RETRIEVAL_SEARCH_TYPE == "mmr":
+        if mmr:
             # MMR picks its final chunks from the nearest ones, so those are its pool.
-            pool = [(str(row.id), row.source) for row in nearest_chunks(engine, vector, RETRIEVAL_FETCH_K)]
-            final = [(c.record_id, c.source) for c in search_postgres(engine, text, vector, "mmr", RETRIEVAL_K)]
+            final, pool = mmr_search(engine, vector, RETRIEVAL_K)
+            found.append((_pairs(final), _pairs(pool)))
         else:
             # Hybrid ranks once and cuts, so the final chunks are the pool's first ones: one search instead of two.
-            pool = [(c.record_id, c.source) for c in search_postgres(engine, text, vector, RETRIEVAL_SEARCH_TYPE, RETRIEVAL_FETCH_K)]
-            final = pool[:RETRIEVAL_K]
-        found.append((final, pool))
+            pool = _pairs(search_postgres(engine, text, vector, POOL_K))
+            found.append((pool[:RETRIEVAL_K], pool))
     return found
 
 
@@ -52,16 +57,15 @@ def run_retrieval(results: ResultsFolder, questions: list[dict]) -> None:
         questions: Golden-set questions.
     """
     vectors = embed_all({question["question"] for question in questions})
-    if results.search == "live":
-        found = _live_search(questions, vectors)
+    if results.search in ("live", "mmr"):
+        found = _database_search(questions, vectors, mmr=results.search == "mmr")
         corpus = load_corpus().fingerprint()
-        settings = {"search_type": RETRIEVAL_SEARCH_TYPE, "k": RETRIEVAL_K, "pool": RETRIEVAL_FETCH_K}
     else:
-        retriever = HybridRetriever(named_only=results.search == "hybrid-named", k=RETRIEVAL_FETCH_K)
-        pools = [[(c.record_id, c.source) for c in retriever.invoke(q["question"])] for q in questions]
+        retriever = HybridRetriever(named_only=results.search == "hybrid-named", k=POOL_K)
+        pools = [_pairs(retriever.invoke(q["question"])) for q in questions]
         found = [(pool[:RETRIEVAL_K], pool) for pool in pools]
         corpus = retriever.corpus.fingerprint()
-        settings = {"search_type": results.search, "k": RETRIEVAL_K, "pool": RETRIEVAL_FETCH_K}
+    settings = {"search_type": "hybrid" if results.search == "live" else results.search, "k": RETRIEVAL_K, "pool": POOL_K}
     rows = [
         {"id": question["id"], "question": question["question"], "corpus": corpus, "final": final, "pool": pool}
         for question, (final, pool) in zip(questions, found)

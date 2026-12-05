@@ -40,6 +40,9 @@ from src.retrieval.search import BM25_B, BM25_K1, reciprocal_rank_fusion
 VECTOR_CACHE = Path(__file__).resolve().parents[1] / "cache" / "vectors.json"
 # How many chunks the model is given, as in the live search.
 FINAL_K = 5
+# How many chunks a question's pool holds: the wider list a "pool hit" and the
+# rank (MRR) are measured in, and the nearest chunks MMR picks from.
+POOL_K = 20
 # How many results of each ranking a merge (RRF) looks at.
 MERGE_DEPTH = 50
 

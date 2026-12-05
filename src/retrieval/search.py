@@ -7,10 +7,10 @@ chunk (``keyword_chunks``). Hybrid search, the default, merges the two
 rankings with Reciprocal Rank Fusion (``reciprocal_rank_fusion``).
 
 ``PostgresRetriever`` is what the API builds per request, ``search_postgres``
-applies the search type (hybrid, or MMR for the evaluation's old baseline,
-with parameters from ``config/settings.py``), and ``retrieve_chunks`` is a traced
-run so retrieval shows up as its own child run inside the ``AnswerQuery``
-trace.
+runs the hybrid search with the parameters in ``config/settings.py``, and
+``retrieve_chunks`` is a traced run so retrieval shows up as its own child run
+inside the ``AnswerQuery`` trace. The search before hybrid, MMR, lives only in
+the evaluation now (``evals/shared/mmr_search.py``).
 """
 
 from __future__ import annotations
@@ -19,21 +19,12 @@ from collections.abc import Hashable
 from dataclasses import dataclass
 from typing import Protocol
 
-import numpy as np
 from langchain_core.embeddings import Embeddings
-from langchain_core.vectorstores.utils import maximal_marginal_relevance
 from langsmith import traceable
 from sqlalchemy import Engine, Float, Row, text
 from sqlalchemy.dialects.postgresql import UUID
 
-from config.settings import (
-    RETRIEVAL_FETCH_K,
-    RETRIEVAL_K,
-    RETRIEVAL_LAMBDA_MULT,
-    RETRIEVAL_MERGE_DEPTH,
-    RETRIEVAL_RRF_K,
-    RETRIEVAL_SEARCH_TYPE,
-)
+from config.settings import RETRIEVAL_K, RETRIEVAL_MERGE_DEPTH, RETRIEVAL_RRF_K
 from src.chunk import Chunk
 from src.db.chunks import chunk_from_row, stored_chunks_query
 from src.db.schema import chunks
@@ -157,49 +148,27 @@ def reciprocal_rank_fusion[T: Hashable](
     return sorted(scores, key=lambda item: -scores[item])
 
 
-def search_postgres(engine: Engine, question: str, vector: list[float], search_type: str, k: int) -> list[Chunk]:
-    """Find chunks for one question with the configured search type.
+def search_postgres(engine: Engine, question: str, vector: list[float], k: int) -> list[Chunk]:
+    """Find chunks for one question with hybrid search.
 
-    * ``hybrid``: the ``RETRIEVAL_MERGE_DEPTH`` nearest chunks and the
-      ``RETRIEVAL_MERGE_DEPTH`` best by BM25, merged with
-      ``reciprocal_rank_fusion``; the first ``k`` are returned, best first.
-
-    * ``mmr``, the search before hybrid, kept to re-run the evaluation's
-      baseline: the ``RETRIEVAL_FETCH_K`` nearest (at least ``k``), then
-      LangChain's ``maximal_marginal_relevance`` keeps ``k`` that are
-      relevant and unlike each other (``RETRIEVAL_LAMBDA_MULT``), returned
-      nearest first. It uses only the embedding.
+    The ``RETRIEVAL_MERGE_DEPTH`` nearest chunks and the
+    ``RETRIEVAL_MERGE_DEPTH`` best by BM25 are merged with
+    ``reciprocal_rank_fusion``; the first ``k`` are returned.
 
     Args:
         engine: The Postgres engine.
         question: The user's question, as typed (keyword search reads its words).
         vector: The question's embedding.
-        search_type: One of ``RETRIEVAL_SEARCH_TYPES``.
         k: How many chunks to return.
 
     Returns:
         The chunks, best first.
-
-    Raises:
-        ValueError: If ``search_type`` is not a known search type.
     """
-    if search_type == "hybrid":
-        nearest = nearest_chunks(engine, vector, RETRIEVAL_MERGE_DEPTH)
-        best_words = keyword_chunks(engine, question, RETRIEVAL_MERGE_DEPTH)
-        rows_by_id = {str(row.id): row for row in [*nearest, *best_words]}
-        merged = reciprocal_rank_fusion([[str(row.id) for row in nearest], [str(row.id) for row in best_words]])
-        rows = [rows_by_id[record_id] for record_id in merged[:k]]
-    elif search_type == "mmr":
-        pool = nearest_chunks(engine, vector, max(k, RETRIEVAL_FETCH_K))
-        picked = maximal_marginal_relevance(
-            np.array(vector, dtype=np.float32), [row.embedding for row in pool], RETRIEVAL_LAMBDA_MULT, k
-        )
-        # Nearest first, not in the order MMR picked them: the order sets the
-        # C1..C5 labels and which figures fit under the image cap.
-        rows = [pool[i] for i in sorted(picked)]
-    else:
-        raise ValueError(f"Unknown search type {search_type!r}")
-    return [chunk_from_row(row) for row in rows]
+    nearest = nearest_chunks(engine, vector, RETRIEVAL_MERGE_DEPTH)
+    best_words = keyword_chunks(engine, question, RETRIEVAL_MERGE_DEPTH)
+    rows_by_id = {str(row.id): row for row in [*nearest, *best_words]}
+    merged = reciprocal_rank_fusion([[str(row.id) for row in nearest], [str(row.id) for row in best_words]])
+    return [chunk_from_row(rows_by_id[record_id]) for record_id in merged[:k]]
 
 
 class Retriever(Protocol):
@@ -221,17 +190,15 @@ class PostgresRetriever:
         engine: The Postgres engine.
         embedding_model: The model the chunks were embedded with.
         k: How many chunks each question returns.
-        search_type: One of ``RETRIEVAL_SEARCH_TYPES``.
     """
 
     engine: Engine
     embedding_model: Embeddings
     k: int = RETRIEVAL_K
-    search_type: str = RETRIEVAL_SEARCH_TYPE
 
     def invoke(self, query: str) -> list[Chunk]:
-        """Return the chunks for ``query`` (one watsonx call, one or two SQL queries)."""
-        return search_postgres(self.engine, query, self.embedding_model.embed_query(query), self.search_type, self.k)
+        """Return the chunks for ``query`` (one watsonx call, two SQL queries)."""
+        return search_postgres(self.engine, query, self.embedding_model.embed_query(query), self.k)
 
 
 def _trace_documents(chunks: list[Chunk]) -> dict:

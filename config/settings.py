@@ -9,24 +9,10 @@ it controls.
 from __future__ import annotations
 
 import os
-from typing import Literal, get_args
 
 from dotenv import load_dotenv
 
 load_dotenv()
-
-
-def _env_choice(name: str, default: str, allowed: tuple[str, ...]) -> str:
-    """Read ``name`` from the environment and check it is one of ``allowed``.
-
-    Raises:
-        ValueError: If the variable is set to a value not in ``allowed``, so a
-            typo stops the process at startup instead of failing per query.
-    """
-    value = os.getenv(name, default)
-    if value not in allowed:
-        raise ValueError(f"{name}={value!r} is not one of: {', '.join(allowed)}")
-    return value
 
 
 def _https_url(value: str) -> str:
@@ -87,37 +73,22 @@ STORAGE_BUCKET: str = os.getenv("STORAGE_BUCKET", "")
 PDF_LINK_SECONDS: int = 900
 
 # Retrieval settings
-# How chunks are picked for a question:
-#   hybrid  embedding search and BM25 keyword search, their rankings merged
-#           with Reciprocal Rank Fusion; the default since 2026-12-03, when the
-#           evaluation found it gives the model the answer's chunk for 85% of
-#           golden-set questions against 63% for mmr (docs/TRADEOFFS.md,
-#           section 14)
-#   mmr     the search before that, kept so the evaluation's baseline can be
-#           re-run: fetch RETRIEVAL_FETCH_K nearest, keep k that are relevant
-#           and different from each other
-# Every value below can be overridden by an environment variable of the same
+# Chunks are found by hybrid search (src/retrieval/search.py): embedding
+# search and BM25 keyword search, their rankings merged with Reciprocal Rank
+# Fusion. It replaced MMR on 2026-12-03, when the evaluation found it gives
+# the model the answer's chunk for 85% of golden-set questions against 63%
+# (docs/TRADEOFFS.md, section 14); MMR now lives only in evals/.
+# Each value below can be overridden by an environment variable of the same
 # name, so an evaluation run can compare them without editing code.
-RetrievalSearchType = Literal["hybrid", "mmr"]
-RETRIEVAL_SEARCH_TYPES: tuple[str, ...] = get_args(RetrievalSearchType)
-RETRIEVAL_SEARCH_TYPE: RetrievalSearchType = _env_choice(  # type: ignore[assignment]
-    "RETRIEVAL_SEARCH_TYPE", "hybrid", RETRIEVAL_SEARCH_TYPES
-)
 # Number of chunks to return. Every returned chunk's text and tables go into
 # the prompt, so this is also the model's context size. A request's top_k
 # overrides it.
 RETRIEVAL_K: int = int(os.getenv("RETRIEVAL_K", "5"))
-# hybrid only: how many results of each ranking the merge looks at, and RRF's
-# constant k (each chunk scores 1 / (k + rank) per ranking; 60 is the value
-# from the original RRF paper and the one the evaluation measured).
+# How many results of each ranking the merge looks at, and RRF's constant k
+# (each chunk scores 1 / (k + rank) per ranking; 60 is the value from the
+# original RRF paper and the one the evaluation measured).
 RETRIEVAL_MERGE_DEPTH: int = int(os.getenv("RETRIEVAL_MERGE_DEPTH", "50"))
 RETRIEVAL_RRF_K: int = int(os.getenv("RETRIEVAL_RRF_K", "60"))
-# mmr only: candidate pool the k chunks are chosen from. The evaluation's
-# retrieval stage also records this many chunks as each question's pool.
-RETRIEVAL_FETCH_K: int = int(os.getenv("RETRIEVAL_FETCH_K", "20"))
-# mmr only: 1 ranks purely by relevance, 0 purely by diversity. 0.5 is
-# LangChain's default, so setting it here changes nothing until overridden.
-RETRIEVAL_LAMBDA_MULT: float = float(os.getenv("RETRIEVAL_LAMBDA_MULT", "0.5"))
 
 # Generation settings
 # Sent only to models whose catalogue entry accepts a temperature. The

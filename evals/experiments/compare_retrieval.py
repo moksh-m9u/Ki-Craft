@@ -47,7 +47,7 @@ from langchain_core.vectorstores.utils import maximal_marginal_relevance
 
 from config.settings import GEMINI_API_KEY, GENERATION_MODEL, GENERATION_PROVIDER
 from evals.shared.corpus_search import (
-    FINAL_K, MERGE_DEPTH, Corpus, Search, embed_all, hybrid_ranking, load_corpus, mentioned_documents, rrf, tokens,
+    FINAL_K, MERGE_DEPTH, POOL_K, Corpus, Search, embed_all, hybrid_ranking, load_corpus, mentioned_documents, rrf, tokens,
 )
 from evals.shared.rate_limit import wait_for_next_call
 from evals.dataset import load_questions
@@ -60,7 +60,6 @@ VARIANTS_FILE = HERE / "query_variants.json"
 RESULTS_DIR = HERE / "results"
 # The question the saved worked example of hybrid search follows (its answer is in lm555 chunk 8).
 EXAMPLE_QUESTION = "lm555-08"
-POOL_K = 20
 
 PROMPTS = {
     "rewrite": (

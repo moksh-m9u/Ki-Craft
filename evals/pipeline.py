@@ -54,7 +54,7 @@ def _baseline(name: str) -> ResultsFolder:
 def main() -> None:
     """Parse arguments and run the chosen stages for one configuration."""
     parser = argparse.ArgumentParser(description="Run the evaluation pipeline for one configuration.")
-    parser.add_argument("--search", choices=SEARCHES, default="live", help="the live search, or in-memory hybrid search over all or the named datasheets")
+    parser.add_argument("--search", choices=SEARCHES, default="live", help="live (the API's hybrid search), mmr (the old live search), or in-memory hybrid search over all or the named datasheets")
     parser.add_argument("--stages", type=_stages, default=list(STAGES), help=f"comma-separated, from {','.join(STAGES)} (default: all)")
     parser.add_argument("--baseline", type=_baseline, help="graded results in evals/results/ to compare with, by folder name")
     parser.add_argument("--reviewed-only", action="store_true", help="only questions the owner has reviewed")
