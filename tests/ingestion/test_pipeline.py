@@ -11,6 +11,7 @@ import uuid
 import langsmith
 import pytest
 
+from src import figures
 from src.chunk import Chunk, Region
 from src.ingestion import pipeline
 from src.ingestion.export import read_export, write_export
@@ -285,3 +286,16 @@ def test_a_broken_export_is_rejected_before_any_change(tmp_path, monkeypatch, da
         pipeline.store_export(tmp_path / "ne555.json", engine="fake-engine")
     assert embedder.calls == 0
     assert database.documents == {}
+
+
+def test_export_figures_are_found_from_the_repository_root_wherever_it_runs(tmp_path, monkeypatch):
+    """Stored figure paths are repository-relative, so reading an export must not depend on the working directory."""
+    monkeypatch.setattr(figures, "_PROJECT_ROOT", tmp_path)
+    (tmp_path / "img").mkdir()
+    (tmp_path / "img" / "ne555_c1_img0.jpg").write_bytes(JPEG)
+    chunk = Chunk(record_id=None, source="ne555", chunk_id=1, summary="A figure.", image_paths=["img/ne555_c1_img0.jpg"])
+    write_export([chunk], tmp_path / "ne555.json")
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)
+    assert read_export(tmp_path / "ne555.json") == [chunk]

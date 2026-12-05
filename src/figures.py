@@ -22,6 +22,11 @@ logger = get_logger(__name__)
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
+def stored_path_file(stored_path: str) -> Path:
+    """The absolute file a stored figure path names: relative paths count from the repository root, not the working directory."""
+    return (_PROJECT_ROOT / stored_path).resolve()
+
+
 def figure_file(stored_path: str) -> Path | None:
     """Resolve a stored figure path to its file, only if it lies inside ``IMAGES_DIR``.
 
@@ -33,7 +38,7 @@ def figure_file(stored_path: str) -> Path | None:
         file is missing.
     """
     images_root = (_PROJECT_ROOT / IMAGES_DIR).resolve()
-    full_path = (_PROJECT_ROOT / stored_path).resolve()
+    full_path = stored_path_file(stored_path)
     if not full_path.is_relative_to(images_root) or not full_path.is_file():
         logger.warning("Stored figure path is outside %s or missing: %s", IMAGES_DIR, stored_path)
         return None

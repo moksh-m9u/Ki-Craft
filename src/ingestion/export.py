@@ -19,6 +19,7 @@ from dataclasses import asdict, fields
 from pathlib import Path
 
 from src.chunk import Chunk, Region
+from src.figures import stored_path_file
 from src.logger import get_logger
 
 logger = get_logger(__name__)
@@ -75,7 +76,7 @@ def read_export(path: str | Path) -> list[Chunk]:
             raise ValueError(f"{source}: chunk {chunk.chunk_id} belongs to {chunk.source}")
         if not chunk.summary.strip():
             raise ValueError(f"{source}: chunk {chunk.chunk_id} has no summary")
-        missing = [figure for figure in chunk.image_paths if not Path(figure).is_file()]
+        missing = [figure for figure in chunk.image_paths if not stored_path_file(figure).is_file()]
         if missing:
             raise ValueError(f"{source}: chunk {chunk.chunk_id} names missing figure files {missing}")
     return chunks
