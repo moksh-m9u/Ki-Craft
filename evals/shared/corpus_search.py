@@ -7,11 +7,11 @@ an embedding ranking (``Corpus.dense``), a BM25 keyword ranking
 (``Corpus.keyword``), Reciprocal Rank Fusion to merge rankings (``rrf``),
 and part-number detection (``mentioned_documents``) to keep to the
 datasheets a question names. ``Corpus.fingerprint`` names the corpus a
-result was made on. ``hybrid_ranking`` combines them, and
-``HybridRetriever`` offers that as a retriever the real answer path can use.
+result was made on, and ``hybrid_ranking`` combines them.
 
 ``compare_retrieval.py`` measures these methods, and the pipeline's
-``hybrid`` and ``hybrid-named`` searches answer with ``HybridRetriever``. Live
+``hybrid`` and ``hybrid-named`` searches run ``hybrid_ranking``
+(``evals/shared/searches.py``). Live
 hybrid search in Postgres (``src/retrieval/search.py``) was built to rank
 exactly as this one does. Question embeddings are cached in
 ``evals/cache/`` (not committed), so repeated runs make no watsonx calls.
@@ -78,7 +78,7 @@ class Corpus:
         vectors: The embeddings, as stored.
         unit: The embeddings scaled to length 1, so a dot product is cosine similarity.
         terms: Each chunk's word counts for keyword search, over its summary, text and tables.
-        chunks: The chunks themselves, for a retriever that returns them (``HybridRetriever``).
+        chunks: The chunks themselves, for a search that returns them (``evals/shared/searches.py``).
     """
 
     ids: list[str]
@@ -204,26 +204,3 @@ def hybrid_ranking(search: Search, corpus: Corpus, documents: set[str]) -> list[
     """Hybrid search: the embedding and keyword rankings within ``documents``, merged with RRF."""
     return rrf(within(search.dense, corpus, documents), within(search.words, corpus, documents))
 
-
-class HybridRetriever:
-    """Hybrid search (embedding and keyword rankings merged with RRF) as a retriever, for evaluation only.
-
-    It has the ``invoke(query) -> list[Chunk]`` of ``src/retrieval/search.py:
-    Retriever``, so ``answer_query_stream`` can answer with it in place of the
-    live search, while the live API is untouched. With ``named_only`` it keeps
-    to the datasheets whose part number the question names, or all of them
-    when it names none.
-    """
-
-    def __init__(self, named_only: bool = False, k: int = FINAL_K) -> None:
-        """Read every stored chunk from the ``dev`` database once."""
-        self.corpus = load_corpus()
-        self.named_only = named_only
-        self.k = k
-
-    def invoke(self, query: str) -> list[Chunk]:
-        """The ``k`` chunks hybrid search ranks highest for ``query`` (one cached watsonx embedding)."""
-        vector = embed_all({query})[query]
-        named = mentioned_documents(query, set(self.corpus.sources)) if self.named_only else set()
-        search = Search(self.corpus.dense(vector), self.corpus.keyword(query), vector, named, set())
-        return [self.corpus.chunks[i] for i in hybrid_ranking(search, self.corpus, named)[: self.k]]

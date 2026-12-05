@@ -3,10 +3,10 @@
 For each golden-set question this runs the same path the API runs
 (``src/retrieval/generate.py:answer_query_stream``: the search, then the
 default Gemini model with up to ``GENERATION_MAX_IMAGES`` figures) and writes
-one JSON line to the run's ``answers.jsonl``. The run's search is the live
-search, the old MMR search (``evals/shared/mmr_search.py:MMRRetriever``), or
-the in-memory hybrid search (``evals/shared/corpus_search.py:HybridRetriever``)
-over all or the named datasheets, everything else unchanged. Each line holds:
+one JSON line to the run's ``answers.jsonl``. The run's search
+(``evals/shared/searches.py``) is the live search, the old MMR search, or
+the in-memory hybrid search over all or the named datasheets, everything
+else unchanged. Each line holds:
 
 * the question, its type, expected answer and key facts;
 * every retrieved chunk as the prompt labelled it (``C1``...), with its text,
@@ -37,18 +37,15 @@ import time
 from dataclasses import asdict
 from pathlib import Path
 
-from config.settings import DATABASE_URL, GENERATION_MAX_IMAGES, RETRIEVAL_K
-from evals.shared.corpus_search import HybridRetriever, load_corpus
-from evals.shared.mmr_search import MMRRetriever
+from config.settings import GENERATION_MAX_IMAGES, RETRIEVAL_K
+from evals.shared.searches import open_search
 from evals.shared.rate_limit import wait_for_next_call
 from evals.stages.results_folder import ROOT, ResultsFolder, record_stage
-from src.db.connection import create_db_engine
-from src.models.embed import load_embedding_model
 from src.models.llm import ChosenModel, LLMProviderError, default_llm
 from src.retrieval.citations import find_citations
 from src.retrieval.generate import ChunksFound, FiguresChosen, Finished, Token, answer_query_stream
 from src.retrieval.prompt import chunk_label
-from src.retrieval.search import PostgresRetriever, Retriever
+from src.retrieval.search import Retriever
 from src.tables import table_to_markdown
 
 RATE_LIMIT_WAIT = 60
@@ -138,15 +135,7 @@ def run_answers(results: ResultsFolder, golden: list[dict], limit: int | None = 
     """
     os.environ["LANGSMITH_TRACING"] = "false"
     model = default_llm()
-    if results.search == "live":
-        retriever = PostgresRetriever(create_db_engine(DATABASE_URL), load_embedding_model())
-        corpus = load_corpus().fingerprint()
-    elif results.search == "mmr":
-        retriever = MMRRetriever()
-        corpus = load_corpus().fingerprint()
-    else:
-        retriever = HybridRetriever(named_only=results.search == "hybrid-named")
-        corpus = retriever.corpus.fingerprint()
+    retriever, corpus = open_search(results.search)
     out = results.path("answers.jsonl")
     done = keep_current(out, golden, corpus)
     questions = [q for q in golden if q["id"] not in done][:limit]
