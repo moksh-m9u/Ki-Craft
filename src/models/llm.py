@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from typing import Literal, get_args
 
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -35,6 +36,20 @@ class UnknownModelError(ValueError):
     """The provider or model asked for is not in ``config/providers.py``."""
 
 
+# Every code an LLMProviderError carries, for clients to act on; api/error_codes.py
+# adds them to the API's own codes.
+ProviderErrorCode = Literal[
+    "provider_rate_limited",
+    "provider_key_rejected",
+    "provider_unavailable",
+    "provider_timeout",
+    "output_budget_spent",
+    "empty_answer",
+    "provider_failed",
+]
+PROVIDER_ERROR_CODES: tuple[str, ...] = get_args(ProviderErrorCode)
+
+
 class LLMProviderError(RuntimeError):
     """The model provider failed, or returned no answer text.
 
@@ -42,12 +57,10 @@ class LLMProviderError(RuntimeError):
     to HTTP 502: the provider is the upstream server and it did not deliver.
 
     Attributes:
-        code: What kind of failure, for clients to act on: ``provider_rate_limited``,
-            ``provider_key_rejected``, ``provider_unavailable``, ``provider_timeout``,
-            ``output_budget_spent``, ``empty_answer`` or ``provider_failed``.
+        code: What kind of failure, for clients to act on: one of ``ProviderErrorCode``.
     """
 
-    def __init__(self, message: str, code: str = "provider_failed") -> None:
+    def __init__(self, message: str, code: ProviderErrorCode = "provider_failed") -> None:
         super().__init__(message)
         self.code = code
 
@@ -59,7 +72,7 @@ class LLMProviderError(RuntimeError):
 # text, so "max 500 tokens" is not a server error. The message itself never
 # reaches the client: it can carry account details, request ids or URLs. Each
 # kind has a code clients act on and a sentence.
-_FAILURE_KINDS: list[tuple[re.Pattern[str], set[int], str, str]] = [
+_FAILURE_KINDS: list[tuple[re.Pattern[str], set[int], ProviderErrorCode, str]] = [
     (re.compile(r"\b(quota|rate.?limit|resource.?exhausted|too many requests)\b"), {429}, "provider_rate_limited",
      "The model provider refused the request: rate limit or quota exceeded (429)."),
     (re.compile(r"\b(api.?key|unauthenticated|permission.?denied|authenticationerror)\b"), {401, 403},

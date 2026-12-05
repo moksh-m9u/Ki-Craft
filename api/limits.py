@@ -51,6 +51,7 @@ from typing import TYPE_CHECKING, Literal
 from fastapi import Request
 
 from api.auth import SignInRequiredError
+from api.error_codes import ApiErrorCode
 from api.visitor import identify
 from config.settings import (
     GUEST_MAX_IMAGES,
@@ -98,7 +99,7 @@ class RateLimitError(Exception):
         code: ``rate_limited`` (a burst limit) or ``daily_budget_spent``.
     """
 
-    def __init__(self, message: str, retry_after: int, code: str = "rate_limited") -> None:
+    def __init__(self, message: str, retry_after: int, code: ApiErrorCode = "rate_limited") -> None:
         super().__init__(message)
         self.retry_after = retry_after
         self.code = code

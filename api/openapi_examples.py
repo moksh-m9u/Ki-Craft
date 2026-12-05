@@ -110,7 +110,7 @@ QUERY_BODY_EXAMPLES = {
 def error_responses(*codes: int) -> dict[int, dict]:
     """Describe a route's error status codes for ``/docs``.
 
-    Every error body is ``ErrorResponse``, ``{"detail": "..."}``, except 422,
+    Every error body is ``ErrorResponse``, ``{"detail": "...", "code": "..."}``, except 422,
     whose body is ``ValidationErrorResponse``; the handlers that produce them
     are in ``api/main.py``. Every route that takes input gets 422, replacing
     FastAPI's default schema, which lists an ``input`` field this API strips.

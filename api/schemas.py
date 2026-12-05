@@ -12,6 +12,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
+from api.error_codes import ERROR_CODES
 from config.settings import GENERATION_MAX_IMAGES, QUESTION_MAX_CHARS, RETRIEVAL_K
 
 
@@ -117,13 +118,9 @@ class ErrorResponse(BaseModel):
     detail: str = Field(..., description="What went wrong, written for people; the wording may change.")
     code: str = Field(
         ...,
-        description=(
-            "What went wrong, for programs; stable across rewording. One of `sign_in_required`, "
-            "`sign_in_unavailable`, `rate_limited`, `daily_budget_spent`, `request_too_large`, "
-            "`unknown_model`, `provider_rate_limited`, `provider_key_rejected`, `provider_unavailable`, "
-            "`provider_timeout`, `output_budget_spent`, `empty_answer`, `provider_failed`, "
-            "`database_unavailable`, `not_found`, `unavailable`, `internal_error`."
-        ),
+        description="What went wrong, for programs; stable across rewording. One of "
+        + ", ".join(f"`{code}`" for code in ERROR_CODES if code != "invalid_request")
+        + ".",
         examples=["provider_rate_limited"],
     )
 

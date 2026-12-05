@@ -124,6 +124,7 @@ api/openapi_examples.py docs text and example payloads shown at /docs
 api/service.py          RAGService: owns the store and retriever, chooses each request's model, counts questions; returns Chunk objects
 api/auth.py             checks the Clerk session token on the query routes; 401 for an invalid one
 api/visitor.py          who is asking: the visitor's IP and a guest's browser id, believed only from the site's proxy
+api/error_codes.py      every error code the API sends, listed once (provider codes come from src/models/llm.py)
 api/limits.py           who may ask how much: members' daily token budget, guests' free questions, burst limits, request size; the allowance
 api/responses.py        Chunk, PromptFigure, DocumentSummary -> response bodies; builds figure URLs
 api/schemas.py          Pydantic request and response models

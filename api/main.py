@@ -23,10 +23,11 @@ from sqlalchemy.exc import InterfaceError, OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from api.auth import SignInRequiredError, SignInUnavailableError, build_verifier
+from api.error_codes import HTTP_CODES, ApiErrorCode
 from api.limits import RateLimitError, RequestTooLargeError, build_limits
 from api.routers import allowance, documents, images, providers, query, retrieval, system
 from api.service import RAGService, StoreUnavailableError
-from src.models.llm import LLMProviderError, UnknownModelError
+from src.models.llm import LLMProviderError, ProviderErrorCode, UnknownModelError
 from src.logger import get_logger
 
 logger = get_logger(__name__)
@@ -64,8 +65,9 @@ percentage for members and as questions for guests. Questions and
 retrievals also have a burst limit: a few at once, then one every few
 seconds. A refused request gets 429 with `Retry-After` in seconds.
 
-**Errors.** Error responses have the body `{"detail": "..."}`. A failing model
-provider returns 502; an unreachable database returns 503.
+**Errors.** Error responses have the body `{"detail": "...", "code": "..."}`:
+`detail` is for people and may be reworded, `code` is for programs and never
+changes. A failing model provider returns 502; an unreachable database returns 503.
 """
 
 # Tag order and descriptions for the /docs sidebar.
@@ -88,20 +90,15 @@ app = FastAPI(
 )
 
 
-def _error(status: int, code: str, detail: object, headers: dict[str, str] | None = None) -> JSONResponse:
-    """An error body: ``detail`` for people and ``code`` for programs, which never changes with the wording."""
+def _error(status: int, code: ApiErrorCode | ProviderErrorCode, detail: object, headers: dict[str, str] | None = None) -> JSONResponse:
+    """An error body: ``detail`` for people and ``code`` (one of ``api/error_codes.py:ERROR_CODES``) for programs."""
     return JSONResponse(status_code=status, content={"detail": detail, "code": code}, headers=headers)
-
-
-# Codes for errors raised as FastAPI's HTTPException (the routers' 404s, the PDF
-# storage 503, and Starlette's own 404 and 405).
-_HTTP_CODES = {404: "not_found", 405: "method_not_allowed", 503: "unavailable"}
 
 
 @app.exception_handler(StarletteHTTPException)
 async def http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
     """An ``HTTPException`` from a router or from routing itself, with a code from its status."""
-    return _error(exc.status_code, _HTTP_CODES.get(exc.status_code, "http_error"), exc.detail, exc.headers)
+    return _error(exc.status_code, HTTP_CODES.get(exc.status_code, "http_error"), exc.detail, exc.headers)
 
 
 @app.exception_handler(RequestValidationError)
