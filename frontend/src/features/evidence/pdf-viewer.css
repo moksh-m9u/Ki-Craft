@@ -34,8 +34,14 @@
 .pdf-pages[data-hand] { cursor: grab; user-select: none; }
 .pdf-pages[data-panning] { cursor: grabbing; }
 .pdf-pages[data-hand] .textLayer { pointer-events: none; }
+/* While a resize or zoom is under way (set by pdf-viewer.tsx until the size settles). */
+.pdf-pages[data-sizing] .textLayer { display: none; }
 /* Centred when zoomed out; when zoomed in it is wider than the view and scrolls sideways. */
+/* Its width comes from --page-px, set on .pdf-pages by pdf-viewer.tsx on every frame of a resize or
+   zoom. Containment tells the browser nothing inside affects the layout outside, so a resize lays
+   out each page as one box, and pages far off screen are not painted at all. */
 .pdf-page {
+  width: calc(var(--page-px) * 1px); contain: strict; content-visibility: auto;
   position: relative; margin: 0 auto 12px; overflow: hidden; border-radius: 4px; background: #fff;
   box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 6px 18px -6px rgb(0 0 0 / .28);
 }

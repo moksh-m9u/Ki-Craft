@@ -17,8 +17,8 @@
 "use client";
 
 import {
-  memo, useEffect, useLayoutEffect, useMemo, useRef, useState,
-  type CSSProperties, type PointerEvent, type ReactNode, type RefObject,
+  memo, useEffect, useMemo, useRef, useState,
+  type PointerEvent, type ReactNode, type RefObject,
 } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import { documentName, useDocument } from "@/lib/documents";
@@ -33,8 +33,9 @@ import "./pdf-viewer.css";
 // file from the installed pdfjs-dist, so the worker always matches the library's version.
 pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
 
-// Draw a page once it is within this distance of the visible area.
-const drawAhead = "500px 0px";
+// Draw a page once it is within this distance of the visible area, and drop its drawing beyond the second.
+const drawAhead = "600px 0px";
+const keepAround = "2000px 0px";
 // Room kept around a passage that is too tall to centre, so its first line is not at the very edge.
 const edgeRoom = 24;
 // How long the width or zoom must stay still before the pages are drawn again at the new size.
@@ -108,16 +109,17 @@ type Props = {
 /**
  * Show a whole PDF and glide to where most of the target sits whenever a target is given.
  *
- * Sizes work in two steps so resizing and zooming stay smooth. Every page frame follows the pane's
- * width and the zoom at once (``pageWidth``), and the drawing inside it is stretched by CSS to fit.
- * Only once the size has stayed still for ``settleMs`` are the pages drawn again at that size
- * (``drawWidth``), and each page keeps its old drawing until the new one is ready, so nothing goes
- * blank. Highlights are placed in fractions of the page frame, so they stay on their passage.
+ * Sizes work in two steps so resizing and zooming stay smooth. The page width is one CSS variable,
+ * ``--page-px`` on the scroll, which this component sets by hand on every frame of a resize or
+ * zoom: every page frame sizes itself from it and its drawing is stretched by CSS to fit, so a
+ * frame costs one layout and no React render of the 40-odd pages. Only once the width has stayed
+ * still for ``settleMs`` are the pages drawn again at that size (``drawWidth``), and each page
+ * keeps its old drawing until the new one is ready, so nothing goes blank. Highlights are placed
+ * in fractions of the page frame, so they stay on their passage.
  */
 export function PdfViewer({ source, target, status }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
-  /** The width the pages may fill at 100%: the scroll's content width. */
-  const [available, setAvailable] = useState(0);
+  /** Shown in the toolbar; the layout reads ``zoomRef``, which changes first. */
   const [zoom, setZoom] = useState(1);
   const [drawWidth, setDrawWidth] = useState(0);
   const [hand, setHand] = useState(false);
@@ -135,69 +137,97 @@ export function PdfViewer({ source, target, status }: Props) {
   }, [regions]);
   /** The target last panned to. */
   const pannedTo = useRef<PdfTarget | null>(null);
-  /** The page point to keep in place across the next change of page size. */
-  const anchor = useRef<Anchor | null>(null);
-  const zoomRef = useRef(zoom);
-  zoomRef.current = zoom;
+  /** The width the pages may fill at 100% (the scroll's content width), and the zoom. */
+  const available = useRef(0);
+  const zoomRef = useRef(1);
+  /** The width last drawn, and the timer that will draw the next one once the size settles. */
+  const drawn = useRef(0);
+  const settle = useRef<ReturnType<typeof setTimeout>>(undefined);
   const info = useDocument(source);
-  const pageWidth = Math.round(available * zoom);
   /** The page frames exist, so where a passage sits can be read from them. */
   const ready = drawWidth > 0 && aspects.length > 0;
+
+  /**
+   * Size the pages for the current width and zoom, keep ``anchor`` where it was in the view, and
+   * schedule the pages to be drawn again at the new size. Runs outside React, once per frame at most.
+   */
+  function layOut(anchor: Anchor | null): void {
+    const element = scroller.current;
+    if (!element) return;
+    const width = Math.round(available.current * zoomRef.current);
+    if (!width) return;
+    element.style.setProperty("--page-px", String(width));
+    if (anchor) restore(element, anchor);
+    clearTimeout(settle.current);
+    const draw = () => { drawn.current = width; setDrawWidth(width); };
+    // The first size is drawn at once; later ones wait until the resize or zoom stops.
+    if (!drawn.current) return draw();
+    // Until then the text layers leave the layout (pdf-viewer.css): ``--page-px`` is inherited, so
+    // each change would otherwise restyle every one of their hundreds of invisible words, which
+    // costs more than the rest of the frame. Text cannot be selected mid-drag anyway.
+    element.dataset.sizing = "";
+    settle.current = setTimeout(() => {
+      delete element.dataset.sizing;
+      if (width !== drawn.current) draw();
+    }, settleMs);
+  }
 
   // Follow the pane's width on every frame of a drag, keeping the middle of the view on the same spot of the same page.
   useEffect(() => {
     const element = scroller.current;
     if (!element) return;
     const observer = new ResizeObserver(([entry]) => {
-      anchor.current = anchorAt(element, element.clientWidth / 2, element.clientHeight / 2);
-      setAvailable(entry.contentRect.width);
+      const anchor = anchorAt(element, element.clientWidth / 2, element.clientHeight / 2);
+      available.current = entry.contentRect.width;
+      layOut(anchor);
     });
     observer.observe(element);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      clearTimeout(settle.current);
+    };
   }, []);
-
-  // Put the anchored point back before the browser paints the resized pages.
-  useLayoutEffect(() => {
-    const element = scroller.current;
-    if (!element || !anchor.current) return;
-    restore(element, anchor.current);
-    anchor.current = null;
-  }, [pageWidth]);
-
-  // Draw the pages again only once the size settles; the first size is drawn at once.
-  useEffect(() => {
-    if (!pageWidth || pageWidth === drawWidth) return;
-    if (!drawWidth) return setDrawWidth(pageWidth);
-    const timer = setTimeout(() => setDrawWidth(pageWidth), settleMs);
-    return () => clearTimeout(timer);
-  }, [pageWidth, drawWidth]);
 
   /** Change the zoom, keeping the page point at ``(vx, vy)`` in the view (the middle by default) where it is. */
   function zoomTo(next: number, vx?: number, vy?: number): void {
     const element = scroller.current;
     const value = clampZoom(next);
     if (!element || value === zoomRef.current) return;
-    anchor.current = anchorAt(element, vx ?? element.clientWidth / 2, vy ?? element.clientHeight / 2);
+    const anchor = anchorAt(element, vx ?? element.clientWidth / 2, vy ?? element.clientHeight / 2);
     zoomRef.current = value;
+    layOut(anchor);
     setZoom(value);
   }
 
   // Ctrl or Cmd with the wheel, and a trackpad pinch (which browsers report as Ctrl and the wheel),
   // zoom around the pointer instead of zooming the whole site. React's wheel handler cannot
-  // cancel the browser's zoom, since it listens passively, so this listener is added by hand.
+  // cancel the browser's zoom, since it listens passively, so this listener is added by hand. A
+  // pinch sends several events a frame, so their steps are added up and applied once per frame.
   useEffect(() => {
     const element = scroller.current;
     if (!element) return;
+    let pending: { step: number; x: number; y: number } | null = null;
+    let request = 0;
     const wheel = (event: WheelEvent): void => {
       if (!event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
       const box = element.getBoundingClientRect();
-      // A pinch sends many small steps and a mouse wheel few large ones; capping each step keeps a wheel notch near 25%.
+      // A mouse wheel sends few large steps; capping each one keeps a wheel notch near 25%.
       const step = Math.max(-wheelCap, Math.min(wheelCap, event.deltaY));
-      zoomTo(zoomRef.current * Math.exp(-step * 0.005), event.clientX - box.left, event.clientY - box.top);
+      pending = { step: (pending?.step ?? 0) + step, x: event.clientX - box.left, y: event.clientY - box.top };
+      request ||= requestAnimationFrame(() => {
+        request = 0;
+        if (!pending) return;
+        const { step: total, x, y } = pending;
+        pending = null;
+        zoomTo(zoomRef.current * Math.exp(-total * 0.005), x, y);
+      });
     };
     element.addEventListener("wheel", wheel, { passive: false });
-    return () => element.removeEventListener("wheel", wheel);
+    return () => {
+      element.removeEventListener("wheel", wheel);
+      cancelAnimationFrame(request);
+    };
   }, []);
 
   // Drag the pages to pan them while the hand is chosen; otherwise a drag selects text.
@@ -287,8 +317,6 @@ export function PdfViewer({ source, target, status }: Props) {
         className="pdf-pages"
         ref={scroller}
         data-hand={hand || undefined}
-        // The pages' drawings stretch to this width (see PdfPage), unitless so CSS can divide by it.
-        style={{ "--page-px": pageWidth } as CSSProperties}
         onPointerDown={startPan}
         onPointerMove={pan}
         onLostPointerCapture={endPan}
@@ -325,7 +353,6 @@ export function PdfViewer({ source, target, status }: Props) {
               <PdfPage
                 key={index + 1}
                 number={index + 1}
-                width={pageWidth}
                 drawWidth={drawWidth}
                 aspect={aspect}
                 regions={byPage.get(index + 1)}
@@ -352,9 +379,7 @@ function ToolIcon({ path }: { path: string }) {
 
 type PageProps = {
   number: number;
-  /** The width the page shows at, following the pane and the zoom as they change. */
-  width: number;
-  /** The width the page is drawn at, which catches up with ``width`` once it stops changing. */
+  /** The width the page is drawn at, which catches up with ``--page-px`` once it stops changing. */
   drawWidth: number;
   /** Height over width, read from the PDF. */
   aspect: number;
@@ -366,39 +391,49 @@ type PageProps = {
 
 /**
  * One page at its exact size: blank until it nears the visible area, then drawn, with its boxes.
+ * Its size comes from ``--page-px``, so a resize does not render it again. A page scrolled far out
+ * of view drops its drawing, which frees the canvas memory a long datasheet would otherwise pile up.
+ * Its text layer is added only once the picture is drawn, so the two are not built in the same frame.
  *
  * A page drawn at one width and redrawn at another keeps the old drawing underneath until the new
  * one is ready (react-pdf hides a canvas while it draws), so a resize never flashes white. Each
  * drawing is stretched to the frame by CSS, dividing ``--page-px`` by the width it was drawn at.
  */
-const PdfPage = memo(function PdfPage({ number, width, drawWidth, aspect, regions, highlightKey, root }: PageProps) {
+const PdfPage = memo(function PdfPage({ number, drawWidth, aspect, regions, highlightKey, root }: PageProps) {
   const frame = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   /** The last width this page finished drawing at. */
   const [drawn, setDrawn] = useState<number | null>(null);
 
+  // Draw within ``drawAhead`` of the view, and drop the drawing only beyond the wider ``keepAround``,
+  // so a page near the edge is not drawn and dropped over and over as the view moves a little.
   useEffect(() => {
     const element = frame.current;
-    if (near || !element) return;
+    if (!element) return;
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) setNear(true);
-    }, { root: root.current, rootMargin: drawAhead });
+      if (near ? !entry.isIntersecting : entry.isIntersecting) setNear(!near);
+    }, { root: root.current, rootMargin: near ? keepAround : drawAhead });
     observer.observe(element);
     return () => observer.disconnect();
   }, [near, root]);
+
+  // A dropped drawing is gone, so the page has nothing drawn to keep under a new one.
+  useEffect(() => {
+    if (!near) setDrawn(null);
+  }, [near]);
 
   const layers = drawn !== null && drawn !== drawWidth ? [drawn, drawWidth] : [drawWidth];
   const pixelRatio = Math.min(2, window.devicePixelRatio || 1, maxCanvasWidth / drawWidth);
 
   return (
-    <div className="pdf-page" ref={frame} style={{ width, height: Math.round(width * aspect) }}>
+    <div className="pdf-page" ref={frame} style={{ height: `calc(var(--page-px) * ${aspect} * 1px)` }}>
       {near && layers.map((layer) => (
         <div key={layer} className="pdf-page-layer" style={{ width: layer, transform: `scale(calc(var(--page-px) / ${layer}))` }}>
           <Page
             pageNumber={number}
             width={layer}
             devicePixelRatio={pixelRatio}
-            renderTextLayer={layer === drawWidth}
+            renderTextLayer={layer === drawWidth && drawn === layer}
             renderAnnotationLayer={false}
             loading={null}
             onRenderSuccess={() => { if (layer === drawWidth) setDrawn(layer); }}
