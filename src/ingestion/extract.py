@@ -15,8 +15,6 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from unstructured.partition.pdf import partition_pdf
-
 from config.settings import (
     PDF_DECORATION_MIN_PAGES,
     PDF_LOGO_WORDS,
@@ -50,6 +48,10 @@ def partition_document(file_path: str | Path) -> list:
 
     # ``unstructured`` is verbose; keep its log noise out of our logs.
     logging.getLogger("unstructured").setLevel(logging.WARNING)
+
+    # Imported here because it needs the `ingest` extra (pdfminer and the
+    # layout models); the tests and CI import this module without it.
+    from unstructured.partition.pdf import partition_pdf
 
     return partition_pdf(
         filename=str(pdf_path),

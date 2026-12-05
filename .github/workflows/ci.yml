@@ -34,26 +34,21 @@ jobs:
           enable-cache: true
 
       # --frozen installs exactly uv.lock and fails if pyproject.toml has
-      # changed without `uv lock`. The tests import unstructured but never run
-      # its layout models, so torch and the CUDA libraries it brings on Linux
-      # (about 3 GB) are left out; a test that needs them belongs under `live`.
+      # changed without `uv lock`. The ingest extra is not installed, so
+      # torch and the CUDA libraries it brings on Linux (about 3 GB) never are;
+      # the tests build unstructured elements without its layout models.
       - name: Install dependencies
-        run: |
-          skip="torch torchvision timm accelerate triton cuda-bindings cuda-pathfinder cuda-toolkit
-            nvidia-cublas nvidia-cuda-cccl nvidia-cuda-cupti nvidia-cuda-nvrtc nvidia-cuda-runtime
-            nvidia-cudnn-cu13 nvidia-cufft nvidia-cufile nvidia-cusolver nvidia-cusparse
-            nvidia-cusparselt-cu13 nvidia-nccl-cu13 nvidia-nvjitlink nvidia-nvshmem-cu13 nvidia-nvtx"
-          uv sync --frozen $(printf -- '--no-install-package %s ' $skip)
+        run: uv sync --frozen
 
       - name: Run tests
         run: uv run --frozen python -m pytest -p no:cacheprovider
 
-      # The Docker image pins its versions with api/constraints.txt; it must
-      # be re-exported whenever uv.lock changes.
-      - name: Check api/constraints.txt matches uv.lock
+      # The Docker image installs api/requirements.txt; it must be
+      # re-exported whenever uv.lock changes.
+      - name: Check api/requirements.txt matches uv.lock
         run: |
-          uv export --frozen --no-dev --no-hashes --format requirements-txt -o api/constraints.txt
-          git diff --exit-code api/constraints.txt
+          uv export --frozen --no-dev --no-hashes --format requirements-txt -o api/requirements.txt
+          git diff --exit-code api/requirements.txt
 
   frontend:
     name: Frontend typecheck and build

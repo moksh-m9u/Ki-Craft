@@ -3,21 +3,28 @@ name = "multimodal-rag"
 version = "0.1.0"
 description = "Multimodal RAG pipeline — PDF ingestion, vector search, and answer generation"
 requires-python = ">=3.13"
+# What the API image installs: api/requirements.txt is this list pinned,
+# exported from uv.lock. Anything only ingestion or development needs goes in
+# the `ingest` extra or the dev group, so it stays out of the image.
 dependencies = [
+    # Imported directly by our code. langchain-core and fastapi pull them in
+    # anyway, but listing them keeps the image working if those stop doing so:
+    # langsmith for tracing (src/retrieval/generate.py), pydantic for the
+    # request and response models (api/schemas.py).
     "langsmith>=0.9",
+    "pydantic>=2.0",
+    "langchain-core>=0.3",
     "langchain-google-genai>=2.0",
-    "langchain-ibm>=1.1",
     "langchain-openai>=0.3",
-    # Only PDFs are ingested; the pdf extra brings layout detection, OCR and
-    # pdf rendering without the Office, audio and e-book parsers of all-docs.
-    "unstructured[pdf]>=0.15",
-    "python-dotenv>=1.0",
-    "fastapi>=0.110",
-    "uvicorn[standard]>=0.29",
+    "langchain-ibm>=1.1",
+    # Postgres: SQLAlchemy Core builds the queries, psycopg 3 is the driver,
+    # pgvector adds the vector column type (it brings numpy, used by MMR).
     "sqlalchemy>=2.0",
     "psycopg[binary]>=3.2",
-    "alembic>=1.14",
     "pgvector>=0.3",
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "python-dotenv>=1.0",
     # Checks the Clerk session token on the query routes (api/auth.py); crypto adds RS256.
     "pyjwt[crypto]>=2.10",
     # Signs short-lived links to the original PDFs in the S3-compatible bucket (src/pdfs.py).
@@ -31,9 +38,19 @@ dev = [
     # FastAPI's TestClient (tests/api/) is built on httpx.
     "httpx>=0.27",
     "streamlit>=1.40",
+    # Migrations run from a developer machine, never from the image.
+    "alembic>=1.14",
+    # The tests build unstructured elements and chunk them; this is the base
+    # package without the pdf extra, so it brings no torch.
+    "unstructured>=0.15",
 ]
 
 [project.optional-dependencies]
+# PDF ingestion (python -m scripts.ingest file.pdf): `uv sync --extra ingest`.
+# Only PDFs are ingested; the pdf extra brings layout detection, OCR and pdf
+# rendering without the Office, audio and e-book parsers of all-docs. It also
+# brings torch (about 3 GB on Linux), so the API image and CI leave it out.
+ingest = ["unstructured[pdf]>=0.15"]
 # Local summary model for ingestion (python -m mlx_vlm.server). MLX runs only
 # on Apple silicon, so the marker keeps installs elsewhere working.
 local = ["mlx-vlm>=0.7.12; sys_platform == 'darwin' and platform_machine == 'arm64'"]

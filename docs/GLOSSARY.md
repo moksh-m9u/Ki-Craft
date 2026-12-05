@@ -110,13 +110,13 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **Retry with exponential backoff.** After a failed call, wait and try again, doubling the wait each time (for example 0.5 s, 1 s, 2 s), so a busy or restarting server gets time to recover. The OpenAI client does this itself for timeouts, connection errors, 429 and 5xx.
 
-**Optional dependency (extra).** A group of packages installed only on request, declared under `[project.optional-dependencies]` in `pyproject.toml`. `uv sync --extra local` adds `mlx-vlm`; a plain `uv sync` leaves it out (and removes it if present). An environment marker (`sys_platform == 'darwin' and platform_machine == 'arm64'`) also keeps it off machines that cannot run it.
+**Optional dependency (extra).** A group of packages installed only on request, declared under `[project.optional-dependencies]` in `pyproject.toml`. `uv sync --extra ingest` adds `unstructured[pdf]` and `--extra local` adds `mlx-vlm`; a plain `uv sync` leaves them out (and removes them if present). An environment marker (`sys_platform == 'darwin' and platform_machine == 'arm64'`) also keeps it off machines that cannot run it.
 
-**Dependency group.** Packages needed to work on the project but not to run it, declared under `[dependency-groups]` in `pyproject.toml`. The `dev` group holds `pytest` and `httpx`; `uv sync` installs it by default.
+**Dependency group.** Packages needed to work on the project but not to run it, declared under `[dependency-groups]` in `pyproject.toml`. The `dev` group holds `pytest`, `httpx` and `alembic`; `uv sync` installs it by default.
 
 **Lock file (`uv.lock`).** The exact version of every package, direct and indirect, that `uv` resolved from the ranges in `pyproject.toml`. `uv sync` installs exactly those versions, so every machine gets the same environment; `uv lock` updates the file after `pyproject.toml` changes.
 
-**Constraints file (`api/constraints.txt`).** A pip file that fixes the version a package must have *if* it is installed, without asking for it to be installed. The Docker image runs `pip install -r api/requirements.txt -c api/constraints.txt`: the first file says which packages, the second, exported from `uv.lock` with `uv export`, says which versions. Without it pip picks the newest release within each range on the day of the build, so production could run code the tests never saw.
+**Requirements file (`api/requirements.txt`).** A pip file listing packages with exact versions, exported from `uv.lock` with `uv export` for `pyproject.toml`'s main dependency list. The Docker image runs `pip install -r api/requirements.txt`. Without exact versions pip picks the newest release within each range on the day of the build, so production could run code the tests never saw.
 
 **Repetition penalty.** A sampling setting above 1.0 that makes a token less likely once it has appeared, which stops small models looping on the same line.
 

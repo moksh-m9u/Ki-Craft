@@ -47,10 +47,16 @@ git clone https://github.com/moksh-m9u/Ki-Craft.git
 cd Ki-Craft
 ```
 
-Create the virtual environment and install every dependency (API, ingestion, tests). `pyproject.toml` lists them and `uv.lock` pins the exact versions; uv also downloads Python 3.13 if the machine lacks it:
+Create the virtual environment and install the API's dependencies and the development tools (tests, migrations). `pyproject.toml` lists them and `uv.lock` pins the exact versions; uv also downloads Python 3.13 if the machine lacks it:
 
 ```bash
 uv sync
+```
+
+Ingesting PDFs needs the `ingest` extra, which brings `unstructured[pdf]` and with it torch (about 3 GB on Linux). Add it, and `local` if you summarise with the local model, to the same command; a plain `uv sync` removes extras you leave out:
+
+```bash
+uv sync --extra ingest --extra local
 ```
 
 ```bash
@@ -128,27 +134,29 @@ cp .env.example .env
 
 ## Dependencies
 
-Each place the code runs installs its own list, so the API image stays small:
+`pyproject.toml` is the one list, split by who needs the package, so the API image stays small:
 
-| Where it runs | What runs there | Installed from |
+| Where in `pyproject.toml` | Who needs it | Installed by |
 |---|---|---|
-| Your machine | everything: API, ingestion, tests, the golden-set review page | `pyproject.toml`, pinned by `uv.lock` (`uv sync`) |
-| Docker image (Render) | the API only | `api/requirements.txt`, pinned by `api/constraints.txt` |
+| `dependencies` | the API, so the Docker image (Render) and CI too | `uv sync`; the image installs `api/requirements.txt`, the same list pinned |
+| `ingest` extra | ingesting PDFs (`unstructured[pdf]`, which brings torch) | `uv sync --extra ingest` |
+| `local` extra | the local summary model (`mlx-vlm`, Apple silicon) | `uv sync --extra local` |
+| `dev` group | tests, migrations (`alembic`), the golden-set review page | `uv sync` |
 
-Every package goes in `pyproject.toml`. One the API imports also goes in `api/requirements.txt`; ingestion packages stay in `pyproject.toml` only, and test and review-page packages go in its `dev` group. The website's packages are in `frontend/package.json`. Then update the lock file and the environment:
+A package the API imports goes in `dependencies`; one only ingestion needs goes in the `ingest` extra; one only tests or tooling need goes in the `dev` group. The website's packages are in `frontend/package.json`. Then update the lock file and the environment:
 
 ```bash
 uv lock
 ```
 
 ```bash
-uv sync --extra local
+uv sync --extra ingest --extra local
 ```
 
-`api/requirements.txt` only names packages, with version ranges. The image installs them with `-c api/constraints.txt`, a copy of `uv.lock` in pip's format, so production runs the versions the tests ran. Export it again after every `uv lock`, and commit `pyproject.toml`, `uv.lock` and `api/constraints.txt` together; CI fails when the export and the lock disagree:
+`api/requirements.txt` is `uv.lock` exported in pip's format for the main `dependencies` list, with every version pinned, so production runs the versions the tests ran. Export it again after every `uv lock`, and commit `pyproject.toml`, `uv.lock` and `api/requirements.txt` together; CI fails when the export and the lock disagree:
 
 ```bash
-uv export --frozen --no-dev --no-hashes --format requirements-txt -o api/constraints.txt
+uv export --frozen --no-dev --no-hashes --format requirements-txt -o api/requirements.txt
 ```
 
 ## Running the API
@@ -221,7 +229,7 @@ Run one file or one test:
 python -m pytest -q -p no:cacheprovider tests/models/test_embed.py
 ```
 
-GitHub Actions runs the same suite on every push to `main` and every pull request (`.github/workflows/ci.yml`), on a clean machine with no `.env`, so a test that only passes with your own keys fails there. The same workflow typechecks and builds the frontend, builds the API image, and checks that `api/constraints.txt` matches `uv.lock`.
+GitHub Actions runs the same suite on every push to `main` and every pull request (`.github/workflows/ci.yml`), on a clean machine with no `.env`, so a test that only passes with your own keys fails there. The same workflow typechecks and builds the frontend, builds the API image, and checks that `api/requirements.txt` matches `uv.lock`.
 
 ## Evaluation
 
@@ -279,7 +287,7 @@ python -m evals.publish_site_data
 
 The page's explanations live in `frontend/src/features/evaluation/sections/`, one file per sidebar group, and its figures in `figures/`; a new approach gets a section in its group's file.
 
-Gemini at temperature 0 can still vary between runs, which is why its outputs are saved rather than regenerated. `uv add` and a plain `uv sync` remove the `local` extra, so run `uv sync --extra local` again afterwards.
+Gemini at temperature 0 can still vary between runs, which is why its outputs are saved rather than regenerated. `uv add` and a plain `uv sync` remove the `ingest` and `local` extras, so run `uv sync --extra ingest --extra local` again afterwards.
 
 ## Database
 
@@ -380,10 +388,10 @@ Replacing a document keeps these unless new values are given, and `scripts/copy_
 
 ### Summarising with a local model
 
-`mlx-vlm` is an optional extra that installs only on Apple silicon:
+`mlx-vlm` is an optional extra that installs only on Apple silicon (add `--extra ingest` as well, so ingestion keeps working):
 
 ```bash
-uv sync --extra local
+uv sync --extra ingest --extra local
 ```
 
 Start the model server in its own terminal and leave it running. The first start downloads the model (about 3 GB) into the Hugging Face cache:
@@ -431,7 +439,7 @@ After a new document is stored, upload its PDF to the bucket as `pdfs/<source>.p
 
 ## Running with Docker
 
-The image contains only the backend code and the figure files (`api/`, `src/`, `config/`, `dbv2/images/`), and installs only `api/requirements.txt`, at the versions in `api/constraints.txt`. The chunks live in Postgres, so the container needs `DATABASE_URL` at run time along with the other credentials; the image holds no secrets. The server runs as an unprivileged user, `app`, which can write only `logs/`; the code and figure files stay owned by root. Render runs this image and sets `PORT` itself.
+The image contains only the backend code and the figure files (`api/`, `src/`, `config/`, `dbv2/images/`), and installs only `api/requirements.txt`, which pins every version. The chunks live in Postgres, so the container needs `DATABASE_URL` at run time along with the other credentials; the image holds no secrets. The server runs as an unprivileged user, `app`, which can write only `logs/`; the code and figure files stay owned by root. Render runs this image and sets `PORT` itself.
 
 Build:
 
@@ -554,8 +562,7 @@ api/
   responses.py           turns chunks and figures into response bodies
   schemas.py             request and response models
   openapi_examples.py    docs text and example payloads shown at /docs
-  requirements.txt       the backend's packages (used by the Dockerfile)
-  constraints.txt        their exact versions, exported from uv.lock
+  requirements.txt       the backend's packages at exact versions, exported from uv.lock (used by the Dockerfile)
 frontend/                the website (Next.js, deployed on Vercel); see frontend/README.md
 migrations/              Alembic migrations that create the Postgres tables (alembic.ini at the root)
 scripts/                 ingestion (ingest.py) and the dev-to-production copy (copy_document.py)
@@ -584,6 +591,6 @@ pyproject.toml, uv.lock  every dependency, with exact versions (uv sync)
 ## Troubleshooting
 
 - **`uvicorn` starts the wrong Python.** Some machines have a stale Homebrew `uvicorn`. Activate `.venv` first, or call `.venv/bin/uvicorn`.
-- **A plain `uv sync` removed `mlx-vlm`.** `uv sync` makes the environment match the lock exactly, so it drops extras you did not ask for and packages installed by hand. Use `uv sync --extra local`.
+- **A plain `uv sync` removed `mlx-vlm` or `unstructured[pdf]`.** `uv sync` makes the environment match the lock exactly, so it drops extras you did not ask for and packages installed by hand. Use `uv sync --extra ingest --extra local`.
 - **`No module named 'cv2'` after `uv sync`.** Older locks also installed `opencv-python-headless`, which shares the `cv2` folder with `opencv-python`; removing it deletes that folder. Run `uv sync --reinstall-package opencv-python`.
 - **The Docker container cannot authenticate.** A value in `.env` has quotes; `docker run --env-file` keeps them. Remove them.

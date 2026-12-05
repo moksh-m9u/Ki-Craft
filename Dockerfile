@@ -17,11 +17,11 @@ WORKDIR /app
 # Backend-only dependencies (ingestion libs stay out of the image).
 # Embeddings are a watsonx.ai API call, so no ML framework runs in this image.
 # Copy requirements first so layer caching kicks in on code-only changes.
-# requirements.txt names the packages; constraints.txt (exported from uv.lock)
-# fixes the version of each one installed, so the image runs the versions the
-# tests ran, not whatever is newest on the day of the build.
-COPY api/requirements.txt api/constraints.txt api/
-RUN pip install --no-cache-dir -r api/requirements.txt -c api/constraints.txt
+# requirements.txt is uv.lock's pinned export of pyproject.toml's main
+# dependency list, so the image runs the versions the tests ran, not whatever
+# is newest on the day of the build.
+COPY api/requirements.txt api/
+RUN pip install --no-cache-dir -r api/requirements.txt
 
 # .dockerignore is an allowlist, so this copies only the backend code (api/,
 # src/, config/) and the figure files (dbv2/images); the chunks live in Postgres.
