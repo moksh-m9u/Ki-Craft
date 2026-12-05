@@ -129,3 +129,28 @@ def test_unset_max_tokens_uses_the_model_default(built, provider, model, budget)
 def test_explicit_max_tokens_wins_over_the_model_default(built):
     llm.create_llm("groq", "openai/gpt-oss-20b", "key", max_tokens=300)
     assert built["kwargs"]["max_tokens"] == 300
+
+
+class _ProviderError(Exception):
+    """Stands in for a provider client's exception; ``status_code`` only when given."""
+
+    def __init__(self, message: str, status_code: int | None = None) -> None:
+        super().__init__(message)
+        if status_code is not None:
+            self.status_code = status_code
+
+
+@pytest.mark.parametrize(
+    ("error", "code"),
+    [
+        (_ProviderError("429 RESOURCE_EXHAUSTED. Quota exceeded."), "provider_rate_limited"),
+        (_ProviderError("Error code: 503 - {'error': 'busy'}"), "provider_unavailable"),
+        (_ProviderError("Incorrect API key provided."), "provider_key_rejected"),
+        (_ProviderError("Forbidden", status_code=403), "provider_key_rejected"),
+        (_ProviderError("Request timed out."), "provider_timeout"),
+        # A number in the text is not a status unless the text names it as one.
+        (_ProviderError("Invalid request: max 500 tokens for this field."), "provider_failed"),
+    ],
+)
+def test_provider_failures_are_classified_by_words_and_stated_status(error, code):
+    assert llm.provider_failure(error).code == code

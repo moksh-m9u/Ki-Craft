@@ -52,20 +52,27 @@ class LLMProviderError(RuntimeError):
         self.code = code
 
 
-# Words that identify a provider failure, checked against the exception's
-# class names, its message and its HTTP status, through its chain of causes.
-# The message itself never reaches the client: it can carry account details,
-# request ids or URLs. Each kind has a code clients act on and a sentence.
-_FAILURE_KINDS: list[tuple[re.Pattern[str], str, str]] = [
-    (re.compile(r"\b(429|quota|rate.?limit|resourceexhausted|too many requests)\b"), "provider_rate_limited",
+# How each kind of provider failure is recognised: words in the exception's
+# class names and messages, or its HTTP status, through its chain of causes.
+# A status counts only from a status attribute or where a message names one
+# ("Error code: 429", "429 RESOURCE_EXHAUSTED"), never from any number in the
+# text, so "max 500 tokens" is not a server error. The message itself never
+# reaches the client: it can carry account details, request ids or URLs. Each
+# kind has a code clients act on and a sentence.
+_FAILURE_KINDS: list[tuple[re.Pattern[str], set[int], str, str]] = [
+    (re.compile(r"\b(quota|rate.?limit|resource.?exhausted|too many requests)\b"), {429}, "provider_rate_limited",
      "The model provider refused the request: rate limit or quota exceeded (429)."),
-    (re.compile(r"\b(401|403|api.?key|unauthenticated|permissiondenied|authenticationerror|permission denied)\b"),
+    (re.compile(r"\b(api.?key|unauthenticated|permission.?denied|authenticationerror)\b"), {401, 403},
      "provider_key_rejected", "The model provider rejected the API key."),
-    (re.compile(r"\b(500|502|503|overloaded|unavailable|serviceunavailable|internalservererror|high demand)\b"),
+    (re.compile(r"\b(overloaded|unavailable|serviceunavailable|internalservererror|high demand)\b"), {500, 502, 503},
      "provider_unavailable", "The model provider is unavailable or overloaded (503); try again shortly."),
-    (re.compile(r"\b(timeout|timed out|deadlineexceeded|apitimeouterror)\b"), "provider_timeout",
+    (re.compile(r"\b(timeout|timed out|deadline.?exceeded|apitimeouterror)\b"), set(), "provider_timeout",
      "The model provider timed out; try again shortly."),
 ]
+
+# A status a message names: after "error code", "status" or "HTTP", or before
+# an upper-case status name, as Google's and OpenAI's clients write them.
+_STATUS_IN_TEXT = re.compile(r"(?i:\b(?:error code|status code|status|http)\W{0,3})(\d{3})\b|\b(\d{3}) [A-Z][A-Z_]{2,}\b")
 
 
 def provider_failure(exc: BaseException) -> LLMProviderError:
@@ -78,15 +85,19 @@ def provider_failure(exc: BaseException) -> LLMProviderError:
         An :class:`LLMProviderError` carrying the matching kind's code and
         sentence, never the provider's own message.
     """
-    clues: list[str] = []
+    words: list[str] = []
+    statuses: set[int] = set()
     current: BaseException | None = exc
     while current is not None:
         status = getattr(current, "status_code", None) or getattr(current, "code", None)
-        clues += [type(current).__name__, str(current), str(status) if isinstance(status, int) else ""]
+        if isinstance(status, int):
+            statuses.add(status)
+        statuses.update(int(a or b) for a, b in _STATUS_IN_TEXT.findall(str(current)))
+        words += [type(current).__name__, str(current)]
         current = current.__cause__ or current.__context__
-    text = " ".join(clues).lower()
-    for pattern, code, message in _FAILURE_KINDS:
-        if pattern.search(text):
+    text = " ".join(words).lower()
+    for pattern, codes, code, message in _FAILURE_KINDS:
+        if statuses & codes or pattern.search(text):
             return LLMProviderError(message, code)
     return LLMProviderError("The model provider failed.")
 
