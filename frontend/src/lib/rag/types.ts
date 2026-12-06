@@ -123,3 +123,21 @@ export type Provider = {
     default_max_tokens: number;
   }[];
 };
+
+/** One question of a saved chat once it ended, as ``PUT /v1/chats/{id}/turns/{position}`` takes it. */
+export type SavedTurn = {
+  question: string;
+  mode: "answer" | "retrieve";
+  stage: "complete" | "stopped" | "error";
+  text: string;
+  retrieval: Retrieval | null;
+  answer: Answer | null;
+  error: { status: number; code: string | null; message: string } | null;
+  seconds: number | null;
+};
+
+/** One entry of the chat list; the title is the chat's first question. */
+export type ChatSummary = { id: string; title: string; updated_at: string };
+
+/** A whole saved chat, its questions in the order they were asked. */
+export type SavedChat = ChatSummary & { turns: (SavedTurn & { position: number })[] };

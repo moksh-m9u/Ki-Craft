@@ -3,7 +3,9 @@
 import { RagError, responseError } from "./http";
 import { ragPaths } from "./paths";
 import { readSse } from "./sse";
-import type { Allowance, DocumentList, Provider, QueryEvent, QueryRequest, Retrieval, RetrieveRequest } from "./types";
+import type {
+  Allowance, ChatSummary, DocumentList, Provider, QueryEvent, QueryRequest, Retrieval, RetrieveRequest, SavedChat, SavedTurn,
+} from "./types";
 
 async function request(path: string, init: RequestInit): Promise<Response> {
   const response = await fetch(`/api/rag${path}`, init);
@@ -62,4 +64,31 @@ export async function checkHealth(signal: AbortSignal): Promise<void> {
 export async function listDocuments(signal: AbortSignal): Promise<DocumentList> {
   const response = await request(ragPaths.documents, { signal });
   return response.json() as Promise<DocumentList>;
+}
+
+/** The visitor's saved chats, most recently used first. */
+export async function listChats(signal?: AbortSignal): Promise<ChatSummary[]> {
+  const response = await request(ragPaths.chats, { signal, cache: "no-store" });
+  const data = await response.json() as { items: ChatSummary[] };
+  return data.items;
+}
+
+/** One of the visitor's saved chats with its questions. */
+export async function getChat(id: string, signal?: AbortSignal): Promise<SavedChat> {
+  const response = await request(ragPaths.chat(id), { signal, cache: "no-store" });
+  return response.json() as Promise<SavedChat>;
+}
+
+/** Save a question that has ended into a chat; the first save creates the chat. */
+export async function saveTurn(id: string, position: number, turn: SavedTurn): Promise<void> {
+  await request(ragPaths.chatTurn(id, position), {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(turn),
+  });
+}
+
+/** Delete one of the visitor's chats for good. */
+export async function deleteChat(id: string): Promise<void> {
+  await request(ragPaths.chat(id), { method: "DELETE" });
 }

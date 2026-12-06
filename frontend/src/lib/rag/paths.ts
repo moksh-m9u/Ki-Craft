@@ -3,6 +3,10 @@
 const figurePathPattern = /^\/v1\/images\/[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}\/\d+$/i;
 /** A document id is its PDF's file name without ``.pdf``: letters, digits, ``_`` and ``-``. */
 const documentPdfPattern = /^\/v1\/documents\/[\w-]+\/pdf$/;
+const uuid = "[\\da-f]{8}-(?:[\\da-f]{4}-){3}[\\da-f]{12}";
+/** One saved chat (read, delete) and one question in it (save). */
+const chatPattern = new RegExp(`^/v1/chats/${uuid}$`, "i");
+const chatTurnPattern = new RegExp(`^/v1/chats/${uuid}/turns/\\d{1,3}$`, "i");
 
 export const ragPaths = {
   health: "/health",
@@ -13,7 +17,15 @@ export const ragPaths = {
   allowance: "/v1/allowance",
   documentChunks: (id: string) => `/v1/documents/${encodeURIComponent(id)}/chunks`,
   documentPdf: (id: string) => `/v1/documents/${encodeURIComponent(id)}/pdf`,
+  chats: "/v1/chats",
+  chat: (id: string) => `/v1/chats/${encodeURIComponent(id)}`,
+  chatTurn: (id: string, position: number) => `/v1/chats/${encodeURIComponent(id)}/turns/${position}`,
 };
+
+/** Whether a path is one of the saved-chat routes, which need to know who is asking. */
+export function isChatPath(path: string): boolean {
+  return path === ragPaths.chats || chatPattern.test(path) || chatTurnPattern.test(path);
+}
 
 /** Return the same-origin URL that opens a document's original PDF (a redirect to storage). */
 export function documentPdfSrc(id: string): string {
@@ -33,13 +45,14 @@ export function figureSrc(path: string): string | null {
 /** Resolve only routes the browser needs through its local proxy. */
 export function proxyPath(method: string, parts: string[]): string | null {
   const path = `/${parts.join("/")}`;
-  if (method === "POST") {
-    return parts.every((part) => !part.includes("/")) &&
-      (path === ragPaths.retrieve || path === ragPaths.stream) ? path : null;
-  }
+  if (parts.some((part) => part.includes("/"))) return null;
+  if (method === "PUT") return chatTurnPattern.test(path) ? path : null;
+  if (method === "DELETE") return chatPattern.test(path) ? path : null;
+  if (method === "POST") return path === ragPaths.retrieve || path === ragPaths.stream ? path : null;
   if (method !== "GET") return null;
   if (path === ragPaths.health && parts.length === 1) return path;
-  if ((path === ragPaths.providers || path === ragPaths.documents || path === ragPaths.allowance) && parts.length === 2) return path;
+  if ([ragPaths.providers, ragPaths.documents, ragPaths.allowance, ragPaths.chats].includes(path) && parts.length === 2) return path;
+  if (chatPattern.test(path)) return path;
   if (parts.length === 4 && isDocumentPdf(path)) return path;
   return parts.length === 4 && figureSrc(path) ? path : null;
 }

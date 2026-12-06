@@ -49,6 +49,9 @@ export function friendlyError(error: RagError): FriendlyError {
           "The model ran out of room before finishing. Try a narrower question, or raise Max output tokens if you use your own model.",
         retry: false,
       };
+    case "chat_limit_reached":
+      // The API's message says how many chats may be kept and to delete one.
+      return { message: detail, retry: false };
     case "connection_lost":
       return { message: "The connection to KiCraft dropped. The server may be waking up; try again in a moment.", retry: true };
   }

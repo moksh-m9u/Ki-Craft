@@ -123,6 +123,18 @@
   text-align: left; min-height: 44px; padding: 8px 10px; font-size: .9375rem;
 }
 .workspace-sidebar li button[data-selected="true"] { background: var(--raised); border-color: var(--line); color: var(--text); }
+/* A saved chat's row: the chat fills it, the delete button shows on hover or keyboard focus (always on touch screens). */
+.workspace-sidebar .saved-chats li { display: flex; align-items: center; gap: 2px; }
+.workspace-sidebar .saved-chats li button:first-child { flex: 1 1 auto; min-width: 0; }
+.workspace-sidebar .saved-chats .chat-delete {
+  flex: 0 0 auto; width: 36px; min-height: 36px; padding: 0; display: grid; place-items: center; opacity: 0;
+}
+.workspace-sidebar .saved-chats li:is(:hover, :focus-within) .chat-delete { opacity: 1; }
+@media (hover: none) { .workspace-sidebar .saved-chats .chat-delete { opacity: 1; } }
+.workspace-sidebar .chat-notice {
+  margin: 8px 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px;
+  color: var(--muted); font-size: .875rem; line-height: 1.4;
+}
 
 @media (max-width: 1220px) {
   .workspace-tools .allowance > span:not(.allowance-bar) { display: none; }

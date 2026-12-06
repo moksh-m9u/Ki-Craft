@@ -1,6 +1,7 @@
-/** The Ask page's left pane: a new chat, the document library, appearance on phones, and this chat's questions. */
+/** The Ask page's left pane: a new chat, the document library, appearance on phones, this chat's questions and the saved chats. */
 
 import Link from "next/link";
+import type { ChatSummary } from "@/lib/rag/types";
 import { WorkspaceIcon } from "../workspace-icons";
 
 type Props = {
@@ -15,10 +16,20 @@ type Props = {
   newChatKeys: string;
   /** Open the appearance settings; phones show this here instead of in the header. */
   onAppearance: () => void;
+  /** The visitor's saved chats, most recently used first. */
+  chats: ChatSummary[];
+  /** The id of the chat on screen, marked in the list. */
+  openChat: string;
+  onOpenChat: (id: string) => void;
+  onDeleteChat: (chat: ChatSummary) => void;
+  /** Why the last save or open failed, shown above the lists; null when nothing failed. */
+  notice: string | null;
 };
 
 /** List this chat's questions so a long chat can be navigated, with New chat above them. */
-export function ChatSidebar({ questions, selected, onNewChat, onSelect, newChatKeys, onAppearance }: Props) {
+export function ChatSidebar({
+  questions, selected, onNewChat, onSelect, newChatKeys, onAppearance, chats, openChat, onOpenChat, onDeleteChat, notice,
+}: Props) {
   return (
     <aside className="workspace-sidebar" id="chat-sidebar" aria-label="Workspace navigation">
       <button
@@ -42,11 +53,27 @@ export function ChatSidebar({ questions, selected, onNewChat, onSelect, newChatK
         <WorkspaceIcon name="appearance" />
         Appearance
       </button>
+      {notice && <p className="chat-notice" role="status">{notice}</p>}
       {questions.length > 0 && <>
         <h2>This chat</h2>
         <ul>{questions.map(({ id, question }) => (
           <li key={id}>
             <button type="button" data-selected={selected === id} title={question} onClick={() => onSelect(id)}>{question}</button>
+          </li>
+        ))}</ul>
+      </>}
+      {chats.length > 0 && <>
+        <h2>Chats</h2>
+        <ul className="saved-chats">{chats.map((chat) => (
+          <li key={chat.id}>
+            <button type="button" data-selected={chat.id === openChat} aria-current={chat.id === openChat || undefined}
+              title={chat.title} onClick={() => onOpenChat(chat.id)}>{chat.title}</button>
+            <button type="button" className="chat-delete" aria-label={`Delete chat: ${chat.title}`} title="Delete chat"
+              onClick={() => onDeleteChat(chat)}>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25">
+                <path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" />
+              </svg>
+            </button>
           </li>
         ))}</ul>
       </>}

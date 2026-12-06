@@ -19,6 +19,9 @@ import { useAskShortcuts } from "./layout/use-ask-shortcuts";
 import { useCitationSelection } from "./layout/use-citation-selection";
 import { defaultSettings, useConversation, type Settings } from "./chat/use-conversation";
 import { usePaneLayout } from "./layout/use-pane-layout";
+import { useSavedChats } from "./chat/use-saved-chats";
+import { deleteChat } from "@/lib/rag/client";
+import type { ChatSummary } from "@/lib/rag/types";
 import { useServerWaking } from "./chat/use-server-waking";
 import { WorkspaceHeader } from "./workspace-header";
 import { WorkspaceIcon } from "./workspace-icons";
@@ -31,7 +34,10 @@ import "./settings/ask-dialogs.css";
 
 /** Provide a viewport-sized workspace with independently scrolling chat and citations. */
 export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
-  const conversation = useConversation();
+  const auth = useAuth();
+  // A member and a guest keep different chats, so the list is read again when sign-in changes.
+  const savedChats = useSavedChats(`${auth.isLoaded}:${auth.isSignedIn}`);
+  const conversation = useConversation({ onSaved: savedChats.refresh });
   const indexed = useIndexedIds();
   const waking = useServerWaking();
   const [appearance, changeAppearance] = useAppearance();
@@ -40,7 +46,7 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
 
   const [draft, setDraft] = useState(initialQuestion);
   const [settings, setSettings] = useState(defaultSettings);
-  const auth = useAuth();
+  const [deleteNotice, setDeleteNotice] = useState<string | null>(null);
   const clerk = useClerk();
   const [openSettings, setOpenSettings] = useState(false);
   const [openAppearance, setOpenAppearance] = useState(false);
@@ -113,12 +119,34 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
   }
 
   function newChat(): void {
-    conversation.clear();
+    conversation.newChat();
     show();
     layout.showChatPane({ leaveExpanded: true });
     setDraft("");
     followLatest.current = true;
     requestAnimationFrame(() => input.current?.focus());
+  }
+
+  /** Show a saved chat in place of the open one, scrolled to its latest question. */
+  function openChat(id: string): void {
+    if (id === conversation.chatId) return layout.showChatPane();
+    show();
+    layout.showChatPane();
+    followLatest.current = true;
+    void conversation.open(id);
+  }
+
+  /** Delete a saved chat after the visitor confirms; deleting the open chat starts a new one. */
+  async function removeChat(chat: ChatSummary): Promise<void> {
+    if (!window.confirm(`Delete "${chat.title}"? This cannot be undone.`)) return;
+    try {
+      await deleteChat(chat.id);
+      setDeleteNotice(null);
+      if (chat.id === conversation.chatId) newChat();
+    } catch {
+      setDeleteNotice("That chat could not be deleted. Try again later.");
+    }
+    savedChats.refresh();
   }
 
   const { narrow, expanded, showSidebar, showCitations, showChat, sidebar, citations: citationsPane } = layout;
@@ -144,7 +172,9 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
           style={{ "--pane-width": `${sidebar.width}px` } as CSSProperties}>
           <div className="side-pane-content">
             <ChatSidebar questions={conversation.turns} selected={shownTurn?.id} onNewChat={newChat}
-              onSelect={jumpToQuestion} newChatKeys={newChatKeys} onAppearance={() => setOpenAppearance(true)} />
+              onSelect={jumpToQuestion} newChatKeys={newChatKeys} onAppearance={() => setOpenAppearance(true)}
+              chats={savedChats.chats} openChat={conversation.chatId} onOpenChat={openChat}
+              onDeleteChat={(chat) => void removeChat(chat)} notice={deleteNotice ?? conversation.notice} />
           </div>
           {!narrow && showSidebar && <PaneDivider side="left" panel="chat-sidebar" label="Resize chat sidebar"
             width={sidebar.width} min={sidebar.min} max={sidebar.max} onResize={sidebar.resize} />}

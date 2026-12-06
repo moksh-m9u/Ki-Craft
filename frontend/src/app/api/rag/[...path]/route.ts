@@ -1,6 +1,6 @@
 /**
- * Same-origin relay for query streams, original datasheet figures, and the
- * redirect to a datasheet's PDF.
+ * Same-origin relay for query streams, original datasheet figures, the
+ * redirect to a datasheet's PDF, and the visitor's saved chats.
  *
  * A question, and the allowance check beside the question box, carry who is
  * asking. A signed-in member's Clerk session token goes as
@@ -8,7 +8,8 @@
  * answer against the daily budget. The token stays on the server side: the
  * browser sends only its Clerk cookie to this site. A visitor who is not
  * signed in is a guest, named by a random id in a cookie (``lib/rag/guest.ts``),
- * and may ask a few questions before signing in.
+ * and may ask a few questions before signing in. The saved-chat routes carry
+ * the same identity, so each visitor reads and writes only their own chats.
  *
  * Every request reaches the API from Vercel's servers, so the API cannot see
  * who sent it. The relay names the visitor's IP address in ``X-Visitor-IP``
@@ -19,7 +20,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { guestCookie, guestId } from "@/lib/rag/guest";
 import { RagError } from "@/lib/rag/http";
-import { isDocumentPdf, proxyPath, ragPaths } from "@/lib/rag/paths";
+import { isChatPath, isDocumentPdf, proxyPath, ragPaths } from "@/lib/rag/paths";
 import { fetchRag } from "@/lib/rag/server";
 
 type Context = { params: Promise<{ path: string[] }> };
@@ -34,6 +35,11 @@ function kindOf(path: string): Kind {
   if (path.startsWith("/v1/images/")) return "figure";
   if (path === ragPaths.stream) return "stream";
   return "json";
+}
+
+/** Whether a request of this method carries a JSON body to relay: a question (POST) or a saved chat question (PUT). */
+function hasBody(method: string): boolean {
+  return method === "POST" || method === "PUT";
 }
 
 /** A 502 for an upstream answer of the wrong type; the body is dropped so the connection is freed. */
@@ -55,8 +61,9 @@ async function upstreamHeaders(
   path: string,
   kind: Kind,
 ): Promise<{ headers: Headers; newGuest: string | null }> {
-  const isPost = request.method === "POST";
-  const asks = kind === "stream" || path === ragPaths.allowance;
+  const sendsBody = hasBody(request.method);
+  // Routes whose answer depends on who is asking.
+  const asks = kind === "stream" || path === ragPaths.allowance || isChatPath(path);
   const headers = new Headers();
   let newGuest: string | null = null;
   if (asks) {
@@ -73,12 +80,12 @@ async function upstreamHeaders(
   const secret = process.env.RAG_PROXY_SECRET;
   // Vercel sets X-Forwarded-For to the visitor's address itself, so the first entry is theirs.
   const visitor = request.headers.get("x-forwarded-for")?.split(",")[0].trim();
-  if (secret && visitor && (isPost || asks)) {
+  if (secret && visitor && (sendsBody || asks)) {
     headers.set("x-visitor-ip", visitor);
     headers.set("x-proxy-secret", secret);
   }
   headers.set("accept", kind === "figure" ? "image/*" : kind === "stream" ? "text/event-stream" : "application/json");
-  if (isPost) headers.set("content-type", "application/json");
+  if (sendsBody) headers.set("content-type", "application/json");
   if (kind === "figure") {
     for (const key of ["if-none-match", "if-modified-since"]) {
       const value = request.headers.get(key);
@@ -106,6 +113,8 @@ function baseHeaders(upstream: Response, newGuest: string | null): Headers {
 
 /** Pass a JSON answer (or an error body, whatever the route) through; anything else from the API is a 502. */
 async function jsonResponse(upstream: Response, newGuest: string | null): Promise<Response> {
+  // A saved or deleted chat answers 204 with no body.
+  if (upstream.status === 204) return new Response(null, { status: 204, headers: baseHeaders(upstream, newGuest) });
   const type = upstream.headers.get("content-type") || "";
   if (!type.startsWith("application/json")) return unexpected(upstream, "Unexpected response from the RAG API.");
   return new Response(upstream.body, { status: upstream.status, headers: baseHeaders(upstream, newGuest) });
@@ -171,9 +180,9 @@ async function relay(request: Request, context: Context): Promise<Response> {
   const path = proxyPath(request.method, parts);
   if (!path) return Response.json({ detail: "Unknown API route." }, { status: 404 });
 
-  const isPost = request.method === "POST";
+  const sendsBody = hasBody(request.method);
   const contentType = request.headers.get("content-type")?.split(";")[0].trim();
-  if (isPost && contentType !== "application/json") {
+  if (sendsBody && contentType !== "application/json") {
     return Response.json({ detail: "Expected a JSON request." }, { status: 415 });
   }
 
@@ -182,7 +191,7 @@ async function relay(request: Request, context: Context): Promise<Response> {
   try {
     const upstream = await fetchRag(path, {
       method: request.method,
-      body: isPost ? await request.text() : undefined,
+      body: sendsBody ? await request.text() : undefined,
       headers,
       signal: request.signal,
       // The API answers a PDF with a short-lived signed link to storage; hand that redirect to the
@@ -195,12 +204,22 @@ async function relay(request: Request, context: Context): Promise<Response> {
   }
 }
 
-/** Read the health check, the document list, the provider catalogue, one image, or a PDF's redirect. */
+/** Read the health check, the document list, the provider catalogue, one image, a PDF's redirect, or saved chats. */
 export async function GET(request: Request, context: Context): Promise<Response> {
   return relay(request, context);
 }
 
 /** Submit a question for retrieval or streaming generation. */
 export async function POST(request: Request, context: Context): Promise<Response> {
+  return relay(request, context);
+}
+
+/** Save one question into one of the visitor's chats. */
+export async function PUT(request: Request, context: Context): Promise<Response> {
+  return relay(request, context);
+}
+
+/** Delete one of the visitor's chats. */
+export async function DELETE(request: Request, context: Context): Promise<Response> {
   return relay(request, context);
 }
