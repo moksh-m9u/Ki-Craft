@@ -19,6 +19,7 @@ QUERY_USAGE_MIGRATION = VERSIONS / "0003_query_usage.py"
 QUERY_TOKENS_MIGRATION = VERSIONS / "0004_query_tokens.py"
 CHUNK_REGIONS_MIGRATION = VERSIONS / "0005_chunk_regions.py"
 DOCUMENT_CATALOGUE_MIGRATION = VERSIONS / "0006_document_catalogue.py"
+CHATS_MIGRATION = VERSIONS / "0007_chats.py"
 
 
 def _words(sql: str) -> str:
@@ -54,6 +55,10 @@ def test_tables_and_columns():
         ],
         "images": ["chunk_id", "position", "path"],
         "query_usage": ["user_id", "day", "used", "tokens"],
+        "chats": ["id", "owner", "title", "created_at", "updated_at"],
+        "chat_turns": [
+            "chat_id", "position", "question", "mode", "stage", "text", "retrieval", "answer", "error", "seconds", "saved_at",
+        ],
     }
 
 
@@ -110,6 +115,23 @@ def test_migrations_create_exactly_the_schema():
     for column in _catalogue_columns():
         assert f"alter table documents add column {_ddl(CreateColumn(column))}" in sixth, f"migration 0006 and schema.py disagree on {column.name}"
     assert "('lm317', 'lm317', 'texas instruments', 'slvs044z')" in sixth and "where documents.source = known.source" in sixth
+
+
+def test_chats_migration_creates_exactly_the_chat_tables():
+    sql = _words(_migration_sql("upgrade", CHATS_MIGRATION))
+    for table in (schema.chats, schema.chat_turns):
+        assert _ddl(CreateTable(table)) in sql, f"migration 0007 and schema.py disagree on {table.name}"
+    assert "create index chats_owner_updated on chats (owner, updated_at)" in sql
+
+
+def test_chats_migration_downgrade_drops_the_turns_first():
+    sql = _words(_migration_sql("downgrade", CHATS_MIGRATION))
+    assert sql.index("drop table chat_turns") < sql.index("drop index chats_owner_updated") < sql.index("drop table chats;")
+
+
+def test_deleting_a_chat_deletes_its_turns():
+    (turn_fk,) = schema.chat_turns.c.chat_id.foreign_keys
+    assert (turn_fk.column.table.name, turn_fk.ondelete) == ("chats", "CASCADE")
 
 
 def _catalogue_columns() -> list:

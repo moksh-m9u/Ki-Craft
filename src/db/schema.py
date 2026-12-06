@@ -22,6 +22,12 @@ UTC day, how many questions were asked and how many model tokens were spent
 (``src/db/quota.py``). A key is a signed-in user, a guest's browser or a
 guest's IP address (hashed).
 
+Two more hold the site's saved chats (``src/db/chats.py``): ``chats`` has
+one row per chat, owned by a signed-in user or a guest's browser (the same
+keys as ``query_usage``), and ``chat_turns`` one row per question in it,
+with the retrieved chunks and the answer kept exactly as the API sent them,
+so a chat reopens as it was even after its documents are ingested again.
+
 SQLAlchemy Core is used, not its ORM: each ``Table`` is a plain description
 of columns that queries are written against, with no classes or sessions.
 """
@@ -37,6 +43,7 @@ from sqlalchemy import (
     Computed,
     Date,
     DateTime,
+    Float,
     ForeignKey,
     Index,
     Integer,
@@ -128,4 +135,51 @@ query_usage = Table(
     Column("tokens", BigInteger, nullable=False, server_default="0"),
     CheckConstraint("used >= 0", name="query_usage_used_not_negative"),
     CheckConstraint("tokens >= 0", name="query_usage_tokens_not_negative"),
+)
+
+chats = Table(
+    "chats",
+    metadata,
+    # Chosen by the site (a random UUID) when the chat starts, so its first
+    # question can be saved without a separate call to create the chat.
+    Column("id", UUID(as_uuid=True), primary_key=True),
+    # Who may read it: a Clerk user id (user_...) or a guest's browser
+    # (guest:<cookie id>), the keys query_usage uses.
+    Column("owner", Text, nullable=False),
+    # The question the chat was saved with first, shown in the chat list.
+    Column("title", Text, nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
+    # Moved forward by every saved question; the chat list is sorted by it.
+    Column("updated_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
+    # Serves "this owner's chats, newest first" without reading other owners' rows.
+    Index("chats_owner_updated", "owner", "updated_at"),
+)
+
+chat_turns = Table(
+    "chat_turns",
+    metadata,
+    Column("chat_id", UUID(as_uuid=True), ForeignKey("chats.id", ondelete="CASCADE"), primary_key=True),
+    # 0, 1, ... in the order the questions were asked; saving a position
+    # again (Ask again) replaces that question.
+    Column("position", Integer, primary_key=True),
+    Column("question", Text, nullable=False),
+    # "answer" (retrieve, then the model writes) or "retrieve" (chunks only).
+    Column("mode", Text, nullable=False),
+    # How the question ended: "complete", "stopped" (the visitor stopped it)
+    # or "error"; a question still being answered is never saved.
+    Column("stage", Text, nullable=False),
+    # The answer text as far as it was written; whole when complete.
+    Column("text", Text, nullable=False, server_default=""),
+    # The API's retrieval event and done event, as JSON; null when the
+    # question ended before they arrived.
+    Column("retrieval", JSONB),
+    Column("answer", JSONB),
+    # Why it failed, {status, code, message}; null unless stage is "error".
+    Column("error", JSONB),
+    # Seconds from asking to the end, as the site measured them.
+    Column("seconds", Float),
+    Column("saved_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
+    CheckConstraint("position >= 0", name="chat_turns_position_not_negative"),
+    CheckConstraint("mode IN ('answer', 'retrieve')", name="chat_turns_mode_known"),
+    CheckConstraint("stage IN ('complete', 'stopped', 'error')", name="chat_turns_stage_settled"),
 )
