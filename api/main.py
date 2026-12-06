@@ -161,7 +161,7 @@ async def store_unavailable(request: Request, exc: StoreUnavailableError) -> JSO
     """The database could not be reached: 503 Service Unavailable.
 
     The reason (a connection error naming the database host, or a missing
-    watsonx credential) goes to the log; the response says only what to do.
+    HF_TOKEN) goes to the log; the response says only what to do.
     """
     logger.warning("Store unavailable on %s %s: %s", request.method, request.url.path, exc)
     return _error(503, "database_unavailable", "Database unavailable; try again shortly.")

@@ -12,7 +12,7 @@ It starts where every design starts: the datasheet. Today it answers questions a
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white)](https://www.langchain.com/)
 [![Postgres](https://img.shields.io/badge/Postgres_pgvector-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://github.com/pgvector/pgvector)
-[![watsonx](https://img.shields.io/badge/watsonx_Granite-0F62FE?style=for-the-badge&logo=ibm&logoColor=white)](https://www.ibm.com/watsonx)
+[![Granite](https://img.shields.io/badge/IBM_Granite_Embedding-0F62FE?style=for-the-badge&logo=huggingface&logoColor=white)](https://huggingface.co/ibm-granite/granite-embedding-278m-multilingual)
 [![Gemini](https://img.shields.io/badge/Gemini_3.5_Flash--Lite-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
 [![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 
@@ -61,7 +61,7 @@ flowchart TB
         PART["extract.py<br/>unstructured partition_pdf, hi_res"]
         CHUNK["chunk.py<br/>chunk_by_title, max 3000 chars"]
         SUMMARISE["summarise.py<br/>vision LLM summary per chunk<br/>(Qwen3.5-4B, local)"]
-        BUILD["pipeline.py (scripts/ingest.py)<br/>embed each summary (watsonx Granite, 768 dims),<br/>write figure files"]
+        BUILD["pipeline.py (scripts/ingest.py)<br/>embed each summary (Granite on a Hugging Face Space, 768 dims),<br/>write figure files"]
         PART --> CHUNK --> SUMMARISE
     end
 

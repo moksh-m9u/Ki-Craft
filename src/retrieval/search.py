@@ -197,7 +197,7 @@ class PostgresRetriever:
     k: int = RETRIEVAL_K
 
     def invoke(self, query: str) -> list[Chunk]:
-        """Return the chunks for ``query`` (one watsonx call, two SQL queries)."""
+        """Return the chunks for ``query`` (one embedding call, two SQL queries)."""
         return search_postgres(self.engine, query, self.embedding_model.embed_query(query), self.k)
 
 

@@ -57,7 +57,7 @@ def test_tables_and_columns():
     }
 
 
-def test_embedding_matches_the_watsonx_model():
+def test_embedding_matches_the_granite_model():
     assert schema.chunks.c.embedding.type.dim == 768 == config.settings.EMBEDDING_DIMENSIONS
 
 

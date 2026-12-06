@@ -1,4 +1,4 @@
-"""Live smoke tests against the real store, watsonx, and Gemini.
+"""Live smoke tests against the real store, the embedding Space, and Gemini.
 
 Skipped unless selected with ``-m live`` (see ``tests/conftest.py``). They
 check status codes and response shapes only, never answer wording.
@@ -7,7 +7,7 @@ They read the database ``DATABASE_URL`` points at (the Neon ``dev`` branch
 in ``.env``) and change nothing in it.
 
 Each run makes one Gemini call (``/v1/query`` with ``max_images=1``) and a few
-watsonx embedding calls.
+embedding calls to the Hugging Face Space.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from fastapi.testclient import TestClient
 
 pytestmark = pytest.mark.live
 
-_REQUIRED_ENV = ("WATSONX_API_KEY", "WATSONX_PROJECT_ID", "GEMINI_API_KEY")
+_REQUIRED_ENV = ("HF_TOKEN", "GEMINI_API_KEY")
 _FIGURE_QUESTION = "Show the pin configuration diagram of the LM555 timer."
 
 

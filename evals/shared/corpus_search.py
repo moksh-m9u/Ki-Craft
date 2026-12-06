@@ -14,7 +14,7 @@ result was made on, and ``hybrid_ranking`` combines them.
 (``evals/shared/searches.py``). Live
 hybrid search in Postgres (``src/retrieval/search.py``) was built to rank
 exactly as this one does. Question embeddings are cached in
-``evals/cache/`` (not committed), so repeated runs make no watsonx calls.
+``evals/cache/`` (not committed), so repeated runs make no embedding calls.
 """
 
 from __future__ import annotations

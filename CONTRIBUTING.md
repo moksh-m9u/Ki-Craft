@@ -31,7 +31,7 @@ This guide sets up the project for development: installing it, running each part
 | poppler, tesseract, libmagic, pandoc | ingestion only | see [Ingesting a new PDF](#ingesting-a-new-pdf) |
 | Docker | building the API image only | [Docker Desktop](https://www.docker.com/products/docker-desktop/) |
 
-You also need a Gemini API key, a watsonx.ai API key with its project id, and a Postgres database with pgvector; see [Environment variables](#environment-variables) and [Database](#database).
+You also need a Gemini API key, a Hugging Face token for the embedding Space, and a Postgres database with pgvector; see [Environment variables](#environment-variables) and [Database](#database).
 
 ## Setup
 
@@ -114,9 +114,7 @@ cp .env.example .env
 | Variable | Needed for | Notes |
 |---|---|---|
 | `GEMINI_API_KEY` | Answer generation | Create one at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) |
-| `WATSONX_API_KEY` | Embedding every question, and every chunk at ingestion | An IBM Cloud API key |
-| `WATSONX_PROJECT_ID` | Same | The id of your watsonx.ai project |
-| `WATSONX_URL` | Same | Region endpoint; defaults to `https://eu-de.ml.cloud.ibm.com` |
+| `HF_TOKEN` | Embedding every question, and every chunk at ingestion | A Hugging Face Read token of the account that owns the private embedding Space; any other account's token gets 404 |
 | `DATABASE_URL` | Postgres (Neon), pooled | From the branch's Connect dialog with connection pooling on; the host contains `-pooler` |
 | `DATABASE_URL_DIRECT` | Migrations and bulk copies | The same string with `-pooler` removed from the host |
 | `PRODUCTION_DATABASE_URL_DIRECT` | Maintainers only: copying documents to production | The `production` branch's direct string; only `scripts/copy_document.py` reads it |
@@ -239,7 +237,7 @@ The golden set (`evals/dataset/golden_set.json`, 82 questions the owner approved
 
 | Stage | What it does | Calls | Writes |
 |---|---|---|---|
-| `retrieval` | Records the final 5 chunks and the pool of 20 for every question | the `dev` database; watsonx only for a new question wording | `retrieval.jsonl` |
+| `retrieval` | Records the final 5 chunks and the pool of 20 for every question | the `dev` database; the embedding Space only for a new question wording | `retrieval.jsonl` |
 | `answers` | Records answers through the real answer path: chunks, figures, citations, tokens | Gemini, one per question without a current answer, 15 a minute | `answers.jsonl`; a question that errored, was reworded or was answered on another corpus is answered again |
 | `grade` | Scores both with the code graders and the model judge, kept apart in each row (`code`, `model`) | the local Qwen3.5-4B judge (MLX, `uv sync --extra local`) only for answers not judged yet | `grades.jsonl` |
 | `report` | One table per kind of grader, each number tagged `[code]`, `[model]` or `[human]`, and a paired comparison with `--baseline` | none | `report.md` |
@@ -297,7 +295,7 @@ Everything the API reads lives in Postgres with the pgvector extension: document
 - **Docker.** `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=postgres pgvector/pgvector:pg17`, then set both variables to `postgresql://postgres:postgres@localhost:5432/postgres`.
 - **Any other host** with pgvector available (Supabase through its session pooler, a managed Postgres, a local install).
 
-Then create the tables and store the six shipped documents. Storing re-embeds each summary with watsonx (310 calls' worth of text, about 100,000 tokens) and writes no summaries, since those are in `exports/`:
+Then create the tables and store the six shipped documents. Storing re-embeds each summary through the embedding Space (310 summaries, in batches of 32) and writes no summaries, since those are in `exports/`:
 
 ```bash
 alembic upgrade head
@@ -350,7 +348,7 @@ Migration `0002` adds each chunk's keyword-search words (`search_words`, `search
 Ingestion of PDFs is not needed to use the six documents that ship with the repository (see [Database](#database)). Read this section before running it:
 
 - It calls a vision model once for every chunk with tables or figures: Qwen3.5-4B on your Mac through `mlx_vlm.server`, which must be running first; see below.
-- It calls watsonx once per chunk for the embedding.
+- It embeds every chunk's summary through the embedding Space, 32 per call.
 - It writes to the database at `DATABASE_URL_DIRECT`, and figure files to `dbv2/images`.
 - One script, `scripts/ingest.py`, takes either input. Both are stored by the same function, `src/ingestion/pipeline.py:store_export`: a PDF is first turned into an export, then stored like any other. Each figure becomes a file in `dbv2/images` once every summary has succeeded; the export lists each chunk's figure paths (`image_paths`), and the `images` table stores them. The `documents` table holds the `source` name and, when given, the document's printed name, maker and literature number; replacing a document keeps its row and swaps only its chunks.
 - An export (`exports/<name>.json`) is an object with two keys: `document`, what people call it (`name`, `maker`, `literature`, each null when unknown), and `chunks`, one entry per chunk with the fields of `src/chunk.py:Chunk` except the record id: `source`, `chunk_id`, `summary`, `raw_text`, `tables_html`, `image_paths` and `regions`. Figures are files, never inside the export.
@@ -474,7 +472,7 @@ docker buildx build --platform linux/amd64 -t <user>/multimodal-rag-api:latest -
 The API runs on Render from the image above and reads the Neon `production` branch; the website runs on Vercel and reaches the API only through its `/api/rag` proxy. Deploy the API first, so the site never calls an older API than the one it was built against.
 
 1. Build and push the amd64 image (the two commands at the end of [Running with Docker](#running-with-docker)).
-2. On the Render service, choose Manual Deploy, Deploy latest reference. Render pulls the new `:latest` image and keeps the old container serving until the new one passes its health check, which takes a few minutes. The service's environment holds `DATABASE_URL` (the production pooled string), `GEMINI_API_KEY`, `WATSONX_API_KEY`, `WATSONX_PROJECT_ID`, `WATSONX_URL`, and for sign-in `CLERK_ISSUER` (the production Clerk instance), `CLERK_AUTHORIZED_PARTIES=https://kicraft.vercel.app`, optionally `QUERY_UNLIMITED_USERS`, `RAG_PROXY_SECRET` (the same value as on Vercel), and the four `STORAGE_*` variables for the PDF bucket.
+2. On the Render service, choose Manual Deploy, Deploy latest reference. Render pulls the new `:latest` image and keeps the old container serving until the new one passes its health check, which takes a few minutes. The service's environment holds `DATABASE_URL` (the production pooled string), `GEMINI_API_KEY`, `HF_TOKEN` (a Read token of the account that owns the embedding Space), and for sign-in `CLERK_ISSUER` (the production Clerk instance), `CLERK_AUTHORIZED_PARTIES=https://kicraft.vercel.app`, optionally `QUERY_UNLIMITED_USERS`, `RAG_PROXY_SECRET` (the same value as on Vercel), and the four `STORAGE_*` variables for the PDF bucket.
 3. Check the API (the free service sleeps when idle, so the first request can take a minute):
 
 ```bash
@@ -499,8 +497,9 @@ Every tunable lives in `config/settings.py`.
 
 | Setting | Value | Purpose |
 |---|---|---|
-| `EMBEDDING_MODEL` | `ibm/granite-embedding-278m-multilingual` | Embedding model on watsonx.ai; changing it means re-indexing |
-| `EMBEDDING_MAX_INPUT_TOKENS` | `512` | The model's input limit; longer text is truncated |
+| `EMBEDDING_SPACE_URL` | `https://mokshmannu-granite-embed.hf.space` | The Hugging Face Space that runs `ibm-granite/granite-embedding-278m-multilingual` (768 numbers, inputs cut at 512 tokens); changing the model means re-indexing |
+| `EMBEDDING_BATCH_SIZE` | `32` | Texts per call during ingestion |
+| `EMBEDDING_TIMEOUT_SECONDS` | `180` | Seconds one call may take; a Space asleep after 48 idle hours needs a minute or two to start |
 | `GENERATION_MODEL` | `gemini-3.5-flash-lite` | Default answer model |
 | `GENERATION_MAX_TOKENS` | `512` | Output limit per answer (environment variable) |
 | `GENERATION_MAX_IMAGES` | `3` | Most figures sent to the model, in chunk order; 0 sends all (environment variable) |
@@ -529,7 +528,7 @@ config/
 src/
   chunk.py               Chunk: the typed chunk ingestion and every query step pass
   models/                the model clients
-    embed.py               the one embedding factory (watsonx Granite)
+    embed.py               the one embedding client (Granite 278M on our Hugging Face Space)
     llm.py                 the one chat model factory: catalogue entry -> LangChain client
   db/                    Postgres
     schema.py              tables: documents, chunks (vector(768), generated search words), images, query_usage

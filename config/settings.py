@@ -27,21 +27,25 @@ def _https_url(value: str) -> str:
 
 # API credentials
 GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
-WATSONX_API_KEY: str = os.getenv("WATSONX_API_KEY", "")
-WATSONX_PROJECT_ID: str = os.getenv("WATSONX_PROJECT_ID", "")
-# Regional watsonx.ai endpoint; must be the region the project lives in.
-WATSONX_URL: str = os.getenv("WATSONX_URL", "https://eu-de.ml.cloud.ibm.com")
+# A Hugging Face token of the account that owns the embedding Space (private,
+# so any other account's token gets 404). A read token is enough.
+HF_TOKEN: str = os.getenv("HF_TOKEN", "")
 
 # Model selection
-# Embedding model (served by watsonx.ai) for chunk summaries and questions.
-# Changing it means re-embedding every chunk.
-EMBEDDING_MODEL: str = "ibm/granite-embedding-278m-multilingual"
+# Embeddings for chunk summaries and questions come from the Space below, which
+# runs ibm-granite/granite-embedding-278m-multilingual (src/models/embed.py):
+# 768 numbers per text, inputs cut at 512 tokens. Changing the model means
+# re-embedding every chunk.
+EMBEDDING_SPACE_URL: str = os.getenv("EMBEDDING_SPACE_URL", "https://mokshmannu-granite-embed.hf.space")
+# Texts per call during ingestion; a question is always one text.
+EMBEDDING_BATCH_SIZE: int = int(os.getenv("EMBEDDING_BATCH_SIZE", "32"))
+# Seconds one call may take. A Space asleep after 48 idle hours needs a minute
+# or two to start, and the first question after that waits for it.
+EMBEDDING_TIMEOUT_SECONDS: float = float(os.getenv("EMBEDDING_TIMEOUT_SECONDS", "180"))
 # The model's output size: chunks.embedding is a vector of this many numbers
 # (src/db/schema.py). A model of another size needs a migration for that
 # column as well as re-embedding every chunk.
 EMBEDDING_DIMENSIONS: int = 768
-# The model's context limit; longer inputs are truncated by watsonx.
-EMBEDDING_MAX_INPUT_TOKENS: int = 512
 # Default provider and model for answers. Both must be listed in
 # config/providers.py; the API key is GEMINI_API_KEY.
 GENERATION_PROVIDER: str = "gemini"
@@ -137,7 +141,7 @@ QUERY_UNLIMITED_USERS: frozenset[str] = frozenset(
 )
 # Burst limits, as token buckets: a bucket holds BURST requests and gets one
 # back every REFILL_SECONDS. Questions are counted per signed-in user, and
-# retrieval (which calls watsonx for every question) per visitor IP address.
+# retrieval (which calls the embedding Space for every question) per visitor IP address.
 QUERY_BURST: int = int(os.getenv("QUERY_BURST", "3"))
 QUERY_REFILL_SECONDS: float = float(os.getenv("QUERY_REFILL_SECONDS", "20"))
 RETRIEVE_BURST: int = int(os.getenv("RETRIEVE_BURST", "10"))
@@ -206,7 +210,7 @@ SUMMARY_MODEL: str = os.getenv("SUMMARY_MODEL", "mlx-community/Qwen3.5-4B-MLX-4b
 # the OpenAI client still needs a non-empty value.
 SUMMARY_API_KEY: str = os.getenv("MLX_VLM_SERVER_API_KEY", "local")
 SUMMARY_TEMPERATURE: float = float(os.getenv("SUMMARY_TEMPERATURE", "0.0"))
-# The embedder reads only the first EMBEDDING_MAX_INPUT_TOKENS (512) of a
+# The embedding model reads only the first 512 tokens of a
 # summary, so a longer one costs generation time and is never searched.
 SUMMARY_MAX_TOKENS: int = int(os.getenv("SUMMARY_MAX_TOKENS", "512"))
 # Seconds one summary call may take before it is retried. A 4B model on a

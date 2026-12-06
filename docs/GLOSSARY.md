@@ -4,7 +4,7 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 ## Retrieval and embeddings
 
-**Embedding.** A list of numbers (here 768) that represents the meaning of a piece of text. Texts with similar meaning get vectors that point in similar directions. Here: `src/models/embed.py`, watsonx Granite.
+**Embedding.** A list of numbers (here 768) that represents the meaning of a piece of text. Texts with similar meaning get vectors that point in similar directions. Here: `src/models/embed.py`, IBM Granite 278M on our Hugging Face Space.
 
 **Cosine similarity.** How close two embeddings are, measured by the angle between them: 1 means the same direction, 0 means unrelated. pgvector ranks chunks by it here (`<=>` is cosine distance, 1 minus the similarity), as Chroma did before.
 

@@ -92,7 +92,7 @@ config/settings.py      every tunable and environment variable
 config/providers.py     catalogue of LLM providers and models the query llm object accepts
 src/chunk.py            Chunk: the typed chunk ingestion and every query step pass (no LangChain Document)
 src/models/             the model clients
-  embed.py                the one embedding factory (IBM watsonx Granite, 768 dims)
+  embed.py                the one embedding client (IBM Granite 278M on our Hugging Face Space, 768 dims)
   llm.py                  the one chat model factory: catalogue entry -> LangChain client; default_llm
 src/ingestion/          offline pipeline: PDF -> elements -> chunks -> summaries -> Postgres
   extract.py              unstructured partition_pdf (hi_res, tables, images); drops headers, footers, logos
@@ -156,7 +156,7 @@ Data flow at a glance:
 
 ```
 Ingestion (offline):  PDF -> partition_pdf -> chunk_by_title -> vision summary per chunk
-                      -> embed summary (watsonx) -> Postgres rows (summary, vector(768),
+                      -> embed summary (HF Space) -> Postgres rows (summary, vector(768),
                       raw_text, tables_html, figure paths; Postgres derives search_words) + figure files on disk
 Query (online):       question -> embed -> pgvector nearest 50 + BM25 best 50 -> RRF -> top 5 rows as Chunks
                       -> multimodal prompt -> Gemini -> answer
@@ -198,7 +198,7 @@ Notes:
 
 ## Environment variables
 
-`GEMINI_API_KEY`, `WATSONX_API_KEY`, `WATSONX_PROJECT_ID`, `WATSONX_URL`, `DATABASE_URL` (Neon, pooled), `DATABASE_URL_DIRECT` (Neon, direct; migrations and bulk copies), `PRODUCTION_DATABASE_URL_DIRECT` (read only by `scripts/copy_document.py`), `API_BASE_URL`, `GENERATION_MAX_TOKENS`, the sign-in settings (`CLERK_ISSUER`, `CLERK_AUTHORIZED_PARTIES`, `QUERY_UNLIMITED_USERS`; the site's own Clerk keys are in `frontend/README.md`), the request limits (`QUERY_DAILY_TOKENS`, `QUERY_TOKEN_RESERVE`, `QUERY_BURST`, `QUERY_REFILL_SECONDS`, `RETRIEVE_BURST`, `RETRIEVE_REFILL_SECONDS`, `SERVER_KEY_MAX_TOP_K`, `SERVER_KEY_MAX_IMAGES`, the guest limits `GUEST_QUESTIONS_PER_BROWSER`, `GUEST_QUESTIONS_PER_IP`, `GUEST_MAX_QUESTION_CHARS`, `GUEST_MAX_TOP_K`, `GUEST_MAX_IMAGES`, and `RAG_PROXY_SECRET`, shared with the site), the object storage for the original PDFs (`STORAGE_ENDPOINT`, `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY`, `STORAGE_BUCKET`), and the LangSmith variables (`LANGSMITH_API_KEY`, `LANGSMITH_TRACING`, `LANGSMITH_PROJECT`). See `config/settings.py` for defaults. The langsmith library reads the LangSmith variables itself (`config/settings.py` only loads `.env`); `LANGSMITH_TRACING=true` turns tracing on.
+`GEMINI_API_KEY`, `HF_TOKEN` (the account that owns the private embedding Space), `DATABASE_URL` (Neon, pooled), `DATABASE_URL_DIRECT` (Neon, direct; migrations and bulk copies), `PRODUCTION_DATABASE_URL_DIRECT` (read only by `scripts/copy_document.py`), `API_BASE_URL`, `GENERATION_MAX_TOKENS`, the sign-in settings (`CLERK_ISSUER`, `CLERK_AUTHORIZED_PARTIES`, `QUERY_UNLIMITED_USERS`; the site's own Clerk keys are in `frontend/README.md`), the request limits (`QUERY_DAILY_TOKENS`, `QUERY_TOKEN_RESERVE`, `QUERY_BURST`, `QUERY_REFILL_SECONDS`, `RETRIEVE_BURST`, `RETRIEVE_REFILL_SECONDS`, `SERVER_KEY_MAX_TOP_K`, `SERVER_KEY_MAX_IMAGES`, the guest limits `GUEST_QUESTIONS_PER_BROWSER`, `GUEST_QUESTIONS_PER_IP`, `GUEST_MAX_QUESTION_CHARS`, `GUEST_MAX_TOP_K`, `GUEST_MAX_IMAGES`, and `RAG_PROXY_SECRET`, shared with the site), the object storage for the original PDFs (`STORAGE_ENDPOINT`, `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY`, `STORAGE_BUCKET`), and the LangSmith variables (`LANGSMITH_API_KEY`, `LANGSMITH_TRACING`, `LANGSMITH_PROJECT`). See `config/settings.py` for defaults. The langsmith library reads the LangSmith variables itself (`config/settings.py` only loads `.env`); `LANGSMITH_TRACING=true` turns tracing on.
 
 Ingestion summaries: the local `mlx_vlm.server` at `SUMMARY_BASE_URL`, and the `SUMMARY_*` tunables; see the ingestion section of `CONTRIBUTING.md`.
 
@@ -222,7 +222,7 @@ Recorded so no agent re-opens them. Dates are when the owner decided.
   - extraction: local unstructured hi_res in development, Unstructured's hosted Parse API in production, switched by one environment variable; free Render or Railway tiers cannot run hi_res;
   - chunking: by title only;
   - enrichment: keep the existing summaries; research a hosted multimodal model that takes 5 to 6 images per call, a local vision model (framework and model), and multi-vector embeddings;
-  - embeddings: watsonx Granite 278M; no local sentence-transformers;
+  - embeddings: Granite 278M (watsonx until 2026-12-06, then our Hugging Face Space); no local sentence-transformers in the API image;
   - retrieval: hybrid search once on Postgres; metadata filtering by document and document type still to design;
   - generation: Gemini Flash-Lite stays the default;
   - frontend: React with TypeScript in a later phase; Next.js or Vite decided then;
@@ -247,6 +247,7 @@ Recorded so no agent re-opens them. Dates are when the owner decided.
 - 2026-12-05: **One dependency list.** `pyproject.toml`'s main `dependencies` are exactly the API image's packages, and `api/requirements.txt` is their export from `uv.lock` (`api/constraints.txt` is gone, so there is no hand-kept second list). `unstructured[pdf]` is the `ingest` extra (`uv sync --extra ingest`) and `alembic` a dev dependency, so CI installs with a plain `uv sync --frozen` and no skip list for torch and CUDA; `src/ingestion/extract.py` imports `partition_pdf` inside its function for the same reason. CI's image job now also imports the app inside the built image, because a build succeeds even when a package the app imports is missing.
 - 2026-12-05: **Exports carry what people call a document.** Each `exports/<source>.json` is now `{"document": {name, maker, literature}, "chunks": [...]}`, so a database rebuilt from `exports/` keeps the names migration 0006 had written only into the existing database. `scripts.ingest --name --maker --literature` writes them into a PDF's new export, and for an existing export replaces its values and saves them back once stored. The six exports were converted mechanically with the `dev` values; their chunks are unchanged.
 - 2026-12-05: **MMR leaves the API.** The backend ships one search, hybrid: `RETRIEVAL_SEARCH_TYPE`, `RETRIEVAL_FETCH_K` and `RETRIEVAL_LAMBDA_MULT` are gone, and `search_postgres` takes no search type. MMR stays in the evaluation as its own search, `evals/shared/mmr_search.py` (`python -m evals.pipeline --search mmr`), on the same nearest-chunk query, so its results keep their folder (`<model>-live-mmr`) and can be re-run; the evaluation's pool size is `POOL_K` (20) in `evals/shared/corpus_search.py`. The 2026-12-04 entry above is superseded on this point.
+- 2026-12-06: **Embeddings move from watsonx to our Hugging Face Space, same model.** The watsonx free tier ended, and no card goes on any provider. `ibm-granite/granite-embedding-278m-multilingual` now runs in the private Space `mokshmannu/granite-embed` (Gradio on ZeroGPU, the free hardware: sentence-transformers, first-token vector scaled to length 1, inputs cut at 512 tokens). `src/models/embed.py:SpaceEmbeddings` calls it over HTTP with `httpx` (a Gradio call is a POST that queues the job, then a GET that streams its result) and keeps LangChain's `embed_documents`/`embed_query`, so no caller changed. Its vectors match the stored ones (cosine 0.999982 or more on 20 chunks from all six documents), so nothing was re-embedded. `HF_TOKEN` must belong to the account that owns the Space; any other token gets 404. `WATSONX_*`, `EMBEDDING_MODEL`, `EMBEDDING_MAX_INPUT_TOKENS` and `langchain-ibm` are gone; `httpx` moved into the main dependencies. Costs accepted: the Space sleeps after 48 idle hours, a daily free GPU allowance, and a free tier Hugging Face can change. Options in `docs/TRADEOFFS.md`, section 4.
 
 ## Checkpoints for the current phase
 

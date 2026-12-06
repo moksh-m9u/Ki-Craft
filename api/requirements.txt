@@ -20,13 +20,10 @@ botocore==1.44.18
     # via
     #   boto3
     #   s3transfer
-cachetools==8.0.0 ; python_full_version < '3.15'
-    # via ibm-watsonx-ai
 certifi==2026.10.23
     # via
     #   httpcore
     #   httpx
-    #   ibm-watsonx-ai
     #   langchain-core
     #   langchain-openai
     #   requests
@@ -65,8 +62,8 @@ httptools==0.9.0
     # via uvicorn
 httpx==0.28.1
     # via
-    #   ibm-watsonx-ai
     #   langchain-core
+    #   multimodal-rag
 httpx2==2.16.0
     # via
     #   google-genai
@@ -74,16 +71,6 @@ httpx2==2.16.0
     #   openai
 httpx2-jsfetch==1.0 ; sys_platform == 'emscripten'
     # via httpx2
-ibm-cos-sdk==2.14.3 ; python_full_version < '3.15'
-    # via ibm-watsonx-ai
-ibm-cos-sdk-core==2.14.3 ; python_full_version < '3.15'
-    # via
-    #   ibm-cos-sdk
-    #   ibm-cos-sdk-s3transfer
-ibm-cos-sdk-s3transfer==2.14.3 ; python_full_version < '3.15'
-    # via ibm-cos-sdk
-ibm-watsonx-ai==1.9.1 ; python_full_version < '3.15'
-    # via langchain-ibm
 idna==3.20
     # via
     #   anyio
@@ -96,10 +83,6 @@ jmespath==1.0.1
     # via
     #   boto3
     #   botocore
-    #   ibm-cos-sdk
-    #   ibm-cos-sdk-core
-json-repair==0.64.9
-    # via langchain-ibm
 jsonpatch==1.47
     # via langchain-core
 jsonpointer==3.12
@@ -107,12 +90,9 @@ jsonpointer==3.12
 langchain-core==1.8.1
     # via
     #   langchain-google-genai
-    #   langchain-ibm
     #   langchain-openai
     #   multimodal-rag
 langchain-google-genai==4.5.0
-    # via multimodal-rag
-langchain-ibm==1.1.2
     # via multimodal-rag
 langchain-openai==1.8.0
     # via multimodal-rag
@@ -122,10 +102,6 @@ langsmith==0.14.17
     # via
     #   langchain-core
     #   multimodal-rag
-lomond==0.3.3 ; python_full_version < '3.15'
-    # via ibm-watsonx-ai
-numpy==2.5.5 ; python_full_version < '3.15'
-    # via pandas
 openai==3.51.0
     # via langchain-openai
 opentelemetry-api==1.45.2
@@ -134,11 +110,8 @@ orjson==3.13.0 ; platform_python_implementation != 'PyPy'
     # via langsmith
 packaging==26.3
     # via
-    #   ibm-watsonx-ai
     #   langchain-core
     #   langsmith
-pandas==2.3.3 ; python_full_version < '3.15'
-    # via ibm-watsonx-ai
 pgvector==0.5.1
     # via multimodal-rag
 psycopg==3.3.9
@@ -165,16 +138,11 @@ pydantic-core==2.50.4
 pyjwt==2.15.1
     # via multimodal-rag
 python-dateutil==2.9.0.post0
-    # via
-    #   botocore
-    #   ibm-cos-sdk-core
-    #   pandas
+    # via botocore
 python-dotenv==1.2.4
     # via
     #   multimodal-rag
     #   uvicorn
-pytz==2026.6 ; python_full_version < '3.15'
-    # via pandas
 pyyaml==6.0.3
     # via
     #   langchain-core
@@ -185,8 +153,6 @@ requests==2.34.2
     # via
     #   google-auth
     #   google-genai
-    #   ibm-cos-sdk-core
-    #   ibm-watsonx-ai
     #   langsmith
     #   requests-toolbelt
     #   tiktoken
@@ -195,9 +161,7 @@ requests-toolbelt==1.0.0
 s3transfer==0.19.3
     # via boto3
 six==1.17.0
-    # via
-    #   lomond
-    #   python-dateutil
+    # via python-dateutil
 sniffio==1.3.1
     # via
     #   google-genai
@@ -207,8 +171,6 @@ sqlalchemy==2.1.8
     # via multimodal-rag
 starlette==1.10.0
     # via fastapi
-tabulate==0.10.0 ; python_full_version < '3.15'
-    # via ibm-watsonx-ai
 tenacity==9.1.4
     # via
     #   google-genai
@@ -237,15 +199,11 @@ typing-inspection==0.4.5
     # via
     #   fastapi
     #   pydantic
-tzdata==2026.6 ; python_full_version < '3.15' or sys_platform == 'win32'
-    # via
-    #   pandas
-    #   psycopg
+tzdata==2026.6 ; sys_platform == 'win32'
+    # via psycopg
 urllib3==2.8.0
     # via
     #   botocore
-    #   ibm-cos-sdk-core
-    #   ibm-watsonx-ai
     #   requests
 uuid-utils==0.19.0
     # via

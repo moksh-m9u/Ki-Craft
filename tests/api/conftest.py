@@ -54,7 +54,7 @@ def backend(monkeypatch, tmp_path) -> FakeBackend:
     monkeypatch.setattr(src.db.connection, "create_engine", forbidden("create_engine"))
     monkeypatch.setattr(src.models.llm, "ChatGoogleGenerativeAI", fake.make_llm)
     monkeypatch.setattr(src.models.llm, "ChatOpenAI", fake.make_llm)
-    monkeypatch.setattr(src.models.embed, "WatsonxEmbeddings", forbidden("WatsonxEmbeddings"))
+    monkeypatch.setattr(src.models.embed, "SpaceEmbeddings", forbidden("SpaceEmbeddings"))
 
     # A process-wide switch: it also reaches the threads TestClient and
     # asyncio.to_thread run the app in, which a context manager would not.

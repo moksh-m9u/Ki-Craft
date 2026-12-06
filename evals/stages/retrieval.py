@@ -8,7 +8,7 @@ picks from the nearest chunks, it is those nearest chunks. Nothing is scored her
 ``evals/graders/code/retrieval.py``.
 
 It reads the ``dev`` database and no chat model. Question embeddings come
-from ``evals/cache/vectors.json`` (``embed_all``), so watsonx is called only
+from ``evals/cache/vectors.json`` (``embed_all``), so the embedding Space is called only
 for a question whose wording is new. It is cheap, so every run records it
 afresh.
 """

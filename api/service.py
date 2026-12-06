@@ -2,8 +2,8 @@
 
 Wraps the retrieval stack (``src.retrieval``) and the corpus reads
 (``src/db/browse.py``) behind one service that connects on first use, so
-endpoints stay thin. It holds the two heavy objects, created once: the watsonx
-embedding client and the Postgres engine (a connection pool to Neon). It
+endpoints stay thin. It holds the two heavy objects, created once: the embedding
+client and the Postgres engine (a connection pool to Neon). It
 returns project objects (``Chunk``, ``PromptFigure``, ``DocumentSummary``);
 the routers turn them into response bodies with ``api/responses.py``. All
 blocking work (SQL, embedding calls, LLM calls) runs in a worker thread via

@@ -15,7 +15,7 @@ A chosen option is not frozen. When an agent works on that area it should still 
 
 ## The system in one paragraph
 
-Ingestion is offline. A PDF is partitioned into elements (text, tables, images) by `unstructured`. The elements are grouped into chunks by section title, and a vision LLM writes one searchable summary per chunk. Only the summary is embedded (IBM watsonx Granite, 768 dimensions) and stored in Postgres with pgvector (Chroma until 2026-11-23). The original text, the tables (as HTML) and the figure paths are stored in the same rows; the figure files stay on disk.
+Ingestion is offline. A PDF is partitioned into elements (text, tables, images) by `unstructured`. The elements are grouped into chunks by section title, and a vision LLM writes one searchable summary per chunk. Only the summary is embedded (IBM Granite 278M on our Hugging Face Space, 768 dimensions) and stored in Postgres with pgvector (Chroma until 2026-11-23). The original text, the tables (as HTML) and the figure paths are stored in the same rows; the figure files stay on disk.
 
 At query time the question is embedded, and hybrid search returns 5 chunks: Postgres ranks every chunk by embedding similarity (pgvector) and by BM25 keyword score, and the two rankings are merged with Reciprocal Rank Fusion. Until 2026-12-03 it was MMR over the 20 nearest by cosine distance. The original text, tables, and images are read back with them and sent to Gemini as a multimodal prompt. FastAPI serves this as `/v1/retrieve`, `/v1/query` (an optional `llm` object picks the model), and `/v1/query/stream` (SSE), and the Next.js site in `frontend/` is the UI.
 
@@ -76,7 +76,7 @@ What this means:
 | Page-level | Matches how engineers cite datasheets; pairs naturally with page images | A page mixes unrelated topics; weaker matching |
 | Element-level plus parent retrieval | Small units for matching, the whole section for the answer | More moving parts to explain |
 
-There is an interaction with embeddings: the watsonx model accepts only 512 tokens, roughly 2,000 characters. 45 of the 270 summaries (about 17 percent) are longer than 2,000 characters and are silently truncated. An earlier count of 39 of 312 included the TLV1117 chunks twice and left out LM555. Either chunks and summaries must be shorter, or the embedding model needs a longer context.
+There is an interaction with embeddings: the embedding model accepts only 512 tokens, roughly 2,000 characters. 45 of the 270 summaries (about 17 percent) are longer than 2,000 characters and are silently truncated. An earlier count of 39 of 312 included the TLV1117 chunks twice and left out LM555. Either chunks and summaries must be shorter, or the embedding model needs a longer context.
 
 **How to defend it:** "Datasheets are organised by section, and a question usually targets one section, so title-based chunking matches the structure. Fixed-size chunking would split electrical characteristics tables. I measured that about 17 percent of summaries exceed the embedding limit, so the next step is capping summary length."
 
@@ -163,11 +163,12 @@ The summarizer is needed only for **new** documents. The existing summaries are 
 
 ## 4. Embeddings
 
-**Today:** `ibm/granite-embedding-278m-multilingual` on watsonx.ai (eu-de), 768 dimensions, 512-token input with truncation (`src/models/embed.py`). It replaced a local 384-dimension Hugging Face model.
+**Today:** `ibm-granite/granite-embedding-278m-multilingual`, 768 dimensions, 512-token input with truncation, served by our own private Hugging Face Space on free ZeroGPU hardware (`src/models/embed.py`, `EMBEDDING_SPACE_URL`). It replaced a local 384-dimension Hugging Face model; until 2026-12-06 the same model ran on watsonx.ai (eu-de).
 
 | Option | Strengths | Weaknesses |
 |---|---|---|
-| watsonx Granite 278M (current, chosen) | No model in the API image; small and fast; multilingual | 512-token limit; a network call per query; a cloud account dependency |
+| Granite 278M on our Hugging Face Space (current, chosen) | Same model and vectors as watsonx; free, no card; no model in the API image | Sleeps after 48 idle hours (the next question waits a minute or two); a daily free GPU allowance; Hugging Face can change the free tier |
+| watsonx Granite 278M (until 2026-12-06) | Managed API; no model in the API image; multilingual | The free tier ended; continuing needs a card on file |
 | Local sentence-transformers (bge-small, e5) (not pursued) | No network, free | Brings torch into the image (about 2 GB); CPU latency |
 | OpenAI text-embedding-3, Gemini embedding | Long context (8k tokens), strong quality | Cost; another vendor |
 | Domain fine-tuned embedder | Best for part numbers and units | Needs training data we do not have yet |
@@ -180,7 +181,9 @@ A known weakness of every dense embedder: part numbers (`LM2596S-5.0`) and exact
 
 **Owner (2026-11-13):** keep watsonx Granite 278M. A local sentence-transformers model is not pursued, because it would put torch back into the API image.
 
-**Status:** keep. Torch and transformers were removed from the image (Checkpoint 1, done).
+**Owner (2026-12-06):** the watsonx free tier ended and no card goes on any provider, so the same model moved to a private Hugging Face Space (Gradio on ZeroGPU, the free hardware; Docker and CPU Basic Spaces are paid). OpenRouter does not host the model, and Hugging Face's hosted inference has no free credit for free accounts. The Space's vectors were checked against 20 stored ones from all six documents: cosine similarity 0.999982 or more, so nothing was re-embedded.
+
+**Status:** keep the model. Torch and transformers were removed from the image (Checkpoint 1, done); they run in the Space instead.
 
 ## 5. Vector store
 
@@ -475,7 +478,7 @@ LangSmith is good for inspecting single requests. It does not replace an evaluat
 
 **Today:** a Docker image on Render (on Railway until 2026-11) holding the API code and the figure files in `dbv2/images`. The data lives in Postgres on Neon, reached with `DATABASE_URL`. Vercel hosts the UI (the Next.js site).
 
-Until 2026-11-13 the image also installed CPU torch, transformers, and the OpenCV system libraries. They were left over from the local embedding model. Embeddings are now a watsonx.ai API call and nothing in the backend imports any of them, so they were removed.
+Until 2026-11-13 the image also installed CPU torch, transformers, and the OpenCV system libraries. They were left over from the local embedding model. Embeddings are now an API call (watsonx.ai until December 2026, our Hugging Face Space since) and nothing in the backend imports any of them, so they were removed.
 
 After the migration the API container becomes stateless: vectors and data live in Postgres, so the API can be rebuilt or scaled freely.
 
@@ -634,7 +637,7 @@ Sign-in is Google only: no passwords to store or reset, and one Google account i
 | Where | Key | Limit | Why |
 |---|---|---|---|
 | `POST /v1/query`, `/v1/query/stream` | Clerk user id | 3 at once, one more every 20 s | A model call per request; signed in, so the user is the fair key. Own-key questions are included: retrieval still runs on the server |
-| `POST /v1/retrieve` | Visitor IP address | 10 at once, one a second | Needs no sign-in, but calls watsonx to embed every question |
+| `POST /v1/retrieve` | Visitor IP address | 10 at once, one a second | Needs no sign-in, but calls the embedding Space for every question |
 | Documents, chunks, figures, providers | none | none | Cheap database reads; a global per-IP limit was considered and not added |
 | `/`, `/health` | none | none | Uptime probes and Render's health check |
 

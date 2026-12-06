@@ -15,7 +15,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # Backend-only dependencies (ingestion libs stay out of the image).
-# Embeddings are a watsonx.ai API call, so no ML framework runs in this image.
+# Embeddings are an HTTP call to our Hugging Face Space, so no ML framework runs in this image.
 # Copy requirements first so layer caching kicks in on code-only changes.
 # requirements.txt is uv.lock's pinned export of pyproject.toml's main
 # dependency list, so the image runs the versions the tests ran, not whatever

@@ -11,7 +11,7 @@ questions or a changed corpus, and the judge runs only on new answers.
 
 What each stage costs:
 
-* ``retrieval``: reads the ``dev`` database; watsonx only for new question wordings.
+* ``retrieval``: reads the ``dev`` database; the embedding Space only for new question wordings.
 * ``answers``: Gemini, one call per question without a current answer, 15 a minute.
 * ``grade``: code graders, free; the local MLX judge only for answers not judged yet.
 * ``report``: nothing; compares with ``--baseline`` when given.

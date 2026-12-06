@@ -16,7 +16,8 @@ dependencies = [
     "langchain-core>=0.3",
     "langchain-google-genai>=2.0",
     "langchain-openai>=0.3",
-    "langchain-ibm>=1.1",
+    # Calls the embedding Space (src/models/embed.py).
+    "httpx>=0.27",
     # Postgres: SQLAlchemy Core builds the queries, psycopg 3 is the driver,
     # pgvector adds the vector column type (it brings numpy, used by MMR).
     "sqlalchemy>=2.0",
@@ -35,8 +36,6 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest>=8.0",
-    # FastAPI's TestClient (tests/api/) is built on httpx.
-    "httpx>=0.27",
     "streamlit>=1.40",
     # Migrations run from a developer machine, never from the image.
     "alembic>=1.14",
@@ -65,7 +64,7 @@ testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-q"
 markers = [
-    "live: calls the real store, watsonx, and Gemini; skipped unless run with -m live",
+    "live: calls the real store, the embedding Space, and Gemini; skipped unless run with -m live",
 ]
 # langsmith 0.14's own langsmith/wrappers/__init__.py imports its deprecated
 # _openai_agents module, which warns on every import of wrap_openai
