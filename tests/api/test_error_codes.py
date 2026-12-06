@@ -33,7 +33,7 @@ SITE_ONLY_CODES = {"connection_lost"}
 
 # Samples of every error a handler is registered for, covering each code it can send.
 SAMPLES: dict[type[BaseException], list[BaseException]] = {
-    HTTPException: [HTTPException(status) for status in (404, 405, 503, 418)],
+    HTTPException: [HTTPException(status) for status in (404, 405, 409, 503, 418)],
     RequestValidationError: [RequestValidationError([])],
     SignInRequiredError: [SignInRequiredError("no token")],
     SignInUnavailableError: [SignInUnavailableError("no keys")],

@@ -138,6 +138,8 @@ Plain-language explanations of the technical terms used in this repository. Each
 
 **Foreign key and ON DELETE CASCADE.** A foreign key says a column must hold the id of a row in another table (`chunks.document_id` points at `documents.id`). `ON DELETE CASCADE` makes deleting that row also delete the rows that point at it, so deleting a document removes its chunks and their figure rows.
 
+**Advisory lock.** A lock on a number the application chooses, not on a table or row; Postgres only makes sure one transaction at a time holds it. `pg_advisory_xact_lock(n)` waits until it is free and releases it when the transaction ends, so it also works through a transaction pooler. Saving a chat's first question holds one keyed by the owner while it counts their chats, so two first questions sent at once cannot both pass the chat limit (`src/db/chats.py:save_turn`).
+
 **Prepared statement.** A query the server parses once and runs many times. psycopg 3 prepares repeated queries automatically, but a transaction pooler such as PgBouncer may run the next transaction on another server connection that never saw it, so `create_db_engine` turns this off (`prepare_threshold=None`).
 
 **Neon branch.** A copy of a Neon database that shares storage with its parent until either changes, so it is created instantly. Here `dev` is where migrations, live checks and ingestion changes are tried; `production` is what the deployed API reads.

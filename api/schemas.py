@@ -8,6 +8,7 @@ request-body examples live with the routes, in ``api/openapi_examples.py``.
 from __future__ import annotations
 
 from datetime import datetime
+from uuid import UUID
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
@@ -417,3 +418,53 @@ class AllowanceResponse(BaseModel):
             }
         }
     )
+
+
+class ChatTurnError(BaseModel):
+    """Why a saved question failed, as the site showed it."""
+
+    status: int = Field(..., ge=0, le=599, description="The HTTP status, or 0 when no response arrived.", examples=[502])
+    code: str | None = Field(None, max_length=64, description="The error's `code`, when it had one.", examples=["provider_unavailable"])
+    message: str = Field(..., max_length=2000, description="The message shown for it.")
+
+
+class ChatTurnBody(BaseModel):
+    """One question of a chat once it has ended, with what the site received for it."""
+
+    question: str = Field(..., min_length=1, max_length=QUESTION_MAX_CHARS, description="What was asked.")
+    mode: Literal["answer", "retrieve"] = Field(..., description="`answer` (chunks, then a written answer) or `retrieve` (chunks only).")
+    stage: Literal["complete", "stopped", "error"] = Field(
+        ..., description="How it ended; a question still being answered is not saved."
+    )
+    text: str = Field("", description="The answer as far as it was written.")
+    retrieval: RetrieveResponse | None = Field(None, description="The retrieved chunks, as `/v1/retrieve` or the stream's `retrieval` event sent them.")
+    answer: AnswerPayload | None = Field(None, description="The finished answer, as the stream's `done` event sent it.")
+    error: ChatTurnError | None = Field(None, description="Why it failed; null unless `stage` is `error`.")
+    seconds: float | None = Field(None, ge=0, description="Seconds from asking to the end.")
+
+
+class ChatTurnPayload(ChatTurnBody):
+    """A saved question and its place in the chat."""
+
+    position: int = Field(..., ge=0, description="0 for the chat's first question, then 1, 2, ...")
+
+
+class ChatSummaryPayload(BaseModel):
+    """One entry of the chat list."""
+
+    id: UUID = Field(..., description="The chat's id, chosen by the client when the chat started.")
+    title: str = Field(..., description="Its first saved question, shortened to one line.")
+    updated_at: datetime = Field(..., description="When a question was last saved into it.")
+
+
+class ChatList(BaseModel):
+    """The caller's saved chats."""
+
+    items: list[ChatSummaryPayload] = Field(..., description="The chats, most recently used first.")
+    total: int = Field(..., description="Number of chats.")
+
+
+class ChatPayload(ChatSummaryPayload):
+    """A whole saved chat."""
+
+    turns: list[ChatTurnPayload] = Field(..., description="Its questions in the order they were asked.")

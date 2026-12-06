@@ -32,6 +32,10 @@ supporting evidence: the exact document chunks, their tables, and their figures.
 | `/v1/providers` | GET | The providers and models the `llm` object accepts | `ProviderList` |
 | `/v1/allowance` | GET | What the caller has left to ask today, and the largest question they may send | `{kind, percent_left, questions_left, resets_at, max_question_chars, max_top_k, max_images}` |
 | `/v1/documents` | GET | List the indexed documents | `DocumentList` |
+| `/v1/chats` | GET | The caller's saved chats, most recently used first | `ChatList` |
+| `/v1/chats/{chat_id}` | GET | One saved chat with its questions, chunks and answers | `ChatPayload` |
+| `/v1/chats/{chat_id}/turns/{position}` | PUT | Save a question that has ended; creates the chat when the id is new | 204, no body |
+| `/v1/chats/{chat_id}` | DELETE | Delete a saved chat and its questions | 204, no body |
 | `/v1/documents/{document_id}/chunks` | GET | One page of a document's chunks, in reading order | `ChunkPage` |
 | `/v1/documents/{document_id}/pdf` | GET | Redirect (302) to the document's original PDF, to draw `regions` on its pages | a signed storage link |
 | `/docs` | GET | Swagger UI (try-it-out docs) | HTML |
@@ -52,13 +56,15 @@ does not change, so branch on `code`, never on the wording.
 | Status | Meaning | `code` | Example `detail` |
 |---|---|---|---|
 | `401` | The query routes got an invalid session token, or none from a caller the site's proxy did not vouch for, or a guest has used their free questions (2 per browser, 10 per network a day). `detail` is written for the visitor | `sign_in_required` | `"Sign in to ask a question."`, `"You have asked your 2 free questions. Sign in to keep asking."` |
+| `409` | Saving the first question of a new chat when the caller already keeps 100 chats. Delete one first | `chat_limit_reached` | `"You can keep 100 chats. Delete one to start another."` |
 | `422` | The body is invalid (FastAPI's own check, `detail` is a list of `{type, loc, msg}`; the rejected value is never echoed, so an `llm.api_key` cannot come back in it), or `llm` named a provider or model that is not in the catalogue, or a question without `llm` asked for more than the server's model answers with (`top_k` above 10, `max_images` 0 or above 5) | `invalid_request`, `unknown_model`, `request_too_large` | `"Model gpt-9 not found for provider openai"`, `"top_k can be at most 10 with the server's model; use your own API key for more."` |
 | `429` | A burst limit (a few questions or retrievals at once) or a member's daily answer budget. `Retry-After` gives the seconds to wait; the budget resets at 00:00 UTC | `rate_limited`, `daily_budget_spent` | `"Too many questions in a short time. Try again in 7 seconds."`, `"You have used today's answers. They come back at 00:00 UTC, or ask with your own API key in Settings."` |
 | `500` | Unexpected server error; the real message is only in the server log | `internal_error` | `"Internal server error"` |
 | `502` | The model provider failed, or it returned no answer text. The provider's own message stays in the server log; `detail` names only the kind of failure: rate limit or quota (429), rejected key, unavailable (503), timeout, or other | `provider_rate_limited`, `provider_key_rejected`, `provider_unavailable`, `provider_timeout`, `output_budget_spent`, `empty_answer`, `provider_failed` | `"The model provider refused the request: rate limit or quota exceeded (429)."`, `"The model provider rejected the API key."`, or `"The model used its whole output budget (512 tokens, reasoning included) before writing any answer text. Raise max_tokens and try again."` |
 | `503` | The database could not be reached, at startup or during the request (the network went away, Neon closed the connection). The reason, which can name the database host, stays in the server log. Safe to retry | `database_unavailable` (also `sign_in_unavailable` when Clerk's keys cannot be read) | `"Database unavailable; try again shortly."` |
 
-An unknown document, figure or path is `404` with `code: "not_found"`; the PDF
+An unknown document, figure, chat or path is `404` with `code: "not_found"`
+(another caller's chat answers the same as a missing one); the PDF
 route on a server without storage settings is `503` with `code: "unavailable"`.
 
 **Who may ask.** A signed-in member (Clerk session token in `Authorization:
@@ -343,6 +349,56 @@ site's origins (`https://kicraft.vercel.app`, `http://localhost:3000` and
 **404**; a server without storage settings answers **503**. The PDFs belong to
 their publishers (see `data/README.md`), so show the publisher next to the
 document.
+
+### Saved chats
+
+The site keeps each visitor's chats in Postgres so they survive a reload and
+can be reopened on another device. A chat is **history, not memory**: the query
+routes never read it, and every question is still answered on its own.
+
+**Whose chats.** The chat routes take the same `Authorization: Bearer` token as
+the query routes; a member's chats belong to their Clerk user id. Without a
+token, a guest vouched for by the site's proxy keeps chats under that browser's
+id, so they last until the cookie is cleared and do not move to an account
+after sign-in. Anyone else gets **401** (`"Sign in to keep your chats."`). With
+sign-in off (local development) every caller shares one owner.
+
+**Saving.** The client picks a new chat's id (a random UUID) and saves each
+question once it has ended, with
+`PUT /v1/chats/{chat_id}/turns/{position}` and this body:
+
+```json
+{
+  "question": "What is the LM317 dropout voltage?",
+  "mode": "answer",
+  "stage": "complete",
+  "text": "About 2 V [C1].",
+  "retrieval": { "query": "...", "num_chunks": 5, "chunks": [ ... ] },
+  "answer": { "answer": "...", "figures": [ ... ], "citations": { ... } },
+  "error": null,
+  "seconds": 3.2
+}
+```
+
+- `retrieval` is the `RetrieveResponse` (`/v1/retrieve`, or the stream's
+  `retrieval` event) and `answer` the stream's `done` event, exactly as
+  received, so a reopened chat shows the same chunks, citations and figures
+  even after its documents are ingested again. Either may be `null` when the
+  question ended before it arrived.
+- `stage` is `complete`, `stopped` or `error`; a question still being answered
+  is refused with **422**. `error` is `{status, code, message}` for a failed one.
+- `position` counts from 0. The first save creates the chat, titled by its
+  question. Saving a position again replaces it, which is how "Ask again" works.
+- Limits: 100 chats per caller (**409** `chat_limit_reached` for one more), 100
+  questions per chat (positions 0 to 99), 512 KB per body (**422**
+  `request_too_large`), and a burst limit on saves (**429**), counted per
+  member or, for guests, per network.
+
+**Reading.** `GET /v1/chats` returns `{items: [{id, title, updated_at}], total}`,
+most recently used first. `GET /v1/chats/{chat_id}` returns the same fields plus
+`turns`, each the saved body with its `position`, in order.
+`DELETE /v1/chats/{chat_id}` removes the chat and its questions for good.
+Another caller's chat answers **404** on all three, as if it did not exist.
 
 ---
 

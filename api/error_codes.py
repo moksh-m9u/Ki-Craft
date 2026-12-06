@@ -27,6 +27,7 @@ ApiErrorCode = Literal[
     "unknown_model",
     "database_unavailable",
     "not_found",
+    "chat_limit_reached",
     "method_not_allowed",
     "unavailable",
     "http_error",
@@ -35,6 +36,12 @@ ApiErrorCode = Literal[
 
 ERROR_CODES: tuple[str, ...] = get_args(ApiErrorCode) + PROVIDER_ERROR_CODES
 
-# The code of an HTTPException raised by a router (its 404s and the PDF
-# storage 503) or by routing itself (404, 405); any other status is http_error.
-HTTP_CODES: dict[int, ApiErrorCode] = {404: "not_found", 405: "method_not_allowed", 503: "unavailable"}
+# The code of an HTTPException raised by a router (its 404s, the PDF storage
+# 503 and the chat routes' 409 for a full chat list) or by routing itself
+# (404, 405); any other status is http_error.
+HTTP_CODES: dict[int, ApiErrorCode] = {
+    404: "not_found",
+    405: "method_not_allowed",
+    409: "chat_limit_reached",
+    503: "unavailable",
+}

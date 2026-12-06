@@ -64,7 +64,7 @@ def test_full_buckets_are_forgotten_when_too_many_are_kept(monkeypatch):
 
 def test_questions_have_a_burst_limit_per_user(secure, backend):
     clock = Clock()
-    secure.app.state.limits = Limits(TokenBucket(2, 20, clock), TokenBucket(1000, 1))
+    secure.app.state.limits = Limits(TokenBucket(2, 20, clock), TokenBucket(1000, 1), TokenBucket(1000, 1))
     assert secure.post("/v1/query", json={"query": "LM317 pins"}, headers=signed_in()).status_code == 200
     own_key = secure.post("/v1/query", json={"query": "LM317 pins", "llm": llm_body()}, headers=signed_in())
     assert own_key.status_code == 200, "own-key questions use the same bucket"
@@ -81,7 +81,7 @@ def test_questions_have_a_burst_limit_per_user(secure, backend):
 
 
 def test_retrieval_has_a_burst_limit_per_visitor(client):
-    client.app.state.limits = Limits(TokenBucket(1000, 1), TokenBucket(1, 1, Clock()))
+    client.app.state.limits = Limits(TokenBucket(1000, 1), TokenBucket(1, 1, Clock()), TokenBucket(1000, 1))
     first = {"X-Forwarded-For": "203.0.113.5"}
     assert client.post("/v1/retrieve", json={"query": "LM317 pins"}, headers=first).status_code == 200
     refused = client.post("/v1/retrieve", json={"query": "LM317 pins"}, headers=first)

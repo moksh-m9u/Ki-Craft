@@ -117,7 +117,8 @@ def error_responses(*codes: int) -> dict[int, dict]:
     """
     descriptions = {
         401: "Sign-in required: no valid Clerk session token in the Authorization header.",
-        404: "Not found: no figure at that record and position, or no document with that id.",
+        404: "Not found: no figure at that record and position, no document with that id, or no chat of yours with that id.",
+        409: "The caller already keeps the most saved chats; delete one to start another.",
         500: "Unexpected server error. Details are in the server log.",
         429: "A limit refused the request: too many in a short time, or today's token budget is spent. Retry-After gives the seconds to wait.",
         502: "The model provider failed, or returned no answer text.",

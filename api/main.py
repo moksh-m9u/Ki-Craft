@@ -25,7 +25,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from api.auth import SignInRequiredError, SignInUnavailableError, build_verifier
 from api.error_codes import HTTP_CODES, ApiErrorCode
 from api.limits import RateLimitError, RequestTooLargeError, build_limits
-from api.routers import allowance, documents, images, providers, query, retrieval, system
+from api.routers import allowance, chats, documents, images, providers, query, retrieval, system
 from api.service import RAGService, StoreUnavailableError
 from src.models.llm import LLMProviderError, ProviderErrorCode, UnknownModelError
 from src.logger import get_logger
@@ -56,7 +56,8 @@ one, the answer comes from the provider and model you name, using your API key.
 **Sign-in.** The query routes take a Clerk session token in
 `Authorization: Bearer <token>`. Without one, only a guest vouched for by the
 site's proxy may ask, a few small questions; anyone else, and a guest who has
-used their questions, gets 401. Every other route is public.
+used their questions, gets 401. The chat routes take the same token, or a
+guest vouched for by the proxy. Every other route is public.
 
 **Limits.** Each signed-in member may spend a daily budget of model tokens
 with the server's model key, reset at 00:00 UTC; questions with your own key
@@ -76,6 +77,7 @@ _TAGS = [
     {"name": "retrieval", "description": "Retrieve chunks without generating an answer."},
     {"name": "providers", "description": "The providers and models a query can use."},
     {"name": "allowance", "description": "What the caller has left to ask today."},
+    {"name": "chats", "description": "The caller's saved chats: history the site shows, never sent to the model."},
     {"name": "documents", "description": "Browse the indexed documents and their chunks."},
     {"name": "images", "description": "Figures of stored chunks."},
     {"name": "system", "description": "Index and health check."},
@@ -200,3 +202,4 @@ app.include_router(providers.router, prefix="/v1")
 app.include_router(documents.router, prefix="/v1")
 app.include_router(images.router, prefix="/v1")
 app.include_router(allowance.router, prefix="/v1")
+app.include_router(chats.router, prefix="/v1")

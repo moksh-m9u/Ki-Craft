@@ -141,9 +141,14 @@ class GuestPass:
     day: date
 
 
+def browser_key(guest_id: str) -> str:
+    """The key of a guest's browser, shared by ``query_usage`` and ``chats.owner``."""
+    return f"guest:{guest_id}"
+
+
 def guest_keys(guest_id: str, ip: str) -> tuple[str, str]:
     """The ``query_usage`` keys of a guest's browser and IP address; the IP is stored only as a hash."""
-    return f"guest:{guest_id}", "guest-ip:" + hashlib.sha256(ip.encode()).hexdigest()[:32]
+    return browser_key(guest_id), "guest-ip:" + hashlib.sha256(ip.encode()).hexdigest()[:32]
 
 
 def admit_guest(

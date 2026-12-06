@@ -175,6 +175,20 @@ GUEST_MAX_IMAGES: int = int(os.getenv("GUEST_MAX_IMAGES", "3"))
 # ignored and guests cannot ask.
 RAG_PROXY_SECRET: str = os.getenv("RAG_PROXY_SECRET", "")
 
+# Saved chats (src/db/chats.py, api/routers/chats.py). Each member and each
+# guest's browser may keep CHAT_MAX_PER_OWNER chats; a new one beyond that is
+# refused until one is deleted. A chat holds at most CHAT_MAX_TURNS questions.
+# One saved question keeps its retrieved chunks and answer as the API sent
+# them: about 10 to 60 KB, and 30 of the largest chunks come to about 350 KB,
+# so CHAT_TURN_MAX_BYTES leaves room for that and refuses anything bigger.
+# Saves have a burst limit like retrieval, per member or, for guests, per
+# visitor IP address (a guest can clear the cookie that names the browser).
+CHAT_MAX_PER_OWNER: int = int(os.getenv("CHAT_MAX_PER_OWNER", "100"))
+CHAT_MAX_TURNS: int = int(os.getenv("CHAT_MAX_TURNS", "100"))
+CHAT_TURN_MAX_BYTES: int = int(os.getenv("CHAT_TURN_MAX_BYTES", str(512 * 1024)))
+CHAT_SAVE_BURST: int = int(os.getenv("CHAT_SAVE_BURST", "20"))
+CHAT_SAVE_REFILL_SECONDS: float = float(os.getenv("CHAT_SAVE_REFILL_SECONDS", "3"))
+
 # PDF extraction settings (unstructured partition_pdf)
 PDF_STRATEGY: str = "hi_res"
 PDF_EXTRACT_IMAGE_BLOCK_TYPES: list[str] = ["Image"]

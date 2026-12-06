@@ -45,7 +45,7 @@ def backend(monkeypatch, tmp_path) -> FakeBackend:
     # Sign-in is off unless a test turns it on (tests/api/test_auth.py), whatever .env says.
     monkeypatch.setattr(api.main, "build_verifier", lambda: None)
     # Burst limits high enough never to trip; tests/api/test_limits.py sets its own.
-    monkeypatch.setattr(api.main, "build_limits", lambda: Limits(TokenBucket(1000, 1), TokenBucket(1000, 1)))
+    monkeypatch.setattr(api.main, "build_limits", lambda: Limits(TokenBucket(1000, 1), TokenBucket(1000, 1), TokenBucket(1000, 1)))
     quota = FakeQuota()
     for name in ("reserve_tokens", "settle_tokens", "release_tokens", "tokens_spent",
                  "admit_guest", "release_guest", "guest_questions_left"):

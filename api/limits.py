@@ -54,6 +54,8 @@ from api.auth import SignInRequiredError
 from api.error_codes import ApiErrorCode
 from api.visitor import identify
 from config.settings import (
+    CHAT_SAVE_BURST,
+    CHAT_SAVE_REFILL_SECONDS,
     GUEST_MAX_IMAGES,
     GUEST_MAX_QUESTION_CHARS,
     GUEST_MAX_TOP_K,
@@ -159,11 +161,13 @@ class Limits:
     Attributes:
         questions: Burst bucket for the query routes, keyed by member id or guest IP.
         retrievals: Burst bucket for ``/v1/retrieve``, keyed by visitor IP.
+        saves: Burst bucket for saving chat questions, keyed by member id or guest IP.
         proxy_secret: The secret that makes the proxy's visitor headers believable.
     """
 
     questions: TokenBucket
     retrievals: TokenBucket
+    saves: TokenBucket
     proxy_secret: str = field(default="", repr=False)
 
 
@@ -172,6 +176,7 @@ def build_limits() -> Limits:
     return Limits(
         questions=TokenBucket(QUERY_BURST, QUERY_REFILL_SECONDS),
         retrievals=TokenBucket(RETRIEVE_BURST, RETRIEVE_REFILL_SECONDS),
+        saves=TokenBucket(CHAT_SAVE_BURST, CHAT_SAVE_REFILL_SECONDS),
         proxy_secret=RAG_PROXY_SECRET,
     )
 
@@ -218,8 +223,8 @@ def seconds_until_utc_midnight(now: datetime | None = None) -> int:
     return math.ceil((midnight - now).total_seconds())
 
 
-def _check_burst(bucket: TokenBucket, key: str, what: str) -> None:
-    """Raise ``RateLimitError`` when ``key``'s bucket is empty."""
+def check_burst(bucket: TokenBucket, key: str, what: str) -> None:
+    """Raise ``RateLimitError`` when ``key``'s bucket is empty; ``what`` names the requests in its message."""
     wait = bucket.take(key)
     if wait:
         seconds = math.ceil(wait)
@@ -233,7 +238,7 @@ async def retrieval_allowed(request: Request) -> None:
         RateLimitError: The visitor has sent too many retrievals just now.
     """
     limits: Limits = request.app.state.limits
-    _check_burst(limits.retrievals, identify(request, limits.proxy_secret).ip, "searches")
+    check_burst(limits.retrievals, identify(request, limits.proxy_secret).ip, "searches")
 
 
 @dataclass
@@ -298,7 +303,7 @@ async def admit_question(request: Request, user_id: str | None, req: QueryReques
     check_size(req, MEMBER_CAPS)
     if asker == "unlimited":
         return Charge()
-    _check_burst(limits.questions, user_id, "questions")
+    check_burst(limits.questions, user_id, "questions")
     if req.llm is not None:
         return Charge()
     reservation = await service.run_db(reserve_tokens, user_id, QUERY_DAILY_TOKENS, QUERY_TOKEN_RESERVE)
@@ -327,7 +332,7 @@ async def _admit_guest(request: Request, limits: Limits, service: RAGService, re
     if req.llm is not None:
         raise SignInRequiredError("Guest asked with their own key.", "Sign in to ask with your own API key.")
     check_size(req, GUEST_CAPS)
-    _check_burst(limits.questions, f"ip:{visitor.ip}", "questions")
+    check_burst(limits.questions, f"ip:{visitor.ip}", "questions")
     admitted: GuestPass | Literal["browser", "ip"] = await service.run_db(
         admit_guest, visitor.guest_id, visitor.ip, GUEST_QUESTIONS_PER_BROWSER, GUEST_QUESTIONS_PER_IP
     )

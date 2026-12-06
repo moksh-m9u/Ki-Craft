@@ -29,7 +29,7 @@ def guest(browser: str = BROWSER, ip: str = "203.0.113.5", secret: str = SECRET)
 @pytest.fixture
 def site(secure):  # noqa: F811
     """The client with sign-in on and the site's proxy secret configured."""
-    secure.app.state.limits = Limits(TokenBucket(1000, 1), TokenBucket(1000, 1), proxy_secret=SECRET)
+    secure.app.state.limits = Limits(TokenBucket(1000, 1), TokenBucket(1000, 1), TokenBucket(1000, 1), proxy_secret=SECRET)
     return secure
 
 
