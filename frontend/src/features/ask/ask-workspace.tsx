@@ -20,7 +20,7 @@ import { useCitationSelection } from "./layout/use-citation-selection";
 import { defaultSettings, useConversation, type Settings } from "./chat/use-conversation";
 import { usePaneLayout } from "./layout/use-pane-layout";
 import { useSavedChats } from "./chat/use-saved-chats";
-import { deleteChat } from "@/lib/rag/client";
+import { DeleteChatDialog } from "./chat/delete-chat-dialog";
 import type { ChatSummary } from "@/lib/rag/types";
 import { useServerWaking } from "./chat/use-server-waking";
 import { WorkspaceHeader } from "./workspace-header";
@@ -46,7 +46,8 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
 
   const [draft, setDraft] = useState(initialQuestion);
   const [settings, setSettings] = useState(defaultSettings);
-  const [deleteNotice, setDeleteNotice] = useState<string | null>(null);
+  /** The chat the visitor asked to delete, while the confirmation is open. */
+  const [deleting, setDeleting] = useState<ChatSummary | null>(null);
   const clerk = useClerk();
   const [openSettings, setOpenSettings] = useState(false);
   const [openAppearance, setOpenAppearance] = useState(false);
@@ -112,12 +113,6 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
     followLatest.current = true;
   }
 
-  function jumpToQuestion(id: number): void {
-    show(id);
-    layout.showChatPane();
-    requestAnimationFrame(() => document.getElementById(`question-${id}`)?.scrollIntoView({ block: "start" }));
-  }
-
   function newChat(): void {
     conversation.newChat();
     show();
@@ -136,16 +131,12 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
     void conversation.open(id);
   }
 
-  /** Delete a saved chat after the visitor confirms; deleting the open chat starts a new one. */
+  /** Delete the confirmed chat; deleting the open one starts a new chat. A failure keeps the dialog open. */
   async function removeChat(chat: ChatSummary): Promise<void> {
-    if (!window.confirm(`Delete "${chat.title}"? This cannot be undone.`)) return;
-    try {
-      await deleteChat(chat.id);
-      setDeleteNotice(null);
-      if (chat.id === conversation.chatId) newChat();
-    } catch {
-      setDeleteNotice("That chat could not be deleted. Try again later.");
-    }
+    await conversation.remove(chat.id);
+    savedChats.drop(chat.id);
+    setDeleting(null);
+    if (chat.id === conversation.chatId) newChat();
     savedChats.refresh();
   }
 
@@ -171,10 +162,9 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
         <div className="side-pane" data-side="left" data-closed={!showSidebar || undefined} inert={!showSidebar}
           style={{ "--pane-width": `${sidebar.width}px` } as CSSProperties}>
           <div className="side-pane-content">
-            <ChatSidebar questions={conversation.turns} selected={shownTurn?.id} onNewChat={newChat}
-              onSelect={jumpToQuestion} newChatKeys={newChatKeys} onAppearance={() => setOpenAppearance(true)}
-              chats={savedChats.chats} openChat={conversation.chatId} onOpenChat={openChat}
-              onDeleteChat={(chat) => void removeChat(chat)} notice={deleteNotice ?? conversation.notice} />
+            <ChatSidebar onNewChat={newChat} newChatKeys={newChatKeys} onAppearance={() => setOpenAppearance(true)}
+              chats={savedChats.chats} openChat={conversation.opening ?? conversation.chatId} onOpenChat={openChat}
+              onPreloadChat={conversation.preload} onDeleteChat={setDeleting} notice={conversation.notice} />
           </div>
           {!narrow && showSidebar && <PaneDivider side="left" panel="chat-sidebar" label="Resize chat sidebar"
             width={sidebar.width} min={sidebar.min} max={sidebar.max} onResize={sidebar.resize} />}
@@ -245,6 +235,9 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
         <SettingsDialog value={withinAllowance(settings)} guest={guest} caps={allowance}
           onClose={() => setOpenSettings(false)}
           onSave={(value) => { setSettings(value); setOpenSettings(false); }} />
+      )}
+      {deleting && (
+        <DeleteChatDialog chat={deleting} onConfirm={() => removeChat(deleting)} onClose={() => setDeleting(null)} />
       )}
       {openAppearance && (
         <AppearanceDialog value={appearance} onChange={changeAppearance} onClose={() => setOpenAppearance(false)} />

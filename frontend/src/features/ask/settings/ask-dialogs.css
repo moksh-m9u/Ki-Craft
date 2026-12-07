@@ -1,4 +1,4 @@
-/* The Ask page's settings and appearance dialogs. */
+/* The Ask page's settings, appearance and delete-chat dialogs. */
 
 .settings-dialog {
   width: min(476px, 100% - 30px); max-height: min(720px, 100% - 30px);
@@ -26,3 +26,10 @@
 .settings-fields input[type="checkbox"] { accent-color: var(--copper); width: 15px; height: 15px; }
 .settings-fields :is(.inline-error, .empty-state) { margin: 0; }
 .settings-error { display: flex; align-items: center; gap: 10px; }
+.delete-chat-dialog { width: min(420px, 100% - 30px); }
+.delete-chat-body { padding: 16px 18px; }
+.delete-chat-body p { margin: 0; line-height: 1.5; color: var(--muted); }
+.delete-chat-body strong { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+.delete-chat-body .inline-error { margin-top: 10px; }
+.delete-chat-dialog .button.danger { color: #fff; background: #b4372b; border-color: #b4372b; }
+.delete-chat-dialog .button.danger:hover { background: #9c2f25; border-color: #9c2f25; }

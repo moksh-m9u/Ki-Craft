@@ -114,23 +114,38 @@
 /* Phones move Appearance out of the crowded header into the sidebar. */
 .workspace-sidebar .sidebar-appearance { display: none; width: 100%; background: transparent; border: 0; text-align: start; }
 .workspace-sidebar .sidebar-appearance svg { width: 18px; height: 18px; }
-.workspace-sidebar .library-nav:hover, .workspace-sidebar li button:hover { background: var(--raised); color: var(--text); }
+.workspace-sidebar .library-nav:hover { background: var(--raised); color: var(--text); }
 .workspace-sidebar h2 { font-weight: 600; font-size: .875rem; color: var(--muted); margin: 22px 11px 6px; }
 .workspace-sidebar ul { list-style: none; margin: 0; padding: 0; }
-.workspace-sidebar li button {
+/*
+ * A saved chat's row, as in other chat apps: the title fills it, and a small "..." button sits over its
+ * end, shown on hover, on focus, for the open chat and while its menu is open (always on touch screens).
+ */
+.saved-chats li { position: relative; border-radius: 10px; }
+.saved-chats li:is(:hover, [data-selected="true"], [data-menu]) { background: var(--raised); }
+.saved-chats .chat-link {
   width: 100%; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  background: transparent; border: 1px solid transparent; border-radius: 11px; color: var(--muted);
-  text-align: left; min-height: 44px; padding: 8px 10px; font-size: .9375rem;
+  background: transparent; border: 0; border-radius: 10px; color: var(--muted);
+  text-align: left; min-height: 36px; padding: 7px 10px; font-size: .9rem;
 }
-.workspace-sidebar li button[data-selected="true"] { background: var(--raised); border-color: var(--line); color: var(--text); }
-/* A saved chat's row: the chat fills it, the delete button shows on hover or keyboard focus (always on touch screens). */
-.workspace-sidebar .saved-chats li { display: flex; align-items: center; gap: 2px; }
-.workspace-sidebar .saved-chats li button:first-child { flex: 1 1 auto; min-width: 0; }
-.workspace-sidebar .saved-chats .chat-delete {
-  flex: 0 0 auto; width: 36px; min-height: 36px; padding: 0; display: grid; place-items: center; opacity: 0;
+.saved-chats li:is(:hover, :focus-within, [data-selected="true"], [data-menu]) .chat-link { color: var(--text); padding-inline-end: 34px; }
+.saved-chats .chat-options { position: absolute; inset-block: 0; inset-inline-end: 5px; display: flex; align-items: center; }
+.saved-chats .chat-options-button {
+  width: 26px; height: 26px; min-height: 0; padding: 0; display: grid; place-items: center;
+  background: transparent; border: 0; border-radius: 7px; color: var(--muted); opacity: 0;
 }
-.workspace-sidebar .saved-chats li:is(:hover, :focus-within) .chat-delete { opacity: 1; }
-@media (hover: none) { .workspace-sidebar .saved-chats .chat-delete { opacity: 1; } }
+.saved-chats li:is(:hover, :focus-within, [data-selected="true"], [data-menu]) .chat-options-button { opacity: 1; }
+.saved-chats .chat-options-button:is(:hover, [aria-expanded="true"]) { color: var(--text); background: var(--line); }
+@media (hover: none) { .saved-chats .chat-options-button { opacity: 1; } }
+.saved-chats .chat-menu {
+  position: absolute; top: calc(100% + 2px); inset-inline-end: 0; z-index: 20; min-width: 132px; padding: 4px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px #0000004d;
+}
+.saved-chats .chat-menu button {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 6px 10px;
+  background: transparent; border: 0; border-radius: 8px; color: var(--red); font-size: .875rem; text-align: left;
+}
+.saved-chats .chat-menu button:is(:hover, :focus-visible) { background: var(--raised); }
 .workspace-sidebar .chat-notice {
   margin: 8px 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px;
   color: var(--muted); font-size: .875rem; line-height: 1.4;

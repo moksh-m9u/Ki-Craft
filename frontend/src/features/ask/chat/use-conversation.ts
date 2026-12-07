@@ -5,12 +5,16 @@
  * stopped or fails, it is sent with its chunks and answer to ``PUT /v1/chats/{chat}/turns/{position}``.
  * The first save creates the chat, so a new chat that is never asked anything leaves nothing behind.
  * Saved chats are history only: every question is still answered on its own.
+ *
+ * Switching chats should feel instant, so a chat is read when the pointer reaches it in the list
+ * (``preload``) and kept: clicking it then shows it at once. A kept copy is dropped when a question
+ * is saved into that chat or the chat is deleted, so it is never shown out of date from this page.
  */
 
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { getChat, retrieve, saveTurn, streamAnswer } from "@/lib/rag/client";
+import { deleteChat, getChat, retrieve, saveTurn, streamAnswer } from "@/lib/rag/client";
 import { RagError } from "@/lib/rag/http";
 import type { Answer, ModelSettings, Retrieval, SavedChat, SavedTurn } from "@/lib/rag/types";
 import { friendlyError } from "./errors";
@@ -60,7 +64,8 @@ function toSaved(turn: Turn): SavedTurn {
 export function useConversation({ onSaved }: Options = {}) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [chatId, setChatId] = useState(newChatId);
-  const [opening, setOpening] = useState(false);
+  /** The chat being opened, marked in the list as soon as it is clicked; null when none is loading. */
+  const [opening, setOpening] = useState<string | null>(null);
   /** Why the last save or open failed, in words for the visitor; null once one succeeds. */
   const [notice, setNotice] = useState<string | null>(null);
   const nextId = useRef(0);
@@ -70,6 +75,8 @@ export function useConversation({ onSaved }: Options = {}) {
   const openCount = useRef(0);
   const saved = useRef(onSaved);
   saved.current = onSaved;
+  /** Chats read from the server (or being read), by id. */
+  const loaded = useRef(new Map<string, Promise<SavedChat>>());
 
   useEffect(() => () => current.current?.abort(), []);
 
@@ -80,7 +87,7 @@ export function useConversation({ onSaved }: Options = {}) {
   }
 
   function submit(question: string, settings: Settings): number | null {
-    if (!question.trim() || current.current || opening) return null;
+    if (!question.trim() || current.current || opening !== null) return null;
     const id = ++nextId.current;
     const turn: Turn = {
       id, position: turns.length, question, mode: settings.mode, stage: "searching",
@@ -174,6 +181,7 @@ export function useConversation({ onSaved }: Options = {}) {
   async function persist(chat: string, turn: Turn): Promise<void> {
     try {
       await saveTurn(chat, turn.position, toSaved(turn));
+      loaded.current.delete(chat);
       setNotice(null);
       saved.current?.();
     } catch (error) {
@@ -195,9 +203,25 @@ export function useConversation({ onSaved }: Options = {}) {
     current.current?.abort();
     current.current = null;
     openCount.current += 1;
-    setOpening(false);
+    setOpening(null);
     setTurns([]);
     setChatId(newChatId());
+  }
+
+  /** Read a chat once and keep it; a failed read is forgotten so the next attempt tries again. */
+  function load(id: string): Promise<SavedChat> {
+    let chat = loaded.current.get(id);
+    if (!chat) {
+      chat = getChat(id);
+      loaded.current.set(id, chat);
+      chat.catch(() => loaded.current.delete(id));
+    }
+    return chat;
+  }
+
+  /** Start reading a chat the visitor is about to open; errors wait until it is opened. */
+  function preload(id: string): void {
+    if (id !== chatId) load(id).catch(() => undefined);
   }
 
   /** Stop any answer and show a saved chat as it was; asking in it adds to it. */
@@ -205,9 +229,9 @@ export function useConversation({ onSaved }: Options = {}) {
     current.current?.abort();
     current.current = null;
     const attempt = ++openCount.current;
-    setOpening(true);
+    setOpening(id);
     try {
-      const chat = await getChat(id);
+      const chat = await load(id);
       if (attempt !== openCount.current) return;
       setTurns(fromSaved(chat));
       setChatId(id);
@@ -217,8 +241,14 @@ export function useConversation({ onSaved }: Options = {}) {
       const reason = error instanceof RagError ? friendlyError(error).message : "Try again later.";
       setNotice(`That chat could not be opened. ${reason}`);
     } finally {
-      if (attempt === openCount.current) setOpening(false);
+      if (attempt === openCount.current) setOpening(null);
     }
+  }
+
+  /** Delete a saved chat for good and forget the kept copy. */
+  async function remove(id: string): Promise<void> {
+    await deleteChat(id);
+    loaded.current.delete(id);
   }
 
   /** Turn a saved chat's questions into turns for this page, rebuilding each error. */
@@ -230,5 +260,5 @@ export function useConversation({ onSaved }: Options = {}) {
     }));
   }
 
-  return { turns, chatId, opening, notice, submit, retry, stop, newChat, open };
+  return { turns, chatId, opening, notice, submit, retry, stop, newChat, open, preload, remove };
 }

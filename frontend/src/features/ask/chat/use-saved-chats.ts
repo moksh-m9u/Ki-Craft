@@ -10,7 +10,8 @@ import type { ChatSummary } from "@/lib/rag/types";
  * List the visitor's chats, most recently used first.
  *
  * ``owner`` names who is asking (signed in or not); the list is read again when it changes, since a
- * member and a guest keep different chats. ``refresh`` reads it again after a save or a delete. A
+ * member and a guest keep different chats. ``refresh`` reads it again after a save or a delete, and
+ * ``drop`` removes a deleted chat at once so the list does not wait for the server. A
  * list that cannot be read is shown empty: the chat itself still works.
  */
 export function useSavedChats(owner: string) {
@@ -25,5 +26,10 @@ export function useSavedChats(owner: string) {
     return () => controller.abort();
   }, [owner, version]);
 
-  return { chats, refresh: () => setVersion((value) => value + 1) };
+  return {
+    chats,
+    refresh: () => setVersion((value) => value + 1),
+    /** Take a deleted chat off the list at once, before the list is read again. */
+    drop: (id: string) => setChats((previous) => previous.filter((chat) => chat.id !== id)),
+  };
 }
