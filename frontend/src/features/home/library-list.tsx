@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 import { partInfo } from "@/lib/content/parts";
-import { documentHref } from "@/lib/content/site";
+import { documentPdfSrc } from "@/lib/rag/paths";
 import { useDocuments, useIndexedIds } from "@/lib/documents";
 
 const words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
@@ -20,7 +20,7 @@ export function LibraryList() {
       <ul className="corpus-list" aria-label="Indexed documents">
         {ids.map((id) => {
           const about = [partInfo(id)?.kind, documents?.find((document) => document.id === id)?.maker].filter(Boolean).join(" · ");
-          return <li key={id}><Link href={documentHref(id)} prefetch={false} title={about || undefined}>{id.toUpperCase()}</Link></li>;
+          return <li key={id}><a href={documentPdfSrc(id)} target="_blank" rel="noopener noreferrer" title={about || undefined}>{id.toUpperCase()}</a></li>;
         })}
       </ul>
     </>

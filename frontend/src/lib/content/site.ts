@@ -52,12 +52,6 @@ export function publicMetadata(path: string, title: string, description: string,
   };
 }
 
-/** Produce a frontend route from an ID listed by the document API. */
-export function documentHref(id: string, page = 1): string {
-  const path = `/library/${encodeURIComponent(id)}`;
-  return page > 1 ? `${path}?page=${page}` : path;
-}
-
 /** Prefill a GitHub issue asking for a datasheet to be indexed, naming the part when it is known. */
 export function datasheetRequestHref(part = ""): string {
   return `${repositoryUrl}/issues/new?${new URLSearchParams({

@@ -1,9 +1,9 @@
-/** Link each indexed document to its stored chunks, describe the part, and show the API's actual counts. */
+/** Link each indexed document to its original PDF, describe the part, and show the API's actual counts. */
 
 import Link from "next/link";
 import { partInfo, starterQuestion } from "@/lib/content/parts";
 import { questionHref } from "@/lib/content/questions";
-import { documentHref } from "@/lib/content/site";
+import { documentPdfSrc } from "@/lib/rag/paths";
 import type { IndexedDocument } from "@/lib/rag/types";
 import "./library.css";
 
@@ -16,10 +16,10 @@ export function DocumentList({ documents }: { documents: IndexedDocument[] }) {
         return (
           <li key={document.id} className="document-card">
             <div className="document-name">
-              {/* The card's whole area opens the document through this link's stretched ::after. */}
-              <Link href={documentHref(document.id)} prefetch={false} className="document-link">
+              {/* The card's whole area opens the PDF, in a new tab, through this link's stretched ::after. */}
+              <a href={documentPdfSrc(document.id)} target="_blank" rel="noopener noreferrer" className="document-link">
                 <strong>{document.name ?? document.id}</strong>
-              </Link>
+              </a>
               <span aria-hidden="true">↗</span>
             </div>
             {info && (
@@ -29,7 +29,6 @@ export function DocumentList({ documents }: { documents: IndexedDocument[] }) {
               </div>
             )}
             <dl>
-              <div><dt>Chunks</dt><dd>{document.chunk_count}</dd></div>
               <div><dt>Figures</dt><dd>{document.image_count}</dd></div>
               <div><dt>Tables</dt><dd>{document.table_count}</dd></div>
             </dl>

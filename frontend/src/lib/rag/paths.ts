@@ -15,7 +15,6 @@ export const ragPaths = {
   retrieve: "/v1/retrieve",
   stream: "/v1/query/stream",
   allowance: "/v1/allowance",
-  documentChunks: (id: string) => `/v1/documents/${encodeURIComponent(id)}/chunks`,
   documentPdf: (id: string) => `/v1/documents/${encodeURIComponent(id)}/pdf`,
   chats: "/v1/chats",
   chat: (id: string) => `/v1/chats/${encodeURIComponent(id)}`,

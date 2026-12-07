@@ -30,13 +30,6 @@ type RetrievedChunk = ChunkContent & {
   source: string;
 };
 
-export type StoredChunk = ChunkContent & {
-  /** Reading order in the document, used by the library; unrelated to the C labels. */
-  chunk_id: number;
-  record_id: string;
-  source: string;
-};
-
 export type Retrieval = {
   query: string;
   num_chunks: number;
@@ -104,13 +97,6 @@ export type IndexedDocument = {
 };
 
 export type DocumentList = { items: IndexedDocument[]; total: number };
-
-export type ChunkPage = {
-  items: StoredChunk[];
-  total: number;
-  offset: number;
-  limit: number;
-};
 
 export type Provider = {
   id: string;

@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata = publicMetadata(
   "/library",
   "Electronics Datasheet Library",
-  "Browse the electronics datasheets and application notes indexed by KiCraft. Explore their original text, figures, and tables.",
+  "Browse the electronics datasheets and application notes indexed by KiCraft. Open each original PDF, or ask KiCraft about it.",
 );
 
 /** Display document links in the server response and handle an unavailable catalogue. */
@@ -22,7 +22,7 @@ export default async function LibraryPage() {
       <section className="content-page page-width">
         <header className="page-heading">
           <h1>Datasheet library</h1>
-          <p>Browse the documents KiCraft searches when you ask a question. Open a chunk to see its original text, tables, and figures.</p>
+          <p>Browse the documents KiCraft searches when you ask a question. Open one to read its original PDF.</p>
           <Link className="button" href="/ask">Ask KiCraft <span aria-hidden="true">↗</span></Link>
         </header>
         {documents ? (

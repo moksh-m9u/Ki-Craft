@@ -7,7 +7,7 @@ import { preload } from "react-dom";
 import Link from "next/link";
 import { Tabs } from "@/components/tabs";
 import { questionHref } from "@/lib/content/questions";
-import { documentHref } from "@/lib/content/site";
+import { documentPdfSrc } from "@/lib/rag/paths";
 import { designExamples } from "./design-examples";
 
 const tabs = designExamples.map(({ id, label }) => ({ id, label }));
@@ -64,7 +64,7 @@ export function DesignExample() {
             )}
             <figcaption>
               <span>{example.source}</span>
-              <Link href={documentHref(example.document)} prefetch={false}>Browse source</Link>
+              <a href={documentPdfSrc(example.document)} target="_blank" rel="noopener noreferrer">Open the PDF</a>
             </figcaption>
           </figure>
         </div>
