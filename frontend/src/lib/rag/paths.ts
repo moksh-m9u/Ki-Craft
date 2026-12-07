@@ -22,6 +22,16 @@ export const ragPaths = {
   chatTurn: (id: string, position: number) => `/v1/chats/${encodeURIComponent(id)}/turns/${position}`,
 };
 
+/** Whether a string is a chat id: a UUID, as the site makes them. */
+export function isChatId(value: string): boolean {
+  return new RegExp(`^${uuid}$`, "i").test(value);
+}
+
+/** The site's own address of a saved chat, as other chat apps give each conversation a link. */
+export function chatPage(id: string): string {
+  return `/ask/c/${encodeURIComponent(id)}`;
+}
+
 /** Whether a path is one of the saved-chat routes, which need to know who is asking. */
 export function isChatPath(path: string): boolean {
   return path === ragPaths.chats || chatPattern.test(path) || chatTurnPattern.test(path);

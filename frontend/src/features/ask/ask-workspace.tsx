@@ -22,6 +22,7 @@ import { usePaneLayout } from "./layout/use-pane-layout";
 import { useSavedChats } from "./chat/use-saved-chats";
 import { DeleteChatDialog } from "./chat/delete-chat-dialog";
 import type { ChatSummary } from "@/lib/rag/types";
+import { chatPage, isChatId } from "@/lib/rag/paths";
 import { useServerWaking } from "./chat/use-server-waking";
 import { WorkspaceHeader } from "./workspace-header";
 import { WorkspaceIcon } from "./workspace-icons";
@@ -32,12 +33,46 @@ import "./chat/ask-chat.css";
 import "./layout/ask-citations.css";
 import "./settings/ask-dialogs.css";
 
+type Props = {
+  /** A question to put in the box, from ``/ask?q=...``. */
+  initialQuestion: string;
+  /** The saved chat to open, from ``/ask/c/<id>``; null for a new chat. */
+  initialChat: string | null;
+};
+
+/** The saved chat a path names (``/ask/c/<id>``), or null for ``/ask``. */
+function chatInPath(path: string): string | null {
+  const [, ask, c, id, ...rest] = path.split("/");
+  return ask === "ask" && c === "c" && id && isChatId(id) && rest.length === 0 ? id : null;
+}
+
+/**
+ * Point the address bar at a chat, or at ``/ask`` for a new one, without loading a page. "push" adds a
+ * history entry, so Back returns to the previous chat; "replace" swaps the current one. Next.js keeps
+ * its router in step with these history calls.
+ */
+function showAddress(chat: string | null, mode: "push" | "replace"): void {
+  const path = chat ? chatPage(chat) : "/ask";
+  if (window.location.pathname === path && !window.location.search) return;
+  if (mode === "push") window.history.pushState(null, "", path);
+  else window.history.replaceState(null, "", path);
+}
+
 /** Provide a viewport-sized workspace with independently scrolling chat and citations. */
-export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
+export function AskWorkspace({ initialQuestion, initialChat }: Props) {
   const auth = useAuth();
   // A member and a guest keep different chats, so the list is read again when sign-in changes.
   const savedChats = useSavedChats(`${auth.isLoaded}:${auth.isSignedIn}`);
-  const conversation = useConversation({ onSaved: savedChats.refresh });
+  /** The chat on screen, read by callbacks that outlive a render. */
+  const shownChat = useRef<string | null>(null);
+  const conversation = useConversation({
+    onSaved: (chat) => {
+      savedChats.refresh();
+      // The chat gets its own address once its first question is saved, as in other chat apps.
+      if (chat === shownChat.current) showAddress(chat, "replace");
+    },
+  });
+  shownChat.current = conversation.chatId;
   const indexed = useIndexedIds();
   const waking = useServerWaking();
   const [appearance, changeAppearance] = useAppearance();
@@ -66,7 +101,7 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
   const finished = conversation.turns.filter(({ stage }) => stage === "complete" || stage === "error").length;
   // Read again after sign-in or sign-out, after each answer, and once a sleeping server has woken.
   const allowance = useAllowance(`${auth.isSignedIn}:${finished}:${waking}`);
-  const newChatKeys = useAskShortcuts({ input, newChat, stop: conversation.stop, running });
+  const newChatKeys = useAskShortcuts({ input, newChat: () => newChat(), stop: conversation.stop, running });
 
   useEffect(() => {
     if (followLatest.current && log.current) log.current.scrollTop = log.current.scrollHeight;
@@ -113,7 +148,8 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
     followLatest.current = true;
   }
 
-  function newChat(): void {
+  function newChat(address: "push" | "replace" | null = "push"): void {
+    if (address) showAddress(null, address);
     conversation.newChat();
     show();
     layout.showChatPane({ leaveExpanded: true });
@@ -122,21 +158,43 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
     requestAnimationFrame(() => input.current?.focus());
   }
 
-  /** Show a saved chat in place of the open one, scrolled to its latest question. */
+  /** Show a saved chat clicked in the list, and give it its address so Back returns to the previous one. */
   function openChat(id: string): void {
     if (id === conversation.chatId) return layout.showChatPane();
+    showAddress(id, "push");
+    void loadChat(id);
+  }
+
+  /** Show a saved chat in place of the open one, scrolled to its latest question; one that cannot be opened leaves a new chat. */
+  async function loadChat(id: string): Promise<void> {
     show();
     layout.showChatPane();
     followLatest.current = true;
-    void conversation.open(id);
+    if (await conversation.open(id) === "failed") newChat("replace");
   }
+
+  // The address names the chat: open it on arrival, and follow Back and Forward between chats. The
+  // listener is attached once, so it reads the current functions through this ref.
+  const navigation = useRef({ loadChat, newChat });
+  navigation.current = { loadChat, newChat };
+  useEffect(() => {
+    if (initialChat) void navigation.current.loadChat(initialChat);
+    function onHistory(): void {
+      const chat = chatInPath(window.location.pathname);
+      if (chat === shownChat.current) return;
+      if (chat) void navigation.current.loadChat(chat);
+      else navigation.current.newChat(null);
+    }
+    window.addEventListener("popstate", onHistory);
+    return () => window.removeEventListener("popstate", onHistory);
+  }, [initialChat]);
 
   /** Delete the confirmed chat; deleting the open one starts a new chat. A failure keeps the dialog open. */
   async function removeChat(chat: ChatSummary): Promise<void> {
     await conversation.remove(chat.id);
     savedChats.drop(chat.id);
     setDeleting(null);
-    if (chat.id === conversation.chatId) newChat();
+    if (chat.id === conversation.chatId) newChat("replace");
     savedChats.refresh();
   }
 
@@ -149,7 +207,7 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
         showSidebar={showSidebar}
         onToggleSidebar={layout.toggleSidebar}
         newChatKeys={newChatKeys}
-        onNewChat={newChat}
+        onNewChat={() => newChat()}
         allowance={allowance}
         showCitations={showCitations}
         citationsButton={citationsButton}
@@ -162,7 +220,7 @@ export function AskWorkspace({ initialQuestion }: { initialQuestion: string }) {
         <div className="side-pane" data-side="left" data-closed={!showSidebar || undefined} inert={!showSidebar}
           style={{ "--pane-width": `${sidebar.width}px` } as CSSProperties}>
           <div className="side-pane-content">
-            <ChatSidebar onNewChat={newChat} newChatKeys={newChatKeys} onAppearance={() => setOpenAppearance(true)}
+            <ChatSidebar onNewChat={() => newChat()} newChatKeys={newChatKeys} onAppearance={() => setOpenAppearance(true)}
               chats={savedChats.chats} openChat={conversation.opening ?? conversation.chatId} onOpenChat={openChat}
               onPreloadChat={conversation.preload} onDeleteChat={setDeleting} notice={conversation.notice} />
           </div>

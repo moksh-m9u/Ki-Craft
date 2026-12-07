@@ -41,8 +41,8 @@ export type Turn = {
 };
 
 type Options = {
-  /** Called after a question is saved, so the chat list can be read again. */
-  onSaved?: () => void;
+  /** Called with the chat's id after a question is saved into it, so the list and the address can follow. */
+  onSaved?: (chat: string) => void;
 };
 
 /** A fresh chat id; the server creates the chat when its first question is saved under it. */
@@ -183,7 +183,7 @@ export function useConversation({ onSaved }: Options = {}) {
       await saveTurn(chat, turn.position, toSaved(turn));
       loaded.current.delete(chat);
       setNotice(null);
-      saved.current?.();
+      saved.current?.(chat);
     } catch (error) {
       const reason = error instanceof RagError ? friendlyError(error).message : "Try again later.";
       setNotice(`This question was not saved. ${reason}`);
@@ -224,22 +224,27 @@ export function useConversation({ onSaved }: Options = {}) {
     if (id !== chatId) load(id).catch(() => undefined);
   }
 
-  /** Stop any answer and show a saved chat as it was; asking in it adds to it. */
-  async function open(id: string): Promise<void> {
+  /**
+   * Stop any answer and show a saved chat as it was; asking in it adds to it. Resolves to "opened",
+   * "failed" (the notice says why), or "superseded" when another chat was opened or started meanwhile.
+   */
+  async function open(id: string): Promise<"opened" | "failed" | "superseded"> {
     current.current?.abort();
     current.current = null;
     const attempt = ++openCount.current;
     setOpening(id);
     try {
       const chat = await load(id);
-      if (attempt !== openCount.current) return;
+      if (attempt !== openCount.current) return "superseded";
       setTurns(fromSaved(chat));
       setChatId(id);
       setNotice(null);
+      return "opened";
     } catch (error) {
-      if (attempt !== openCount.current) return;
-      const reason = error instanceof RagError ? friendlyError(error).message : "Try again later.";
+      if (attempt !== openCount.current) return "superseded";
+      const reason = error instanceof RagError && error.status !== 404 ? friendlyError(error).message : "It may have been deleted.";
       setNotice(`That chat could not be opened. ${reason}`);
+      return "failed";
     } finally {
       if (attempt === openCount.current) setOpening(null);
     }
