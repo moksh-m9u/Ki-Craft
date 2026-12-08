@@ -1,9 +1,29 @@
 # Evaluation
 
-How well the system answers questions about datasheets, measured on a golden set of 82 reviewed questions. One command runs it:
+How well the system answers questions about datasheets, measured on a default set of 82 reviewed questions. One command runs it:
 
 ```bash
 python -m evals.pipeline
+```
+
+## Expanded golden set
+
+`dataset/golden_set_expanded.json` is version 2 and contains 100 draft questions across all six PDFs. It has 45 direct lookups (15 each for text, tables and figures), 20 false premises, 20 requests for information absent from the documents, 10 part selection or design questions and 5 off-topic questions.
+
+The evidence records give the PDF page, locator and corresponding export chunk positions. Separate evidence items are all required. When an item lists several positions or figure paths, any one of those alternatives can satisfy it. Off-topic items and the two PDF figures marked as ingestion gaps are excluded from retrieval rates. The answer judge still grades them, and the report records whether an answer identified a known ingestion gap. The exact figure check uses the source file paths recorded in the answer stage.
+
+From the repository root, run up to 10 new Gemini answers per batch:
+
+```bash
+.venv/bin/python -m evals.pipeline --dataset evals/dataset/golden_set_expanded.json --limit 10
+```
+
+Each selected dataset gets its own results folder and content hash in the run manifest. Rerun the same command to reuse successful answers and continue the batch. The answer stage spaces request starts by at least 4.2 seconds and waits 60 seconds after a rate-limit response before retrying. Gemini applies separate project quotas for requests and tokens, so choose the batch size against the active quotas. Use `--stages retrieval,grade,report` to run retrieval without Gemini. Retrieval can still call the embedding service for new questions.
+
+Review the expanded dataset using the PDFs and local chunk exports:
+
+```bash
+PYTHONPATH=. .venv/bin/streamlit run evals/dataset/review.py -- --dataset evals/dataset/golden_set_expanded.json
 ```
 
 ## The pipeline

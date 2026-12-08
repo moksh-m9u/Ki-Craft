@@ -28,10 +28,11 @@ import json
 import subprocess
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from hashlib import sha256
 from pathlib import Path
 
 from config.settings import GENERATION_MODEL
-from evals.dataset import golden_set_version, load_questions
+from evals.dataset import GOLDEN_SET, golden_set_version, load_questions
 
 RESULTS_DIR = Path(__file__).resolve().parents[1] / "results"
 ROOT = RESULTS_DIR.parents[1]
@@ -48,11 +49,13 @@ class ResultsFolder:
         search: One of ``SEARCHES``.
         model: The answer model's id.
         folder: Where its files are.
+        dataset: The question file this folder belongs to.
     """
 
     search: str
     model: str
     folder: Path
+    dataset: Path = GOLDEN_SET
 
     @property
     def name(self) -> str:
@@ -64,17 +67,27 @@ class ResultsFolder:
         return self.folder / file
 
 
-def open_results(search: str, model: str = GENERATION_MODEL, results_dir: Path = RESULTS_DIR) -> ResultsFolder:
+def open_results(
+    search: str, model: str = GENERATION_MODEL, results_dir: Path = RESULTS_DIR, *, dataset: Path = GOLDEN_SET
+) -> ResultsFolder:
     """The results folder for ``search`` with ``model``, created if needed.
+
+    A custom dataset gets a suffix derived from its path, so edits keep the
+    same results and files with the same basename can coexist.
 
     Raises:
         ValueError: If ``search`` is not one of ``SEARCHES``.
     """
     if search not in SEARCHES:
         raise ValueError(f"Unknown search {search!r}; choose one of {', '.join(SEARCHES)}")
-    folder = results_dir / f"{model}-{FOLDER_LABELS[search]}"
+    dataset = dataset.resolve()
+    name = f"{model}-{FOLDER_LABELS[search]}"
+    if dataset != GOLDEN_SET.resolve():
+        label = dataset.relative_to(ROOT) if dataset.is_relative_to(ROOT) else dataset
+        name += f"--{dataset.stem}-{sha256(label.as_posix().encode()).hexdigest()[:10]}"
+    folder = results_dir / name
     folder.mkdir(parents=True, exist_ok=True)
-    return ResultsFolder(search, model, folder)
+    return ResultsFolder(search, model, folder, dataset)
 
 
 def read_lines(path: Path) -> dict[str, dict]:
@@ -108,11 +121,19 @@ def record_stage(results: ResultsFolder, stage: str, **details: object) -> dict:
     """
     path = results.path("manifest.json")
     manifest = json.loads(path.read_text()) if path.exists() else {"results": results.name, "search": results.search, "model": results.model, "stages": {}}
-    questions = load_questions()
+    dataset = results.dataset
+    if dataset == GOLDEN_SET:
+        questions = load_questions()
+        golden = {"version": golden_set_version()}
+    else:
+        questions = load_questions(dataset)
+        label = dataset.relative_to(ROOT) if dataset.is_relative_to(ROOT) else dataset
+        golden = {"path": label.as_posix(), "version": golden_set_version(dataset)}
+    golden.update(questions=len(questions), reviewed=sum(q["reviewed"] for q in questions))
     manifest["stages"][stage] = {
         "at": datetime.now(UTC).isoformat(timespec="seconds"),
         "commit": _commit(),
-        "golden_set": {"version": golden_set_version(), "questions": len(questions), "reviewed": sum(q["reviewed"] for q in questions)},
+        "golden_set": golden,
     } | details
     path.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n")
     return manifest

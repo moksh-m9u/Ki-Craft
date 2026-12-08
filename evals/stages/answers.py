@@ -38,6 +38,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from config.settings import GENERATION_MAX_IMAGES, RETRIEVAL_K
+from evals.graders.code.retrieval import covers_item
 from evals.shared.searches import open_search
 from evals.shared.rate_limit import wait_for_next_call
 from evals.stages.results_folder import ROOT, ResultsFolder, record_stage
@@ -54,7 +55,8 @@ ATTEMPTS = 3
 
 def record(question: dict, retriever: Retriever, model: ChosenModel, corpus: str) -> dict:
     """Answer one question through the live path and return its record (``error`` set if it failed)."""
-    relevant = set(question["relevant_record_ids"])
+    relevant = set(question.get("relevant_record_ids", []))
+    evidence = question.get("evidence", [])
     entry = {
         key: question.get(key)
         for key in ["id", "type", "document", "question", "expected_answer", "key_facts", "answer_parts"]
@@ -80,7 +82,9 @@ def record(question: dict, retriever: Retriever, model: ChosenModel, corpus: str
                 "record_id": chunk.record_id,
                 "source": chunk.source,
                 "chunk_id": chunk.chunk_id,
-                "relevant": chunk.record_id in relevant,
+                "relevant": chunk.record_id in relevant or any(
+                    covers_item(item, {(chunk.source, chunk.chunk_id)}) for item in evidence
+                ),
                 "summary": chunk.summary,
                 "raw_text": chunk.raw_text,
                 "tables": [table_to_markdown(table) for table in chunk.tables_html],

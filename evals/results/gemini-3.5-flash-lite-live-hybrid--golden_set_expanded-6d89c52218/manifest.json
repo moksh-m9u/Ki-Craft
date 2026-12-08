@@ -1,0 +1,65 @@
+{
+ "results": "gemini-3.5-flash-lite-live-hybrid--golden_set_expanded-6d89c52218",
+ "search": "live",
+ "model": "gemini-3.5-flash-lite",
+ "stages": {
+  "retrieval": {
+   "at": "2026-12-07T15:58:38+00:00",
+   "commit": "3aa177e-dirty",
+   "golden_set": {
+    "path": "evals/dataset/golden_set_expanded.json",
+    "version": "da97dbaa62aebdef",
+    "questions": 100,
+    "reviewed": 0
+   },
+   "corpus": "885ed9e5f1b06a20",
+   "settings": {
+    "search_type": "hybrid",
+    "k": 5,
+    "pool": 20
+   },
+   "questions": 100
+  },
+  "answers": {
+   "at": "2026-12-07T16:20:25+00:00",
+   "commit": "3aa177e-dirty",
+   "golden_set": {
+    "path": "evals/dataset/golden_set_expanded.json",
+    "version": "da97dbaa62aebdef",
+    "questions": 100,
+    "reviewed": 0
+   },
+   "corpus": "885ed9e5f1b06a20",
+   "model": "gemini-3.5-flash-lite",
+   "settings": {
+    "search_type": "hybrid",
+    "k": 5,
+    "max_images": 3
+   },
+   "answered": 5
+  },
+  "grade": {
+   "at": "2026-12-07T16:20:45+00:00",
+   "commit": "3aa177e-dirty",
+   "golden_set": {
+    "path": "evals/dataset/golden_set_expanded.json",
+    "version": "da97dbaa62aebdef",
+    "questions": 100,
+    "reviewed": 0
+   },
+   "graded": 100,
+   "newly_judged": 5
+  },
+  "report": {
+   "at": "2026-12-07T16:20:45+00:00",
+   "commit": "3aa177e-dirty",
+   "golden_set": {
+    "path": "evals/dataset/golden_set_expanded.json",
+    "version": "da97dbaa62aebdef",
+    "questions": 100,
+    "reviewed": 0
+   },
+   "baseline": null
+  }
+ }
+}

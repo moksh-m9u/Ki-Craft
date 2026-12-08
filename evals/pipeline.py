@@ -26,8 +26,9 @@ Usage:
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 
-from evals.dataset import load_questions
+from evals.dataset import GOLDEN_SET, load_questions
 from evals.stages.results_folder import RESULTS_DIR, SEARCHES, ResultsFolder, open_results
 
 STAGES = ("retrieval", "answers", "grade", "report")
@@ -57,14 +58,22 @@ def main() -> None:
     parser.add_argument("--search", choices=SEARCHES, default="live", help="live (the API's hybrid search), mmr (the old live search), or in-memory hybrid search over all or the named datasheets")
     parser.add_argument("--stages", type=_stages, default=list(STAGES), help=f"comma-separated, from {','.join(STAGES)} (default: all)")
     parser.add_argument("--baseline", type=_baseline, help="graded results in evals/results/ to compare with, by folder name")
+    parser.add_argument("--dataset", type=Path, default=GOLDEN_SET, help="path to a golden-set JSON file")
     parser.add_argument("--reviewed-only", action="store_true", help="only questions the owner has reviewed")
     parser.add_argument("--limit", type=int, help="answer at most this many new questions")
     args = parser.parse_args()
 
-    questions = load_questions()
+    if args.limit is not None and args.limit < 0:
+        parser.error("--limit must be zero or greater")
+    try:
+        questions = load_questions(args.dataset)
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        parser.error(f"could not read dataset {args.dataset}: {exc}")
     if args.reviewed_only:
         questions = [question for question in questions if question["reviewed"]]
-    results = open_results(args.search)
+    if not questions:
+        parser.error("the selected dataset and review filter contain no questions")
+    results = open_results(args.search, dataset=args.dataset)
     print(f"Results {results.name}: stages {', '.join(args.stages)}; {len(questions)} questions.")
     # Imported when needed, so grading and reporting load neither the database code nor the model libraries.
     if "retrieval" in args.stages:

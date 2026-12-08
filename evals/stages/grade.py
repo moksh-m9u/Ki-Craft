@@ -25,9 +25,10 @@ needs judging.
 from __future__ import annotations
 
 from evals.graders.code.key_facts import key_facts_found
-from evals.graders.code.retrieval import figure_sent, score_question
+from evals.graders.code.retrieval import ChunkMatch, figure_sent, ingestion_gap, required_figures_sent, score_question
 from evals.graders.model.answer_judge import AnswerJudge, prompt_hash
 from evals.stages.results_folder import ResultsFolder, read_lines, record_stage, write_lines
+from src.retrieval.prompt import says_not_stated
 
 
 def agrees(grade: str | None, facts: float | None) -> bool | None:
@@ -42,9 +43,9 @@ def agrees(grade: str | None, facts: float | None) -> bool | None:
     return grade == ("correct" if facts == 1 else "incorrect")
 
 
-def _pairs(items: list) -> list[tuple[str, str]]:
-    """Recorded ``[record_id, source]`` lists as tuples."""
-    return [(record_id, source) for record_id, source in items]
+def _identities(items: list[list]) -> list[ChunkMatch]:
+    """Read JSON arrays as chunk identities, with an optional document position."""
+    return [tuple(item) for item in items]
 
 
 def code_scores(question: dict, retrieved: dict | None, answer: dict | None) -> dict:
@@ -53,15 +54,24 @@ def code_scores(question: dict, retrieved: dict | None, answer: dict | None) -> 
         ["final_hit", "pool_hit", "rank", "own_document", "answer_retrieval_hit", "key_facts_found", "figure_sent"]
     )
     if retrieved:
-        score = score_question(question, _pairs(retrieved["final"]), _pairs(retrieved["pool"]))
+        score = score_question(question, _identities(retrieved["final"]), _identities(retrieved["pool"]))
         scores.update(final_hit=score.final_hit, pool_hit=score.pool_hit, rank=score.rank, own_document=score.own_document)
     if answer:
-        found = [(chunk["record_id"], chunk["source"]) for chunk in answer["chunks"]]
+        chunks = answer["chunks"]
+        figures = answer["figures"]
+        if "evidence" in question:
+            found = [(chunk["record_id"], chunk["source"], chunk["chunk_id"]) for chunk in chunks]
+            sent = required_figures_sent(question, chunks, (figure["path"] for figure in figures))
+        else:
+            found = [(chunk["record_id"], chunk["source"]) for chunk in chunks]
+            sent = figure_sent(question["type"], chunks, figures, set(question["relevant_record_ids"]))
         scores.update(
             answer_retrieval_hit=score_question(question, found, []).final_hit,
             key_facts_found=key_facts_found(answer["answer"], question.get("key_facts") or []),
-            figure_sent=figure_sent(question["type"], answer["chunks"], answer["figures"], set(question["relevant_record_ids"])),
+            figure_sent=sent,
         )
+        if ingestion_gap(question):
+            scores["reported_missing_evidence"] = says_not_stated(answer["answer"])
     return scores
 
 
@@ -111,6 +121,8 @@ def run_grade(results: ResultsFolder, questions: list[dict], judge: AnswerJudge 
             "id": qid, "type": question["type"], "document": question["document"], "code": code, "model": model,
             "judge_agrees_with_key_facts": agrees(model["grade"], code["key_facts_found"]) if model else None,
         })
+        if "case" in question:
+            rows[-1].update(case=question["case"], ingestion_gap=ingestion_gap(question))
     write_lines(results.path("grades.jsonl"), rows)
     record_stage(results, "grade", graded=len(rows), newly_judged=judged)
     print(f"grade: {len(rows)} questions graded, {judged} judged anew.")

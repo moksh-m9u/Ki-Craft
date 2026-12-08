@@ -18,6 +18,7 @@ from evals.shared.stats import paired_difference
 from evals.stages.results_folder import ResultsFolder, read_lines, record_stage
 
 TYPES = ["text", "table", "figure", "not_stated", "selection"]
+CASES = ["direct", "false_premise", "missing_information", "selection_or_design", "off_topic"]
 
 
 def _share(values: list) -> str:
@@ -26,8 +27,14 @@ def _share(values: list) -> str:
 
 
 def _groups(rows: list[dict]) -> list[tuple[str, list[dict]]]:
-    """``all`` and then each question type present, with its rows."""
-    return [("all", rows)] + [(kind, [r for r in rows if r["type"] == kind]) for kind in TYPES if any(r["type"] == kind for r in rows)]
+    """Return overall rows followed by the present evidence types and benchmark cases."""
+    groups = [("all", rows)]
+    for field, labels in (("type", TYPES), ("case", CASES)):
+        for label in labels:
+            matching = [row for row in rows if row.get(field) == label]
+            if matching:
+                groups.append((label.replace("_", " ") if field == "case" else label, matching))
+    return groups
 
 
 def retrieval_table(rows: list[dict]) -> list[str]:
@@ -62,8 +69,9 @@ def answers_table(rows: list[dict]) -> list[str]:
     for name, group in _groups(rows):
         facts = [r["code"]["key_facts_found"] == 1 for r in group if r["code"]["key_facts_found"] is not None]
         grades = [r["model"]["grade"] for r in group]
+        evidence = [r["code"]["answer_retrieval_hit"] for r in group if r["code"]["answer_retrieval_hit"] is not None]
         lines.append(
-            f"| {name} | {len(group)} | {_share([r['code']['answer_retrieval_hit'] for r in group])} | {_share(facts)} | "
+            f"| {name} | {len(group)} | {_share(evidence)} | {_share(facts)} | "
             + " | ".join(_share([g == grade for g in grades]) for grade in GRADES) + " |"
         )
     decisive = [r for r in rows if r["judge_agrees_with_key_facts"] is not None]
@@ -81,7 +89,7 @@ def answers_table(rows: list[dict]) -> list[str]:
     if sent:
         cut = [r["id"] for r in sent if not r["code"]["figure_sent"]]
         lines.append(
-            f"\nFigure questions whose relevant chunk was found: {len(sent)}; its figure reached the model in"
+            f"\nFigure questions with relevant chunks: {len(sent)}. The figure delivery check passed in"
             f" {len(sent) - len(cut)} [code]" + (f" (not in {', '.join(cut)})" if cut else "") + "."
         )
     return lines + [""]
@@ -125,7 +133,21 @@ def build_report(results: ResultsFolder, rows: list[dict], manifest: dict, basel
         f"Golden set version {golden['version']}: {golden['questions']} questions, {golden['reviewed']} reviewed by the owner [human].",
         "",
     ]
+    if golden.get("path"):
+        lines += [f"Dataset file `{golden['path']}`.", ""]
     lines += retrieval_table(rows) + answers_table(rows)
+    gaps = [row for row in rows if row.get("ingestion_gap")]
+    if gaps:
+        lines += ["## Ingestion gaps", ""]
+        outcome = {
+            None: "no answer recorded",
+            True: "answer reported missing evidence",
+            False: "answer did not report missing evidence",
+        }
+        for row in gaps:
+            missing = row["code"].get("reported_missing_evidence")
+            lines.append(f"- {row['id']} ({row['document']}) — {outcome[missing]}.")
+        lines.append("")
     if baseline:
         lines += comparison(rows, list(read_lines(baseline.path("grades.jsonl")).values()), baseline.name)
     return "\n".join(lines)

@@ -1,9 +1,9 @@
 """Stage ``retrieval``: record what search returns for every golden-set question.
 
-For each question it writes one line to the run's ``retrieval.jsonl``: the
-final chunks the model would see (``RETRIEVAL_K``, normally 5) and the pool
-they were picked from (``POOL_K``, 20), each as ``[record_id, source]``, best
-first. The pool is the same search asked for more chunks; for MMR, which
+For each question it writes the final chunks the model would see and the pool
+they came from, best first. An identity holds the record id and source. For
+expanded evidence it also holds the document's chunk position. The pool is
+the same search asked for more chunks; for MMR, which
 picks from the nearest chunks, it is those nearest chunks. Nothing is scored here: the grade stage applies
 ``evals/graders/code/retrieval.py``.
 
@@ -16,14 +16,17 @@ afresh.
 from __future__ import annotations
 
 from config.settings import RETRIEVAL_K
+from evals.graders.code.retrieval import ChunkMatch
 from evals.shared.corpus_search import POOL_K, embed_all
 from evals.shared.searches import open_search
 from evals.stages.results_folder import ResultsFolder, record_stage, write_lines
 from src.chunk import Chunk
 
 
-def _pairs(chunks: list[Chunk]) -> list[tuple[str, str]]:
-    """Chunks as the ``[record_id, source]`` pairs the records hold."""
+def _identities(chunks: list[Chunk], include_position: bool) -> list[ChunkMatch]:
+    """Record the identities needed to grade against the selected evidence format."""
+    if include_position:
+        return [(chunk.record_id, chunk.source, chunk.chunk_id) for chunk in chunks]
     return [(chunk.record_id, chunk.source) for chunk in chunks]
 
 
@@ -40,7 +43,8 @@ def run_retrieval(results: ResultsFolder, questions: list[dict]) -> None:
     found = []
     for question in questions:
         final, pool = search.final_and_pool(question["question"])
-        found.append((_pairs(final), _pairs(pool)))
+        include_position = "evidence" in question
+        found.append((_identities(final, include_position), _identities(pool, include_position)))
     settings = {"search_type": "hybrid" if results.search == "live" else results.search, "k": RETRIEVAL_K, "pool": POOL_K}
     rows = [
         {"id": question["id"], "question": question["question"], "corpus": corpus, "final": final, "pool": pool}

@@ -50,7 +50,10 @@ def build_prompt(entry: dict) -> str:
             ``key_facts`` from the golden set, and the recorded ``answer``.
     """
     facts = entry.get("key_facts") or []
-    if entry["type"] == "not_stated":
+    if entry["type"] == "off_topic":
+        fact_line = "The question is outside the provided documents. A correct answer says this and does not answer from outside knowledge."
+        fact_rule = " by acknowledging that the topic is outside the available documents"
+    elif entry["type"] == "not_stated":
         fact_line = "The datasheet does not state this: a correct answer says so and gives no invented value."
         fact_rule = " by saying the value is not stated"
     elif facts:

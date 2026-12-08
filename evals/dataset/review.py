@@ -4,21 +4,25 @@ A local Streamlit tool for the owner to check each drafted question against
 its sources and mark it reviewed. For one question at a time it shows the
 editable question, expected answer, key facts, pages and notes; the PDF pages
 the answer should be on, rendered from ``data/<document>.pdf``; and the stored
-chunks the question points to, read from Postgres with their text, tables,
-figures and summary.
-Saving writes the question back to ``golden_set.json`` in the same layout the
-file is committed in, so a review shows up as a small git diff.
+chunks the question points to, read from Postgres (``DATABASE_URL``, the
+``dev`` branch) with their text, tables, figures and summary. The API does not
+serve stored chunks, so this page reads them directly.
+Saving writes the question back to the selected dataset in its committed
+layout. Expanded evidence shows the local export and its PDF locators.
 
 A selection question compares parts across several documents, so it shows the
 pages and chunks of each document in its ``sources``. Its text can be edited
 here; its sources are edited in the JSON file.
 
-Run from the repository root:
+Run from the repository root (``PYTHONPATH=.`` lets Streamlit import the
+project's own modules, since it only puts this file's folder on the path):
     PYTHONPATH=. streamlit run evals/dataset/review.py
+    PYTHONPATH=. streamlit run evals/dataset/review.py -- --dataset evals/dataset/golden_set_expanded.json
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 from typing import Any
@@ -30,26 +34,28 @@ from sqlalchemy import Engine
 from sqlalchemy.exc import SQLAlchemyError
 
 from config.settings import DATABASE_URL
+from evals.dataset import GOLDEN_SET
 from src.chunk import Chunk
 from src.db.browse import document_chunks as stored_chunks
 from src.db.connection import create_db_engine
 from src.figures import figure_file
+from src.ingestion.export import read_export
 
 ROOT = Path(__file__).resolve().parents[2]
-GOLDEN_PATH = ROOT / "evals" / "dataset" / "golden_set.json"
 PDF_DIR = ROOT / "data"
 
-TYPES = ["text", "table", "figure", "not_stated", "selection"]
+
+TYPES = ["text", "table", "figure", "not_stated", "selection", "off_topic"]
 
 
-def load_golden() -> dict[str, Any]:
+def load_golden(dataset: Path) -> dict[str, Any]:
     """Read the golden set from disk; read on every run so hand edits show up."""
-    return json.loads(GOLDEN_PATH.read_text(encoding="utf-8"))
+    return json.loads(dataset.read_text(encoding="utf-8"))
 
 
-def save_golden(data: dict[str, Any]) -> None:
+def save_golden(dataset: Path, data: dict[str, Any]) -> None:
     """Write the golden set back in the committed layout (2-space indent, UTF-8, final newline)."""
-    GOLDEN_PATH.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    dataset.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 @st.cache_data(show_spinner=False)
@@ -81,6 +87,13 @@ def document_chunks(document: str) -> dict[int, Chunk]:
     return {chunk.chunk_id: chunk for chunk in stored_chunks(database(), document)}
 
 
+@st.cache_data(show_spinner=False)
+def exported_chunks(document: str) -> dict[int, Chunk]:
+    """Read local exported chunks by position for expanded dataset evidence."""
+    export = read_export(ROOT / "exports" / f"{document}.json")
+    return {chunk.chunk_id: chunk for chunk in export.chunks}
+
+
 def parse_ints(text: str) -> list[int]:
     """Turn ``"1, 13"`` into ``[1, 13]``.
 
@@ -98,7 +111,7 @@ def apply_edits(question: dict[str, Any], chunks: dict[int, Chunk] | None) -> li
     is left unchanged.
     """
     key = question["id"]
-    if "sources" in question:
+    if "sources" in question or "evidence" in question:
         _apply_text_edits(question)
         return []
     problems: list[str] = []
@@ -202,8 +215,9 @@ def select_question(questions: list[dict[str, Any]]) -> dict[str, Any] | None:
 def render_form(question: dict[str, Any]) -> None:
     """Draw the editable fields for ``question``; each widget is keyed by the question id."""
     key = question["id"]
-    if "sources" not in question:
-        st.selectbox("Type", TYPES[:-1], index=TYPES.index(question["type"]), key=f"{key}-type")
+    if "sources" not in question and "evidence" not in question:
+        edit_types = TYPES[:4]
+        st.selectbox("Type", edit_types, index=edit_types.index(question["type"]), key=f"{key}-type")
     st.text_area("Question", question["question"], key=f"{key}-question", height=80)
     st.text_area("Expected answer", question["expected_answer"], key=f"{key}-answer", height=140)
     st.text_area(
@@ -212,7 +226,9 @@ def render_form(question: dict[str, Any]) -> None:
         key=f"{key}-facts",
         height=110,
     )
-    if "sources" in question:
+    if "evidence" in question:
+        st.caption("Edit evidence locators and case labels in the dataset JSON.")
+    elif "sources" in question:
         st.caption("Sources: " + "; ".join(f"{s['document']} chunks {s['chunk_ids']}" for s in question["sources"]) + " (edit in golden_set.json).")
     else:
         pages_col, chunks_col = st.columns(2)
@@ -223,25 +239,35 @@ def render_form(question: dict[str, Any]) -> None:
 
 def main() -> None:
     """Run one pass of the review page."""
+    parser = argparse.ArgumentParser(description="Review a golden-set JSON file.")
+    parser.add_argument("--dataset", type=Path, default=GOLDEN_SET)
+    dataset = parser.parse_args().dataset
     st.set_page_config(page_title="Golden Set Review", layout="wide")
-    data = load_golden()
+    data = load_golden(dataset)
     questions = data["questions"]
     question = select_question(questions)
     if question is None:
         return
 
-    sources = question.get("sources") or [
-        {"document": question["document"], "pages": question["pages"], "chunk_ids": question["relevant_chunk_ids"]}
-    ]
+    expanded = "evidence" in question
+    if expanded:
+        sources = question["evidence"]
+    else:
+        sources = question.get("sources") or [
+            {"document": question["document"], "pages": question["pages"], "chunk_ids": question["relevant_chunk_ids"]}
+        ]
     try:
-        loaded = {source["document"]: document_chunks(source["document"]) for source in sources}
+        reader = exported_chunks if expanded else document_chunks
+        loaded = {document: reader(document) for document in {source["document"] for source in sources}}
     except SQLAlchemyError as exc:
         loaded = None
         st.warning(f"Could not read chunks from Postgres ({type(exc).__name__}). Check DATABASE_URL in .env.")
-    chunks = loaded[question["document"]] if loaded and "sources" not in question else None
+    chunks = loaded.get(question["document"]) if loaded else None
 
     status = "reviewed" if question["reviewed"] else "not reviewed"
     st.subheader(f"{question['id']} · {question['document']} · {question['type']} · {status}")
+    if expanded:
+        st.caption(question["case"].replace("_", " "))
 
     form_col, evidence_col = st.columns([2, 3], gap="large")
     with form_col:
@@ -260,19 +286,28 @@ def main() -> None:
                     question["reviewed"] = True
                 if reopen:
                     question["reviewed"] = False
-                save_golden(data)
+                save_golden(dataset, data)
                 st.toast(f"Saved {question['id']}.")
                 st.rerun()
 
     with evidence_col:
-        page_tab, chunk_tab = st.tabs(["PDF pages", "Stored chunks"])
+        if not sources:
+            st.info("This question is outside the source documents.")
+            return
+        page_tab, chunk_tab = st.tabs(["PDF pages", "Exported chunks" if expanded else "Stored chunks"])
         for source in sources:
             document = source["document"]
             with page_tab:
+                if source.get("locator"):
+                    st.caption(source["locator"])
                 for page in source["pages"]:
                     st.caption(f"data/{document}.pdf, page {page}")
                     st.image(render_pdf_page(document, page), width="stretch")
             with chunk_tab:
+                if source.get("ingestion_gap"):
+                    st.info("The PDF evidence is missing from these exported chunks.")
+                for path in source.get("figure_paths", []):
+                    st.caption(f"Expected figure: {Path(path).name}")
                 if loaded is None:
                     st.info("The chunks appear here once the database is reachable.")
                     continue
