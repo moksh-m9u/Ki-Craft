@@ -3,14 +3,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
-import { Brand } from "@/components/brand";
-import { useAppearance } from "@/lib/appearance";
+import type { ReactNode } from "react";
 import { data, strategy } from "./data";
+import { EvaluationLayout } from "./evaluation-layout";
 import { AnswerOverview } from "./figures/answers";
 import { MethodOverview } from "./figures/retrieval";
 import { groups, sections, type Section } from "./sections";
-import "./evaluation.css";
 
 const statusLabel: Record<Section["status"], string> = {
   live: "Live today", kept: "Kept", dropped: "Dropped", baseline: "Old live search", method: "Method",
@@ -19,72 +17,23 @@ const statusLabel: Record<Section["status"], string> = {
 const ordered = groups.flatMap((group) => sections.filter((section) => section.group === group));
 const INTRODUCTION = "introduction";
 
-/** Show every evaluated approach as one documentation page, with the section being read marked in the contents. */
+const contents = groups.map((group) => ({
+  title: group,
+  entries: [
+    ...(group === "Start here" ? [{ id: INTRODUCTION, title: "Introduction" }] : []),
+    ...sections.filter((section) => section.group === group),
+  ],
+}));
+
+/** Show the measured approaches in the shared evaluation reading layout. */
 export function EvaluationWorkspace() {
-  const [appearance] = useAppearance();
-  const [selected, setSelected] = useState(INTRODUCTION);
-
-  // Mark the section being read: the topmost one whose top has passed the upper third of the window.
-  useEffect(() => {
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (visible[0]) setSelected(visible[0].target.id);
-    }, { rootMargin: "-64px 0px -66% 0px" });
-    document.querySelectorAll(".doc-section").forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, []);
-
-  const contents = (
-    <>
-      <section>
-        <h2>Start here</h2>
-        <ul><li><a href={`#${INTRODUCTION}`} aria-current={selected === INTRODUCTION ? "location" : undefined}>Introduction</a></li>
-          {entries("Start here", selected)}</ul>
-      </section>
-      {groups.slice(1).map((group) => (
-        <section key={group}><h2>{group}</h2><ul>{entries(group, selected)}</ul></section>
-      ))}
-    </>
-  );
-
   return (
-    <div className="evaluation-docs" data-theme={appearance.theme} data-accent={appearance.accent} data-text-size={appearance.textSize}>
-      <header className="doc-topbar">
-        <div className="doc-topbar-identity">
-          <Brand compact />
-          <span className="doc-topbar-divider" aria-hidden="true">/</span>
-          <span className="doc-topbar-title">Evaluation</span>
-        </div>
-        <Link className="doc-topbar-link" href="/ask">Ask KiCraft <span aria-hidden="true">↗</span></Link>
-      </header>
-
-      <div className="doc-layout">
-        <nav className="doc-sidebar" aria-label="Contents">{contents}</nav>
-
-        <main className="doc-main" id="main" tabIndex={-1}>
-          <article className="doc-article">
-            <details className="doc-mobile-contents">
-              <summary>Contents</summary>
-              <nav aria-label="Contents">{contents}</nav>
-            </details>
-            <Introduction />
-            {ordered.map((section) => <DocSection key={section.id} section={section} />)}
-          </article>
-        </main>
-      </div>
-    </div>
+    <EvaluationLayout title="Evaluation" groups={contents}
+      action={<Link className="doc-topbar-link" href="/ask">Ask KiCraft <span aria-hidden="true">↗</span></Link>}>
+      <Introduction />
+      {ordered.map((section) => <DocSection key={section.id} section={section} />)}
+    </EvaluationLayout>
   );
-}
-
-/** The sidebar links for one group. */
-function entries(group: string, selected: string) {
-  return sections.filter((section) => section.group === group).map((section) => (
-    <li key={section.id}>
-      <a href={`#${section.id}`} aria-current={section.id === selected ? "location" : undefined}>
-        <span className="eval-dot" data-status={section.status} aria-hidden="true" />{section.title}
-      </a>
-    </li>
-  ));
 }
 
 /** The page title and the background a reader needs before any approach makes sense. */

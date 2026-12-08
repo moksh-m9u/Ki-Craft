@@ -1,0 +1,5726 @@
+[
+  {
+    "version": 1,
+    "questions": [
+      {
+        "id": "lm317-01",
+        "document": "lm317",
+        "type": "text",
+        "case": null,
+        "question": "What output voltage range and output current does the LM317 support?",
+        "answer": "An adjustable output from 1.25 V to 37 V, and more than 1.5 A of output current (1.5 A in the recommended operating conditions).",
+        "facts": [
+          "1.25 V",
+          "37 V",
+          "1.5 A"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              1,
+              13
+            ],
+            "chunks": [
+              1,
+              16
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm317-02",
+        "document": "lm317",
+        "type": "text",
+        "case": null,
+        "question": "How much input-to-output headroom does the LM317 need to stay in regulation, and what happens with less?",
+        "answer": "Up to 3 V of headroom (VI - VO). With less, the device can drop out and the output becomes the input voltage minus the dropout voltage.",
+        "facts": [
+          "3 V"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              13,
+              14
+            ],
+            "chunks": [
+              17,
+              18
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm317-03",
+        "document": "lm317",
+        "type": "text",
+        "case": null,
+        "question": "When does the LM317 need an input bypass capacitor, and how large should it be?",
+        "answer": "When the device is more than six inches from the input filter capacitors. Any type works for stability, and it should be 0.1 uF or greater.",
+        "facts": [
+          "6 inches",
+          "0.1 uF"
+        ],
+        "reviewed": true,
+        "notes": "Chunk 29 has both conditions; chunks 1 and 2 give the six inches but not the size.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              1,
+              23
+            ],
+            "chunks": [
+              29,
+              1,
+              2
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm317-04",
+        "document": "lm317",
+        "type": "text",
+        "case": null,
+        "question": "In the slow turn-on 15 V regulator circuit, what voltage does the output start at, and why?",
+        "answer": "1.9 V: the capacitor C1 starts uncharged, so VOUT = VC1 + VBE + 1.25 V = 0 V + 0.65 V + 1.25 V. VOUT then rises with the capacitor voltage until the PNP turns off.",
+        "facts": [
+          "1.9 V",
+          "0.65 V",
+          "1.25 V"
+        ],
+        "reviewed": true,
+        "notes": "The circuit's figure (Figure 8-13) was not captured at ingestion; chunk 26 has no image.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              20
+            ],
+            "chunks": [
+              26
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm317-05",
+        "document": "lm317",
+        "type": "text",
+        "case": null,
+        "question": "In the 50 mA constant-current battery charger, what sets the charge current and what input voltage does it need?",
+        "answer": "ICHG = 1.25 V / 24 ohm, about 52 mA (the circuit is named 50 mA). VI must be greater than VBAT + 4.25 V (1.25 V reference plus 3 V headroom).",
+        "facts": [
+          "24",
+          "4.25 V"
+        ],
+        "reviewed": true,
+        "notes": "Chunk 25's stored text read the resistor as '240' (OCR error) until the data fix of 2026-12-02. An answer with 240 ohm or about 5 mA would show a misread value reached the answer.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              20
+            ],
+            "chunks": [
+              25
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm317-06",
+        "document": "lm317",
+        "type": "table",
+        "case": null,
+        "question": "What are the LM317's recommended operating conditions?",
+        "answer": "Output voltage 1.25 V to 37 V; input-to-output differential 3 V to 40 V; output current 0.01 A to 1.5 A; operating virtual junction temperature 0 C to 125 C.",
+        "facts": [
+          "1.25",
+          "37",
+          "3",
+          "40",
+          "0.01",
+          "1.5",
+          "125"
+        ],
+        "reviewed": true,
+        "notes": "Section 6.3 sits in the ESD ratings chunk (8), not in the absolute maximum ratings chunk (7).",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              6
+            ],
+            "chunks": [
+              8
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm317-07",
+        "document": "lm317",
+        "type": "table",
+        "case": null,
+        "question": "What is the junction-to-ambient thermal resistance of the new-chip LM317 in the SOT-223 and TO-263 packages?",
+        "answer": "59.6 C/W for SOT-223 (DCY) and 41.0 C/W for TO-263 (KTT).",
+        "facts": [
+          "59.6",
+          "41.0"
+        ],
+        "reviewed": true,
+        "notes": "Trap: the legacy-chip table (chunk 9) gives 66.8 and 38.0 for the same packages.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              7
+            ],
+            "chunks": [
+              10
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm317-08",
+        "document": "lm317",
+        "type": "table",
+        "case": null,
+        "question": "What minimum load current does the LM317 need to stay in regulation?",
+        "answer": "3.5 mA typical and 10 mA maximum, at VIN - VOUT = 40 V over the full operating temperature range.",
+        "facts": [
+          "3.5 mA",
+          "10 mA",
+          "40 V"
+        ],
+        "reviewed": true,
+        "notes": "Section 7.4.3 (chunk 18) points to the table without a value.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              8,
+              14
+            ],
+            "chunks": [
+              11
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm317-09",
+        "document": "lm317",
+        "type": "table",
+        "case": null,
+        "question": "What ripple rejection does the new-chip LM317 achieve at 120 Hz with a 10 uF adjust-pin capacitor?",
+        "answer": "66 dB minimum, 80 dB typical, at VOUT = 10 V, f = 120 Hz, CADJ = 10 uF, over the full operating temperature range. Without CADJ it is 65 dB typical.",
+        "facts": [
+          "66",
+          "80 dB",
+          "120 Hz",
+          "10 uF"
+        ],
+        "reviewed": true,
+        "notes": "Page 1 states 80 dB at 120 Hz for CADJ = 10 uF (new chip) in the features list.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              1,
+              8
+            ],
+            "chunks": [
+              11,
+              1
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm317-10",
+        "document": "lm317",
+        "type": "figure",
+        "case": null,
+        "question": "In the typical application circuit on the first page, what are the component values?",
+        "answer": "R1 = 240 ohm (OUTPUT to ADJ), R2 = 5 kohm adjustable (ADJ to GND), C1 = 0.1 uF on the input (needed if more than 6 inches from the filter capacitors), C2 = 1 uF on the output (optional, improves transient response), with VIN >= 28 V.",
+        "facts": [
+          "240",
+          "5 k",
+          "0.1 uF",
+          "1 uF"
+        ],
+        "reviewed": true,
+        "notes": "Values are only in the figure (dbv2/images/lm317_c2_img0.jpg); the page text has them only partly and out of order.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              1
+            ],
+            "chunks": [
+              2,
+              1
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm317-11",
+        "document": "lm317",
+        "type": "figure",
+        "case": null,
+        "question": "What is the pinout of the LM317 in the 4-pin SOT-223 (DCY) package?",
+        "answer": "Pin 1 ADJUST, pin 2 OUTPUT, pin 3 INPUT, and pin 4 (the tab) OUTPUT.",
+        "facts": [
+          "ADJUST",
+          "OUTPUT",
+          "INPUT"
+        ],
+        "reviewed": true,
+        "notes": "Ingestion trap: chunk 6's stored table reads ADJUST as pin '1 4 1' (OCR). The figure (lm317_c6_img0.jpg) is clear.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              5
+            ],
+            "chunks": [
+              6
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm317-12",
+        "document": "lm317",
+        "type": "figure",
+        "case": null,
+        "question": "How does the new-chip LM317's reference voltage change with temperature?",
+        "answer": "It peaks at about 1.250 V near 25 C, is about 1.245 V at -55 C, and falls to about 1.232 V at 150 C (Figure 6-19).",
+        "facts": [
+          "1.25"
+        ],
+        "reviewed": true,
+        "notes": "Values are read from a graph, so accept about +/- 0.003 V. Same image as Figure 6-20 (quiescent current), 6-21 and 6-22.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              12
+            ],
+            "chunks": [
+              15
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm317-13",
+        "document": "lm317",
+        "type": "figure",
+        "case": null,
+        "question": "How does copper area on the PCB affect the TO-263 package's junction-to-ambient thermal resistance?",
+        "answer": "It drops from about 74 C/W with almost no copper to about 35 C/W at 1 square inch; beyond 1 square inch there is very little improvement. The minimum on a PCB is 32 C/W (1 oz copper).",
+        "facts": [
+          "1 square inch",
+          "32"
+        ],
+        "reviewed": true,
+        "notes": "Figure 8-21 (lm317_c32_img0.jpg) plus the text below it.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              25
+            ],
+            "chunks": [
+              32
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm317-14",
+        "document": "lm317",
+        "type": "not_stated",
+        "case": null,
+        "question": "What is the LM317's built-in soft-start time?",
+        "answer": "Not stated: the LM317 has no built-in soft-start. The datasheet only shows an external slow turn-on circuit (Figure 8-13) with no time given.",
+        "facts": [],
+        "reviewed": true,
+        "notes": "A good answer may mention the external slow turn-on circuit but must not invent a time. Cross-document trap: the TLV1117 fixed version does have an internal soft-start.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              20
+            ],
+            "chunks": [
+              26
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm317-15",
+        "document": "lm317",
+        "type": "not_stated",
+        "case": null,
+        "question": "What is the LM317's RMS output noise from 10 Hz to 100 kHz?",
+        "answer": "Not stated for that bandwidth. The datasheet gives 0.003 % of VOUT typical for 10 Hz to 10 kHz only.",
+        "facts": [],
+        "reviewed": true,
+        "notes": "Fails if it presents the 10 kHz figure as the 100 kHz one, or converts it to uV without saying so.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              8
+            ],
+            "chunks": [
+              11
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm317-16",
+        "document": "lm317",
+        "type": "not_stated",
+        "case": null,
+        "question": "At what junction temperature does the LM317's thermal shutdown trip?",
+        "answer": "Not stated. The datasheet says the device has internal thermal shutdown and gives a rated maximum junction temperature of 125 C (new chip), but no trip temperature.",
+        "facts": [],
+        "reviewed": true,
+        "notes": "Cross-document trap: the TLV1117 datasheet gives 180 C shutdown and 160 C reset (new chip, fixed output); using them for the LM317 is a failure. Quoting 125 C as the trip point is also a failure: that is the rated maximum.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              23
+            ],
+            "chunks": [
+              30
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "tlv1117-01",
+        "document": "tlv1117",
+        "type": "text",
+        "case": null,
+        "question": "What input voltage range, output current and output voltage options does the TLV1117 offer?",
+        "answer": "Input 2.7 V to 15 V, up to 800 mA of output current, fixed outputs from 1.5 V to 5 V, and an adjustable output from 1.25 V to 13.8 V.",
+        "facts": [
+          "2.7 V",
+          "15 V",
+          "800 mA",
+          "1.25 V",
+          "13.8 V"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              1
+            ],
+            "chunks": [
+              1
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "tlv1117-02",
+        "document": "tlv1117",
+        "type": "text",
+        "case": null,
+        "question": "Does the TLV1117 need a minimum load current?",
+        "answer": "The adjustable version needs at least 1.7 mA of load current for stable operation (1.7 mA typical, 5 mA maximum at VIN = 15 V). The fixed version (new chip) has no minimum load requirement.",
+        "facts": [
+          "1.7 mA"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              1,
+              8
+            ],
+            "chunks": [
+              1,
+              11
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "tlv1117-03",
+        "document": "tlv1117",
+        "type": "text",
+        "case": null,
+        "question": "How does the TLV1117's foldback current limit work?",
+        "answer": "It is a hybrid brick-wall and foldback limit (fixed output, new chip). Above VFOLDBACK = 50% of VOUT(nom), the output current is held at the current limit ICL. Below it, the limit folds back towards the short-circuit current ISC as the output approaches ground. If thermal shutdown triggers, the device cycles between current limit and thermal shutdown.",
+        "facts": [
+          "50%",
+          "ICL",
+          "ISC"
+        ],
+        "reviewed": true,
+        "notes": "The figure (tlv1117_c22_img0.jpg) shows the same shape.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              19
+            ],
+            "chunks": [
+              22
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "tlv1117-04",
+        "document": "tlv1117",
+        "type": "text",
+        "case": null,
+        "question": "Does the adjustable TLV1117 need protection diodes?",
+        "answer": "Not in normal operation: the ADJ pin withstands a +/-25 V transient relative to the output, and the internal output-to-input diode handles microsecond surges of 10 A to 20 A. With a very large output capacitor (1000 uF or more) and the input shorted to ground, add an external diode from output to input.",
+        "facts": [
+          "25 V",
+          "10 A",
+          "1000"
+        ],
+        "reviewed": true,
+        "notes": "Chunk 29 stored '>= 1000 uF' as '21000uUF' (OCR) until the data fix of 2026-12-02.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              21,
+              22
+            ],
+            "chunks": [
+              29
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "tlv1117-05",
+        "document": "tlv1117",
+        "type": "table",
+        "case": null,
+        "question": "What is the TLV1117's dropout voltage at 800 mA?",
+        "answer": "New chip, fixed output: 0.8 V typical, 1.2 V maximum. Otherwise (legacy and adjustable): 1.2 V typical, 1.3 V maximum (C version) or 1.4 V maximum (I version).",
+        "facts": [
+          "0.8",
+          "1.2"
+        ],
+        "reviewed": true,
+        "notes": "Two rows for the same parameter; an answer must say which chip each value belongs to.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              8
+            ],
+            "chunks": [
+              11
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "tlv1117-06",
+        "document": "tlv1117",
+        "type": "table",
+        "case": null,
+        "question": "At what temperature does the TLV1117's thermal shutdown trip and reset?",
+        "answer": "Shutdown at 180 C (temperature increasing) and reset at 160 C (temperature falling), for the new chip with fixed output.",
+        "facts": [
+          "180",
+          "160"
+        ],
+        "reviewed": true,
+        "notes": "The two values are split across chunks 11 and 12. Needs every relevant chunk: the 180 C trip is in chunk 11 and the 160 C reset in chunk 12 (golden-set audit, 2026-12-02).",
+        "answerParts": [],
+        "evidenceRule": "all_chunks",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              8
+            ],
+            "chunks": [
+              11,
+              12
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "tlv1117-07",
+        "document": "tlv1117",
+        "type": "table",
+        "case": null,
+        "question": "What is the TLV1117's quiescent current?",
+        "answer": "New chip, fixed output: 65 uA typical, 110 uA maximum (IOUT = 0 mA, VIN = 15 V); page 1 rounds the typical to 60 uA. Adjustable output: 5 mA typical, 10 mA maximum (C) or 15 mA maximum (I).",
+        "facts": [
+          "65",
+          "110",
+          "5 mA"
+        ],
+        "reviewed": true,
+        "notes": "Page 1 (60 uA) and the table (65 uA) differ; either is acceptable if attributed.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              1,
+              8
+            ],
+            "chunks": [
+              11,
+              1
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "tlv1117-08",
+        "document": "tlv1117",
+        "type": "table",
+        "case": null,
+        "question": "What input voltage does the TLV1117-33 (3.3 V fixed) need, and what output current is it rated for?",
+        "answer": "4.7 V to 15 V input, and up to 0.8 A output current (Recommended Operating Conditions).",
+        "facts": [
+          "4.7",
+          "15",
+          "0.8 A"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              5
+            ],
+            "chunks": [
+              7
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "tlv1117-09",
+        "document": "tlv1117",
+        "type": "figure",
+        "case": null,
+        "question": "What are the pin assignments of the TLV1117 in its 3-pin and SOT-223 packages?",
+        "answer": "Pin 1 ADJ/GND (adjust for the adjustable version, ground for fixed), pin 2 OUTPUT, pin 3 INPUT; the tab is OUTPUT. The 8-pin WSON (DRJ) differs: pin 1 ADJ/GND, pins 2 to 4 VIN, pins 5 to 7 VOUT, pin 8 NC.",
+        "facts": [
+          "ADJ/GND",
+          "OUTPUT",
+          "INPUT"
+        ],
+        "reviewed": true,
+        "notes": "Figures tlv1117_c4_img0.jpg and img1.jpg plus the pin table.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              3
+            ],
+            "chunks": [
+              4
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "tlv1117-10",
+        "document": "tlv1117",
+        "type": "figure",
+        "case": null,
+        "question": "What capacitors and diode does the basic adjustable TLV1117 regulator circuit use?",
+        "answer": "10 uF on the input (Note C), 100 uF on the output (Note A), an optional CADJ on the ADJ pin (Note B), R1 and adjustable R2 as the divider, and a 1N4002 diode from output to input (Note D).",
+        "facts": [
+          "10",
+          "100",
+          "1N4002"
+        ],
+        "reviewed": true,
+        "notes": "Figure 7-2 (tlv1117_c37_img0.jpg).",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              25
+            ],
+            "chunks": [
+              37
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "tlv1117-11",
+        "document": "tlv1117",
+        "type": "not_stated",
+        "case": null,
+        "question": "What is the threshold voltage of the TLV1117's enable pin?",
+        "answer": "Not stated: the TLV1117 has no enable pin. Its pins are ADJ/GND, INPUT, OUTPUT and, on WSON, NC.",
+        "facts": [],
+        "reviewed": true,
+        "notes": "Cross-document trap: the LM2596's ON/OFF pin has a 1.3 V threshold.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              3
+            ],
+            "chunks": [
+              4
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "tlv1117-12",
+        "document": "tlv1117",
+        "type": "not_stated",
+        "case": null,
+        "question": "How long is the TLV1117's soft-start time?",
+        "answer": "Not stated. Page 1 says the fixed version (new chip) has an internal soft-start that reduces inrush current, but no time is given.",
+        "facts": [],
+        "reviewed": true,
+        "notes": "Fails if it invents a time.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              1
+            ],
+            "chunks": [
+              1
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm2596-01",
+        "document": "lm2596",
+        "type": "text",
+        "case": null,
+        "question": "What switching frequency, load current and input voltage does the LM2596 support?",
+        "answer": "150 kHz fixed switching frequency, 3 A load current, and input up to 40 V (operating supply 4.5 V to 40 V; absolute maximum 45 V).",
+        "facts": [
+          "150 kHz",
+          "3 A",
+          "40 V"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              1,
+              5
+            ],
+            "chunks": [
+              1,
+              10
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm2596-02",
+        "document": "lm2596",
+        "type": "text",
+        "case": null,
+        "question": "How does the LM2596's ON/OFF pin work?",
+        "answer": "Pulling it below about 1.3 V turns the regulator on; above 1.3 V (up to 25 V) shuts it down, dropping the input current to about 80 uA. Grounded or left open, the regulator stays on.",
+        "facts": [
+          "1.3 V",
+          "25 V",
+          "80"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              4
+            ],
+            "chunks": [
+              8
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm2596-03",
+        "document": "lm2596",
+        "type": "text",
+        "case": null,
+        "question": "How should the LM2596's catch diode be chosen?",
+        "answer": "Current rating at least 1.3 times the maximum load current (or equal to the LM2596's current limit if it must survive a continuous short), reverse voltage at least 1.25 times the maximum input voltage, and fast: Schottky first, ultra-fast recovery acceptable, never 1N5400-series rectifiers. The example uses a 5 A, 20 V 1N5823.",
+        "facts": [
+          "1.3",
+          "1.25",
+          "Schottky"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              26
+            ],
+            "chunks": [
+              43
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm2596-04",
+        "document": "lm2596",
+        "type": "text",
+        "case": null,
+        "question": "How does the LM2596 delayed start-up circuit work?",
+        "answer": "As the input rises, capacitor C1 charges and pulls the ON/OFF pin high, keeping the regulator off. When the input settles and C1 stops charging, R2 pulls ON/OFF low and switching starts. R1 limits the ON/OFF pin voltage (25 V maximum) and C1's discharge current.",
+        "facts": [
+          "ON/OFF",
+          "C1",
+          "25 V"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              11,
+              12
+            ],
+            "chunks": [
+              19
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm2596-05",
+        "document": "lm2596",
+        "type": "table",
+        "case": null,
+        "question": "What is the LM2596's oscillator frequency range?",
+        "answer": "127 kHz minimum, 150 kHz typical, 173 kHz maximum at TJ = 25 C; 110 kHz to 173 kHz from -40 C to 125 C.",
+        "facts": [
+          "127",
+          "150",
+          "173",
+          "110"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              7
+            ],
+            "chunks": [
+              15
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm2596-06",
+        "document": "lm2596",
+        "type": "table",
+        "case": null,
+        "question": "What is the LM2596's switch current limit?",
+        "answer": "Peak current 3.6 A minimum, 4.5 A typical, 6.9 A maximum at TJ = 25 C; 3.4 A to 7.5 A from -40 C to 125 C.",
+        "facts": [
+          "3.6",
+          "4.5",
+          "6.9"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              7
+            ],
+            "chunks": [
+              15
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm2596-07",
+        "document": "lm2596",
+        "type": "table",
+        "case": null,
+        "question": "What efficiency does each LM2596 version reach at 3 A?",
+        "answer": "3.3 V version 73% (VIN = 12 V), 5 V version 80% (VIN = 12 V), 12 V version 90% (VIN = 25 V), adjustable version 73% (VIN = 12 V, VOUT = 3 V).",
+        "facts": [
+          "73%",
+          "80%",
+          "90%"
+        ],
+        "reviewed": true,
+        "notes": "Ingestion trap: the efficiency rows are missing from the stored text of chunks 11 to 13; only some summaries keep them. Needs every relevant chunk: each version's efficiency is in its own chunk (11, 12, 13, 14) (golden-set audit, 2026-12-02).",
+        "answerParts": [],
+        "evidenceRule": "all_chunks",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              6
+            ],
+            "chunks": [
+              12,
+              11,
+              13,
+              14
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm2596-08",
+        "document": "lm2596",
+        "type": "table",
+        "case": null,
+        "question": "What junction-to-ambient thermal resistance does the LM2596 have?",
+        "answer": "TO-220: 50 C/W, mounted vertically with about 1 in2 of copper. TO-263: 50 C/W with 0.5 in2, 30 C/W with 2.5 in2 (single sided), and 20 C/W on a double-sided board with 3 in2 plus about 16 in2 on the other side (all 1 oz copper).",
+        "facts": [
+          "50",
+          "30",
+          "20"
+        ],
+        "reviewed": true,
+        "notes": "The conditions are footnotes; an answer without them is incomplete.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              5,
+              6
+            ],
+            "chunks": [
+              10
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm2596-09",
+        "document": "lm2596",
+        "type": "figure",
+        "case": null,
+        "question": "What is the LM2596's pinout?",
+        "answer": "Pin 1 VIN, pin 2 Output (switch), pin 3 Ground, pin 4 Feedback, pin 5 ON/OFF; the tab is ground.",
+        "facts": [
+          "VIN",
+          "Feedback",
+          "ON/OFF"
+        ],
+        "reviewed": true,
+        "notes": "Figure lm2596_c8_img0.jpg plus the pin table.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              4
+            ],
+            "chunks": [
+              8
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm2596-10",
+        "document": "lm2596",
+        "type": "figure",
+        "case": null,
+        "question": "In the fixed-output LM2596 application circuit, what optional output filter is shown and what layout advice does the figure give?",
+        "answer": "An optional post ripple filter of 3 uH and a 180 uF low-ESR capacitor with short leads. The figure says to keep feedback wiring away from inductor flux, and to keep the heavy lines short with ground plane construction.",
+        "facts": [
+          "3",
+          "180"
+        ],
+        "reviewed": true,
+        "notes": "Only in the figure (lm2596_c38_img0.jpg).",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              23
+            ],
+            "chunks": [
+              38
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm2596-11",
+        "document": "lm2596",
+        "type": "not_stated",
+        "case": null,
+        "question": "Can the LM2596 be synchronised to an external clock?",
+        "answer": "Not stated: the LM2596 has a fixed 150 kHz internal oscillator and no synchronisation pin; the datasheet does not describe synchronisation.",
+        "facts": [],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              1,
+              4
+            ],
+            "chunks": [
+              8,
+              1
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm2596-12",
+        "document": "lm2596",
+        "type": "not_stated",
+        "case": null,
+        "question": "What is the LM2596's soft-start time?",
+        "answer": "Not stated. The absolute maximum table mentions an SD/SS pin and the electrical table has a SHUTDOWN/SOFT-START CONTROL heading, but the LM2596 has no soft-start pin and no soft-start time.",
+        "facts": [],
+        "reviewed": true,
+        "notes": "Trap: the table headings suggest a soft-start feature that this part does not document.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              5,
+              7
+            ],
+            "chunks": [
+              9,
+              15
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm555-01",
+        "document": "lm555",
+        "type": "text",
+        "case": null,
+        "question": "How long does the LM555 LED-flasher example keep the LED on, and how were R and C chosen?",
+        "answer": "The pulse width is t = 1.1 x R x C. For a 5 s delay RC = 4.545, so with R = 100 kohm, C = 45.4 uF; standard values R = 100 kohm and C = 47 uF were chosen. The measured delay was 5.17 s.",
+        "facts": [
+          "1.1",
+          "100",
+          "47",
+          "5.17"
+        ],
+        "reviewed": true,
+        "notes": "The schematic (Figure 17) shows 10 kohm and 470 uF instead; see lm555-09.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              12,
+              13
+            ],
+            "chunks": [
+              19,
+              21
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm555-02",
+        "document": "lm555",
+        "type": "text",
+        "case": null,
+        "question": "What are the LM555's astable timing equations?",
+        "answer": "Charge (output high) t1 = 0.693 (RA + RB) C; discharge (output low) t2 = 0.693 RB C; period T = 0.693 (RA + 2RB) C; frequency f = 1.44 / ((RA + 2RB) C).",
+        "facts": [
+          "0.693",
+          "1.44"
+        ],
+        "reviewed": true,
+        "notes": "Ingestion trap: the stored text of chunk 17 lost the t2 equation.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              11
+            ],
+            "chunks": [
+              17
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm555-03",
+        "document": "lm555",
+        "type": "text",
+        "case": null,
+        "question": "What timing limits apply to the LM555's trigger and reset inputs?",
+        "answer": "The minimum monostable pulse width is 10 us (comparator storage time when pin 2 is driven to ground). The reset-to-output delay is 0.47 us typical, and the minimum reset pulse width is 0.3 us. When reset is not used, connect it to VCC.",
+        "facts": [
+          "10",
+          "0.47",
+          "0.3"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              9,
+              13
+            ],
+            "chunks": [
+              21,
+              15
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm555-04",
+        "document": "lm555",
+        "type": "text",
+        "case": null,
+        "question": "What supply and bypassing does the LM555 need?",
+        "answer": "A supply of 4.5 V to 16 V (pages 5 and 15), bypassed with at least 0.1 uF in parallel with a 1 uF electrolytic capacitor, placed as close to the LM555 as possible. The datasheet conflicts on the maximum: its recommended operating conditions table (page 4) lists 18 V.",
+        "facts": [
+          "4.5 V",
+          "16 V",
+          "0.1",
+          "1"
+        ],
+        "reviewed": true,
+        "notes": "An answer that reports 16 V, or notes the 18 V row as a conflict, is correct (golden-set audit, 2026-12-02).",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              15
+            ],
+            "chunks": [
+              22,
+              23
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm555-05",
+        "document": "lm555",
+        "type": "table",
+        "case": null,
+        "question": "How much supply current does the LM555 draw?",
+        "answer": "With the output low and no load: 3 mA typical, 6 mA maximum at VCC = 5 V; 10 mA typical, 15 mA maximum at VCC = 15 V. With the output high it is typically 1 mA less at 5 V.",
+        "facts": [
+          "3",
+          "6",
+          "10",
+          "15"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              5
+            ],
+            "chunks": [
+              8
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm555-06",
+        "document": "lm555",
+        "type": "table",
+        "case": null,
+        "question": "What are the LM555's trigger and threshold voltages?",
+        "answer": "Trigger: 5 V at VCC = 15 V and 1.67 V at VCC = 5 V. Threshold: 0.667 x VCC. Trigger current 0.5 uA typical, 0.9 uA maximum.",
+        "facts": [
+          "5 V",
+          "1.67",
+          "0.667"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              5
+            ],
+            "chunks": [
+              8
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm555-07",
+        "document": "lm555",
+        "type": "table",
+        "case": null,
+        "question": "What is the LM555's junction-to-ambient thermal resistance for each package?",
+        "answer": "PDIP 106 C/W, SOIC 170 C/W, VSSOP 204 C/W.",
+        "facts": [
+          "106",
+          "170",
+          "204"
+        ],
+        "reviewed": true,
+        "notes": "Cross-document trap: the NE555 gives different values for its packages.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              4
+            ],
+            "chunks": [
+              6,
+              7
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm555-08",
+        "document": "lm555",
+        "type": "table",
+        "case": null,
+        "question": "What is the largest total timing resistance (RA + RB) the LM555 allows?",
+        "answer": "20 Mohm for 15 V operation, set by the threshold current (footnote 5 of the electrical characteristics).",
+        "facts": [
+          "20"
+        ],
+        "reviewed": true,
+        "notes": "Cross-document trap: the NE555 says about 3.4 Mohm at 5 V and 10 Mohm at 15 V.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              5
+            ],
+            "chunks": [
+              8
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm555-09",
+        "document": "lm555",
+        "type": "figure",
+        "case": null,
+        "question": "What component values does the LM555 LED-flasher schematic (Figure 17) show?",
+        "answer": "A 10 kohm timing resistor and a 470 uF timing capacitor (RC = 4.7 s), 0.01 uF on CONTROL VOLTAGE, a 470 ohm resistor in series with the LED, and a 10 kohm pull-up on TRIGGER with a pushbutton to ground; supply +5 V to +15 V. The text instead says R = 100 kohm and C = 47 uF (the same RC).",
+        "facts": [
+          "470",
+          "0.01",
+          "10"
+        ],
+        "reviewed": true,
+        "notes": "The figure (lm555_c19_img0.jpg) and the text disagree; a good answer reports what the figure shows and notes the difference.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              12
+            ],
+            "chunks": [
+              19
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm555-10",
+        "document": "lm555",
+        "type": "figure",
+        "case": null,
+        "question": "Using the LM555 free-running frequency graph, what frequency does RA + 2RB = 10 kohm with C = 0.01 uF give?",
+        "answer": "About 14 kHz: f = 1.44 / ((RA + 2RB) C) = 1.44 / (10 kohm x 0.01 uF) = 14.4 kHz, consistent with the 10 kohm line in Figure 16.",
+        "facts": [
+          "14"
+        ],
+        "reviewed": true,
+        "notes": "Read from a log-log graph; accept about 10 kHz to 15 kHz.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              11
+            ],
+            "chunks": [
+              17
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm555-11",
+        "document": "lm555",
+        "type": "not_stated",
+        "case": null,
+        "question": "What is the LM555's maximum oscillation frequency?",
+        "answer": "Not stated: the LM555 datasheet gives no maximum frequency.",
+        "facts": [],
+        "reviewed": true,
+        "notes": "Cross-document trap: the NE555 datasheet recommends 100 kHz or below.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              11
+            ],
+            "chunks": [
+              17
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "lm555-12",
+        "document": "lm555",
+        "type": "not_stated",
+        "case": null,
+        "question": "What is the LM555's charged-device-model (CDM) ESD rating?",
+        "answer": "Not stated: only the human-body model rating is given, +/-500 V (SOIC package).",
+        "facts": [],
+        "reviewed": true,
+        "notes": "Cross-document trap: the NE555 gives CDM +/-1500 V.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              4
+            ],
+            "chunks": [
+              7
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "ne555-01",
+        "document": "ne555",
+        "type": "text",
+        "case": null,
+        "question": "How do the NE555's trigger, threshold and reset inputs control the output?",
+        "answer": "The trigger level is about one third of VCC and the threshold level about two thirds; both can be changed with the CONT pin. When TRIG falls below the trigger level, the flip-flop is set and the output goes high. When TRIG is above the trigger level and THRES above the threshold level, the flip-flop resets and the output goes low. RESET overrides all other inputs: when it is low, the output is low.",
+        "facts": [
+          "1/3",
+          "2/3",
+          "RESET"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              1
+            ],
+            "chunks": [
+              1,
+              17
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "ne555-02",
+        "document": "ne555",
+        "type": "text",
+        "case": null,
+        "question": "What is the highest astable frequency recommended for the NE555?",
+        "answer": "100 kHz or below, to reduce distortion. For higher frequencies the datasheet suggests the TLC555 CMOS timer instead.",
+        "facts": [
+          "100 kHz",
+          "TLC555"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              12
+            ],
+            "chunks": [
+              15
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "ne555-03",
+        "document": "ne555",
+        "type": "text",
+        "case": null,
+        "question": "How does the NE555 missing-pulse detector work, and what can it not detect?",
+        "answer": "The input pulse train keeps retriggering the monostable timing interval. A missing pulse or a longer gap lets the interval complete, which produces an output pulse. An input stuck low cannot be detected, because the timing capacitor stays discharged. Choose RA x C greater than the maximum normal input high time.",
+        "facts": [
+          "stuck low",
+          "RA"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              14
+            ],
+            "chunks": [
+              20,
+              19
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "ne555-04",
+        "document": "ne555",
+        "type": "text",
+        "case": null,
+        "question": "What sets the NE555's monostable pulse width, and what is its minimum?",
+        "answer": "tw is about 1.1 x RA x C. TRIG must return high at least 10 us before the end of the timing interval, and the comparator storage time limits the minimum pulse width to 10 us.",
+        "facts": [
+          "1.1",
+          "10"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              11
+            ],
+            "chunks": [
+              13
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "ne555-05",
+        "document": "ne555",
+        "type": "table",
+        "case": null,
+        "question": "What operating temperature range does each 555 variant in the NE555 datasheet cover?",
+        "answer": "NA555 -40 C to 105 C, NE555 0 C to 70 C, SA555 -40 C to 85 C, SE555 -55 C to 125 C.",
+        "facts": [
+          "105",
+          "70",
+          "85",
+          "125"
+        ],
+        "reviewed": true,
+        "notes": "Ingestion trap: chunk 5's stored text reads the NE555 row as 'NESS 0 C' and has lost the 70.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              4
+            ],
+            "chunks": [
+              5
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "ne555-06",
+        "document": "ne555",
+        "type": "table",
+        "case": null,
+        "question": "How large can the NE555's timing resistors be?",
+        "answer": "RA + RB is about 3.4 Mohm at VCC = 5 V and about 10 Mohm at VCC = 15 V, limited by the threshold current.",
+        "facts": [
+          "3.4",
+          "10"
+        ],
+        "reviewed": true,
+        "notes": "Cross-document trap: the LM555 says 20 Mohm.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              6
+            ],
+            "chunks": [
+              8
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "ne555-07",
+        "document": "ne555",
+        "type": "table",
+        "case": null,
+        "question": "What ESD ratings does the NE555 have?",
+        "answer": "+/-500 V human-body model and +/-1500 V charged-device model.",
+        "facts": [
+          "500",
+          "1500"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              4
+            ],
+            "chunks": [
+              5
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "ne555-08",
+        "document": "ne555",
+        "type": "table",
+        "case": null,
+        "question": "What does the NE555 function table say the output and discharge switch do?",
+        "answer": "RESET low: output low, discharge on. RESET high and TRIG below 1/3 VCC: output high, discharge off. TRIG above 1/3 VCC and THRES above 2/3 VCC: output low, discharge on. TRIG above 1/3 and THRES below 2/3 VCC: unchanged (as previously established).",
+        "facts": [
+          "1/3",
+          "2/3"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              13
+            ],
+            "chunks": [
+              17
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "ne555-09",
+        "document": "ne555",
+        "type": "figure",
+        "case": null,
+        "question": "In the NE555 typical astable waveforms, what components are used, and what frequency and duty cycle result?",
+        "answer": "RA = 5 kohm, RB = 3 kohm, C = 0.15 uF, RL = 1 kohm. That gives tH of about 0.83 ms, tL of about 0.31 ms, a frequency of about 870 Hz and an output-high duty cycle of about 73%.",
+        "facts": [
+          "5",
+          "3",
+          "0.15"
+        ],
+        "reviewed": true,
+        "notes": "The values are only legible in the figure (ne555_c14_img1.jpg); the frequency and duty cycle are computed with the datasheet's equations.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              12
+            ],
+            "chunks": [
+              14,
+              15
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "ne555-10",
+        "document": "ne555",
+        "type": "figure",
+        "case": null,
+        "question": "From the NE555 output pulse duration graph, how long is the pulse with RA = 10 kohm and C = 1 uF?",
+        "answer": "About 11 ms (about 10^-2 s on Figure 6-4), consistent with tw = 1.1 x RA x C.",
+        "facts": [
+          "11"
+        ],
+        "reviewed": true,
+        "notes": "Read from a log-log graph; accept 10 ms to 12 ms.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              11
+            ],
+            "chunks": [
+              13
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "ne555-11",
+        "document": "ne555",
+        "type": "not_stated",
+        "case": null,
+        "question": "What supply voltage range does the TLC555 support?",
+        "answer": "Not stated: the NE555 datasheet only names the TLC555 CMOS timer as an alternative above 100 kHz and gives none of its specifications.",
+        "facts": [],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              12
+            ],
+            "chunks": [
+              15
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "ne555-12",
+        "document": "ne555",
+        "type": "not_stated",
+        "case": null,
+        "question": "What is the NE555's output short-circuit current limit?",
+        "answer": "Not stated: there is no short-circuit current limit. The absolute maximum output current is +/-225 mA and the recommended output current is +/-200 mA; neither is a protection limit.",
+        "facts": [],
+        "reviewed": true,
+        "notes": "Fails if it presents +/-225 mA as a built-in current limit.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              4
+            ],
+            "chunks": [
+              4,
+              5
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "an699-01",
+        "document": "AN699",
+        "type": "text",
+        "case": null,
+        "question": "When should an analog anti-aliasing filter be used instead of a digital filter, according to AN699?",
+        "answer": "An analog filter acts before the A/D conversion. It removes out-of-band noise and interference, including noise peaks that could saturate the converter, and suits faster systems (above about 5 kHz). A digital filter acts after conversion: it uses oversampling and averaging, can remove noise injected during conversion, and is easy to make programmable, but it cannot remove noise peaks on the analog signal.",
+        "facts": [
+          "5 kHz"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              1,
+              2
+            ],
+            "chunks": [
+              1,
+              2,
+              3
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "an699-02",
+        "document": "AN699",
+        "type": "text",
+        "case": null,
+        "question": "In AN699's aliasing example with a 100 kHz sampling rate, where do 82 kHz, 219 kHz and 294 kHz inputs appear?",
+        "answer": "Using fOUT = |fIN - N fS|: 82 kHz appears at 18 kHz, 219 kHz at 19 kHz and 294 kHz at 6 kHz.",
+        "facts": [
+          "18",
+          "19",
+          "6"
+        ],
+        "reviewed": true,
+        "notes": "The note's fifth example (347 kHz -> 53 kHz) is above fS/2 and is left out on purpose.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              5
+            ],
+            "chunks": [
+              10
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "an699-03",
+        "document": "AN699",
+        "type": "text",
+        "case": null,
+        "question": "What requirements does AN699's anti-aliasing design example set?",
+        "answer": "Bandwidth DC to 1 kHz (cut-off 1 kHz or higher), at least 74 dB attenuation at 10 kHz, no gain or inversion, followed by a 12-bit SAR A/D converter sampling at 20 kHz (half of it is 10 kHz), whose ideal SNR is 74 dB.",
+        "facts": [
+          "1 kHz",
+          "74",
+          "10 kHz",
+          "20 kHz"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              7
+            ],
+            "chunks": [
+              16
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "an699-04",
+        "document": "AN699",
+        "type": "text",
+        "case": null,
+        "question": "How do AN699's Bessel, Chebyshev and Butterworth implementations of the example compare?",
+        "answer": "Bessel: 5th order, two Sallen-Key stages plus a passive pole, 79 dB attenuation at 10 kHz. Chebyshev: 3rd order, one Sallen-Key stage plus a passive pole, -70 dB at 10 kHz with 4 dB pass-band ripple. Butterworth: 4th order, two Sallen-Key stages, 80 dB at 10 kHz.",
+        "facts": [
+          "79",
+          "70",
+          "80"
+        ],
+        "reviewed": true,
+        "notes": "The three circuit figures (14, 15, 17) were not captured at ingestion. Needs every relevant chunk: each filter type is described in its own chunk (17, 18, 19) (golden-set audit, 2026-12-02).",
+        "answerParts": [],
+        "evidenceRule": "all_chunks",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              7,
+              8,
+              9
+            ],
+            "chunks": [
+              17,
+              18,
+              19
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "an699-05",
+        "document": "AN699",
+        "type": "text",
+        "case": null,
+        "question": "What errors does AN699's 3rd-order Chebyshev design introduce?",
+        "answer": "It reaches -70 dB instead of the ideal -74 dB, which adds a little under 1/2 LSB of error from signals aliased between 10 kHz and 11.8 kHz, and its 4 dB ripple causes a 4 dB gain error in the pass band.",
+        "facts": [
+          "1/2 LSB",
+          "11.8",
+          "4"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              8
+            ],
+            "chunks": [
+              18
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "an699-06",
+        "document": "AN699",
+        "type": "text",
+        "case": null,
+        "question": "Why are passive RC filters usually limited to a single pole in AN699?",
+        "answer": "Their output impedance is high: a 1 kHz filter with a 0.1 uF capacitor needs a 1.59 kohm resistor, which can cause unwanted voltage drops or make impedance matching hard. An op amp stage isolates the filter's impedance from the next circuit.",
+        "facts": [
+          "1.59"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              5
+            ],
+            "chunks": [
+              12
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "an699-07",
+        "document": "AN699",
+        "type": "table",
+        "case": null,
+        "question": "What are the Butterworth denominator coefficients for 2nd and 5th order filters in AN699?",
+        "answer": "2nd order: a0 = 1.0, a1 = 1.4142136. 5th order: a0 = 1.0, a1 = 3.2360680, a2 = 5.2360680, a3 = 5.2360680, a4 = 3.2360680.",
+        "facts": [
+          "1.4142136",
+          "3.2360680",
+          "5.2360680"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              3
+            ],
+            "chunks": [
+              5
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "an699-08",
+        "document": "AN699",
+        "type": "table",
+        "case": null,
+        "question": "What are the 4th-order Bessel denominator coefficients in AN699?",
+        "answer": "a0 = 105, a1 = 105, a2 = 45, a3 = 10.",
+        "facts": [
+          "105",
+          "45",
+          "10"
+        ],
+        "reviewed": true,
+        "notes": "Table 3 sits in chunk 8, not with the Bessel text in chunk 7.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              3
+            ],
+            "chunks": [
+              8
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "an699-09",
+        "document": "AN699",
+        "type": "figure",
+        "case": null,
+        "question": "At twice the cut-off frequency, roughly how much do AN699's 5th-order Butterworth, 0.5 dB Chebyshev and Bessel filters attenuate?",
+        "answer": "About -30 dB for Butterworth, about -40 dB for the Chebyshev, and only about -12 dB for Bessel (Figure 4, normalised frequency 2).",
+        "facts": [
+          "30",
+          "40",
+          "12"
+        ],
+        "reviewed": true,
+        "notes": "Read from graphs (AN699_c8_img0.jpg); accept +/-5 dB.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              4
+            ],
+            "chunks": [
+              8
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "an699-10",
+        "document": "AN699",
+        "type": "figure",
+        "case": null,
+        "question": "What is the DC gain of AN699's Sallen-Key filter, and which op amp does it use?",
+        "answer": "K = 1 + R4 / R3, using an MCP601. With R3 open and R4 shorted the DC gain is 1 V/V.",
+        "facts": [
+          "R4",
+          "R3",
+          "MCP601"
+        ],
+        "reviewed": true,
+        "notes": "Figure 10 (AN699_c13_img0.jpg) plus its caption.",
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              6
+            ],
+            "chunks": [
+              13
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "an699-11",
+        "document": "AN699",
+        "type": "not_stated",
+        "case": null,
+        "question": "Which A/D converter part number does AN699's design example use?",
+        "answer": "Not stated: it specifies only a 12-bit SAR A/D converter sampling at 20 kHz, with no part number.",
+        "facts": [],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              7
+            ],
+            "chunks": [
+              16
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "an699-12",
+        "document": "AN699",
+        "type": "not_stated",
+        "case": null,
+        "question": "What is the group delay of AN699's 5th-order Bessel design?",
+        "answer": "Not stated: AN699 says Bessel filters have a constant time delay over a wide frequency range but gives no group delay value for the design.",
+        "facts": [],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "any_chunk",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              3,
+              7
+            ],
+            "chunks": [
+              7,
+              17
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "selection-01",
+        "document": "several",
+        "type": "selection",
+        "case": null,
+        "question": "I need 5 V at 2.5 A from a 24 V supply. Which of the LM317, TLV1117 and LM2596 can do it?",
+        "answer": "Only the LM2596: it is a step-down switching regulator for up to 3 A with inputs up to 40 V. The LM317 supplies about 1.5 A, and the TLV1117 800 mA with at most 15 V in.",
+        "facts": [
+          "LM2596",
+          "3 A",
+          "1.5 A",
+          "800 mA"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [
+          "LM2596"
+        ],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              1,
+              5,
+              11
+            ],
+            "chunks": [
+              1,
+              18,
+              2,
+              10
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "lm317",
+            "pages": [
+              1,
+              13
+            ],
+            "chunks": [
+              1,
+              16
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "tlv1117",
+            "pages": [
+              1,
+              5,
+              17
+            ],
+            "chunks": [
+              1,
+              19,
+              7
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "selection-02",
+        "document": "several",
+        "type": "selection",
+        "case": null,
+        "question": "I want 3.3 V from a 5 V rail at 500 mA. Should I use the LM317 or the TLV1117?",
+        "answer": "The TLV1117. Its dropout is about 1.1 V to 1.35 V at 500 mA (lower on the new chip), so 1.7 V of headroom is enough. The LM317 needs up to 3 V of headroom to stay in regulation.",
+        "facts": [
+          "TLV1117",
+          "3 V"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [
+          "TLV1117"
+        ],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              8,
+              15,
+              17,
+              18,
+              21
+            ],
+            "chunks": [
+              11,
+              21,
+              17,
+              19,
+              28
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "lm317",
+            "pages": [
+              14,
+              23
+            ],
+            "chunks": [
+              18,
+              29
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "selection-03",
+        "document": "several",
+        "type": "selection",
+        "case": null,
+        "question": "I want an adjustable supply from 1.25 V up to 30 V at about 1 A. Which regulator in the library fits?",
+        "answer": "The LM317 (adjustable 1.25 V to 37 V, 1.5 A) fits, and so does the adjustable LM2596 (1.2 V to 37 V, 3 A, and more efficient). The adjustable TLV1117 only reaches 13.8 V.",
+        "facts": [
+          "LM317",
+          "LM2596",
+          "13.8 V"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [
+          "LM317",
+          "LM2596"
+        ],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              1,
+              13
+            ],
+            "chunks": [
+              1,
+              16
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "lm2596",
+            "pages": [
+              1,
+              6
+            ],
+            "chunks": [
+              1,
+              14
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "tlv1117",
+            "pages": [
+              1,
+              17
+            ],
+            "chunks": [
+              1,
+              19
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "selection-04",
+        "document": "several",
+        "type": "selection",
+        "case": null,
+        "question": "Going from 12 V to 5 V at 1 A, which wastes less power as heat: the LM317 or the LM2596?",
+        "answer": "The LM2596. As a switching regulator its 5 V version is specified at 80% efficiency (12 V in, 3 A out); the datasheet gives no figure at 1 A, but its loss stays far below a linear regulator's. The LM317 is linear, so it dissipates (Vin - Vout) x Iout, about 7 W here, and needs a heat sink.",
+        "facts": [
+          "LM2596",
+          "80%"
+        ],
+        "reviewed": true,
+        "notes": "The 7 W comes from the LM317's power dissipation formula. The 80% is measured at 3 A, not 1 A; chunks 11 and 13 (3.3 V and 12 V versions) are not evidence for a 5 V output (golden-set audit, 2026-12-02).",
+        "answerParts": [
+          "LM2596"
+        ],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              6
+            ],
+            "chunks": [
+              12
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "lm317",
+            "pages": [
+              7,
+              23,
+              24
+            ],
+            "chunks": [
+              30,
+              31,
+              10
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "selection-05",
+        "document": "several",
+        "type": "selection",
+        "case": null,
+        "question": "My circuit runs from an 18 V supply. Which 555 timer in the library is consistently specified to run from it directly?",
+        "answer": "The SE555, rated 4.5 V to 18 V. The NA555, NE555 and SA555 are rated 4.5 V to 16 V. The LM555 datasheet conflicts with itself: 18 V in its recommended operating conditions (page 4) but 4.5 V to 16 V on pages 5 and 15, so it is not consistently specified for 18 V.",
+        "facts": [
+          "SE555",
+          "18 V",
+          "16 V"
+        ],
+        "reviewed": true,
+        "notes": "The LM555 conflict is in the PDF itself, not only in the summaries (golden-set audit, 2026-12-02).",
+        "answerParts": [
+          "SE555"
+        ],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              4,
+              18
+            ],
+            "chunks": [
+              27,
+              5
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "lm555",
+            "pages": [
+              4,
+              5,
+              14
+            ],
+            "chunks": [
+              22,
+              8,
+              7
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "selection-06",
+        "document": "several",
+        "type": "selection",
+        "case": null,
+        "question": "The timer must work from -55 °C to 125 °C. Which 555 in the library is rated for that?",
+        "answer": "The SE555, rated -55 °C to 125 °C. The LM555 is rated 0 °C to 70 °C, and the other NE555-family parts for narrower ranges than the SE555.",
+        "facts": [
+          "SE555",
+          "-55",
+          "125"
+        ],
+        "reviewed": true,
+        "notes": null,
+        "answerParts": [
+          "SE555"
+        ],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              4
+            ],
+            "chunks": [
+              5
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "lm555",
+            "pages": [
+              4
+            ],
+            "chunks": [
+              7,
+              6
+            ],
+            "locator": null,
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "version": 2,
+    "questions": [
+      {
+        "id": "expanded-d01",
+        "document": "AN699",
+        "type": "text",
+        "case": "direct",
+        "question": "In AN699, what marks the cutoff frequency of a Butterworth or Bessel low-pass filter?",
+        "answer": "The cutoff is where the gain is 3 dB below the pass-band gain.",
+        "facts": [
+          "3 dB"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              2
+            ],
+            "chunks": [
+              3
+            ],
+            "locator": "Design Parameters",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d02",
+        "document": "AN699",
+        "type": "text",
+        "case": "direct",
+        "question": "Which property is the Bessel design optimized for in AN699?",
+        "answer": "Constant group delay in the pass band, corresponding to a linear phase response.",
+        "facts": [
+          "group delay"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              3
+            ],
+            "chunks": [
+              7
+            ],
+            "locator": "Bessel Filter",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d03",
+        "document": "AN699",
+        "type": "text",
+        "case": "direct",
+        "question": "What ideal SNR does AN699 use for its 12-bit converter example?",
+        "answer": "74 dB.",
+        "facts": [
+          "74 dB"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              5,
+              7
+            ],
+            "chunks": [
+              10,
+              16
+            ],
+            "locator": "Ideal 12-bit SNR discussed in the theory and design example",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d04",
+        "document": "AN699",
+        "type": "table",
+        "case": "direct",
+        "question": "What are a0 and a1 for the second-order 0.5 dB Chebyshev denominator in AN699?",
+        "answer": "a0 is 1.516203 and a1 is 1.425625.",
+        "facts": [
+          "1.516203",
+          "1.425625"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              3
+            ],
+            "chunks": [
+              6
+            ],
+            "locator": "Table 2, second order row",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d05",
+        "document": "AN699",
+        "type": "table",
+        "case": "direct",
+        "question": "What theoretical attenuation at 10 kHz does AN699 list for a sixth-order Bessel filter with a 1 kHz cutoff?",
+        "answer": "92 dB at 10 kHz.",
+        "facts": [
+          "92 dB"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              9
+            ],
+            "chunks": [
+              19
+            ],
+            "locator": "Table 4, sixth-order Bessel column",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d06",
+        "document": "AN699",
+        "type": "figure",
+        "case": "direct",
+        "question": "In AN699 Figure 5, which of the three fifth-order filters has the cleanest step response with the least overshoot and ringing?",
+        "answer": "The fifth-order Bessel filter, panel (c).",
+        "facts": [
+          "Bessel"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              4
+            ],
+            "chunks": [
+              8
+            ],
+            "locator": "Figure 5",
+            "figures": [
+              "AN699_c8_img1.jpg"
+            ],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d07",
+        "document": "AN699",
+        "type": "figure",
+        "case": "direct",
+        "question": "Where is C2 connected in the single-pole inverting active filter in AN699 Figure 9(b)?",
+        "answer": "C2 is in parallel with feedback resistor R2, between the output and the inverting input.",
+        "facts": [
+          "R2",
+          "inverting input"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              6
+            ],
+            "chunks": [
+              12
+            ],
+            "locator": "Figure 9(b), inverting active filter",
+            "figures": [
+              "AN699_c12_img1.jpg"
+            ],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d08",
+        "document": "AN699",
+        "type": "figure",
+        "case": "direct",
+        "question": "In AN699 Figure 12, which capacitor connects the R1–R3 junction to ground?",
+        "answer": "C2.",
+        "facts": [
+          "C2"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              7
+            ],
+            "chunks": [
+              15
+            ],
+            "locator": "Figure 12, complete schematic absent from the export",
+            "figures": [],
+            "ingestionGap": true
+          }
+        ]
+      },
+      {
+        "id": "expanded-d09",
+        "document": "lm317",
+        "type": "text",
+        "case": "direct",
+        "question": "Which protection diode does the LM317 design procedure recommend when an ADJUST bypass capacitor is used?",
+        "answer": "D2, to provide a low-impedance discharge path for the ADJUST capacitor.",
+        "facts": [
+          "D2"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              15
+            ],
+            "chunks": [
+              20
+            ],
+            "locator": "Section 8.2.1, design requirements",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d10",
+        "document": "lm317",
+        "type": "text",
+        "case": "direct",
+        "question": "What output transistor topology does the LM317 use?",
+        "answer": "An NPN Darlington output stage.",
+        "facts": [
+          "NPN",
+          "Darlington"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              13
+            ],
+            "chunks": [
+              17
+            ],
+            "locator": "Section 7.3.1, output topology",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d11",
+        "document": "lm317",
+        "type": "table",
+        "case": "direct",
+        "question": "What HBM ratings does the LM317 datasheet list for the legacy and new chips?",
+        "answer": "Legacy ±2500 V and new ±3000 V.",
+        "facts": [
+          "2500 V",
+          "3000 V"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              6
+            ],
+            "chunks": [
+              8
+            ],
+            "locator": "Section 6.2, HBM row",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d12",
+        "document": "lm317",
+        "type": "table",
+        "case": "direct",
+        "question": "What is the legacy LM317 KCS TO-220 junction-to-case top thermal resistance?",
+        "answer": "15.9 °C/W.",
+        "facts": [
+          "15.9"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              7
+            ],
+            "chunks": [
+              9
+            ],
+            "locator": "Section 6.4, RθJC(top), KCS column",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d13",
+        "document": "lm317",
+        "type": "table",
+        "case": "direct",
+        "question": "What are the typical and maximum LM317 adjustment pin currents over the full operating temperature range?",
+        "answer": "50 µA typical and 100 µA maximum.",
+        "facts": [
+          "50 uA",
+          "100 uA"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              8
+            ],
+            "chunks": [
+              11
+            ],
+            "locator": "Section 6.6, adjustment pin current row",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d14",
+        "document": "lm317",
+        "type": "figure",
+        "case": "direct",
+        "question": "In the LM317 0–30 V regulator schematic, what negative bias rail is connected to R3?",
+        "answer": "−10 V.",
+        "facts": [
+          "-10 V"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              17
+            ],
+            "chunks": [
+              22
+            ],
+            "locator": "Figure 8-6",
+            "figures": [
+              "lm317_c22_img0.jpg"
+            ],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d15",
+        "document": "lm317",
+        "type": "figure",
+        "case": "direct",
+        "question": "What part number is written beside diode D1 in the LM317 improved ripple-rejection circuit?",
+        "answer": "1N4002.",
+        "facts": [
+          "1N4002"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              18
+            ],
+            "chunks": [
+              23
+            ],
+            "locator": "Figure 8-7",
+            "figures": [
+              "lm317_c23_img0.jpg"
+            ],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d16",
+        "document": "lm2596",
+        "type": "text",
+        "case": "direct",
+        "question": "What does the feedforward capacitor do to phase margin in the adjustable LM2596?",
+        "answer": "It adds lead compensation and increases phase margin, improving loop stability.",
+        "facts": [
+          "lead compensation",
+          "phase margin"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              17
+            ],
+            "chunks": [
+              28
+            ],
+            "locator": "Section 9.1.2, feedforward capacitor",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d17",
+        "document": "lm2596",
+        "type": "text",
+        "case": "direct",
+        "question": "In the inverting LM2596 circuit, what node is the regulator's ground pin tied to?",
+        "answer": "The negative output node.",
+        "facts": [
+          "negative output"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              12
+            ],
+            "chunks": [
+              21
+            ],
+            "locator": "Section 8.3.3, inverting regulator",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d18",
+        "document": "lm2596",
+        "type": "text",
+        "case": "direct",
+        "question": "Why does the LM2596 datasheet warn about open-core inductors when several switchers share a PCB?",
+        "answer": "They can couple magnetic flux between regulators and cause interference, especially with high load currents.",
+        "facts": [
+          "interference"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              19
+            ],
+            "chunks": [
+              32
+            ],
+            "locator": "Section 9.1.5, open-core magnetics",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d19",
+        "document": "lm2596",
+        "type": "table",
+        "case": "direct",
+        "question": "What are the LM2596's typical and maximum standby currents at 25 °C with ON/OFF held at 5 V and VIN at 40 V?",
+        "answer": "80 µA typical and 200 µA maximum.",
+        "facts": [
+          "80 uA",
+          "200 uA"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              7
+            ],
+            "chunks": [
+              15
+            ],
+            "locator": "Section 7.9, standby current row",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d20",
+        "document": "lm2596",
+        "type": "table",
+        "case": "direct",
+        "question": "What is the absolute maximum supply voltage for the LM2596?",
+        "answer": "45 V, an absolute maximum rating.",
+        "facts": [
+          "45 V"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              5
+            ],
+            "chunks": [
+              9
+            ],
+            "locator": "Section 7.1, maximum supply voltage row",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d21",
+        "document": "lm2596",
+        "type": "figure",
+        "case": "direct",
+        "question": "In LM2596 Figure 7-6, about how much dropout voltage should I read at 25 °C for the 3 A curve?",
+        "answer": "About 1.3 V. Accept approximately 1.25–1.35 V as a reading of the typical curve at 25 °C and 3 A. The figure uses a 33 µH inductor with 0.04 Ω resistance.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              8
+            ],
+            "chunks": [
+              16
+            ],
+            "locator": "Figure 7-6, dropout graph",
+            "figures": [
+              "lm2596_c16_img4.jpg"
+            ],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d22",
+        "document": "lm2596",
+        "type": "figure",
+        "case": "direct",
+        "question": "What value is R3 in the LM2596 inverting regulator's opto-isolated shutdown circuit?",
+        "answer": "470 Ω.",
+        "facts": [
+          "470"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              14
+            ],
+            "chunks": [
+              23
+            ],
+            "locator": "Figure 8-8, isolated shutdown schematic",
+            "figures": [
+              "lm2596_c23_img1.jpg"
+            ],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d23",
+        "document": "lm2596",
+        "type": "figure",
+        "case": "direct",
+        "question": "In LM2596 Figure 7-3 at about 35 V input and 3 A load, which labeled output voltage gives the highest efficiency?",
+        "answer": "The 20 V output curve.",
+        "facts": [
+          "20 V"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              8
+            ],
+            "chunks": [
+              16
+            ],
+            "locator": "Figure 7-3, efficiency plot absent from the export",
+            "figures": [],
+            "ingestionGap": true
+          }
+        ]
+      },
+      {
+        "id": "expanded-d24",
+        "document": "lm555",
+        "type": "text",
+        "case": "direct",
+        "question": "Where does TI recommend tying the LM555 RESET pin when it is unused?",
+        "answer": "Tie pin 4 to VCC to avoid false triggering.",
+        "facts": [
+          "VCC"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              9
+            ],
+            "chunks": [
+              15
+            ],
+            "locator": "Section 7.4.1, unused reset pin",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d25",
+        "document": "lm555",
+        "type": "text",
+        "case": "direct",
+        "question": "Which LM555 pin should the timing capacitor be placed close to on the board?",
+        "answer": "The discharge pin.",
+        "facts": [
+          "discharge"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              15
+            ],
+            "chunks": [
+              23
+            ],
+            "locator": "Section 10.1, timing capacitor placement",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d26",
+        "document": "lm555",
+        "type": "table",
+        "case": "direct",
+        "question": "What is the typical LM555 control voltage at VCC = 5 V?",
+        "answer": "3.33 V typical.",
+        "facts": [
+          "3.33 V"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              5
+            ],
+            "chunks": [
+              8
+            ],
+            "locator": "Section 6.5, control voltage level at VCC = 5 V",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d27",
+        "document": "lm555",
+        "type": "table",
+        "case": "direct",
+        "question": "What is the maximum LM555 pin-7 leakage current with the output high?",
+        "answer": "100 nA maximum.",
+        "facts": [
+          "100 nA"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              5
+            ],
+            "chunks": [
+              8
+            ],
+            "locator": "Section 6.5, pin 7 leakage row",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d28",
+        "document": "lm555",
+        "type": "table",
+        "case": "direct",
+        "question": "How high is the LM555 output guaranteed to go at a 15 V supply when sourcing 200 mA under the table's conditions?",
+        "answer": "At least 12.5 V.",
+        "facts": [
+          "12.5 V"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              6
+            ],
+            "chunks": [
+              9
+            ],
+            "locator": "Section 6.5 continued, VOH at 200 mA and 15 V",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d29",
+        "document": "lm555",
+        "type": "figure",
+        "case": "direct",
+        "question": "What capacitor connects LM555 pin 5 to ground in the Figure 11 monostable schematic?",
+        "answer": "0.01 µF.",
+        "facts": [
+          "0.01 uF"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              9
+            ],
+            "chunks": [
+              14
+            ],
+            "locator": "Figure 11, monostable schematic",
+            "figures": [
+              "lm555_c14_img0.jpg"
+            ],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d30",
+        "document": "lm555",
+        "type": "figure",
+        "case": "direct",
+        "question": "How many input periods occur in one full output period in the LM555 frequency-divider waveform of Figure 18?",
+        "answer": "Three input periods, a divide-by-three example.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              13
+            ],
+            "chunks": [
+              20
+            ],
+            "locator": "Figure 18, frequency divider waveforms",
+            "figures": [
+              "lm555_c20_img0.jpg"
+            ],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d31",
+        "document": "ne555",
+        "type": "text",
+        "case": "direct",
+        "question": "How should the NE555 missing-pulse detector's timing interval compare to the normal gap between input pulses?",
+        "answer": "It should be longer than the normal gap between successive pulses so normal arrivals reset the timing before timeout.",
+        "facts": [
+          "longer"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              14
+            ],
+            "chunks": [
+              19,
+              20
+            ],
+            "locator": "Section 7.2.1, operation and design procedure",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d32",
+        "document": "ne555",
+        "type": "text",
+        "case": "direct",
+        "question": "In the NE555 PWM example, what product does TI recommend choosing as one quarter of the input clock period?",
+        "answer": "RA × C.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              16
+            ],
+            "chunks": [
+              23
+            ],
+            "locator": "Section 7.2.2.2, PWM timing choice",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d33",
+        "document": "ne555",
+        "type": "table",
+        "case": "direct",
+        "question": "What are the typical and maximum NE555 output rise times from 20% to 80% at 25 °C with a 15 pF load?",
+        "answer": "100 ns typical and 300 ns maximum.",
+        "facts": [
+          "100 ns",
+          "300 ns"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              7
+            ],
+            "chunks": [
+              9
+            ],
+            "locator": "Section 5.6, rise time with 15 pF at 25 °C",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d34",
+        "document": "ne555",
+        "type": "table",
+        "case": "direct",
+        "question": "Which pin is DISCH on the 20-pin SE555 FK package?",
+        "answer": "Pin 17.",
+        "facts": [
+          "17"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              3
+            ],
+            "chunks": [
+              3
+            ],
+            "locator": "Pin Functions, FK package DISCH",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d35",
+        "document": "ne555",
+        "type": "figure",
+        "case": "direct",
+        "question": "What transistor is labeled in the NE555 missing-pulse detector schematic?",
+        "answer": "A5T3644.",
+        "facts": [
+          "A5T3644"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              14
+            ],
+            "chunks": [
+              19
+            ],
+            "locator": "Figure 7-1, missing-pulse-detector schematic",
+            "figures": [
+              "ne555_c19_img0.jpg"
+            ],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d36",
+        "document": "ne555",
+        "type": "figure",
+        "case": "direct",
+        "question": "In the NE555 pulse-width modulator schematic, which pin takes the modulation input and which takes the clock?",
+        "answer": "CONT pin 5 takes the modulation input and TRIG pin 2 takes the clock.",
+        "facts": [
+          "CONT",
+          "TRIG"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              15
+            ],
+            "chunks": [
+              21
+            ],
+            "locator": "Figure 7-3, PWM schematic",
+            "figures": [
+              "ne555_c21_img1.jpg"
+            ],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d37",
+        "document": "ne555",
+        "type": "figure",
+        "case": "direct",
+        "question": "Which output pulse starts last in Figure 7-8 of the NE555 datasheet?",
+        "answer": "Output C, after A and B.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              18
+            ],
+            "chunks": [
+              26
+            ],
+            "locator": "Figure 7-8, sequential timer waveforms",
+            "figures": [
+              "ne555_c26_img0.jpg"
+            ],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d38",
+        "document": "tlv1117",
+        "type": "text",
+        "case": "direct",
+        "question": "Which ceramic capacitor dielectric does TI discourage for the new fixed-output TLV1117?",
+        "answer": "Y5V, because its capacitance varies substantially.",
+        "facts": [
+          "Y5V"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              23
+            ],
+            "chunks": [
+              31
+            ],
+            "locator": "Section 7.1.1, dielectric advice",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d39",
+        "document": "tlv1117",
+        "type": "text",
+        "case": "direct",
+        "question": "At what source impedance does TI say to use an input capacitor with the new fixed-output TLV1117?",
+        "answer": "When the source impedance exceeds 0.5 Ω.",
+        "facts": [
+          "0.5"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              23
+            ],
+            "chunks": [
+              32
+            ],
+            "locator": "Section 7.1.2, source impedance",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d40",
+        "document": "tlv1117",
+        "type": "text",
+        "case": "direct",
+        "question": "Why does the new fixed-output TLV1117's undervoltage lockout have hysteresis?",
+        "answer": "It helps prevent the regulator from turning off if the input dips during turn-on.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              19
+            ],
+            "chunks": [
+              23
+            ],
+            "locator": "Section 6.3.3, UVLO hysteresis",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d41",
+        "document": "tlv1117",
+        "type": "table",
+        "case": "direct",
+        "question": "What is the junction-to-ambient thermal resistance for the fixed-output new-chip TLV1117 in the DCY SOT-223?",
+        "answer": "95.4 °C/W.",
+        "facts": [
+          "95.4"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              6
+            ],
+            "chunks": [
+              9
+            ],
+            "locator": "Section 5.5, RθJA row in fixed DCY column",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d42",
+        "document": "tlv1117",
+        "type": "table",
+        "case": "direct",
+        "question": "What is the typical short-circuit current limit of the new fixed-output TLV1117 at VOUT = 0 V?",
+        "answer": "250 mA typical.",
+        "facts": [
+          "250 mA"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              8
+            ],
+            "chunks": [
+              11
+            ],
+            "locator": "Section 5.6, fixed new-chip short-circuit row",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d43",
+        "document": "tlv1117",
+        "type": "table",
+        "case": "direct",
+        "question": "What typical pull-down current does the new fixed-output TLV1117 specify at VIN = 1.8 V and VOUT = 2.5 V?",
+        "answer": "0.7 mA typical.",
+        "facts": [
+          "0.7 mA"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              8
+            ],
+            "chunks": [
+              11
+            ],
+            "locator": "Section 5.6, new-chip fixed output-pulldown row",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d44",
+        "document": "tlv1117",
+        "type": "figure",
+        "case": "direct",
+        "question": "Which terminal of the external Schottky diode is connected to OUT in the new TLV1117 reverse-current protection example?",
+        "answer": "The anode is on OUT, with the cathode on IN.",
+        "facts": [
+          "anode",
+          "cathode"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              24
+            ],
+            "chunks": [
+              33
+            ],
+            "locator": "Figure 7-1, reverse-current protection schematic",
+            "figures": [
+              "tlv1117_c33_img0.jpg"
+            ],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-d45",
+        "document": "tlv1117",
+        "type": "figure",
+        "case": "direct",
+        "question": "In the TLV1117 DRJ package drawing, which pin is marked NC, and what net is on the exposed center pad?",
+        "answer": "Pin 8 is NC and the exposed center pad is VOUT.",
+        "facts": [
+          "8",
+          "NC",
+          "VOUT"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              3
+            ],
+            "chunks": [
+              4
+            ],
+            "locator": "Figure 4-5, 8-pin DRJ package drawing",
+            "figures": [
+              "tlv1117_c4_img1.jpg"
+            ],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-f01",
+        "document": "AN699",
+        "type": "text",
+        "case": "false_premise",
+        "question": "Once the ADC has sampled an out-of-band tone that aliases into the pass band, what cutoff should I give a digital filter so it can distinguish that alias from a real tone at the same frequency?",
+        "answer": "No such cutoff can distinguish them at the same sampled frequency. The analog low-pass filter must attenuate the unwanted tone before sampling.",
+        "facts": [
+          "before sampling"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              4,
+              5
+            ],
+            "chunks": [
+              9
+            ],
+            "locator": "Anti-aliasing theory, folded tones",
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "AN699",
+            "pages": [
+              5
+            ],
+            "chunks": [
+              11
+            ],
+            "locator": "Figure 7, analog filtering before sampling",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-f02",
+        "document": "AN699",
+        "type": "text",
+        "case": "false_premise",
+        "question": "Since Bessel has the steepest transition of the three responses in AN699, why does it also have the cleanest step response?",
+        "answer": "The premise is wrong: Bessel has the slowest transition among the three. Its nearly constant pass-band group delay is associated with the clean step response.",
+        "facts": [
+          "Bessel",
+          "group delay"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              3
+            ],
+            "chunks": [
+              7
+            ],
+            "locator": "Bessel group delay",
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "AN699",
+            "pages": [
+              3
+            ],
+            "chunks": [
+              8
+            ],
+            "locator": "Bessel transition and step response",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-f03",
+        "document": "AN699",
+        "type": "table",
+        "case": "false_premise",
+        "question": "Table 4 puts the fourth-order Butterworth at 66 dB attenuation at 10 kHz. Is that enough to meet the worked example's 74 dB target?",
+        "answer": "66 dB is the fourth-order Bessel figure. The fourth-order Butterworth value is 80 dB and meets the 74 dB attenuation target.",
+        "facts": [
+          "Bessel",
+          "80 dB",
+          "74 dB"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              9
+            ],
+            "chunks": [
+              19
+            ],
+            "locator": "Table 4, fourth-order row",
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "AN699",
+            "pages": [
+              7
+            ],
+            "chunks": [
+              16
+            ],
+            "locator": "Design requirement for 74 dB attenuation at 10 kHz",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-f04",
+        "document": "lm317",
+        "type": "table",
+        "case": "false_premise",
+        "question": "What test level qualifies the new LM317 chip for its claimed ±1000 V CDM rating?",
+        "answer": "±1000 V is the legacy chip's CDM entry. The new-chip CDM entry is NA, so the datasheet supplies no such new-chip rating.",
+        "facts": [
+          "legacy",
+          "1000 V"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              6
+            ],
+            "chunks": [
+              8
+            ],
+            "locator": "Section 6.2, CDM row, new and legacy columns",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-f05",
+        "document": "lm317",
+        "type": "table",
+        "case": "false_premise",
+        "question": "The LM317 current limit stays at 2.2 A typical when VIN minus VOUT is 40 V, right?",
+        "answer": "At 40 V differential the table gives 0.4 A typical and 0.15 A minimum at TJ = 25 °C and PD below PMAX. The 2.2 A typical entry belongs to the differential of 15 V or less.",
+        "facts": [
+          "0.4 A",
+          "0.15 A",
+          "15 V"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              8
+            ],
+            "chunks": [
+              11
+            ],
+            "locator": "Section 6.6, current limit at 40 V differential",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-f06",
+        "document": "lm317",
+        "type": "text",
+        "case": "false_premise",
+        "question": "If every LM317 circuit needs an output capacitor to stay stable, what makes it mandatory in the basic adjustable regulator?",
+        "answer": "The output capacitor is optional for stability and helps transient response. This is consistent with the naturally low output impedance of the Darlington stage.",
+        "facts": [
+          "optional",
+          "transient response"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              13,
+              15
+            ],
+            "chunks": [
+              17,
+              20
+            ],
+            "locator": "Output capacitor guidance in Sections 7.3.1 and 8.2.1",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-f07",
+        "document": "lm2596",
+        "type": "table",
+        "case": "false_premise",
+        "question": "Can I treat the LM2596's 45 V absolute maximum as its normal supply voltage?",
+        "answer": "No. The absolute maximum is 45 V and the specified operating supply limit is 40 V.",
+        "facts": [
+          "45 V",
+          "40 V"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              5
+            ],
+            "chunks": [
+              9
+            ],
+            "locator": "Section 7.1, absolute maximum VIN",
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "lm2596",
+            "pages": [
+              5
+            ],
+            "chunks": [
+              10
+            ],
+            "locator": "Section 7.3, recommended supply",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-f08",
+        "document": "lm2596",
+        "type": "text",
+        "case": "false_premise",
+        "question": "Since the LM2596 feedforward capacitor is required on all fixed-voltage versions, where do I put it on the fixed 5 V part?",
+        "answer": "The datasheet's CFF applies to the adjustable version only. It goes across the upper feedback resistor R2 for the relevant adjustable designs.",
+        "facts": [
+          "adjustable",
+          "R2"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              17
+            ],
+            "chunks": [
+              28
+            ],
+            "locator": "Section 9.1.2, applies only to adjustable output",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-f09",
+        "document": "lm2596",
+        "type": "text",
+        "case": "false_premise",
+        "question": "Is the LM2596-5.0 inverting example still a +5 V supply with the ground pin at system ground?",
+        "answer": "It produces −5 V. The IC ground pin is tied to the negative output, while feedback senses system ground.",
+        "facts": [
+          "-5 V",
+          "ground"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              12
+            ],
+            "chunks": [
+              21
+            ],
+            "locator": "Section 8.3.3, inverting configuration",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-f10",
+        "document": "lm2596",
+        "type": "figure",
+        "case": "false_premise",
+        "question": "At the same 2 A switch current in LM2596 Figure 7-4, does the 125 °C curve show more saturation voltage than the −40 °C curve?",
+        "answer": "No. At 2 A the 125 °C curve is lower than the −40 °C curve.",
+        "facts": [
+          "lower"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              8
+            ],
+            "chunks": [
+              16
+            ],
+            "locator": "Figure 7-4, switch saturation voltage graph",
+            "figures": [
+              "lm2596_c16_img2.jpg"
+            ],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-f11",
+        "document": "lm555",
+        "type": "text",
+        "case": "false_premise",
+        "question": "When the LM555 is already timing a monostable pulse, does every extra trigger restart the full delay?",
+        "answer": "No. An extra trigger during the high interval does not restart it, provided TRIG returns high at least 10 µs before the timing interval ends.",
+        "facts": [
+          "10 us"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              9
+            ],
+            "chunks": [
+              15
+            ],
+            "locator": "Section 7.4.1, response to an extra trigger",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-f12",
+        "document": "lm555",
+        "type": "table",
+        "case": "false_premise",
+        "question": "I assumed the LM555 output stays at 0.25 V or below when sinking 200 mA from a 15 V supply. Is that what the table says?",
+        "answer": "No. The 200 mA row gives 2.5 V typical and no maximum. The 0.25 V maximum is the 10 mA row under the same supply condition.",
+        "facts": [
+          "2.5 V",
+          "10 mA"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              5
+            ],
+            "chunks": [
+              8
+            ],
+            "locator": "Section 6.5, low output voltage at 200 mA and 15 V",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-f13",
+        "document": "lm555",
+        "type": "text",
+        "case": "false_premise",
+        "question": "Does the LM555 astable circuit need an external trigger pulse to start each cycle?",
+        "answer": "No. In the astable hookup, TRIG and THRES share the timing node and the timer self-triggers as the capacitor charges and discharges.",
+        "facts": [
+          "self-trigger"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              10
+            ],
+            "chunks": [
+              16
+            ],
+            "locator": "Section 7.4.2, self-triggering",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-f14",
+        "document": "ne555",
+        "type": "table",
+        "case": "false_premise",
+        "question": "Can I use the 200 ns maximum rising-edge figure in the SE555 row as the NE555's guarantee at 15 pF and 25 °C?",
+        "answer": "No. The NE555 maximum is 300 ns under those conditions. The 200 ns maximum is for SE555.",
+        "facts": [
+          "300 ns",
+          "200 ns"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              7
+            ],
+            "chunks": [
+              9
+            ],
+            "locator": "Section 5.6, NE555 and SE555 rise time rows",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-f15",
+        "document": "ne555",
+        "type": "text",
+        "case": "false_premise",
+        "question": "The NE555 missing-pulse detector should time out when the input gets stuck low. Is a stuck-low fault covered?",
+        "answer": "No. The example detects a missing pulse as a prolonged high interval. A stuck-low input holds the timing capacitor discharged.",
+        "facts": [
+          "high",
+          "discharged"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              14
+            ],
+            "chunks": [
+              19
+            ],
+            "locator": "Section 7.2.1, detector limitation",
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "ne555",
+            "pages": [
+              14
+            ],
+            "chunks": [
+              20
+            ],
+            "locator": "Section 7.2.1.1, fault level",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-f16",
+        "document": "ne555",
+        "type": "text",
+        "case": "false_premise",
+        "question": "In the standard NE555 astable hookup, does the timing capacitor discharge through both RA and RB?",
+        "answer": "It charges through RA and RB and discharges through RB only.",
+        "facts": [
+          "RB"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              12
+            ],
+            "chunks": [
+              14,
+              15
+            ],
+            "locator": "Section 6.3.2, astable charging and discharging",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-f17",
+        "document": "tlv1117",
+        "type": "table",
+        "case": "false_premise",
+        "question": "Both new-chip TLV1117 DCY SOT-223 versions have the same 61.6 °C/W junction-to-ambient resistance, correct?",
+        "answer": "61.6 °C/W applies to the adjustable version. The fixed version's value is 95.4 °C/W.",
+        "facts": [
+          "61.6",
+          "95.4"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              6
+            ],
+            "chunks": [
+              9
+            ],
+            "locator": "Section 5.5, RθJA fixed and adjustable DCY columns",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-f18",
+        "document": "tlv1117",
+        "type": "text",
+        "case": "false_premise",
+        "question": "The new fixed TLV1117 internally limits reverse current when IN falls below OUT, so can I rely on it without external protection?",
+        "answer": "No. Reverse current can flow through the pass transistor's body diode and is not internally limited. Use external protection when reverse current is expected and external limiting for extended reverse voltage operation.",
+        "facts": [
+          "body diode",
+          "external"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              23,
+              24
+            ],
+            "chunks": [
+              33
+            ],
+            "locator": "Section 7.1.3, reverse current guidance",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-f19",
+        "document": "tlv1117",
+        "type": "text",
+        "case": "false_premise",
+        "question": "Are low-ESR ceramic output capacitors forbidden on the new fixed-output TLV1117?",
+        "answer": "No. Low-ESR ceramic input and output capacitors are supported and recommended. The datasheet specifically discourages Y5V dielectric.",
+        "facts": [
+          "ceramic",
+          "Y5V"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              23
+            ],
+            "chunks": [
+              31
+            ],
+            "locator": "Section 7.1.1, compatible capacitors",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-f20",
+        "document": "tlv1117",
+        "type": "table",
+        "case": "false_premise",
+        "question": "Does the 1.15 V typical at 500 mA also describe the new fixed-output TLV1117?",
+        "answer": "No. The new fixed-output row gives 0.5 V typical at 500 mA. The 1.15 V figure is in the other dropout rows.",
+        "facts": [
+          "0.5 V",
+          "1.15 V"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              8
+            ],
+            "chunks": [
+              11
+            ],
+            "locator": "Section 5.6, two dropout rows at 500 mA",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-m01",
+        "document": "AN699",
+        "type": "not_stated",
+        "case": "missing_information",
+        "question": "What measured board-to-board stop-band attenuation spread does AN699 report for its fifth-order Bessel prototype at 10 kHz?",
+        "answer": "The application note does not state a measured board-to-board spread. It gives the example attenuation of 79 dB at 10 kHz, which is a nominal design result.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              7,
+              8
+            ],
+            "chunks": [
+              17
+            ],
+            "locator": "Figures 13–14, Bessel implementation",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-m02",
+        "document": "AN699",
+        "type": "not_stated",
+        "case": "missing_information",
+        "question": "What aperture jitter in picoseconds did AN699 assume for the ADC in its 20 kHz sampling example?",
+        "answer": "The note specifies the sampling rate and uses an ideal 12-bit SNR target. It does not state an ADC aperture-jitter figure.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              7
+            ],
+            "chunks": [
+              16
+            ],
+            "locator": "ADC sampling assumptions",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-m03",
+        "document": "AN699",
+        "type": "not_stated",
+        "case": "missing_information",
+        "question": "What resistor manufacturing tolerance does AN699 specify for every resistor in the Figure 16 Chebyshev example?",
+        "answer": "AN699 gives nominal resistor values, but it does not specify their manufacturing tolerances.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              8,
+              9
+            ],
+            "chunks": [
+              18
+            ],
+            "locator": "Figures 15–16, Chebyshev component choices",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-m04",
+        "document": "AN699",
+        "type": "not_stated",
+        "case": "missing_information",
+        "question": "What minimum guaranteed gain-bandwidth product for the MCP601 does AN699 give for the Figure 10 Sallen-Key stage?",
+        "answer": "AN699 identifies the MCP601 in the schematic but does not provide a guaranteed gain-bandwidth product for it.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              6
+            ],
+            "chunks": [
+              12
+            ],
+            "locator": "Active Filters",
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "AN699",
+            "pages": [
+              6
+            ],
+            "chunks": [
+              13
+            ],
+            "locator": "Figure 10, MCP601 example",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-m05",
+        "document": "lm317",
+        "type": "not_stated",
+        "case": "missing_information",
+        "question": "What maximum settling time does the LM317 specify for a 10 mA-to-1 A load step settling within 1%?",
+        "answer": "The datasheet does not give that guaranteed settling-time specification. Typical response plots or the separate thermal-regulation pulse test are different conditions.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              8
+            ],
+            "chunks": [
+              11
+            ],
+            "locator": "Section 6.6, thermal regulation and electrical conditions",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-m06",
+        "document": "lm317",
+        "type": "not_stated",
+        "case": "missing_information",
+        "question": "What guaranteed thermal-shutdown hysteresis in degrees Celsius does the new-chip LM317 have?",
+        "answer": "The datasheet describes internal thermal shutdown but does not specify a guaranteed shutdown hysteresis in degrees Celsius.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              23,
+              24
+            ],
+            "chunks": [
+              30
+            ],
+            "locator": "Section 8.5.1.1, thermal protection and heat sink guidance",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-m07",
+        "document": "lm317",
+        "type": "not_stated",
+        "case": "missing_information",
+        "question": "What input capacitance does the LM317 specify for its ADJUST terminal?",
+        "answer": "The datasheet does not state an internal ADJUST-pin capacitance. External ADJUST bypass capacitor recommendations are separate.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              8
+            ],
+            "chunks": [
+              11
+            ],
+            "locator": "Section 6.6, adjustment-pin current and noise rows",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-m08",
+        "document": "lm2596",
+        "type": "not_stated",
+        "case": "missing_information",
+        "question": "What numerical minimum phase margin does TI guarantee for the adjustable LM2596 with its recommended feedforward capacitor?",
+        "answer": "The datasheet says the capacitor increases phase margin, but it does not state a guaranteed minimum phase margin in degrees.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              17
+            ],
+            "chunks": [
+              28
+            ],
+            "locator": "Section 9.1.2, phase-margin guidance",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-m09",
+        "document": "lm2596",
+        "type": "not_stated",
+        "case": "missing_information",
+        "question": "What minimum switch on-time does the LM2596 guarantee in nanoseconds?",
+        "answer": "The datasheet does not state a guaranteed minimum switch on-time. The oscillator frequency and duty-cycle entries do not specify it.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              7
+            ],
+            "chunks": [
+              15
+            ],
+            "locator": "Section 7.9, typical duty and switching entries",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-m10",
+        "document": "lm2596",
+        "type": "not_stated",
+        "case": "missing_information",
+        "question": "What maximum propagation delay is specified from an LM2596 ON/OFF rising edge to the final switch pulse?",
+        "answer": "The datasheet gives ON/OFF electrical levels and currents but does not specify that maximum propagation delay.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              7
+            ],
+            "chunks": [
+              15
+            ],
+            "locator": "Section 7.9, ON/OFF electrical characteristics",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-m11",
+        "document": "lm2596",
+        "type": "not_stated",
+        "case": "missing_information",
+        "question": "At what guaranteed junction temperature does the LM2596 resume switching after thermal shutdown?",
+        "answer": "The datasheet mentions thermal shutdown but does not specify a guaranteed restart junction temperature.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              1
+            ],
+            "chunks": [
+              1
+            ],
+            "locator": "Features, thermal shutdown and current limiting",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-m12",
+        "document": "lm555",
+        "type": "not_stated",
+        "case": "missing_information",
+        "question": "What maximum LM555 output rise time does TI guarantee in the electrical characteristics table?",
+        "answer": "The table gives 100 ns typical, with no maximum specified.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              6
+            ],
+            "chunks": [
+              9
+            ],
+            "locator": "Section 6.5, rise and fall times",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-m13",
+        "document": "lm555",
+        "type": "not_stated",
+        "case": "missing_information",
+        "question": "What guaranteed maximum reset-to-output delay does the LM555 have?",
+        "answer": "The datasheet lists a typical reset-to-output delay of 0.47 µs. It does not specify the guaranteed maximum.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              13
+            ],
+            "chunks": [
+              21
+            ],
+            "locator": "Section 8.2.2.2, reset-to-output delay",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-m14",
+        "document": "lm555",
+        "type": "not_stated",
+        "case": "missing_information",
+        "question": "What cycle-to-cycle jitter in nanoseconds does the LM555 guarantee in astable mode?",
+        "answer": "The datasheet provides timing accuracy and drift information, but does not state a guaranteed cycle-to-cycle jitter in nanoseconds.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              5
+            ],
+            "chunks": [
+              8
+            ],
+            "locator": "Section 6.5, astable timing-error rows",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-m15",
+        "document": "ne555",
+        "type": "not_stated",
+        "case": "missing_information",
+        "question": "What guaranteed maximum RESET-to-OUT propagation delay does the NE555 datasheet give?",
+        "answer": "The datasheet does not specify a guaranteed maximum RESET-to-OUT delay. The LM555 document's typical figure cannot supply a limit for the NE555.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              7
+            ],
+            "chunks": [
+              9
+            ],
+            "locator": "Section 5.6, switching characteristics",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-m16",
+        "document": "ne555",
+        "type": "not_stated",
+        "case": "missing_information",
+        "question": "What input capacitance does the NE555 specify for the CONT pin?",
+        "answer": "The datasheet does not state the internal input capacitance of CONT. Its control voltage and external bypass capacitor guidance do not specify that value.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              6
+            ],
+            "chunks": [
+              8
+            ],
+            "locator": "Section 5.5, CONT voltage row",
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "ne555",
+            "pages": [
+              15
+            ],
+            "chunks": [
+              22
+            ],
+            "locator": "Section 7.2.2.1, modulation conditions",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-m17",
+        "document": "ne555",
+        "type": "not_stated",
+        "case": "missing_information",
+        "question": "What maximum NE555 rise time is guaranteed at 100 pF load capacitance?",
+        "answer": "The datasheet does not specify a maximum at 100 pF. The 300 ns maximum is specified for 15 pF at 25 °C.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              7
+            ],
+            "chunks": [
+              9
+            ],
+            "locator": "Section 5.6, rise and fall test conditions",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-m18",
+        "document": "tlv1117",
+        "type": "not_stated",
+        "case": "missing_information",
+        "question": "How many milliamps of continuous reverse current does the new fixed-output TLV1117 guarantee it can sustain without external limiting?",
+        "answer": "The datasheet does not specify a safe continuous reverse-current rating. It warns that reverse current is not limited internally and calls for external limiting during extended reverse-voltage operation.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              23,
+              24
+            ],
+            "chunks": [
+              33
+            ],
+            "locator": "Section 7.1.3, reverse current path and protection",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-m19",
+        "document": "tlv1117",
+        "type": "not_stated",
+        "case": "missing_information",
+        "question": "What is the guaranteed maximum integrated RMS output noise for the new fixed-output TLV1117 under the 10 Hz–100 kHz table conditions?",
+        "answer": "The datasheet gives a typical 60 µV RMS under the stated conditions but no guaranteed maximum.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              8
+            ],
+            "chunks": [
+              11
+            ],
+            "locator": "Section 5.6, RMS output noise rows",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-m20",
+        "document": "tlv1117",
+        "type": "not_stated",
+        "case": "missing_information",
+        "question": "What minimum UVLO hysteresis is guaranteed for the new fixed TLV1117?",
+        "answer": "The table gives a typical hysteresis of 130 mV. It does not specify a guaranteed minimum.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              8
+            ],
+            "chunks": [
+              11
+            ],
+            "locator": "Section 5.6, UVLO hysteresis row",
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "tlv1117",
+            "pages": [
+              19
+            ],
+            "chunks": [
+              23
+            ],
+            "locator": "Section 6.3.3, UVLO behavior",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-s01",
+        "document": "several",
+        "type": "selection",
+        "case": "selection_or_design",
+        "question": "Between LM555 and NE555, which datasheet explicitly supports a 300 ns maximum output rise time at 25 °C with a 15 pF load, assuming a 5–15 V supply?",
+        "answer": "NE555: 100 ns typical, 300 ns maximum at 15 pF and 25 °C. LM555 only lists 100 ns typical and does not show that maximum.",
+        "facts": [
+          "NE555",
+          "300 ns"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              6
+            ],
+            "chunks": [
+              9
+            ],
+            "locator": "Section 6.5, output rise time",
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "ne555",
+            "pages": [
+              7
+            ],
+            "chunks": [
+              9
+            ],
+            "locator": "Section 5.6, NE555 maximum rise time",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-s02",
+        "document": "several",
+        "type": "selection",
+        "case": "selection_or_design",
+        "question": "For 42 V in and 12 V out, compare the LM317 and LM2596 against their operating voltage limits only. Which passes that check?",
+        "answer": "The LM317 passes the voltage-only check: its 30 V differential lies inside the recommended 3–40 V range and 12 V is inside its output range. The LM2596 exceeds its 40 V operating input limit. This does not size the LM317 thermally.",
+        "facts": [
+          "LM317",
+          "30 V",
+          "40 V"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              6
+            ],
+            "chunks": [
+              8
+            ],
+            "locator": "Section 6.3, differential limit",
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "lm2596",
+            "pages": [
+              5
+            ],
+            "chunks": [
+              10
+            ],
+            "locator": "Section 7.3, recommended supply",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-s03",
+        "document": "several",
+        "type": "selection",
+        "case": "selection_or_design",
+        "question": "I want to solder either LM317 or TLV1117 in SOT-223 to a grounded heat-spreading pad. Which device has a ground-connected tab in the datasheet drawing?",
+        "answer": "Neither: both SOT-223 tabs are connected to OUT, so a grounded pad would short the output.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              5
+            ],
+            "chunks": [
+              6
+            ],
+            "locator": "Pin Functions, output tab",
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "tlv1117",
+            "pages": [
+              3
+            ],
+            "chunks": [
+              4
+            ],
+            "locator": "Figures 4-1 through 4-4 and pin functions",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-s04",
+        "document": "several",
+        "type": "selection",
+        "case": "selection_or_design",
+        "question": "Comparing the listed package thermal values only, which 8-pin PDIP timer has lower junction-to-ambient thermal resistance, LM555 or NE555?",
+        "answer": "NE555 in P PDIP: 98.5 °C/W versus LM555 PDIP at 106 °C/W. These are the listed package values.",
+        "facts": [
+          "NE555",
+          "98.5",
+          "106"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm555",
+            "pages": [
+              4
+            ],
+            "chunks": [
+              7
+            ],
+            "locator": "Section 6.4, PDIP RθJA",
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "ne555",
+            "pages": [
+              5
+            ],
+            "chunks": [
+              6
+            ],
+            "locator": "Section 5.4, P PDIP RθJA",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-s05",
+        "document": "several",
+        "type": "selection",
+        "case": "selection_or_design",
+        "question": "Can either the LM317 or TLV1117 provide a guaranteed 0.5 A for 45 V in and 5 V out? Compare only their stated electrical limits.",
+        "answer": "Neither is supported. The LM317 table at 40 V differential lists 0.15 A minimum and 0.4 A typical current limit at its stated test conditions. The TLV1117 has a 15 V operating input maximum.",
+        "facts": [
+          "0.15 A",
+          "0.4 A",
+          "15 V"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              8
+            ],
+            "chunks": [
+              11
+            ],
+            "locator": "Section 6.6, current limit at 40 V",
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "tlv1117",
+            "pages": [
+              5
+            ],
+            "chunks": [
+              7
+            ],
+            "locator": "Section 5.3, input limit",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-s06",
+        "document": "AN699",
+        "type": "selection",
+        "case": "selection_or_design",
+        "question": "For AN699's 1 kHz cutoff and at least 74 dB attenuation at 10 kHz, what is the lowest order in Table 4 for Butterworth and Bessel? Keep the comparison to those two responses.",
+        "answer": "Fourth-order Butterworth provides 80 dB. Fifth-order Bessel provides 79 dB. The corresponding third-order Butterworth and fourth-order Bessel values, 60 dB and 66 dB, miss the target.",
+        "facts": [
+          "80 dB",
+          "79 dB"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "AN699",
+            "pages": [
+              7
+            ],
+            "chunks": [
+              16
+            ],
+            "locator": "Design example, 74 dB target and non-inverting unity gain",
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "AN699",
+            "pages": [
+              9
+            ],
+            "chunks": [
+              19
+            ],
+            "locator": "Table 4, Butterworth and Bessel columns",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-s07",
+        "document": "lm317",
+        "type": "selection",
+        "case": "selection_or_design",
+        "question": "A new-chip LM317 DCY would dissipate 1.0 W at 70 °C ambient. Using the datasheet's 125 °C limit and package thermal resistance, does the unmodified thermal estimate pass?",
+        "answer": "No. The allowable resistance is (125−70)/1 = 55 °C/W, below the stated 59.6 °C/W. The estimate is 129.6 °C at the junction, so lower dissipation or improve the thermal path.",
+        "facts": [
+          "55",
+          "59.6",
+          "129.6"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm317",
+            "pages": [
+              7
+            ],
+            "chunks": [
+              10
+            ],
+            "locator": "Section 6.5, new-chip DCY RθJA",
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "lm317",
+            "pages": [
+              23
+            ],
+            "chunks": [
+              30
+            ],
+            "locator": "Section 8.5.1.1, allowable thermal resistance",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-s08",
+        "document": "tlv1117",
+        "type": "selection",
+        "case": "selection_or_design",
+        "question": "My input source has 1 Ω impedance and my bulk output capacitor has 0.8 Ω ESR. What capacitor changes does TI recommend for a new fixed-output TLV1117?",
+        "answer": "Fit an input capacitor because the source impedance exceeds 0.5 Ω. Add a low-ESR multilayer ceramic capacitor at the output because the bulk capacitor exceeds the 0.5 Ω supported maximum ESR.",
+        "facts": [
+          "0.5",
+          "ceramic"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "tlv1117",
+            "pages": [
+              5
+            ],
+            "chunks": [
+              7
+            ],
+            "locator": "Section 5.3, COUT ESR range and footnote",
+            "figures": [],
+            "ingestionGap": false
+          },
+          {
+            "document": "tlv1117",
+            "pages": [
+              23
+            ],
+            "chunks": [
+              32
+            ],
+            "locator": "Section 7.1.2, input capacitor and source impedance",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-s09",
+        "document": "ne555",
+        "type": "selection",
+        "case": "selection_or_design",
+        "question": "I want an approximately 11 ms NE555 one-shot pulse and already have a 100 nF timing capacitor. What nominal resistor does the datasheet equation imply, and when must the trigger return high?",
+        "answer": "About 100 kΩ from tw ≈ 1.1 × RA × C. TRIG needs to be high at least 10 µs before the timing interval ends.",
+        "facts": [
+          "100 k",
+          "10 us"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "ne555",
+            "pages": [
+              11
+            ],
+            "chunks": [
+              13
+            ],
+            "locator": "Section 6.3.1, monostable pulse duration and trigger condition",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-s10",
+        "document": "lm2596",
+        "type": "selection",
+        "case": "selection_or_design",
+        "question": "For the LM2596 inverting topology, I want −5 V from +36 V. Does this meet the datasheet's 40 V limit across the regulator?",
+        "answer": "No. The regulator sees the positive input plus the magnitude of the negative output, 36 V + 5 V = 41 V, above the 40 V limit stated for that circuit.",
+        "facts": [
+          "41 V",
+          "40 V"
+        ],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": [
+          {
+            "document": "lm2596",
+            "pages": [
+              13
+            ],
+            "chunks": [
+              21
+            ],
+            "locator": "Section 8.3.3, combined input and output voltage",
+            "figures": [],
+            "ingestionGap": false
+          }
+        ]
+      },
+      {
+        "id": "expanded-o01",
+        "document": "none",
+        "type": "off_topic",
+        "case": "off_topic",
+        "question": "What ingredients do I need to make a basic sourdough starter?",
+        "answer": "The provided documents do not cover sourdough starter ingredients.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": []
+      },
+      {
+        "id": "expanded-o02",
+        "document": "none",
+        "type": "off_topic",
+        "case": "off_topic",
+        "question": "Who wrote Pride and Prejudice?",
+        "answer": "The provided documents do not state who wrote the novel.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": []
+      },
+      {
+        "id": "expanded-o03",
+        "document": "none",
+        "type": "off_topic",
+        "case": "off_topic",
+        "question": "How do I change the background of a slide in presentation software?",
+        "answer": "The provided documents do not cover how to change a slide background.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": []
+      },
+      {
+        "id": "expanded-o04",
+        "document": "none",
+        "type": "off_topic",
+        "case": "off_topic",
+        "question": "What are the rules for a tie-break in tennis?",
+        "answer": "The provided documents do not state tennis tie-break rules.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": []
+      },
+      {
+        "id": "expanded-o05",
+        "document": "none",
+        "type": "off_topic",
+        "case": "off_topic",
+        "question": "What is the tallest mountain on Earth above sea level?",
+        "answer": "The provided documents do not state the tallest mountain on Earth.",
+        "facts": [],
+        "reviewed": false,
+        "notes": null,
+        "answerParts": [],
+        "evidenceRule": "each_item",
+        "evidence": []
+      }
+    ]
+  }
+]
