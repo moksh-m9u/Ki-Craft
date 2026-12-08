@@ -51,7 +51,7 @@ from evals.shared.corpus_search import (
 )
 from evals.shared.rate_limit import wait_for_next_call
 from evals.dataset import load_questions
-from evals.graders.code.retrieval import QuestionScore, grouped, score_question, summarise
+from evals.graders.code.retrieval import QuestionScore, grouped, question_documents, score_question, summarise
 from evals.shared.stats import paired_difference
 from src.models.llm import create_llm
 
@@ -194,7 +194,7 @@ VARIANTS = [
 def build_searches(question: dict, variants: dict[str, str], vectors: dict[str, np.ndarray], corpus: Corpus) -> dict[str, Search]:
     """The ``Search`` of each query variant for one question."""
     named = mentioned_documents(question["question"], set(corpus.sources))
-    own = {source["document"] for source in question["sources"]} if "sources" in question else {question["document"]}
+    own = question_documents(question)
     single = {
         kind: Search(corpus.dense(vectors[dense]), corpus.keyword(words), vectors[dense], named, own)
         for kind, (dense, words) in query_texts(question["question"], variants).items()

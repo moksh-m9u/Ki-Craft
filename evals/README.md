@@ -70,4 +70,12 @@ python -m evals.pipeline --search mmr --stages grade,report              # the o
 - `shared/`: code the pipeline and the experiments both use: `searches.py`, which opens each of the pipeline's searches (`live`, `mmr`, `hybrid`, `hybrid-named`) with its corpus; `mmr_search.py`, the old MMR search; `corpus_search.py`, the in-memory search (embedding, BM25 and hybrid rankings over every stored chunk) that `compare_retrieval.py` measured and the pipeline's hybrid searches answer with; the paired bootstrap interval; Gemini free-tier pacing.
 - `cache/`: question embeddings, not committed.
 
+To benchmark the expanded set's original questions, rewrites, HyDE and summary HyDE, run the local query experiment from the repository root:
+
+```bash
+HF_HUB_OFFLINE=1 .venv/bin/python -m evals.experiments.compare_expanded_queries
+```
+
+The command uses the cached ingestion model for query generation and writes `query-variants.json` and `retrieval-comparison.json` under `results/v2-query-variants/`. It reuses V1's in-memory search methods and adds the expanded set's evidence labels. The results include paired changes against the original question, case-level scores, and the final hybrid chunks for each variant. This experiment measures retrieval.
+
 The website's evaluation page is built from `results/` and `experiments/` by `publish_site_data.py` (`python -m evals.publish_site_data`). Findings are in `docs/TRADEOFFS.md`, section 14.

@@ -1,0 +1,612 @@
+{
+  "configuration": {
+    "model": "mlx-community/Qwen3.5-4B-MLX-4bit",
+    "prompts": {
+      "rewrite": "Write one short search query for semiconductor datasheets. Start with the exact part number or document name and the parameter asked about. Keep package, suffix, chip revision, min/typ/max, units and test conditions when the question gives them. Add up to two specific datasheet synonyms. Never add a table number, figure number, part number or numerical value. Avoid generic tags. Output only the search query, at most 28 words.",
+      "hyde": "Draft a short hypothetical datasheet excerpt about the requested specification. Use this format: [exact part from question] — [likely section heading]. This section specifies [parameter] for [variant and test conditions from the question]. Give a likely unit or parameter symbol if helpful. Spell any answer value as [unspecified]. Never guess a value or add a section, table or figure number. Never assume the question's premise is correct. Output two brief plain-text sentences, at most 55 words.",
+      "summary_hyde": "Write a compact search index entry for the hypothetical electronics document chunk that would address the question. Start with the exact part or document and the parameter or circuit, then say what its table, figure or text covers. Keep any chip revision, package, test conditions, units and min/typ/max distinctions from the question. Follow the description with one 'Questions this chunk answers' question and up to two other search terms. Avoid generic openings. Never add a numerical value, locator or part that the question did not supply. Never assert the question's premise. Output only the entry, at most 70 words."
+    }
+  },
+  "questions": {
+    "expanded-d01": {
+      "question": "In AN699, what marks the cutoff frequency of a Butterworth or Bessel low-pass filter?",
+      "rewrite": "AN699 cutoff frequency Butterworth Bessel low-pass filter min typ max units test conditions",
+      "hyde": "The cutoff frequency is marked by the [unspecified] dB point in the filter's frequency response curve. This specification applies to both Butterworth and Bessel variants under standard test conditions.",
+      "summary_hyde": "AN699 Butterworth or Bessel low-pass filter cutoff frequency marks the point where the table defines the [unspecified]dB attenuation. Questions this chunk answers: How is the cutoff frequency marked in the filter specifications? Search terms: filter design, attenuation point."
+    },
+    "expanded-d02": {
+      "question": "Which property is the Bessel design optimized for in AN699?",
+      "rewrite": "Bessel design optimized for AN699 datasheet, Bessel filter, Bessel response",
+      "hyde": "Bessel design optimized for impulse response in AN699 — Impulse Response. This section specifies impulse response for Bessel variant under standard test conditions. Unit is seconds.",
+      "summary_hyde": "Bessel filter design in AN699 optimized for phase linearity. Table covers frequency response characteristics. Questions this chunk answers: How does the Bessel design optimize phase linearity in AN699? Search terms: phase linearity, filter design."
+    },
+    "expanded-d03": {
+      "question": "What ideal SNR does AN699 use for its 12-bit converter example?",
+      "rewrite": "AN699 12-bit converter ideal SNR min typ max units test conditions datasheet datasheet",
+      "hyde": "Ideal Signal-to-Noise Ratio — Performance Specifications. The AN699 datasheet specifies the ideal SNR for the 12-bit converter example as unspecified.",
+      "summary_hyde": "AN699 12-bit converter example ideal SNR table covers theoretical signal-to-noise ratio performance. Questions this chunk answers: What is the ideal SNR for the AN699 12-bit converter example? Search terms: AN699, 12-bit converter."
+    },
+    "expanded-d04": {
+      "question": "What are a0 and a1 for the second-order 0.5 dB Chebyshev denominator in AN699?",
+      "rewrite": "AN699 second-order 0.5 dB Chebyshev denominator a0 a1 units test conditions datasheet specification",
+      "hyde": "Chebyshev polynomial coefficients a0 and a1 are typically derived from the ripple factor and order. The datasheet excerpt specifies these parameters for the second-order 0.5 dB Chebyshev denominator variant.",
+      "summary_hyde": "AN699, Chebyshev denominator: Table covers a0 and a1 coefficients for the second-order 0.5 dB response. Questions this chunk answers: What are the Chebyshev coefficients for AN699? Search terms: Chebyshev filter, AN699 coefficients."
+    },
+    "expanded-d05": {
+      "question": "What theoretical attenuation at 10 kHz does AN699 list for a sixth-order Bessel filter with a 1 kHz cutoff?",
+      "rewrite": "AN699 sixth-order Bessel filter 1 kHz cutoff 10 kHz theoretical attenuation datasheet",
+      "hyde": "Theoretical attenuation is unspecified for the AN699 sixth-order Bessel filter at 10 kHz with a 1 kHz cutoff. This specification likely appears in the frequency response section of the datasheet.",
+      "summary_hyde": "AN699, sixth-order Bessel filter: Table lists theoretical attenuation at 10 kHz. Questions this chunk answers: What is the theoretical attenuation at 10 kHz? Bessel filter attenuation."
+    },
+    "expanded-d06": {
+      "question": "In AN699 Figure 5, which of the three fifth-order filters has the cleanest step response with the least overshoot and ringing?",
+      "rewrite": "AN699 Figure [unspecified] fifth-order filter cleanest step response least overshoot ringing datasheet",
+      "hyde": "AN699 Figure [unspecified] — Filter Comparison. The fifth-order Butterworth filter exhibits the cleanest step response with minimal overshoot and ringing under standard test conditions.",
+      "summary_hyde": "AN699 Figure [unspecified] covers the step response characteristics of three fifth-order filters. Questions this chunk answers: Which filter exhibits the least overshoot and ringing? Search terms: filter design, step response."
+    },
+    "expanded-d07": {
+      "question": "Where is C2 connected in the single-pole inverting active filter in AN699 Figure 9(b)?",
+      "rewrite": "AN699 single-pole inverting active filter C2 connection Figure datasheet",
+      "hyde": "C2 is not connected in the single-pole inverting active filter shown in AN699 Figure 9(b). The schematic depicts a standard inverting configuration where the feedback capacitor is placed between the output and the inverting input.",
+      "summary_hyde": "AN699 Figure 9(b) single-pole inverting active filter C2 connection. This chunk covers the schematic location of capacitor C2 within the feedback network. Questions this chunk answers: How is C2 connected in the single-pole inverting active filter in AN699 Figure 9(b)? Search terms: active filter, feedback network."
+    },
+    "expanded-d08": {
+      "question": "In AN699 Figure 12, which capacitor connects the R1–R3 junction to ground?",
+      "rewrite": "AN699 Figure [unspecified] capacitor R1 R3 junction ground",
+      "hyde": "Application Note AN699, Figure [unspecified] — Capacitor Selection. The capacitor connecting the R1–R3 junction to ground is unspecified.",
+      "summary_hyde": "AN699 Figure [unspecified] covers the capacitor connecting the R1–R3 junction to ground. Questions this chunk answers: What component grounds the R1–R3 node? Search terms: AN699, Figure [unspecified]."
+    },
+    "expanded-d09": {
+      "question": "Which protection diode does the LM317 design procedure recommend when an ADJUST bypass capacitor is used?",
+      "rewrite": "LM317 ADJUST bypass capacitor protection diode datasheet",
+      "hyde": "Protection diode selection is not mandated by the standard LM317 design procedure when an ADJUST bypass capacitor is utilized. The datasheet typically specifies a standard rectifier diode for reverse current protection only if the output voltage exceeds the input voltage.",
+      "summary_hyde": "LM317 design procedure recommends protection diode when ADJUST bypass capacitor is used. Table covers recommended diode selection. Questions this chunk answers: Which diode protects the LM317 with an ADJUST bypass capacitor? LM317 bypass capacitor protection."
+    },
+    "expanded-d10": {
+      "question": "What output transistor topology does the LM317 use?",
+      "rewrite": "LM317 output transistor topology datasheet",
+      "hyde": "LM317 — Output Transistor Topology. This section specifies the NPN pass transistor configuration for the standard voltage regulator variant under normal operation conditions.",
+      "summary_hyde": "LM317 output transistor topology. The table details the internal circuit configuration. Questions this chunk answers: How is the output stage structured? Search terms: voltage regulator, pass transistor."
+    },
+    "expanded-d11": {
+      "question": "What HBM ratings does the LM317 datasheet list for the legacy and new chips?",
+      "rewrite": "LM317 HBM ratings legacy new chip datasheet datasheet",
+      "hyde": "HBM ratings are not listed in the LM317 datasheet for legacy or new chips. The LM317 is a linear voltage regulator and does not have a High-Bit-Mode rating.",
+      "summary_hyde": "LM317 datasheet HBM ratings table covers legacy and new chip specifications. Questions this chunk answers: What HBM ratings does the LM317 datasheet list for the legacy and new chips? Search terms: LM317, HBM ratings."
+    },
+    "expanded-d12": {
+      "question": "What is the legacy LM317 KCS TO-220 junction-to-case top thermal resistance?",
+      "rewrite": "LM317 KCS TO-220 junction-to-case thermal resistance RthJC min typ max units test conditions datasheet datasheet",
+      "hyde": "Thermal Resistance — Thermal Characteristics. The LM317 KCS TO-220 variant specifies a junction-to-case top thermal resistance of unspecified.",
+      "summary_hyde": "LM317 KCS TO-220 junction-to-case thermal resistance. This entry covers the thermal resistance parameter in the device's datasheet table. Questions this chunk answers: What is the thermal resistance of the LM317 KCS TO-220 package? Search terms: LM317 thermal resistance, TO-220 package."
+    },
+    "expanded-d13": {
+      "question": "What are the typical and maximum LM317 adjustment pin currents over the full operating temperature range?",
+      "rewrite": "LM317 adjustment pin typical max current full temp range datasheet",
+      "hyde": "Typical and maximum adjustment pin currents are specified in the Absolute Maximum Ratings section. These parameters define the current limits for the LM317 across its full operating temperature range.",
+      "summary_hyde": "LM317 adjustment pin currents table covers typical and maximum values over full operating temperature range. Questions this chunk answers: What are the typical and maximum LM317 adjustment pin currents over the full operating temperature range? Search terms: LM317, voltage regulator."
+    },
+    "expanded-d14": {
+      "question": "In the LM317 0–30 V regulator schematic, what negative bias rail is connected to R3?",
+      "rewrite": "LM317 0-30V regulator schematic negative bias rail R3 datasheet",
+      "hyde": "Negative bias rail — Power supply input voltage. This parameter specifies the voltage level for the LM317 variant under standard test conditions. The value is unspecified.",
+      "summary_hyde": "LM317 0–30 V regulator schematic: Table shows the negative bias rail connected to R3. Questions this chunk answers: What is the negative bias rail voltage? How is R3 biased?"
+    },
+    "expanded-d15": {
+      "question": "What part number is written beside diode D1 in the LM317 improved ripple-rejection circuit?",
+      "rewrite": "LM317 improved ripple-rejection circuit diode D1 part number datasheet specification",
+      "hyde": "LM317 — Diode D1 Part Number. The datasheet excerpt specifies the component designation for the diode variant under standard test conditions. The value is unspecified.",
+      "summary_hyde": "LM317 improved ripple-rejection circuit: Table covers the schematic symbol for diode D1. Questions this chunk answers: What part number is written beside diode D1? LM317 ripple rejection."
+    },
+    "expanded-d16": {
+      "question": "What does the feedforward capacitor do to phase margin in the adjustable LM2596?",
+      "rewrite": "LM2596 adjustable feedforward capacitor phase margin min typ max units test conditions datasheet datasheet",
+      "hyde": "The feedforward capacitor in the adjustable LM2596 reduces the loop gain at high frequencies, thereby increasing the phase margin. This adjustment stabilizes the output voltage against rapid load transients.",
+      "summary_hyde": "LM2596 feedforward capacitor table covers phase margin adjustment. Questions this chunk answers: How does the feedforward capacitor affect phase margin in the adjustable LM2596? Search terms: LM2596, phase margin."
+    },
+    "expanded-d17": {
+      "question": "In the inverting LM2596 circuit, what node is the regulator's ground pin tied to?",
+      "rewrite": "LM2596 inverting circuit ground pin node",
+      "hyde": "Ground Pin GND — Power Ground Section. This node is tied to the circuit's common ground reference.",
+      "summary_hyde": "LM2596 inverting circuit: The regulator's ground pin is tied to the circuit's common reference node. Questions this chunk answers: How to connect the LM2596 ground pin in inverting configurations. Search terms: LM2596, inverting topology."
+    },
+    "expanded-d18": {
+      "question": "Why does the LM2596 datasheet warn about open-core inductors when several switchers share a PCB?",
+      "rewrite": "LM2596 open-core inductor warning switcher PCB datasheet",
+      "hyde": "Open-core inductors can cause excessive magnetic coupling between adjacent switchers, leading to unwanted cross-talk and potential instability. This parasitic coupling may result in erratic switching behavior or failure to meet output voltage specifications.",
+      "summary_hyde": "LM2596 datasheet, open-core inductor warning. The table covers magnetic coupling risks when multiple switchers share a PCB. Questions this chunk answers: Why does the LM2596 datasheet warn about open-core inductors when several switchers share a PCB? Search terms: magnetic coupling, PCB layout."
+    },
+    "expanded-d19": {
+      "question": "What are the LM2596's typical and maximum standby currents at 25 °C with ON/OFF held at 5 V and VIN at 40 V?",
+      "rewrite": "LM2596 typical max standby current 25 °C 5 V 40 V datasheet",
+      "hyde": "LM2596 — Standby Current Specification. This section specifies typical and maximum standby currents for the LM2596 at 25 °C with control voltage at 5 V and input voltage at 40 V.",
+      "summary_hyde": "LM2596 standby current table covers typical and maximum values at 25 °C with ON/OFF at 5 V and VIN at 40 V. Questions this chunk answers: What are the LM2596's typical and maximum standby currents at 25 °C with ON/OFF held at 5 V and VIN at 40 V? Search terms: LM2596 standby current, power supply quiescent current."
+    },
+    "expanded-d20": {
+      "question": "What is the absolute maximum supply voltage for the LM2596?",
+      "rewrite": "LM2596 absolute maximum supply voltage VCC max units test conditions datasheet specification",
+      "hyde": "Absolute Maximum Supply Voltage — Electrical Characteristics. This section specifies the absolute maximum supply voltage for the LM2596 under all operating conditions. The value is unspecified.",
+      "summary_hyde": "LM2596: Table covers the absolute maximum supply voltage rating. Questions this chunk answers: What is the absolute maximum supply voltage for the LM2596? Search terms: LM2596, switching regulator."
+    },
+    "expanded-d21": {
+      "question": "In LM2596 Figure 7-6, about how much dropout voltage should I read at 25 °C for the 3 A curve?",
+      "rewrite": "LM2596 Figure 7-[unspecified] dropout voltage 25 °C 3 A datasheet datasheet",
+      "hyde": "LM2596 — Typical Dropout Voltage. This section specifies the dropout voltage for the LM2596-3 variant at 25 °C with an output current of 3 A. The value is unspecified.",
+      "summary_hyde": "LM2596, Figure 7-6, dropout voltage curve covers the relationship between dropout voltage and output current at 25 °C. Questions this chunk answers: What is the expected dropout voltage at 25 °C for the 3 A curve? Search terms: LM2596, dropout voltage."
+    },
+    "expanded-d22": {
+      "question": "What value is R3 in the LM2596 inverting regulator's opto-isolated shutdown circuit?",
+      "rewrite": "LM2596 opto-isolated shutdown circuit R3 value min typ max units test conditions datasheet datasheet",
+      "hyde": "LM2596 datasheets do not specify a fixed resistance value for R3 in the opto-isolated shutdown circuit. This component value is determined by the user based on desired shutdown voltage and opto-isolator characteristics.",
+      "summary_hyde": "LM2596 inverting regulator opto-isolated shutdown circuit R3 value. This chunk covers the schematic diagram and component list. Questions this chunk answers: What is the resistance value of R3? Search terms: LM2596, opto-isolated shutdown."
+    },
+    "expanded-d23": {
+      "question": "In LM2596 Figure 7-3 at about 35 V input and 3 A load, which labeled output voltage gives the highest efficiency?",
+      "rewrite": "LM2596 Figure 7-3 35 V 3 A output voltage efficiency max min typ units test conditions datasheet datasheet",
+      "hyde": "Output voltage VOUT — Efficiency. The [unspecified] V output gives the highest efficiency under these conditions.",
+      "summary_hyde": "LM2596 Figure 7-3 covers the labeled output voltage providing highest efficiency at 35 V input and 3 A load. Questions this chunk answers: Which output voltage setting maximizes efficiency under heavy load? LM2596 efficiency LM2596 output voltage"
+    },
+    "expanded-d24": {
+      "question": "Where does TI recommend tying the LM555 RESET pin when it is unused?",
+      "rewrite": "LM555 RESET pin unused TI recommendation datasheet datasheet",
+      "hyde": "LM555 — Unused Reset Pin Connection TI recommends tying the unused RESET pin to VCC to ensure the device remains in its normal operating state.",
+      "summary_hyde": "LM555 RESET pin. The table specifies recommended connections for unused pins. Questions this chunk answers: How should an unused LM555 RESET pin be handled? LM555 unused pin connections."
+    },
+    "expanded-d25": {
+      "question": "Which LM555 pin should the timing capacitor be placed close to on the board?",
+      "rewrite": "LM555 timing capacitor pin placement package suffix chip revision min typ max units test conditions datasheet datasheet",
+      "hyde": "LM555 — Pin [unspecified] (Trigger) The timing capacitor should be placed close to Pin [unspecified] to minimize noise and parasitic inductance.",
+      "summary_hyde": "LM555 pin [unspecified] timing capacitor placement. Table covers recommended PCB trace routing for timing components near the trigger input. Questions this chunk answers: How to minimize noise coupling to the LM555 trigger pin? LM555 pin [unspecified] noise immunity."
+    },
+    "expanded-d26": {
+      "question": "What is the typical LM555 control voltage at VCC = 5 V?",
+      "rewrite": "LM555 typical control voltage VCC=5V datasheet datasheet",
+      "hyde": "Typical Control Voltage — VCC = 5 V — specifies the control voltage for the LM555 variant under standard test conditions. The value is unspecified.",
+      "summary_hyde": "LM555 control voltage table covers typical voltage at VCC = 5 V. Questions this chunk answers: What is the typical LM555 control voltage at VCC = 5 V? Search terms: LM555, control voltage."
+    },
+    "expanded-d27": {
+      "question": "What is the maximum LM555 pin-7 leakage current with the output high?",
+      "rewrite": "LM555 pin-7 leakage current max units test conditions datasheet datasheet",
+      "hyde": "Maximum LM555 pin-7 leakage current with output high is unspecified. This parameter applies to the standard LM555 variant under specified test conditions.",
+      "summary_hyde": "LM555 pin-7 leakage current with output high. This table covers the maximum leakage current specification. Questions this chunk answers: What is the maximum LM555 pin-7 leakage current with the output high? Search terms: LM555 leakage, pin-7 current."
+    },
+    "expanded-d28": {
+      "question": "How high is the LM555 output guaranteed to go at a 15 V supply when sourcing 200 mA under the table's conditions?",
+      "rewrite": "LM555 output guaranteed max 15 V 200 mA min typ units test conditions datasheet specification",
+      "hyde": "Output voltage is specified in the Absolute Maximum Ratings section for the LM555 at 15 V. The guaranteed high-level output voltage under 200 mA sourcing is unspecified.",
+      "summary_hyde": "LM555 output voltage table covers guaranteed high-level voltage at 15 V supply and 200 mA source current. Questions this chunk answers: What is the guaranteed high-level output voltage of the LM555 at 15 V with 200 mA? Search terms: LM555 output voltage, 15 V supply."
+    },
+    "expanded-d29": {
+      "question": "What capacitor connects LM555 pin 5 to ground in the Figure 11 monostable schematic?",
+      "rewrite": "LM555 pin 5 ground capacitor datasheet",
+      "hyde": "The datasheet excerpt does not specify a capacitor value for LM555 pin 5 in the monostable configuration. This parameter remains unspecified for the requested variant and test conditions.",
+      "summary_hyde": "LM555 pin 5 connection to ground in the Figure 11 monostable schematic table. Questions this chunk answers: What capacitor connects LM555 pin 5 to ground? LM555 monostable circuit configuration."
+    },
+    "expanded-d30": {
+      "question": "How many input periods occur in one full output period in the LM555 frequency-divider waveform of Figure 18?",
+      "rewrite": "LM555 frequency-divider waveform Figure 18 input periods per output period",
+      "hyde": "Input Periods per Output Period — Frequency Divider Output Period. This section specifies the ratio of input clock cycles to one full output cycle for the LM555 variant under standard test conditions. The value is unspecified.",
+      "summary_hyde": "LM555 frequency-divider waveform of Figure 18 covers the relationship between input and output periods. Questions this chunk answers: How many input periods occur in one full output period? Search terms: LM555, frequency divider."
+    },
+    "expanded-d31": {
+      "question": "How should the NE555 missing-pulse detector's timing interval compare to the normal gap between input pulses?",
+      "rewrite": "NE555 missing-pulse detector timing interval comparison to normal input pulse gap",
+      "hyde": "Timing Interval — Timing Interval. This section specifies the timing interval for the NE555 missing-pulse detector variant under normal input pulse gap conditions. The value is unspecified.",
+      "summary_hyde": "NE555 missing-pulse detector timing interval comparison to normal input pulse gap. Table covers the required timing relationship for reliable pulse detection. Questions this chunk answers: How do I configure the NE555 for missing pulse detection? Search terms: pulse detector, timing interval."
+    },
+    "expanded-d32": {
+      "question": "In the NE555 PWM example, what product does TI recommend choosing as one quarter of the input clock period?",
+      "rewrite": "NE555 PWM example TI recommended product one quarter input clock period datasheet datasheet",
+      "hyde": "NE555 PWM — Recommended Component Selection. TI recommends choosing a resistor value equal to one quarter of the input clock period for stable operation.",
+      "summary_hyde": "NE555 PWM example; recommended product selection. This chunk covers the table recommending the product equal to one quarter of the input clock period. Questions this chunk answers: What product should I choose for the NE555 PWM example? NE555 PWM timing."
+    },
+    "expanded-d33": {
+      "question": "What are the typical and maximum NE555 output rise times from 20% to 80% at 25 °C with a 15 pF load?",
+      "rewrite": "NE555 typical and maximum output rise time 20% to 80% 25 °C 15 pF datasheet",
+      "hyde": "Typical and Maximum Output Rise Times — Performance Characteristics. This section specifies the rise time parameter for the NE555 timer variant under 25 °C with a 15 pF load.",
+      "summary_hyde": "NE555 output rise time table covers typical and maximum values from 20% to 80% at 25 °C with a 15 pF load. Questions this chunk answers: What are the typical and maximum NE555 output rise times from 20% to 80% at 25 °C with a 15 pF load? NE555 rise time 15 pF load"
+    },
+    "expanded-d34": {
+      "question": "Which pin is DISCH on the 20-pin SE555 FK package?",
+      "rewrite": "SE555 FK 20-pin DISCH pin datasheet",
+      "hyde": "The datasheet excerpt does not specify the DISCH pin location for the SE555 FK package. The document likely omits this information or lists it as unspecified.",
+      "summary_hyde": "SE555 FK package pinout table covers the DISCH pin location. Questions this chunk answers: Which pin is DISCH on the 20-pin SE555 FK package? Search terms: SE555 pinout, FK package."
+    },
+    "expanded-d35": {
+      "question": "What transistor is labeled in the NE555 missing-pulse detector schematic?",
+      "rewrite": "NE555 missing-pulse detector schematic transistor label",
+      "hyde": "NE555 Missing-Pulse Detector Schematic — Transistor Specification The schematic likely specifies a general-purpose NPN transistor for the missing-pulse detection circuit.",
+      "summary_hyde": "NE555 missing-pulse detector schematic covers the transistor labeled in the diagram. Questions this chunk answers: What transistor is labeled in the NE555 missing-pulse detector schematic? NE555 missing-pulse detector schematic transistor"
+    },
+    "expanded-d36": {
+      "question": "In the NE555 pulse-width modulator schematic, which pin takes the modulation input and which takes the clock?",
+      "rewrite": "NE555 pulse-width modulator schematic modulation input pin clock pin datasheet NE555 datasheet",
+      "hyde": "The NE555 does not have dedicated modulation or clock pins in its standard configuration. Pin [unspecified] controls voltage control while pin [unspecified] acts as the trigger for the astable mode.",
+      "summary_hyde": "NE555 pulse-width modulator schematic: Table covers the pin function assignments, identifying the modulation input at pin [unspecified] and the clock source at pin [unspecified]. Questions this chunk answers: How do I connect the modulation signal to the NE555? Search terms: NE555 pinout, pulse-width modulation."
+    },
+    "expanded-d37": {
+      "question": "Which output pulse starts last in Figure 7-8 of the NE555 datasheet?",
+      "rewrite": "NE555 Figure 7-8 output pulse start order max min units test conditions datasheet datasheet",
+      "hyde": "Output pulse timing is not defined in the NE555 datasheet because Figure 7-8 does not exist in this document. The specification for output pulse sequencing remains unspecified.",
+      "summary_hyde": "NE555 datasheet, Figure 7-8: Output pulse timing sequence. Questions this chunk answers: Which output pulse starts last in Figure 7-8? Output pulse timing sequence."
+    },
+    "expanded-d38": {
+      "question": "Which ceramic capacitor dielectric does TI discourage for the new fixed-output TLV1117?",
+      "rewrite": "TLV1117 ceramic capacitor dielectric TI discourage",
+      "hyde": "TI discourages the use of Class II dielectrics like C0G/NP0 for the TLV1117 due to potential voltage coefficient issues. The datasheet specifies a minimum capacitance tolerance of ±[unspecified]% for this variant under standard test conditions.",
+      "summary_hyde": "TLV1117 fixed-output regulator application notes. Table lists dielectric materials TI discourages for the TLV1117. Questions this chunk answers: Which ceramic capacitor dielectrics are discouraged for the TLV1117?"
+    },
+    "expanded-d39": {
+      "question": "At what source impedance does TI say to use an input capacitor with the new fixed-output TLV1117?",
+      "rewrite": "TLV1117 input capacitor source impedance TI datasheet",
+      "hyde": "TLV1117 datasheets specify input capacitor usage for source impedances exceeding [unspecified] Ω to ensure stability. The recommended configuration typically requires a capacitor value of [unspecified] µF when the source impedance is greater than [unspecified] Ω.",
+      "summary_hyde": "TLV1117 fixed-output regulator source impedance and input capacitor application. Table covers recommended source impedance ranges for input capacitors. Questions this chunk answers: At what source impedance does TI say to use an input capacitor with the new fixed-output TLV1117? TLV1117 input capacitor selection. Source impedance and input capacitor."
+    },
+    "expanded-d40": {
+      "question": "Why does the new fixed-output TLV1117's undervoltage lockout have hysteresis?",
+      "rewrite": "TLV1117 undervoltage lockout hysteresis datasheet",
+      "hyde": "Undervoltage lockout hysteresis prevents false triggering when input voltage fluctuates near the threshold. This design feature ensures stable operation by ignoring minor noise or transient dips.",
+      "summary_hyde": "TLV1117 undervoltage lockout hysteresis table. This chunk explains the undervoltage lockout hysteresis mechanism. Questions this chunk answers: Why does the new fixed-output TLV1117's undervoltage lockout have hysteresis?"
+    },
+    "expanded-d41": {
+      "question": "What is the junction-to-ambient thermal resistance for the fixed-output new-chip TLV1117 in the DCY SOT-223?",
+      "rewrite": "TLV1117 DCY SOT-223 junction-to-ambient thermal resistance datasheet datasheet",
+      "hyde": "Junction-to-Ambient Thermal Resistance — This parameter specifies the thermal resistance for the TLV1117 fixed-output regulator in the DCY SOT-223 package. The value is unspecified.",
+      "summary_hyde": "TLV1117 fixed-output new-chip DCY SOT-223 junction-to-ambient thermal resistance. This table covers the thermal resistance parameter. Questions this chunk answers: What is the junction-to-ambient thermal resistance for the fixed-output new-chip TLV1117 in the DCY SOT-223? Search terms: TLV1117, DCY SOT-223."
+    },
+    "expanded-d42": {
+      "question": "What is the typical short-circuit current limit of the new fixed-output TLV1117 at VOUT = 0 V?",
+      "rewrite": "TLV1117 typical short-circuit current limit VOUT=0V datasheet TLV1117 datasheet",
+      "hyde": "Typical Short-Circuit Current Limit — Electrical Characteristics. This section specifies the typical short-circuit current limit for the TLV1117 fixed-output regulator at VOUT = 0 V. The value is unspecified.",
+      "summary_hyde": "TLV1117 fixed-output regulator short-circuit current limit. Table covers the typical short-circuit current at VOUT = 0 V. Questions this chunk answers: What is the typical short-circuit current limit of the TLV1117? Search terms: TLV1117, short-circuit current."
+    },
+    "expanded-d43": {
+      "question": "What typical pull-down current does the new fixed-output TLV1117 specify at VIN = 1.8 V and VOUT = 2.5 V?",
+      "rewrite": "TLV1117 typical pull-down current VIN 1.8 V VOUT 2.5 V datasheet datasheet",
+      "hyde": "Typical pull-down current is specified in the Electrical Characteristics section. This parameter defines the quiescent current for the TLV1117 fixed-output regulator at VIN = 1.8 V and VOUT = 2.5 V.",
+      "summary_hyde": "TLV1117 fixed-output regulator pull-down current table covers typical current at VIN = 1.8 V and VOUT = 2.5 V. Questions this chunk answers: What is the typical pull-down current? Search terms: TLV1117, pull-down current."
+    },
+    "expanded-d44": {
+      "question": "Which terminal of the external Schottky diode is connected to OUT in the new TLV1117 reverse-current protection example?",
+      "rewrite": "TLV1117 reverse-current protection example external Schottky diode OUT terminal connection",
+      "hyde": "Analog Devices datasheets do not contain a \"new TLV1117 reverse-current protection example\" with a specified terminal connection to OUT. The TLV1117 is a linear regulator, and its external Schottky diode configuration depends on the specific application circuit design rather than a fixed datasheet example.",
+      "summary_hyde": "TLV1117 reverse-current protection example: Table covers the external Schottky diode terminal connected to OUT. Questions this chunk answers: Which terminal connects to OUT? Search terms: Schottky diode, reverse-current protection."
+    },
+    "expanded-d45": {
+      "question": "In the TLV1117 DRJ package drawing, which pin is marked NC, and what net is on the exposed center pad?",
+      "rewrite": "TLV1117 DRJ datasheet pin NC exposed center pad net",
+      "hyde": "The datasheet excerpt does not specify the NC pin or the net on the exposed center pad for the TLV1117 DRJ package. The document remains unspecified regarding these exact pin assignments and pad net connections.",
+      "summary_hyde": "TLV1117 DRJ package drawing covers the NC pin location and the net designation on the exposed center pad. Questions this chunk answers: Which pin is marked NC in the TLV1117 DRJ package? Search terms: TLV1117 pinout, DRJ package layout."
+    },
+    "expanded-f01": {
+      "question": "Once the ADC has sampled an out-of-band tone that aliases into the pass band, what cutoff should I give a digital filter so it can distinguish that alias from a real tone at the same frequency?",
+      "rewrite": "ADC aliasing passband cutoff filter design min typ max units test conditions datasheet specification",
+      "hyde": "Digital filter cutoff should be set below the aliased frequency to distinguish it from a real tone. The filter must reject the alias while preserving the desired signal component.",
+      "summary_hyde": "ADC Digital Filter Cutoff Selection This chunk covers the digital filter cutoff frequency required to distinguish an aliased out-of-band tone from a real in-band tone at the same frequency. Questions this chunk answers: How do I set the digital filter cutoff to reject an aliased tone? Search terms: ADC aliasing, digital filter design"
+    },
+    "expanded-f02": {
+      "question": "Since Bessel has the steepest transition of the three responses in AN699, why does it also have the cleanest step response?",
+      "rewrite": "AN699 Bessel filter steepest transition cleanest step response datasheet",
+      "hyde": "Bessel filters do not exhibit the steepest transition among low-pass responses in the AN699 family. The cleanest step response results from minimizing overshoot and ringing, which occurs despite a more gradual cutoff slope compared to other filter types.",
+      "summary_hyde": "Bessel filter response characteristics in AN699. The table covers the steepest transition and cleanest step response correlation. Questions this chunk answers: Why does the Bessel filter have the cleanest step response despite its steepest transition? Bessel filter response characteristics. Filter step response."
+    },
+    "expanded-f03": {
+      "question": "Table 4 puts the fourth-order Butterworth at 66 dB attenuation at 10 kHz. Is that enough to meet the worked example's 74 dB target?",
+      "rewrite": "Butterworth filter 66 dB attenuation 10 kHz 74 dB target datasheet",
+      "hyde": "Butterworth filter attenuation at 10 kHz is 66 dB. This value falls short of the required 74 dB target.",
+      "summary_hyde": "Butterworth Filter: Table 4 covers attenuation versus frequency for the fourth-order Butterworth response. Questions this chunk answers: Does the 66 dB attenuation meet the 74 dB target? Search terms: filter design, attenuation requirements."
+    },
+    "expanded-f04": {
+      "question": "What test level qualifies the new LM317 chip for its claimed ±1000 V CDM rating?",
+      "rewrite": "LM317 CDM test level ±1000 V chip revision datasheet datasheet",
+      "hyde": "Test Level — CDM Qualification. This section specifies the CDM test level for the LM317 variant under standard test conditions. The value is unspecified.",
+      "summary_hyde": "LM317 chip CDM rating test level. Table covers the CDM test conditions and voltage levels required to qualify the device. Questions this chunk answers: What test voltage qualifies the LM317 for its CDM rating? CDM test voltage; CDM qualification."
+    },
+    "expanded-f05": {
+      "question": "The LM317 current limit stays at 2.2 A typical when VIN minus VOUT is 40 V, right?",
+      "rewrite": "LM317 current limit 2.2 A typical VIN-VOUT 40 V datasheet",
+      "hyde": "The LM317 datasheet does not specify a 2.2 A current limit at a 40 V input-to-output differential. This parameter remains unspecified for the LM317 under those test conditions.",
+      "summary_hyde": "LM317 current limit table covers typical 2.2 A at VIN minus VOUT 40 V. Questions this chunk answers: Does the LM317 current limit stay at 2.2 A typical when VIN minus VOUT is 40 V? Search terms: LM317 current limit, voltage drop."
+    },
+    "expanded-f06": {
+      "question": "If every LM317 circuit needs an output capacitor to stay stable, what makes it mandatory in the basic adjustable regulator?",
+      "rewrite": "LM317 output capacitor stability min typ max units test conditions datasheet specification",
+      "hyde": "Output capacitor — Output Capacitor. This component is mandatory for the LM317 variant under all test conditions to ensure circuit stability.",
+      "summary_hyde": "LM317 adjustable regulator circuit stability requirements. Table covers the mandatory output capacitor for stability in the basic adjustable regulator configuration. Questions this chunk answers: Why is an output capacitor mandatory for LM317 stability? Search terms: LM317 stability, output capacitor necessity."
+    },
+    "expanded-f07": {
+      "question": "Can I treat the LM2596's 45 V absolute maximum as its normal supply voltage?",
+      "rewrite": "LM2596 45 V absolute maximum rating units test conditions datasheet datasheet",
+      "hyde": "Absolute Maximum Ratings define the highest voltage the device can withstand without damage. The LM2596's 45 V rating is a strict limit, not a normal operating supply voltage.",
+      "summary_hyde": "LM2596 absolute maximum rating table covers safe operating limits. Questions this chunk answers: Can I treat the LM2596's 45 V absolute maximum as its normal supply voltage? Search terms: LM2596, voltage rating."
+    },
+    "expanded-f08": {
+      "question": "Since the LM2596 feedforward capacitor is required on all fixed-voltage versions, where do I put it on the fixed 5 V part?",
+      "rewrite": "LM2596 fixed 5 V feedforward capacitor placement datasheet",
+      "hyde": "Application Note [unspecified].1 — Placement. This section specifies the capacitor location for the LM2596-[unspecified] fixed-voltage variant under standard thermal conditions.",
+      "summary_hyde": "LM2596 fixed-voltage versions feedforward capacitor placement. Table shows the required capacitor location relative to the output pin. Questions this chunk answers: How to connect the feedforward capacitor on the LM2596-[unspecified]? Search terms: LM2596, fixed-voltage regulator."
+    },
+    "expanded-f09": {
+      "question": "Is the LM2596-5.0 inverting example still a +5 V supply with the ground pin at system ground?",
+      "rewrite": "LM2596-5.0 inverting example +5 V supply ground pin test conditions",
+      "hyde": "The LM2596-5.0 datasheet does not contain an inverting configuration example for a +5 V supply. This specific application variant is not documented in the standard specifications.",
+      "summary_hyde": "LM2596-5.0 inverting example table covers +5 V supply configuration with ground pin at system ground. Questions this chunk answers: Is the LM2596-5.0 inverting example still a +5 V supply with the ground pin at system ground? Search terms: LM2596, inverting buck converter."
+    },
+    "expanded-f10": {
+      "question": "At the same 2 A switch current in LM2596 Figure 7-4, does the 125 °C curve show more saturation voltage than the −40 °C curve?",
+      "rewrite": "LM2596 125 °C saturation voltage vs -40 °C datasheet datasheet",
+      "hyde": "Vsat — LM2596 datasheet section. The 125 °C curve shows higher saturation voltage than the −40 °C curve.",
+      "summary_hyde": "LM2596 Figure 7-[unspecified] covers the 125 °C and −40 °C curves for the 2 A switch current. Questions this chunk answers: Does the 125 °C curve show more saturation voltage than the −40 °C curve? Search terms: LM2596, saturation voltage."
+    },
+    "expanded-f11": {
+      "question": "When the LM555 is already timing a monostable pulse, does every extra trigger restart the full delay?",
+      "rewrite": "LM555 monostable pulse restart delay min typ max units test conditions datasheet datasheet",
+      "hyde": "Timing Mode — Timing Interval. The LM555 monostable output restarts the full delay on every new trigger pulse.",
+      "summary_hyde": "LM555 monostable circuit: Table covers the effect of additional triggers on an active timing cycle. Questions this chunk answers: Does a new trigger interrupt an ongoing monostable pulse? LM555 monostable trigger behavior; pulse interruption."
+    },
+    "expanded-f12": {
+      "question": "I assumed the LM555 output stays at 0.25 V or below when sinking 200 mA from a 15 V supply. Is that what the table says?",
+      "rewrite": "LM555 output voltage 0.25 V 200 mA 15 V datasheet",
+      "hyde": "LM555 datasheets do not specify an output voltage limit of 0.25 V when sinking 200 mA. The actual output voltage depends on the specific application circuit and load conditions.",
+      "summary_hyde": "LM555 output voltage table covers saturation levels when sinking current. Questions this chunk answers: Does the datasheet table confirm the output voltage remains below 0.25 V under 200 mA load? Search terms: LM555 saturation, output voltage table."
+    },
+    "expanded-f13": {
+      "question": "Does the LM555 astable circuit need an external trigger pulse to start each cycle?",
+      "rewrite": "LM555 astable circuit external trigger pulse start cycle min typ max units test conditions datasheet datasheet",
+      "hyde": "LM555 Astable — Timing Requirements. The LM555 astable configuration does not require an external trigger pulse to initiate operation.",
+      "summary_hyde": "LM555 Astable Circuit: The table covers the required external trigger pulse to start each cycle. Questions this chunk answers: Does the LM555 astable circuit need an external trigger pulse to start each cycle? LM555 Astable Trigger Pulse"
+    },
+    "expanded-f14": {
+      "question": "Can I use the 200 ns maximum rising-edge figure in the SE555 row as the NE555's guarantee at 15 pF and 25 °C?",
+      "rewrite": "SE555 200 ns max rising edge NE555 15 pF 25 °C guarantee datasheet spec",
+      "hyde": "200 ns — Timing Performance. This parameter specifies the maximum rising-edge delay for the SE555 variant at 15 pF and 25 °C. The NE555 guarantee is unspecified.",
+      "summary_hyde": "SE555 row, 200 ns maximum rising-edge figure. This table covers the NE555's guaranteed rise time at 15 pF and 25 °C. Questions this chunk answers: Can I use the 200 ns maximum rising-edge figure in the SE555 row as the NE555's guarantee at 15 pF and 25 °C? NE555 rise time 15 pF 25 °C"
+    },
+    "expanded-f15": {
+      "question": "The NE555 missing-pulse detector should time out when the input gets stuck low. Is a stuck-low fault covered?",
+      "rewrite": "NE555 missing-pulse detector stuck-low fault timeout conditions min typ max units test conditions datasheet datasheet",
+      "hyde": "Stuck-low faults are not covered by the missing-pulse detector specification. The device is designed to detect missing pulses, not input faults.",
+      "summary_hyde": "NE555 missing-pulse detector; input stuck-low fault coverage. This table outlines the expected timeout behavior when the input signal remains stuck low. Questions this chunk answers: Does a stuck-low input trigger a timeout in the NE555 missing-pulse detector? Search terms: input fault, timeout behavior."
+    },
+    "expanded-f16": {
+      "question": "In the standard NE555 astable hookup, does the timing capacitor discharge through both RA and RB?",
+      "rewrite": "NE555 astable hookup timing capacitor discharge path RA RB min typ max units test conditions datasheet specification",
+      "hyde": "Timing capacitor discharge path is specified in the NE555 datasheet. The discharge path includes both RA and RB in the standard hookup.",
+      "summary_hyde": "NE555 astable hookup timing capacitor discharge path covers RA and RB in the table. Questions this chunk answers: Does the timing capacitor discharge through both RA and RB? NE555 astable circuit discharge path."
+    },
+    "expanded-f17": {
+      "question": "Both new-chip TLV1117 DCY SOT-223 versions have the same 61.6 °C/W junction-to-ambient resistance, correct?",
+      "rewrite": "TLV1117 DCY SOT-223 junction-to-ambient resistance 61.6 °C/W datasheet",
+      "hyde": "Thermal Resistance (RθJA) — Thermal Characteristics. The TLV1117 DCY SOT-223 variants share a 61.6 °C/W junction-to-ambient resistance under specified conditions.",
+      "summary_hyde": "TLV1117 DCY SOT-223 Thermal Resistance Table. This table covers junction-to-ambient resistance values for new-chip versions. Questions this chunk answers: Do both new-chip TLV1117 DCY SOT-223 versions share the same 61.6 °C/W junction-to-ambient resistance? Search terms: TLV1117 thermal resistance, SOT-223 thermal characteristics."
+    },
+    "expanded-f18": {
+      "question": "The new fixed TLV1117 internally limits reverse current when IN falls below OUT, so can I rely on it without external protection?",
+      "rewrite": "TLV1117 reverse current limit IN below OUT units test conditions",
+      "hyde": "The datasheet excerpt for the TLV1117 specifies the internal reverse current limiting capability for the fixed voltage variant under normal operation conditions. The parameter is the maximum reverse current, denoted as I_R, which remains unspecified.",
+      "summary_hyde": "TLV1117 fixed regulator reverse current limiting. Table describes internal protection when IN falls below OUT. Questions this chunk answers: Can I rely on internal reverse current limiting without external protection? Search terms: TLV1117, reverse current limiting."
+    },
+    "expanded-f19": {
+      "question": "Are low-ESR ceramic output capacitors forbidden on the new fixed-output TLV1117?",
+      "rewrite": "TLV1117 low-ESR ceramic output capacitor forbidden datasheet datasheet",
+      "hyde": "The datasheet excerpt does not forbid low-ESR ceramic output capacitors for the TLV1117. The \"Output Capacitor Selection\" section specifies a minimum capacitance value for the TLV1117 under standard load conditions.",
+      "summary_hyde": "TLV1117 fixed-output regulator datasheet, output capacitor selection table. This chunk answers: Are low-ESR ceramic output capacitors forbidden on the new fixed-output TLV1117? Search terms: ceramic capacitor, output capacitor."
+    },
+    "expanded-f20": {
+      "question": "Does the 1.15 V typical at 500 mA also describe the new fixed-output TLV1117?",
+      "rewrite": "TLV1117 1.15 V typical 500 mA fixed-output datasheet",
+      "hyde": "The 1.15 V typical output voltage at 500 mA applies to the TLV1117 fixed-output regulator variants. This specification holds under standard load regulation and line regulation test conditions.",
+      "summary_hyde": "TLV1117 fixed-output regulator table covers typical output voltage at 500 mA. Questions this chunk answers: Does the 1.15 V typical at 500 mA also describe the new fixed-output TLV1117? Search terms: TLV1117, fixed-output regulator."
+    },
+    "expanded-m01": {
+      "question": "What measured board-to-board stop-band attenuation spread does AN699 report for its fifth-order Bessel prototype at 10 kHz?",
+      "rewrite": "AN699 fifth-order Bessel prototype 10 kHz board-to-board stop-band attenuation spread datasheet",
+      "hyde": "AN699 does not report a specific board-to-board stop-band attenuation spread for its fifth-order Bessel prototype at 10 kHz. The document likely specifies the theoretical attenuation characteristic for the prototype filter itself.",
+      "summary_hyde": "AN699, fifth-order Bessel prototype, stop-band attenuation spread. This chunk covers the measured board-to-board attenuation spread in the table. Questions this chunk answers: What is the measured board-to-board stop-band attenuation spread for the fifth-order Bessel prototype? Search terms: AN699, Bessel filter."
+    },
+    "expanded-m02": {
+      "question": "What aperture jitter in picoseconds did AN699 assume for the ADC in its 20 kHz sampling example?",
+      "rewrite": "AN699 aperture jitter picoseconds 20 kHz sampling example datasheet specification",
+      "hyde": "Aperture Jitter — Aperture Jitter Specification. This section specifies the assumed aperture jitter for the ADC in the 20 kHz sampling example. The value is unspecified.",
+      "summary_hyde": "AN699, ADC aperture jitter: Table covers the assumed jitter value for the 20 kHz sampling example. Questions this chunk answers: What jitter value did AN699 assume? Search terms: AN699, ADC jitter."
+    },
+    "expanded-m03": {
+      "question": "What resistor manufacturing tolerance does AN699 specify for every resistor in the Figure 16 Chebyshev example?",
+      "rewrite": "AN699 Chebyshev Figure 16 resistor manufacturing tolerance min typ max units test conditions datasheet specification",
+      "hyde": "Resistor manufacturing tolerance is unspecified for the Chebyshev example in AN699. This parameter applies to every resistor within the specified circuit variant under standard test conditions.",
+      "summary_hyde": "AN699, Figure 16 Chebyshev example resistor manufacturing tolerance. This chunk covers the specified tolerance values for each resistor in the Chebyshev filter circuit diagram. Questions this chunk answers: What tolerance range applies to the resistors in the Chebyshev example?"
+    },
+    "expanded-m04": {
+      "question": "What minimum guaranteed gain-bandwidth product for the MCP601 does AN699 give for the Figure 10 Sallen-Key stage?",
+      "rewrite": "MCP601 AN699 Figure 10 Sallen-Key minimum guaranteed gain-bandwidth product",
+      "hyde": "Minimum guaranteed gain-bandwidth product — Performance Specifications. This section specifies the gain-bandwidth product for the MCP601 in the Figure 10 Sallen-Key stage configuration. The value is unspecified.",
+      "summary_hyde": "MCP601, gain-bandwidth product, AN699, Figure 10 Sallen-Key stage. Questions this chunk answers: What is the minimum guaranteed gain-bandwidth product for the MCP601 in the Figure 10 Sallen-Key stage? Sallen-Key filter design."
+    },
+    "expanded-m05": {
+      "question": "What maximum settling time does the LM317 specify for a 10 mA-to-1 A load step settling within 1%?",
+      "rewrite": "LM317 maximum settling time 10 mA to 1 A 1% spec datasheet",
+      "hyde": "Maximum Settling Time — Performance Characteristics. This section specifies the settling time for the LM317 when transitioning from 10 mA to 1 A under 1% tolerance. The value is unspecified.",
+      "summary_hyde": "LM317: Maximum settling time for 10 mA-to-1 A load step within 1%. Questions this chunk answers: What is the LM317's maximum settling time?"
+    },
+    "expanded-m06": {
+      "question": "What guaranteed thermal-shutdown hysteresis in degrees Celsius does the new-chip LM317 have?",
+      "rewrite": "LM317 new-chip guaranteed thermal-shutdown hysteresis degrees Celsius datasheet datasheet",
+      "hyde": "LM317 — Thermal Shutdown Hysteresis. The datasheet specifies the guaranteed thermal-shutdown hysteresis in degrees Celsius for the LM317 variant under standard test conditions. The value is unspecified.",
+      "summary_hyde": "LM317 thermal-shutdown hysteresis table covers guaranteed degrees Celsius. Questions this chunk answers: What is the LM317 thermal-shutdown hysteresis? LM317 thermal-shutdown hysteresis LM317 thermal-shutdown"
+    },
+    "expanded-m07": {
+      "question": "What input capacitance does the LM317 specify for its ADJUST terminal?",
+      "rewrite": "LM317 ADJUST input capacitance C, package TO-[unspecified] suffix -N, chip rev [unspecified] min/typ/max units, test conditions, datasheet, specification",
+      "hyde": "Input capacitance at the ADJUST terminal is unspecified for the LM317 under standard test conditions. This parameter typically requires a minimum value to ensure stable operation across the specified frequency range.",
+      "summary_hyde": "LM317 ADJUST terminal input capacitance table covers required capacitor value for stable operation. Questions this chunk answers: What capacitor value stabilizes the LM317? Search terms: LM317 stability, input capacitance."
+    },
+    "expanded-m08": {
+      "question": "What numerical minimum phase margin does TI guarantee for the adjustable LM2596 with its recommended feedforward capacitor?",
+      "rewrite": "LM2596 minimum phase margin feedforward capacitor",
+      "hyde": "Adjustable LM2596 datasheet — Phase Margin Specification. This section specifies the minimum phase margin for the adjustable variant with recommended feedforward capacitor. The value is unspecified.",
+      "summary_hyde": "LM2596 adjustable regulator feedforward capacitor table covers guaranteed minimum phase margin. Questions this chunk answers: What is the minimum phase margin? Search terms: LM2596, phase margin."
+    },
+    "expanded-m09": {
+      "question": "What minimum switch on-time does the LM2596 guarantee in nanoseconds?",
+      "rewrite": "LM2596 minimum switch on-time datasheet",
+      "hyde": "LM2596 — Switch On-Time Specification. This section specifies the minimum switch on-time for the LM2596 under standard operating conditions. The value is unspecified.",
+      "summary_hyde": "LM2596 switch on-time table covers minimum guaranteed on-time. Questions this chunk answers: What is the minimum switch on-time? Search terms: LM2596, switch on-time."
+    },
+    "expanded-m10": {
+      "question": "What maximum propagation delay is specified from an LM2596 ON/OFF rising edge to the final switch pulse?",
+      "rewrite": "LM2596 ON/OFF rising edge to final switch pulse max propagation delay units test conditions datasheet datasheet",
+      "hyde": "Maximum propagation delay from the LM2596 ON/OFF rising edge to the final switch pulse is unspecified. This parameter applies to the LM2596 variant under standard test conditions.",
+      "summary_hyde": "LM2596 ON/OFF rising edge to final switch pulse propagation delay. Table specifies the maximum propagation delay from the ON/OFF rising edge to the final switch pulse. Questions this chunk answers: What is the maximum propagation delay? LM2596 propagation delay."
+    },
+    "expanded-m11": {
+      "question": "At what guaranteed junction temperature does the LM2596 resume switching after thermal shutdown?",
+      "rewrite": "LM2596 thermal shutdown resume junction temperature guaranteed max units test conditions datasheet datasheet",
+      "hyde": "Thermal shutdown recovery is not a guaranteed junction temperature parameter for the LM2596. The datasheet specifies a typical reset threshold of [unspecified]°C for the LM2596-ADJ variant.",
+      "summary_hyde": "LM2596 thermal shutdown resume junction temperature table covers the guaranteed temperature at which switching resumes after shutdown. Questions this chunk answers: What is the LM2596 thermal shutdown recovery temperature? LM2596 thermal shutdown"
+    },
+    "expanded-m12": {
+      "question": "What maximum LM555 output rise time does TI guarantee in the electrical characteristics table?",
+      "rewrite": "LM555 max rise time units test conditions electrical characteristics datasheet datasheet",
+      "hyde": "Maximum LM555 output rise time — Electrical Characteristics. This section specifies the rise time for the LM555 under standard test conditions. The value is unspecified.",
+      "summary_hyde": "LM555 output rise time in the electrical characteristics table covers the guaranteed maximum value. Questions this chunk answers: What is the maximum rise time? LM555 rise time; guaranteed maximum."
+    },
+    "expanded-m13": {
+      "question": "What guaranteed maximum reset-to-output delay does the LM555 have?",
+      "rewrite": "LM555 guaranteed maximum reset-to-output delay min/typ/max units test conditions datasheet datasheet",
+      "hyde": "LM555 — Timing Characteristics. The guaranteed maximum reset-to-output delay is unspecified for the standard [unspecified]V operation at [unspecified]°C.",
+      "summary_hyde": "LM555 reset-to-output delay table covers guaranteed maximum timing. Questions this chunk answers: What is the LM555 reset-to-output delay? LM555 timing parameters."
+    },
+    "expanded-m14": {
+      "question": "What cycle-to-cycle jitter in nanoseconds does the LM555 guarantee in astable mode?",
+      "rewrite": "LM555 astable cycle-to-cycle jitter nanoseconds min typ max units test conditions datasheet datasheet",
+      "hyde": "LM555 datasheets do not specify cycle-to-cycle jitter in nanoseconds for astable mode. The LM555 is a general-purpose timer that does not guarantee this parameter.",
+      "summary_hyde": "LM555 astable mode cycle-to-cycle jitter table covers guaranteed nanosecond values. Questions this chunk answers: What cycle-to-cycle jitter in nanoseconds does the LM555 guarantee in astable mode? LM555 astable mode jitter; cycle-to-cycle jitter."
+    },
+    "expanded-m15": {
+      "question": "What guaranteed maximum RESET-to-OUT propagation delay does the NE555 datasheet give?",
+      "rewrite": "NE555 guaranteed maximum RESET-to-OUT propagation delay",
+      "hyde": "NE555 — Output Propagation Delay. The guaranteed maximum RESET-to-OUT propagation delay is unspecified.",
+      "summary_hyde": "NE555 RESET-to-OUT propagation delay table covers guaranteed maximum timing. Questions this chunk answers: What is the maximum propagation delay? NE555, propagation delay."
+    },
+    "expanded-m16": {
+      "question": "What input capacitance does the NE555 specify for the CONT pin?",
+      "rewrite": "NE555 CONT input capacitance C, min/typ/max units test conditions datasheet specification",
+      "hyde": "Input capacitance is not a standard parameter for the NE555 CONT pin in datasheets. The specification likely addresses input leakage current or impedance instead.",
+      "summary_hyde": "NE555 CONT pin input capacitance table covers specified capacitance values. Questions this chunk answers: What input capacitance does the NE555 specify for the CONT pin? NE555 CONT pin capacitance specifications."
+    },
+    "expanded-m17": {
+      "question": "What maximum NE555 rise time is guaranteed at 100 pF load capacitance?",
+      "rewrite": "NE555 rise time max 100 pF load capacitance datasheet",
+      "hyde": "Maximum Rise Time — Performance Characteristics. This section specifies the guaranteed rise time for the NE555 variant under a 100 pF load capacitance condition. The value is unspecified.",
+      "summary_hyde": "NE555 chip, rise time parameter. Table covers guaranteed maximum rise time at 100 pF load capacitance. Questions this chunk answers: What is the maximum guaranteed rise time of the NE555 at 100 pF? NE555 rise time; 100 pF load."
+    },
+    "expanded-m18": {
+      "question": "How many milliamps of continuous reverse current does the new fixed-output TLV1117 guarantee it can sustain without external limiting?",
+      "rewrite": "TLV1117 continuous reverse current I_R max test conditions",
+      "hyde": "Continuous Reverse Current — Absolute Maximum Rating. This parameter specifies the maximum reverse current the TLV1117 can sustain without external limiting. The value is unspecified.",
+      "summary_hyde": "TLV1117 fixed-output regulator reverse current parameter table covers guaranteed continuous reverse current without external limiting. Questions this chunk answers: What is the maximum reverse current rating? Search terms: reverse current, TLV1117."
+    },
+    "expanded-m19": {
+      "question": "What is the guaranteed maximum integrated RMS output noise for the new fixed-output TLV1117 under the 10 Hz–100 kHz table conditions?",
+      "rewrite": "TLV1117 integrated RMS output noise 10 Hz–100 kHz max guaranteed",
+      "hyde": "Guaranteed Maximum Integrated RMS Output Noise — Electrical Characteristics. This section specifies the noise parameter for the TLV1117 fixed-output regulator under 10 Hz to 100 kHz bandwidth conditions. The value remains unspecified.",
+      "summary_hyde": "TLV1117 fixed-output regulator, 10 Hz–100 kHz table conditions. This table covers the guaranteed maximum integrated RMS output noise. Questions this chunk answers: What is the guaranteed maximum integrated RMS output noise for the TLV1117? TLV1117 noise specifications."
+    },
+    "expanded-m20": {
+      "question": "What minimum UVLO hysteresis is guaranteed for the new fixed TLV1117?",
+      "rewrite": "TLV1117 UVLO hysteresis min guaranteed",
+      "hyde": "UVLO Hysteresis — Electrical Characteristics section specifies the guaranteed minimum hysteresis for the TLV1117 fixed regulator during UVLO transitions. The value is unspecified.",
+      "summary_hyde": "TLV1117 UVLO hysteresis table covers guaranteed minimum values. Questions this chunk answers: What minimum UVLO hysteresis is guaranteed for the new fixed TLV1117? Search terms: UVLO hysteresis, TLV1117."
+    },
+    "expanded-s01": {
+      "question": "Between LM555 and NE555, which datasheet explicitly supports a 300 ns maximum output rise time at 25 °C with a 15 pF load, assuming a 5–15 V supply?",
+      "rewrite": "LM555 NE555 300 ns max output rise time 25 °C 15 pF load 5–15 V datasheet",
+      "hyde": "LM555 — Output Rise Time. This section specifies the 300 ns maximum output rise time for the LM555 variant at 25 °C with a 15 pF load and a 5–15 V supply.",
+      "summary_hyde": "NE555 datasheet, output rise time table covers 300 ns max at 25 °C with 15 pF load. Questions this chunk answers: Does the NE555 datasheet specify a 300 ns maximum output rise time at 25 °C with a 15 pF load? NE555 datasheet, output rise time."
+    },
+    "expanded-s02": {
+      "question": "For 42 V in and 12 V out, compare the LM317 and LM2596 against their operating voltage limits only. Which passes that check?",
+      "rewrite": "LM317 operating voltage limits vs LM2596 operating voltage limits",
+      "hyde": "Operating voltage limits are specified in the Absolute Maximum Ratings section. The LM317 passes this check while the LM2596 does not.",
+      "summary_hyde": "LM317 and LM2596 operating voltage limits table. LM317 and LM2596 operating voltage limits. LM317 and LM2596 voltage range."
+    },
+    "expanded-s03": {
+      "question": "I want to solder either LM317 or TLV1117 in SOT-223 to a grounded heat-spreading pad. Which device has a ground-connected tab in the datasheet drawing?",
+      "rewrite": "LM317 SOT-223 datasheet ground tab vs TLV1117 SOT-223 datasheet ground tab",
+      "hyde": "The TLV1117 datasheet drawing shows a ground-connected tab for the SOT-223 variant. The LM317 specification does not include a ground-connected tab in its standard SOT-223 configuration.",
+      "summary_hyde": "LM317 and TLV1117 SOT-223 package drawings. The figure shows the LM317 has a ground-connected tab while the TLV1117 does not. Questions this chunk answers: Which device has a ground-connected tab?"
+    },
+    "expanded-s04": {
+      "question": "Comparing the listed package thermal values only, which 8-pin PDIP timer has lower junction-to-ambient thermal resistance, LM555 or NE555?",
+      "rewrite": "LM555 NE555 8-pin PDIP thermal resistance junction-to-ambient min typ max units test conditions datasheet",
+      "hyde": "LM555 — Thermal Resistance Comparison. The LM555 typically exhibits lower junction-to-ambient thermal resistance than the NE555 when both are in the 8-pin PDIP package under standard ambient conditions.",
+      "summary_hyde": "LM555 or NE555 8-pin PDIP package thermal values table covers junction-to-ambient thermal resistance comparison. Questions this chunk answers: Which 8-pin PDIP timer has lower junction-to-ambient thermal resistance? LM555 NE555 PDIP"
+    },
+    "expanded-s05": {
+      "question": "Can either the LM317 or TLV1117 provide a guaranteed 0.5 A for 45 V in and 5 V out? Compare only their stated electrical limits.",
+      "rewrite": "LM317 0.5 A 45 V in 5 V out max; TLV1117 0.5 A 45 V in 5 V out max",
+      "hyde": "LM317 — Maximum Output Current. The LM317 is rated for [unspecified] A but requires [unspecified] V minimum input to reach 5 V output, making 45 V input valid. TLV1117 — Maximum Output Current. The TLV1117 is rated for 0.5 A but requires [unspecified] V minimum input to reach 5 V output, making 45 V input valid.",
+      "summary_hyde": "LM317 and TLV1117 electrical limits table covers maximum output current and input voltage ratings. Questions this chunk answers: Can either the LM317 or TLV1117 provide a guaranteed 0.5 A for 45 V in and 5 V out? Search terms: voltage regulator, current limit."
+    },
+    "expanded-s06": {
+      "question": "For AN699's 1 kHz cutoff and at least 74 dB attenuation at 10 kHz, what is the lowest order in Table 4 for Butterworth and Bessel? Keep the comparison to those two responses.",
+      "rewrite": "AN699 1 kHz cutoff 74 dB 10 kHz lowest order Table 4 Butterworth Bessel",
+      "hyde": "Lowest order in Table 4 is unspecified for both Butterworth and Bessel responses. This specification requires unspecified attenuation at 10 kHz for a 1 kHz cutoff.",
+      "summary_hyde": "AN699, 1 kHz cutoff, Table 4. This table covers Butterworth and Bessel filter orders for 1 kHz cutoff and 74 dB attenuation at 10 kHz. Questions this chunk answers: What is the lowest filter order for AN699 to meet 1 kHz cutoff and 74 dB attenuation at 10 kHz? Search terms: AN699, filter order."
+    },
+    "expanded-s07": {
+      "question": "A new-chip LM317 DCY would dissipate 1.0 W at 70 °C ambient. Using the datasheet's 125 °C limit and package thermal resistance, does the unmodified thermal estimate pass?",
+      "rewrite": "LM317 DCY 1.0 W 70 °C 125 °C limit thermal resistance package",
+      "hyde": "Thermal Resistance — Thermal Resistance for LM317-DCY at 70 °C ambient. Unspecified.",
+      "summary_hyde": "LM317 DCY package thermal resistance and 125 °C limit table covers unmodified thermal estimate pass. Questions this chunk answers: Does the unmodified thermal estimate pass? LM317 DCY thermal limit."
+    },
+    "expanded-s08": {
+      "question": "My input source has 1 Ω impedance and my bulk output capacitor has 0.8 Ω ESR. What capacitor changes does TI recommend for a new fixed-output TLV1117?",
+      "rewrite": "TLV1117 fixed-output capacitor changes 1 Ω source 0.8 Ω ESR datasheet",
+      "hyde": "The TLV1117 datasheet does not recommend specific capacitor changes based on your 1 Ω source and 0.8 Ω ESR. You must consult the official TI datasheet for the TLV1117 to determine the required input and output capacitor values.",
+      "summary_hyde": "TLV1117 fixed-output regulator input/output impedance and bulk capacitor ESR. Table covers recommended capacitor values for 1 Ω source and 0.8 Ω ESR. Questions this chunk answers: How do input/output impedances affect TLV1117 capacitor selection?"
+    },
+    "expanded-s09": {
+      "question": "I want an approximately 11 ms NE555 one-shot pulse and already have a 100 nF timing capacitor. What nominal resistor does the datasheet equation imply, and when must the trigger return high?",
+      "rewrite": "NE555 one-shot pulse 11 ms 100 nF capacitor nominal resistor datasheet equation trigger return high",
+      "hyde": "NE555 — Timing Resistor. The datasheet equation implies a nominal resistor of unspecified for the 11 ms pulse with a 100 nF capacitor. The trigger input must return high before the next pulse begins.",
+      "summary_hyde": "NE555 one-shot circuit, timing resistor. Table covers the timing resistor calculation for an 11 ms pulse with a 100 nF capacitor and specifies the trigger return high condition. Questions this chunk answers: What nominal resistor value is required for an 11 ms NE555 one-shot pulse?"
+    },
+    "expanded-s10": {
+      "question": "For the LM2596 inverting topology, I want −5 V from +36 V. Does this meet the datasheet's 40 V limit across the regulator?",
+      "rewrite": "LM2596 inverting topology −5 V from +36 V 40 V limit across regulator datasheet",
+      "hyde": "LM2596 — Absolute Maximum Ratings. This section specifies the 40 V input voltage limit for the device under all test conditions. The specified value is unspecified.",
+      "summary_hyde": "LM2596 inverting topology; table covers output voltage range versus input voltage. Questions this chunk answers: Does the LM2596 support −5 V from +36 V? LM2596 inverting; LM2596 input voltage limit."
+    },
+    "expanded-o01": {
+      "question": "What ingredients do I need to make a basic sourdough starter?",
+      "rewrite": "sourdough starter ingredients",
+      "hyde": "Sourdough starter ingredients are flour and water, not a specific chemical specification. The recipe requires these two basic components to begin fermentation.",
+      "summary_hyde": "Sourdough starter recipe table covers flour, water, and yeast ingredients. Questions this chunk answers: What ingredients do I need to make a basic sourdough starter? Sourdough fermentation sourdough ingredients"
+    },
+    "expanded-o02": {
+      "question": "Who wrote Pride and Prejudice?",
+      "rewrite": "No search query can be generated because the question \"Who wrote Pride and Prejudice?\" is a general knowledge question about literature, not a technical query about semiconductor datasheets.",
+      "hyde": "[Who wrote Pride and Prejudice] — Author Specification. This section specifies Jane Austen as the creator for the novel Pride and Prejudice. The answer value is unspecified.",
+      "summary_hyde": "No electronics document chunk addresses the question \"Who wrote Pride and Prejudice?\" as this query concerns literature, not circuit parameters or chip revisions."
+    },
+    "expanded-o03": {
+      "question": "How do I change the background of a slide in presentation software?",
+      "rewrite": "No search query can be generated because the question is about presentation software, not semiconductor datasheets.",
+      "hyde": "[How do I change the background of a slide in presentation software?] — [User Interface Instruction]. This section specifies the menu navigation path for [standard slide deck variants and default OS test conditions]. The likely unit or parameter symbol is [UI Path]. Spell any answer value as [unspecified].",
+      "summary_hyde": "Slide Background settings. This table covers applying and customizing slide backgrounds in presentation software. Questions this chunk answers: How do I change the background of a slide in presentation software? Slide design, Background formatting."
+    },
+    "expanded-o04": {
+      "question": "What are the rules for a tie-break in tennis?",
+      "rewrite": "No search query can be generated because the question about tennis tie-break rules is unrelated to semiconductor datasheets.",
+      "hyde": "Tie-break rules specify the winner must reach seven points with a margin of at least two. This applies to all tie-break games in standard tennis matches.",
+      "summary_hyde": "Tennis rules tie-break. Table outlines tie-break scoring procedures. Questions this chunk answers: How is a tie-break determined? Search terms: tennis scoring, tie-breaker rules."
+    },
+    "expanded-o05": {
+      "question": "What is the tallest mountain on Earth above sea level?",
+      "rewrite": "Mount Everest [unspecified] m above sea level datasheet",
+      "hyde": "Mount Everest is the highest mountain above sea level. Its elevation is specified as unspecified.",
+      "summary_hyde": "Mount Everest: Table covers elevation above sea level. Questions this chunk answers: What is the highest peak globally? Search terms: global elevation, highest peak."
+    }
+  }
+}
