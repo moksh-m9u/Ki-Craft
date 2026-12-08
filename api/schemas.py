@@ -306,23 +306,6 @@ class DocumentList(BaseModel):
     total: int = Field(..., description="Number of documents.")
 
 
-class StoredChunk(ChunkContent):
-    """One stored chunk of a document, as the library shows it."""
-
-    record_id: str = Field(..., description="Stable ID of the chunk in the store; part of its figure URLs.")
-    chunk_id: int = Field(..., description="Position of the chunk in its document, counting from 1.")
-    source: str = Field(..., description="The document's name.")
-
-
-class ChunkPage(BaseModel):
-    """One page of a document's chunks, in reading order."""
-
-    items: list[StoredChunk] = Field(..., description="The chunks on this page.")
-    total: int = Field(..., description="Chunks in the whole document.")
-    offset: int = Field(..., description="Chunks skipped before this page.")
-    limit: int = Field(..., description="Most chunks a page holds, as requested.")
-
-
 class ModelPayload(BaseModel):
     """One model a request's `llm` object may name, with what it can do and costs."""
 

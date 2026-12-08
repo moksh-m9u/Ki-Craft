@@ -2,15 +2,16 @@
 
 Sits beside retrieval, not inside it: these reads use no embedding and no
 vector search, only plain SQL on the Postgres tables (``src/db/schema.py``).
-``api/service.py`` calls them for ``GET /v1/documents``,
-``GET /v1/documents/{document_id}/chunks`` and
-``GET /v1/images/{record_id}/{position}``; the website's library pages
-read the first two.
+``api/service.py`` calls :func:`list_documents` for ``GET /v1/documents`` and
+:func:`figure_path` for ``GET /v1/images/{record_id}/{position}``.
+:func:`document_chunks` is for local tools only (the golden-set review page,
+``evals/dataset/review.py``): the API does not serve stored chunks, whose
+summaries are internal.
 
 A document is identified by its ``source``, the PDF's file name without
 ``.pdf`` (``lm317``). Chunks come back in reading order, by the ``chunk_id``
 stored at ingestion, which counts from 1 within each document. The database
-counts, sorts and pages; Python only shapes the result.
+counts and sorts; Python only shapes the result.
 """
 
 from __future__ import annotations
@@ -86,26 +87,19 @@ def list_documents(engine: Engine) -> list[DocumentSummary]:
         ]
 
 
-def document_chunks(engine: Engine, document_id: str, offset: int, limit: int) -> tuple[list[Chunk], int]:
-    """Return one page of a document's chunks, in reading order.
+def document_chunks(engine: Engine, document_id: str) -> list[Chunk]:
+    """Return every chunk of a document, in reading order.
 
     Args:
         engine: The Postgres engine.
         document_id: The document's ``source`` name.
-        offset: Chunks to skip, counted from the start of the document.
-        limit: Most chunks to return.
 
     Returns:
-        ``(chunks, total)``: the page as ``Chunk`` objects, and how many
-        chunks the document holds. ``total`` is 0 for an unknown document.
+        The chunks as ``Chunk`` objects; empty for an unknown document.
     """
-    in_document = documents.c.source == document_id
-    count = select(func.count()).select_from(chunks.join(documents)).where(in_document)
-    page = stored_chunks_query().where(in_document).order_by(chunks.c.chunk_id).offset(offset).limit(limit)
+    query = stored_chunks_query().where(documents.c.source == document_id).order_by(chunks.c.chunk_id)
     with engine.connect() as connection:
-        total = connection.execute(count).scalar_one()
-        rows = list(connection.execute(page)) if total else []
-    return [chunk_from_row(row) for row in rows], total
+        return [chunk_from_row(row) for row in connection.execute(query)]
 
 
 def figure_path(engine: Engine, record_id: str, position: int) -> str | None:

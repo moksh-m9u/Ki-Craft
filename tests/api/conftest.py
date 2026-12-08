@@ -38,7 +38,6 @@ def backend(monkeypatch, tmp_path) -> FakeBackend:
     monkeypatch.setattr(api.service, "ping", fake.ping)
     monkeypatch.setattr(api.service, "PostgresRetriever", fake.retriever)
     monkeypatch.setattr(api.service, "list_documents", store.list_documents)
-    monkeypatch.setattr(api.service, "document_chunks", store.document_chunks)
     monkeypatch.setattr(api.service, "figure_path", store.figure_path)
     monkeypatch.setattr(api.service, "is_stored", store.is_stored)
     monkeypatch.setattr(api.service, "pdf_link", lambda source: f"https://storage.test/pdfs/{source}.pdf?signature=x")

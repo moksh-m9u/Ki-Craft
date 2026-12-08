@@ -1,4 +1,4 @@
-"""Offline tests for ``GET /v1/documents``, a document's chunks and its PDF.
+"""Offline tests for ``GET /v1/documents`` and a document's PDF.
 
 The app runs with fakes for the store and the models; see ``conftest.py``.
 """
@@ -9,7 +9,6 @@ import pytest
 
 import api.service
 from src.pdfs import StorageNotConfiguredError
-from tests.api.fakes import JPEG_BYTES, TLV1117_ID, LM317_FIRST_ID
 
 
 def test_stream_replaces_get_and_documents_the_shared_body(client):
@@ -32,45 +31,14 @@ def test_documents_lists_each_source_with_counts(client):
         "total": 2,
     }
 
-def test_document_chunks_come_in_reading_order(client):
-    body = client.get("/v1/documents/lm317/chunks").json()
-    assert body["total"] == 2 and body["offset"] == 0 and body["limit"] == 50
-    first, second = body["items"]
-    assert [first["chunk_id"], second["chunk_id"]] == [1, 2]
-    assert first["record_id"] == LM317_FIRST_ID
-    assert second["raw_text"] == "Pin 1 ADJ, pin 2 VOUT, pin 3 VIN."
-    assert second["tables_html"] == ["<table><tr><td>ADJ</td></tr></table>"]
-    assert second["image_urls"] == []
-    assert set(second) == {
-        "chunk_id", "record_id", "source", "enhanced_content", "raw_text", "tables_html", "image_urls", "regions",
-    }
-    assert second["regions"] == [{"page": 3, "x0": 0.1, "y0": 0.2, "x1": 0.9, "y1": 0.4, "kind": "Table"}]
-
-def test_document_chunks_carry_figure_urls_that_serve(client):
-    chunk = client.get("/v1/documents/tlv1117/chunks").json()["items"][0]
-    assert chunk["image_urls"] == [f"/v1/images/{TLV1117_ID}/0"]
-    assert client.get(chunk["image_urls"][0]).content == JPEG_BYTES
-
-def test_document_chunks_page_with_offset_and_limit(client):
-    page = client.get("/v1/documents/lm317/chunks", params={"offset": 1, "limit": 1}).json()
-    assert [c["chunk_id"] for c in page["items"]] == [2]
-    assert (page["total"], page["offset"], page["limit"]) == (2, 1, 1)
-    past_end = client.get("/v1/documents/lm317/chunks", params={"offset": 5}).json()
-    assert past_end["items"] == [] and past_end["total"] == 2
-
-def test_unknown_document_is_404(client):
-    response = client.get("/v1/documents/nope/chunks")
-    assert response.status_code == 404
-    assert response.json() == {"detail": "Document not found: nope", "code": "not_found"}
-
-@pytest.mark.parametrize("params", [{"limit": 0}, {"limit": 201}, {"offset": -1}])
-def test_document_chunks_reject_bad_paging(client, params):
-    assert client.get("/v1/documents/lm317/chunks", params=params).status_code == 422
+def test_document_chunks_are_not_served(client):
+    """Stored chunks carry internal summaries, so no route lists them (removed 2026-12-07)."""
+    assert client.get("/v1/documents/lm317/chunks").status_code == 404
+    assert "/v1/documents/{document_id}/chunks" not in client.get("/openapi.json").json()["paths"]
 
 def test_browsing_with_broken_store_is_503(client, backend):
     backend.store_error = "disk gone"
     assert client.get("/v1/documents").status_code == 503
-    assert client.get("/v1/documents/lm317/chunks").status_code == 503
 
 
 def test_document_pdf_redirects_to_a_signed_link(client):

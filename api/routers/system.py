@@ -35,7 +35,6 @@ def root(request: Request) -> dict:
             "PUT /v1/chats/{chat_id}/turns/{position}": "Save a question that has ended into a chat, creating the chat if new",
             "DELETE /v1/chats/{chat_id}": "Delete a saved chat and its questions",
             "GET /v1/documents": "List the indexed documents with their chunk, figure and table counts",
-            "GET /v1/documents/{document_id}/chunks": "One page of a document's chunks, in reading order",
             "GET /v1/documents/{document_id}/pdf": "Redirect to a short-lived signed link to the document's original PDF",
             "GET /v1/images/{record_id}/{position}": "Fetch one figure of a stored chunk (stable URL)",
             "GET /health": "Service health / database status",

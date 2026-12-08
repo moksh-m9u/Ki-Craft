@@ -4,8 +4,8 @@ A local Streamlit tool for the owner to check each drafted question against
 its sources and mark it reviewed. For one question at a time it shows the
 editable question, expected answer, key facts, pages and notes; the PDF pages
 the answer should be on, rendered from ``data/<document>.pdf``; and the stored
-chunks the question points to, read from the running API
-(``GET /v1/documents/{id}/chunks``) with their text, tables and figures.
+chunks the question points to, read from Postgres with their text, tables,
+figures and summary.
 Saving writes the question back to ``golden_set.json`` in the same layout the
 file is committed in, so a review shows up as a small git diff.
 
@@ -13,29 +13,31 @@ A selection question compares parts across several documents, so it shows the
 pages and chunks of each document in its ``sources``. Its text can be edited
 here; its sources are edited in the JSON file.
 
-Run from the repository root, with the API running:
-    API_BASE_URL=http://127.0.0.1:8001 streamlit run evals/dataset/review.py
+Run from the repository root:
+    PYTHONPATH=. streamlit run evals/dataset/review.py
 """
 
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 from typing import Any
 
 import pypdfium2
-import requests
 import streamlit as st
-from dotenv import load_dotenv
 from PIL import Image
+from sqlalchemy import Engine
+from sqlalchemy.exc import SQLAlchemyError
+
+from config.settings import DATABASE_URL
+from src.chunk import Chunk
+from src.db.browse import document_chunks as stored_chunks
+from src.db.connection import create_db_engine
+from src.figures import figure_file
 
 ROOT = Path(__file__).resolve().parents[2]
 GOLDEN_PATH = ROOT / "evals" / "dataset" / "golden_set.json"
 PDF_DIR = ROOT / "data"
-
-load_dotenv(ROOT / ".env")
-API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000").rstrip("/")
 
 TYPES = ["text", "table", "figure", "not_stated", "selection"]
 
@@ -63,27 +65,20 @@ def render_pdf_page(document: str, page: int) -> Image.Image:
     return pdf[page - 1].render(scale=2).to_pil()
 
 
-@st.cache_data(show_spinner="Loading the document's chunks from the API...", ttl=300)
-def document_chunks(document: str) -> dict[int, dict[str, Any]]:
-    """Every stored chunk of a document, keyed by ``chunk_id``, read page by page from the API.
+@st.cache_resource
+def database() -> Engine:
+    """One connection pool for the page's whole session."""
+    return create_db_engine(DATABASE_URL)
+
+
+@st.cache_data(show_spinner="Loading the document's chunks from Postgres...", ttl=300)
+def document_chunks(document: str) -> dict[int, Chunk]:
+    """Every stored chunk of a document, keyed by ``chunk_id``.
 
     Raises:
-        requests.RequestException: If the API is unreachable or answers with an error.
+        SQLAlchemyError: If the database cannot be reached.
     """
-    chunks: dict[int, dict[str, Any]] = {}
-    while True:
-        response = requests.get(
-            f"{API_BASE_URL}/v1/documents/{document}/chunks",
-            params={"offset": len(chunks), "limit": 200},
-            timeout=30,
-        )
-        response.raise_for_status()
-        page = response.json()
-        for chunk in page["items"]:
-            chunk["image_urls"] = [API_BASE_URL + url for url in chunk["image_urls"]]
-            chunks[chunk["chunk_id"]] = chunk
-        if not page["items"] or len(chunks) >= page["total"]:
-            return chunks
+    return {chunk.chunk_id: chunk for chunk in stored_chunks(database(), document)}
 
 
 def parse_ints(text: str) -> list[int]:
@@ -95,7 +90,7 @@ def parse_ints(text: str) -> list[int]:
     return [int(part) for part in text.replace(" ", "").split(",") if part]
 
 
-def apply_edits(question: dict[str, Any], chunks: dict[int, dict[str, Any]] | None) -> list[str]:
+def apply_edits(question: dict[str, Any], chunks: dict[int, Chunk] | None) -> list[str]:
     """Copy the form's values for ``question`` from session state into it.
 
     The record ids are looked up from the chunk ids, so the two lists cannot
@@ -118,7 +113,7 @@ def apply_edits(question: dict[str, Any], chunks: dict[int, dict[str, Any]] | No
     if not chunk_ids:
         problems.append("List at least one relevant chunk id.")
     if chunks is None and chunk_ids != question["relevant_chunk_ids"]:
-        problems.append("The API is not reachable, so chunk ids cannot be changed now.")
+        problems.append("The database is not reachable, so chunk ids cannot be changed now.")
     elif chunks is not None and (missing := [c for c in chunk_ids if c not in chunks]):
         problems.append(f"{question['document']} has no chunk {missing}.")
     if problems:
@@ -128,7 +123,7 @@ def apply_edits(question: dict[str, Any], chunks: dict[int, dict[str, Any]] | No
     _apply_text_edits(question)
     question["pages"] = pages
     if chunks is not None:
-        question["relevant_record_ids"] = [chunks[c]["record_id"] for c in chunk_ids]
+        question["relevant_record_ids"] = [chunks[c].record_id for c in chunk_ids]
     question["relevant_chunk_ids"] = chunk_ids
     return []
 
@@ -142,23 +137,26 @@ def _apply_text_edits(question: dict[str, Any]) -> None:
     question["notes"] = st.session_state[f"{key}-notes"].strip() or None
 
 
-def render_chunk(chunk: dict[str, Any]) -> None:
+def render_chunk(chunk: Chunk) -> None:
     """Show one stored chunk: its original text, tables, figures and summary."""
-    tabs = st.tabs(["Text", f"Tables ({len(chunk['tables_html'])})", f"Figures ({len(chunk['image_urls'])})", "Summary"])
+    tabs = st.tabs(["Text", f"Tables ({len(chunk.tables_html)})", f"Figures ({len(chunk.image_paths)})", "Summary"])
     with tabs[0]:
-        st.text(chunk["raw_text"] or "(no text)")
+        st.text(chunk.raw_text or "(no text)")
     with tabs[1]:
-        for table in chunk["tables_html"]:
+        for table in chunk.tables_html:
             st.html(table)
-        if not chunk["tables_html"]:
+        if not chunk.tables_html:
             st.caption("No tables.")
     with tabs[2]:
-        for url in chunk["image_urls"]:
-            st.image(url)
-        if not chunk["image_urls"]:
+        for path in chunk.image_paths:
+            if file := figure_file(path):
+                st.image(str(file))
+            else:
+                st.caption(f"Missing figure file: {path}")
+        if not chunk.image_paths:
             st.caption("No figures.")
     with tabs[3]:
-        st.write(chunk["enhanced_content"])
+        st.write(chunk.summary)
 
 
 def select_question(questions: list[dict[str, Any]]) -> dict[str, Any] | None:
@@ -237,9 +235,9 @@ def main() -> None:
     ]
     try:
         loaded = {source["document"]: document_chunks(source["document"]) for source in sources}
-    except requests.RequestException as exc:
+    except SQLAlchemyError as exc:
         loaded = None
-        st.warning(f"Could not read chunks from the API at {API_BASE_URL} ({exc}). Start it, or set API_BASE_URL.")
+        st.warning(f"Could not read chunks from Postgres ({type(exc).__name__}). Check DATABASE_URL in .env.")
     chunks = loaded[question["document"]] if loaded and "sources" not in question else None
 
     status = "reviewed" if question["reviewed"] else "not reviewed"
@@ -276,7 +274,7 @@ def main() -> None:
                     st.image(render_pdf_page(document, page), width="stretch")
             with chunk_tab:
                 if loaded is None:
-                    st.info("The chunks appear here once the API is reachable.")
+                    st.info("The chunks appear here once the database is reachable.")
                     continue
                 for chunk_id in source["chunk_ids"]:
                     st.markdown(f"**{document}, chunk {chunk_id}**")

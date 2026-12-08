@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from config.settings import DATABASE_URL
-from src.db.browse import DocumentSummary, document_chunks, figure_path, list_documents
+from src.db.browse import DocumentSummary, figure_path, list_documents
 from src.chunk import Chunk
 from src.db.connection import create_db_engine, ping
 from src.db.store import is_stored
@@ -247,25 +247,6 @@ class RAGService:
         """
         await self.ensure_ready()
         return await asyncio.to_thread(list_documents, self._engine)
-
-    async def document_chunks(self, document_id: str, offset: int, limit: int) -> tuple[list[Chunk], int]:
-        """Return one page of a document's chunks, in reading order.
-
-        Args:
-            document_id: The document's name, such as ``lm317``.
-            offset: Chunks to skip from the start of the document.
-            limit: Most chunks to return.
-
-        Returns:
-            ``(chunks, total)``: the page and the document's chunk count.
-            ``total`` is 0 when no document has that name; an offset past the
-            end gives an empty page with the real total.
-
-        Raises:
-            StoreUnavailableError: If the store cannot be loaded.
-        """
-        await self.ensure_ready()
-        return await asyncio.to_thread(document_chunks, self._engine, document_id, offset, limit)
 
     async def run_db[T](self, operation: Callable[..., T], *args: object) -> T:
         """Run one blocking database function on this service's engine, off the event loop.

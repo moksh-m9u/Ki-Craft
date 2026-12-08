@@ -328,7 +328,7 @@ The API key in the `llm` object travels in the request body over HTTPS. It must 
 | `GET /v1/images/{record_id}/{position}` | `GET /images/{response_id}/{index}` | 2 | One figure as JPEG, read from disk |
 | `GET /v1/providers` | the UI importing `config/providers.py` | 4 | Providers and their models, for the model picker |
 | `GET /v1/documents` | the UI reading `exports/` | 4 | Indexed documents with chunk counts |
-| `GET /v1/documents/{document_id}/chunks` | the UI reading `exports/` | 4 | Every chunk of one document, for the chunk explorer |
+| `GET /v1/documents/{document_id}/chunks` | the UI reading `exports/` | 4 | Every chunk of one document, for the chunk explorer. Removed on 2026-12-07: the library opens the PDF instead, and chunk summaries are internal |
 | `GET /v1/documents/{document_id}/pdf` | new | 7 | The original PDF, for showing a cited chunk's `regions` on its page; Range requests give 206 |
 | `POST /v1/documents` | new | 7 | Upload a PDF; returns 202 with a document id and status `queued` |
 | `GET /v1/documents/{document_id}` | new | 7 | Ingestion status (`queued`, `processing`, `ready`, `failed`), pages, chunk count |

@@ -36,7 +36,6 @@ supporting evidence: the exact document chunks, their tables, and their figures.
 | `/v1/chats/{chat_id}` | GET | One saved chat with its questions, chunks and answers | `ChatPayload` |
 | `/v1/chats/{chat_id}/turns/{position}` | PUT | Save a question that has ended; creates the chat when the id is new | 204, no body |
 | `/v1/chats/{chat_id}` | DELETE | Delete a saved chat and its questions | 204, no body |
-| `/v1/documents/{document_id}/chunks` | GET | One page of a document's chunks, in reading order | `ChunkPage` |
 | `/v1/documents/{document_id}/pdf` | GET | Redirect (302) to the document's original PDF, to draw `regions` on its pages | a signed storage link |
 | `/docs` | GET | Swagger UI (try-it-out docs) | HTML |
 
@@ -290,48 +289,9 @@ Two read-only endpoints show what is indexed, with no search and no model call.
 literature number of the ingested revision) are what to show people, and are
 `null` for a document ingested without them.
 
-`GET /v1/documents/{document_id}/chunks?offset=0&limit=50` returns a document's
-chunks in reading order, one page at a time:
-
-```json
-{
-  "items": [
-    {
-      "record_id": "004ca22b-a528-444e-9c0e-27c8b5858ff5",
-      "chunk_id": 1,
-      "source": "lm317",
-      "enhanced_content": "The LM317 is an adjustable ...",
-      "raw_text": "LM317 3-Terminal Adjustable Regulator ...",
-      "tables_html": [],
-      "image_urls": ["/v1/images/004ca22b-a528-444e-9c0e-27c8b5858ff5/0"],
-      "regions": [{"page": 1, "x0": 0.0914, "y0": 0.0712, "x1": 0.5163, "y1": 0.0961, "kind": "Title"}]
-    }
-  ],
-  "total": 51,
-  "offset": 0,
-  "limit": 50
-}
-```
-
-| Parameter | Rules | Meaning |
-|---|---|---|
-| `document_id` | path | A document's `id`, as `/v1/documents` lists it; an unknown one is a **404** |
-| `offset` | integer, 0 or more, default 0 | Chunks to skip from the start of the document. Past the end gives an empty `items`, not an error |
-| `limit` | integer, 1 to 200, default 50 | Most chunks to return; anything else is a **422** |
-
-Here `chunk_id` is the chunk's position in its document, counting from 1. In
-query responses `chunk_id` is the chunk's position in that response instead.
-To read a whole document, request pages until you have `total` chunks:
-
-```js
-let chunks = [];
-do {
-  const r = await fetch(`${base}/v1/documents/lm317/chunks?offset=${chunks.length}&limit=200`);
-  const page = await r.json();
-  chunks = chunks.concat(page.items);
-  if (page.items.length === 0) break;
-} while (chunks.length < page.total);
-```
+A document's stored chunks are not served on their own: their summaries are
+internal (removed on 2026-12-07). To show a document, open its original PDF
+(below); to show the chunks behind an answer, use the `chunks` of a query response.
 
 ### The original PDF
 
@@ -524,6 +484,6 @@ can load them.
 | The figures an answer cites (`[IMG1]`) | `figures` → match `label` |
 | The chunks an answer cites (`[C2]`) | `chunks` → match `chunk_id` |
 | The providers and models for a model picker | `GET /v1/providers` |
-| What is indexed, and every chunk of one document | `GET /v1/documents` → `GET /v1/documents/{id}/chunks` |
+| What is indexed, and each document's PDF | `GET /v1/documents` → `GET /v1/documents/{id}/pdf` |
 | A cited chunk on its PDF page | `regions` of the chunk → `GET /v1/documents/{id}/pdf` |
 | Just a health/probe check | `GET /health` |

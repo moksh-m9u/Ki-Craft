@@ -19,7 +19,6 @@ from src.retrieval.prompt import PromptFigure, chunk_label, says_not_stated
 
 from api.schemas import (
     AnswerPayload,
-    ChunkPage,
     ChunkPayload,
     CitationsPayload,
     DocumentList,
@@ -27,7 +26,6 @@ from api.schemas import (
     FigurePayload,
     RegionPayload,
     RetrieveResponse,
-    StoredChunk,
 )
 
 
@@ -138,22 +136,3 @@ def document_list(summaries: Sequence[DocumentSummary]) -> DocumentList:
         for summary in summaries
     ]
     return DocumentList(items=items, total=len(items))
-
-
-def chunk_page(chunks: Sequence[Chunk], total: int, offset: int, limit: int) -> ChunkPage:
-    """Build one page of ``/v1/documents/{document_id}/chunks``.
-
-    Args:
-        chunks: The chunks on this page, in reading order.
-        total: Chunks in the whole document.
-        offset: Chunks skipped before this page.
-        limit: Most chunks a page holds, as requested.
-
-    Returns:
-        The page body; each chunk keeps its stored ``chunk_id``.
-    """
-    items = [
-        StoredChunk(record_id=chunk.record_id, chunk_id=chunk.chunk_id, source=chunk.source, **_content(chunk))
-        for chunk in chunks
-    ]
-    return ChunkPage(items=items, total=total, offset=offset, limit=limit)

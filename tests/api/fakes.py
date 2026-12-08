@@ -5,7 +5,7 @@ before the app starts (see ``conftest.py:backend``):
 
 * the embedding client, the Postgres engine and the reads that use
   it (patched in ``api.service``, where ``RAGService`` looks them up): the
-  retriever, ``list_documents``, ``document_chunks``, ``figure_path`` and
+  retriever, ``list_documents``, ``figure_path`` and
   ``is_stored`` answer from the in-memory records below;
 * the usage counts of ``src/db/quota.py`` (patched in ``api.limits``, where
   the limits look them up): members' tokens and guests' questions, kept in
@@ -166,14 +166,6 @@ class FakeStore:
             counts[chunk.source] = [n + 1, images + len(chunk.image_paths), tables + len(chunk.tables_html)]
         named = {"lm317": ("LM317", "Texas Instruments", "SLVS044Z")}
         return [DocumentSummary(source, *counts[source], *named.get(source, ())) for source in sorted(counts)]
-
-    def document_chunks(self, engine, document_id: str, offset: int, limit: int) -> tuple[list[Chunk], int]:
-        """Mimic ``document_chunks``: one document's chunks by ``chunk_id``, paged."""
-        found = sorted(
-            (chunk for chunk in _stored_chunks() if chunk.source == document_id),
-            key=lambda chunk: chunk.chunk_id,
-        )
-        return found[offset : offset + limit], len(found)
 
     def figure_path(self, engine, record_id: str, position: int) -> str | None:
         """Mimic ``figure_path``: the stored path, or None."""

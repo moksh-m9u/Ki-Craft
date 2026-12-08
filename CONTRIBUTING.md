@@ -181,7 +181,6 @@ Interactive documentation is at http://127.0.0.1:8001/docs.
 | GET | `/v1/images/{record_id}/{position}` | Serves one figure of a stored chunk, at a stable URL |
 | GET | `/v1/providers` | Lists the providers and models the `llm` object accepts |
 | GET | `/v1/documents` | Lists the indexed documents with their chunk, figure and table counts |
-| GET | `/v1/documents/{document_id}/chunks` | One page of a document's chunks, in reading order (`offset`, `limit`) |
 
 Retrieve chunks only:
 
@@ -262,7 +261,7 @@ The results recorded with the old MMR search are graded again with `python -m ev
 
 | Path | What it is | Calls |
 |---|---|---|
-| `evals/dataset/review.py` | Streamlit page to review and approve questions (needs the API running): `streamlit run evals/dataset/review.py` | none |
+| `evals/dataset/review.py` | Streamlit page to review and approve questions (reads the stored chunks from Postgres): `PYTHONPATH=. streamlit run evals/dataset/review.py` | none |
 | `evals/graders/code/` | Code graders: retrieval hits (`retrieval.py`) and the whole-value key-fact check (`key_facts.py`) | none |
 | `evals/graders/model/answer_judge.py` | The model judge's prompt and loader | none until it grades |
 | `evals/experiments/compare_retrieval.py` | Compares search methods and query variants (rewrite, HyDE) with paired bootstrap intervals; saved `query_variants.json` and `results/` | Gemini only for missing variants |
