@@ -18,6 +18,12 @@ It starts where every design starts: the datasheet. Today it answers questions a
 
 </div>
 
+
+
+https://github.com/user-attachments/assets/02a8c244-03aa-4851-a2ba-519506753669
+
+
+
 **Try it:** [kicraft.vercel.app](https://kicraft.vercel.app) — ask about the indexed datasheets, or browse them in the library.
 
 ## Who it is for
